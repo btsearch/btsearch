@@ -385,11 +385,36 @@ describe("POST /cells/match", () => {
       { operatorId: 2, ventureId: 99 },
     ]);
     dbMock.enqueueFor("select", "cells", [stored("lte", 5, 2), ...(own ? [stored("lte", 20, 1)] : [])]);
+    if (!own) dbMock.enqueueFor("select", "cells", [stored("lte", 5, 2)]);
     const app = await createRouteHarness(route);
     const response = await app.inject({ method: "POST", url: "/cells/match", payload: { cells: [observed[2]] } });
 
     expect(response.statusCode).toBe(200);
     expect(response.json().data.results[0]).toMatchObject({ cellId: own ? 20 : 5, isShared: !own, networkMatch: own ? "own" : "partner" });
+  });
+
+  it.each(["lte", "nr"])("chooses the network's own station over a partner's station that has the exact %s cell", async (rat) => {
+    network([
+      { operatorId: 1, ventureId: 99 },
+      { operatorId: 2, ventureId: 99 },
+    ]);
+    const partnerCell = stored(rat, 5, 2);
+    const ownCell = nodeCell(rat, 21);
+    if (rat === "lte") dbMock.enqueueFor("select", "cells", [partnerCell], [partnerCell, ownCell]);
+    else dbMock.enqueueFor("select", "cells", [partnerCell, ownCell]);
+    const app = await createRouteHarness(route);
+    const response = await app.inject({ method: "POST", url: "/cells/match", payload: { cells: [observed.find((item) => item.rat === rat)] } });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.results[0]).toMatchObject({
+      match: "station",
+      stationId: 21,
+      stationIds: [20, 21],
+      cellId: null,
+      isShared: false,
+      networkMatch: "own",
+    });
+    expect(dbMock.pendingResults()).toBe(0);
   });
 
   it("finds a cell of another operator that broadcasts the code, without its TAC", async () => {

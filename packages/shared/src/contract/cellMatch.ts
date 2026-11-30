@@ -40,7 +40,7 @@ export type CellDifferenceField = (typeof CELL_DIFFERENCE_FIELDS)[number];
 const MATCH_NOTE =
   "`cell`: a stored cell has these identifiers. For an NR cell sent with an `anchor`, a non-standalone cell of the anchor's station has its PCI and ARFCN. " +
   "`cellByLac`: UMTS only, a stored cell has this LAC and CID, but the RNC in the log is missing or different. " +
-  "`station`: LTE and NR only, the base station is known by its eNBID or gNBID, or by the `anchor`, but this cell is not stored. " +
+  "`station`: LTE and NR only, the base station is known by its eNBID or gNBID, or by the `anchor`, but this cell is not stored, or is stored only on a partner's station while the network's own station has this eNBID or gNBID. " +
   "If several stations have this eNBID or gNBID, those whose `networkMatch` ranks first are kept (`own`, then `extraCode`, `partner`, `missingCode`), then those with a cell in this cell's TAC. " +
   "If more than one is left, `match` is `none` with the reason `severalStations`. " +
   "`none`: nothing was found";

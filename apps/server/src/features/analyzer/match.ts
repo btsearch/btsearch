@@ -407,8 +407,11 @@ async function findStoredCells(
       const rnc = knownRnc(cell.rnc);
       const isFound = rnc !== null && found.umtsByRnc.has(identityKey(own, rnc, cell.cid));
       if (!isFound && typeof cell.lac === "number") addIdentifier(umtsLacPairs, own, [cell.lac, cell.cid]);
-    } else if (cell.rat === "lte" && cell.enbid > 0 && !found.lte.has(identityKey(own, cell.enbid, cell.clid))) {
-      for (const enbid of equivalentEnbids(network, cell.enbid)) addIdentifier(enbids, own, enbid);
+    } else if (cell.rat === "lte" && cell.enbid > 0) {
+      const exact = found.lte.get(identityKey(own, cell.enbid, cell.clid));
+      if (exact === undefined || networkMatchOf(exact, own) === "partner") {
+        for (const enbid of equivalentEnbids(network, cell.enbid)) addIdentifier(enbids, own, enbid);
+      }
     }
   }
 
@@ -613,6 +616,19 @@ function matchStation(
   return unmatched(network.operatorId, "severalStations", nrIdentity, stationIds);
 }
 
+function ownStationOverPartnerCell(
+  network: Network,
+  exact: StoredCell,
+  byStation: NodeStations | undefined,
+  areaCode: number | null | undefined,
+  positions: StationPositions,
+  nrIdentity: NrIdentity | null = null,
+): ObservedCellMatch | null {
+  if (byStation === undefined || networkMatchOf(exact, network.operatorId) !== "partner") return null;
+  const station = matchStation(network, byStation, areaCode, positions, nrIdentity);
+  return station.result.networkMatch === "own" ? station : null;
+}
+
 export function isSwitchedOff(field: string, features: Readonly<CountryFeatures>): boolean {
   return (field === "psc" && !features.psc) || (field === "bsic" && !features.bsic);
 }
@@ -675,7 +691,10 @@ function resolveCell(
       if (cell.enbid === 0) return unmatched(own, "noIdentifiers");
 
       const exact = found.lte.get(identityKey(own, cell.enbid, cell.clid));
+      const byStation = found.lteStations.get(identityKey(own, canonicalEnbid(network, cell.enbid)));
       if (exact?.lte) {
+        const ownStation = ownStationOverPartnerCell(network, exact, byStation, cell.tac, positions);
+        if (ownStation) return ownStation;
         const differences = compare(exact, [
           ["tac", cell.tac, exact.lte.tac],
           ["pci", cell.pci, exact.lte.pci],
@@ -684,7 +703,6 @@ function resolveCell(
         return matched("cell", network, exact, differences);
       }
 
-      const byStation = found.lteStations.get(identityKey(own, canonicalEnbid(network, cell.enbid)));
       if (byStation) return matchStation(network, byStation, cell.tac, positions);
 
       const missing = found.lteMissing.get(identityKey(own, cell.enbid, cell.clid, cell.pci ?? "", cell.earfcn ?? ""));
@@ -700,7 +718,10 @@ function resolveCell(
       const identity = exact !== undefined && !hasKnownGnbidLength ? storedNrIdentity(exact) : split;
       if (identity === null) return unmatched(own, "noIdentifiers");
 
+      const byStation = found.nrStations.get(identityKey(own, identity.gnbid));
       if (exact?.nr) {
+        const ownStation = ownStationOverPartnerCell(network, exact, byStation, cell.tac, positions, identity);
+        if (ownStation) return ownStation;
         const differences = compare(exact, [
           ["gnbid", identity.gnbid, exact.nr.gnbid],
           ["clid", identity.clid, exact.nr.clid],
@@ -712,7 +733,6 @@ function resolveCell(
         return matched("cell", network, exact, differences, identity);
       }
 
-      const byStation = found.nrStations.get(identityKey(own, identity.gnbid));
       if (byStation) return matchStation(network, byStation, cell.tac, positions, identity);
 
       const missing = found.nrMissing.get(identityKey(own, identity.gnbid, identity.clid, cell.pci ?? "", cell.arfcn ?? ""));
