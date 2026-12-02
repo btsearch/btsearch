@@ -457,6 +457,9 @@ export const measurementConfigSchema = z.object({
     .positive()
     .describe("Registering a device or uploading from a lower `versionCode` is refused with 403 `APP_UPDATE_REQUIRED`"),
   termsVersion: z.number().int().positive().describe("The version of the contributor terms to accept with `PUT /measurements/terms`"),
+  appClientIds: z
+    .array(z.string())
+    .describe("The OAuth clients that may ask for `upload:observations`. Asking for it with any other client fails with `invalid_scope`"),
   limits: z.object({
     upload: z.object({
       bodyBytes: z.number().int().describe("The largest compressed body"),

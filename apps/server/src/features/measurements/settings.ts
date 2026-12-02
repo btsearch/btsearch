@@ -8,6 +8,7 @@ import type { z } from "zod/v4";
 import db from "../../database/psql.js";
 import { ErrorResponse } from "../../errors.js";
 import { getRuntimeSettings } from "../../lib/runtimeSettings.js";
+import { appClientIds } from "../../plugins/auth/appClient.js";
 import type { DbTx } from "../../types/global.js";
 import type { AuditRecorder } from "../audit/index.js";
 
@@ -29,6 +30,7 @@ export function toMeasurementConfig(settings: CrowdSettings): MeasurementConfig 
     uploadsEnabled: getRuntimeSettings().measurementUploadsEnabled,
     minAppVersionCode: settings.minAppVersionCode,
     termsVersion: settings.termsVersion,
+    appClientIds: [...appClientIds()],
     limits: { upload: MEASUREMENT_UPLOAD_LIMITS, quotas: MEASUREMENT_UPLOAD_QUOTAS, devices: MEASUREMENT_DEVICE_LIMITS },
     collection: MEASUREMENT_COLLECTION,
   };
