@@ -22,6 +22,7 @@ import getMeasurementTerms from "../../../src/routes/v2/(get)/measurements/terms
 import getMeasurementUpload from "../../../src/routes/v2/(get)/measurements/uploads/[id].js";
 import getMeasurementUploadFile from "../../../src/routes/v2/(get)/measurements/uploads/[id]/file.js";
 import getMeasurementUploads from "../../../src/routes/v2/(get)/measurements/uploads/index.js";
+import getObservedCarrierSets from "../../../src/routes/v2/(get)/observed/carrier-sets/index.js";
 import getObservedCell from "../../../src/routes/v2/(get)/observed/cells/[id].js";
 import getObservedCells from "../../../src/routes/v2/(get)/observed/cells/index.js";
 import getObservationEngine from "../../../src/routes/v2/(get)/observed/engine.js";
@@ -87,6 +88,7 @@ const ROUTES = [
   getObservationEvaluation,
   getObservedCells,
   getObservedCell,
+  getObservedCarrierSets,
   getObservedSites,
   getMyObservedSites,
   getStaffObservedSites,

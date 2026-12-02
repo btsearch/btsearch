@@ -1,3 +1,4 @@
+mod carriers;
 mod checks;
 mod identified;
 mod our_station;
@@ -12,13 +13,14 @@ use sha2::{Digest, Sha256};
 
 use crate::blocks::{blocked_fields, whole_reading_block};
 use crate::clock::ClockMap;
-use crate::deltas::{ContributorMonthKey, Count, Deltas, PERSON_TRAIL_ZOOM, PairKey, PersonTrailBin, PersonTrailKey, absorb_into};
+use crate::deltas::{CarrierRole, ContributorMonthKey, Count, Deltas, PERSON_TRAIL_ZOOM, PairKey, PersonTrailBin, PersonTrailKey, absorb_into};
 use crate::identity::{CellEntry, CellIdentity, Rat};
 use crate::inputs::{FoldInputs, ReaderVersion, ReadingBlock};
 use crate::report::{BoundingBox, DropReason, FoldReport};
 use crate::track::Track;
 use crate::trails::{TrailReading, TripMarks, fold_trips};
 
+use carriers::{Member, SetAnchor, add_carrier_set, member_of, set_anchor_of};
 use checks::{Checked, check_moment, serves_a_foreign_network};
 use identified::fold_identified;
 use signal::signal_of;
@@ -109,6 +111,13 @@ struct KeptCell {
     is_held: bool,
 }
 
+#[derive(Default)]
+struct Folded {
+    cell: Option<KeptCell>,
+    set_anchor: Option<SetAnchor>,
+    member: Option<Member>,
+}
+
 struct Reading<'a> {
     snapshot: &'a Snapshot,
     measurement: &'a Measurement,
@@ -151,7 +160,7 @@ fn fold_snapshot(context: &Context, output: &mut Output, snapshot: &Snapshot, se
         return;
     }
 
-    let skip_reason = if let Some(block) = whole_reading_block(&context.blocks, reader_version) {
+    let skip_reason = if let Some(block) = whole_reading_block(&context.blocks, reader_version, reader.source) {
         output.report.blocked_values.entry(block.id).or_default().dropped += sample_count;
         Some(DropReason::ReadingBlock)
     } else if !seen_moments.insert((snapshot.sim_slot, snapshot.t)) {
@@ -171,7 +180,9 @@ fn fold_snapshot(context: &Context, output: &mut Output, snapshot: &Snapshot, se
     };
 
     let mut kept: Vec<KeptCell> = Vec::new();
-    let mut anchor: Option<CellIdentity> = None;
+    let mut anchor: Option<usize> = None;
+    let mut set_anchor: Option<SetAnchor> = None;
+    let mut members = Vec::new();
     let mut checked_moments = BTreeMap::new();
     let others = snapshot.measurements.iter().filter(|measurement| measurement.role != Role::NrSecondary);
     let nr_secondaries = snapshot.measurements.iter().filter(|measurement| measurement.role == Role::NrSecondary);
@@ -184,14 +195,24 @@ fn fold_snapshot(context: &Context, output: &mut Output, snapshot: &Snapshot, se
             source: reader.source,
             registered_plmn,
         };
-        if let Some(cell) = fold_measurement(context, output, &reading, anchor.as_ref(), &mut checked_moments) {
-            if measurement.role == Role::Serving && matches!(cell.identity.rat, Rat::Lte | Rat::Nr) {
-                anchor.get_or_insert_with(|| cell.identity.clone());
+        let folded = fold_measurement(context, output, &reading, anchor.map(|index| &kept[index].identity), &mut checked_moments);
+        if CarrierRole::of(measurement.role).is_some() {
+            members.push(folded.member);
+        }
+        if set_anchor.is_none() {
+            set_anchor = folded.set_anchor;
+        }
+        if let Some(cell) = folded.cell {
+            if anchor.is_none() && measurement.role == Role::Serving && matches!(cell.identity.rat, Rat::Lte | Rat::Nr) {
+                anchor = Some(kept.len());
             }
             kept.push(cell);
         }
     }
     add_same_reading_pairs(&kept, &mut output.deltas);
+    if let Some(set_anchor) = set_anchor {
+        add_carrier_set(context, &mut output.deltas, snapshot, &set_anchor, members);
+    }
 }
 
 fn fold_measurement(
@@ -200,10 +221,10 @@ fn fold_measurement(
     reading: &Reading,
     anchor: Option<&CellIdentity>,
     checked_moments: &mut BTreeMap<u64, Result<Checked, DropReason>>,
-) -> Option<KeptCell> {
+) -> Folded {
     if skip_blocked_rules(context, &mut output.report, reading.measurement) {
         output.report.drop(DropReason::BlockedRule);
-        return None;
+        return Folded::default();
     }
     let t = reading.measurement.t.unwrap_or(reading.snapshot.t);
     let moment = checked_moments.entry(t).or_insert_with(|| check_moment(context, &mut output.report, t));
@@ -211,19 +232,19 @@ fn fold_measurement(
         Ok(checked) => checked,
         Err(reason) => {
             output.report.drop(*reason);
-            return None;
+            return Folded::default();
         }
     };
     if serves_a_foreign_network(context, reading, checked.placement.point) {
         output.report.drop(DropReason::Implausible);
-        return None;
+        return Folded::default();
     }
     fold_checked(context, output, reading, checked, anchor)
 }
 
-fn fold_checked(context: &Context, output: &mut Output, reading: &Reading, checked: &Checked, anchor: Option<&CellIdentity>) -> Option<KeptCell> {
+fn fold_checked(context: &Context, output: &mut Output, reading: &Reading, checked: &Checked, anchor: Option<&CellIdentity>) -> Folded {
     let entry = reading.entry;
-    let blocked = blocked_fields(&context.blocks, reading.reader, entry.rat, reading.measurement.role);
+    let blocked = blocked_fields(&context.blocks, reading.reader, reading.source, entry.rat, reading.measurement.role);
     let signal = signal_of(context, output, reading, &blocked);
     for (state, value_present) in [
         (blocked.pci, entry.code.is_some()),
@@ -238,25 +259,28 @@ fn fold_checked(context: &Context, output: &mut Output, reading: &Reading, check
         Some(identity) => fold_identified(context, output, reading, identity, &signal, &blocked, checked),
         None => fold_unidentified(context, output, reading, &signal, &blocked, checked, anchor),
     };
+    let member = member_of(reading, &blocked);
     if reading_use == ReadingUse::Dropped {
-        return None;
+        return Folded { member, ..Folded::default() };
     }
+    let set_anchor = set_anchor_of(reading, checked.day);
     note_kept(context, output, reading, checked);
     let ReadingUse::Whole { level } = reading_use else {
         output.report.distance_only_count += 1;
-        return None;
+        return Folded { cell: None, set_anchor, member };
     };
 
     let channel = blocked.channel.keep(entry.channel);
     if reading.measurement.role == Role::Serving {
         collect_trail_reading(context, output, reading, checked, channel, blocked.channel.is_held(), level);
     }
-    entry.identity.as_ref().map(|identity| KeptCell {
+    let cell = entry.identity.as_ref().map(|identity| KeptCell {
         identity: identity.clone(),
         channel,
         code: blocked.pci.keep(entry.code),
         is_held: blocked.channel.is_held() || blocked.pci.is_held(),
-    })
+    });
+    Folded { cell, set_anchor, member }
 }
 
 fn note_kept(context: &Context, output: &mut Output, reading: &Reading, checked: &Checked) {

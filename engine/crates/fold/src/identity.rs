@@ -20,6 +20,15 @@ impl Rat {
             Self::Nr => "NR",
         }
     }
+
+    pub fn as_api_value(self) -> &'static str {
+        match self {
+            Self::Gsm => "gsm",
+            Self::Umts => "umts",
+            Self::Lte => "lte",
+            Self::Nr => "nr",
+        }
+    }
 }
 
 impl From<Technology> for Rat {

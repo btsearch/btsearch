@@ -13,7 +13,7 @@ use engine_estimate::estimate;
 use engine_estimate::firmness::leave_out_shift_m;
 use engine_estimate::objective::Problem;
 use engine_fold::fold;
-use engine_fold::inputs::{BlockField, BlockMode, FoldInputs, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FoldInputs, ReadingBlock};
 use engine_geo::outlines::CountryOutlines;
 use engine_store::Database;
 use engine_store::calibrated::Calibrated;
@@ -94,6 +94,7 @@ fn launch_block() -> ReadingBlock {
         roles: None,
         fields: Some(vec![BlockField::Pci, BlockField::Channel]),
         mode: BlockMode::Corroborate,
+        access: BlockAccess::NonRoot,
     }
 }
 

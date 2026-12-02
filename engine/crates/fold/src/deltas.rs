@@ -1,6 +1,7 @@
 use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
+use engine_batch::document::Role;
 use serde::{Serialize, Serializer};
 
 use crate::calendar::Day;
@@ -369,6 +370,90 @@ pub struct NsaKey {
     pub held: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub enum CarrierRole {
+    Aggregated,
+    NrSecondary,
+}
+
+impl CarrierRole {
+    pub fn of(role: Role) -> Option<Self> {
+        match role {
+            Role::Aggregated => Some(Self::Aggregated),
+            Role::NrSecondary => Some(Self::NrSecondary),
+            Role::Serving | Role::Neighbour => None,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Aggregated => "aggregated",
+            Self::NrSecondary => "nrSecondary",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct Carrier {
+    pub role: CarrierRole,
+    pub rat: Rat,
+    pub channel: i64,
+    pub pci: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct CarrierSetKey {
+    pub anchor: CellIdentity,
+    pub members: Vec<Carrier>,
+    pub held: bool,
+}
+
+impl CarrierSetKey {
+    pub fn members_key(&self) -> String {
+        let keys: Vec<String> = self
+            .members
+            .iter()
+            .map(|carrier| format!("{}:{}:{}:{}", carrier.role.as_str(), carrier.rat.as_api_value(), carrier.channel, carrier.pci))
+            .collect();
+        keys.join(",")
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CarrierSighting {
+    pub sample_count: i64,
+    pub contributor_bits: u64,
+    pub seen: Seen,
+    pub identities: Vec<Option<CellIdentity>>,
+}
+
+impl Row for CarrierSighting {
+    fn absorb(&mut self, other: &Self) {
+        self.sample_count += other.sample_count;
+        self.contributor_bits |= other.contributor_bits;
+        self.seen.absorb(&other.seen);
+        for (identity, other) in self.identities.iter_mut().zip(&other.identities) {
+            keep_the_smaller(identity, other.as_ref());
+        }
+    }
+
+    fn give_back(&mut self, other: &Self) {
+        self.sample_count -= other.sample_count;
+    }
+
+    fn is_spent(&self) -> bool {
+        self.sample_count == 0
+    }
+}
+
+pub(crate) fn keep_the_smaller(identity: &mut Option<CellIdentity>, other: Option<&CellIdentity>) {
+    if let Some(other) = other
+        && identity.as_ref().is_none_or(|current| other < current)
+    {
+        *identity = Some(other.clone());
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct PairKey {
     pub first: CellIdentity,
@@ -475,6 +560,8 @@ pub struct Deltas {
     #[serde(serialize_with = "entries")]
     pub nsa_links: BTreeMap<NsaKey, LevelSighting>,
     #[serde(serialize_with = "entries")]
+    pub carrier_sets: BTreeMap<CarrierSetKey, CarrierSighting>,
+    #[serde(serialize_with = "entries")]
     pub same_reading_pairs: BTreeMap<PairKey, Count>,
     #[serde(serialize_with = "entries")]
     pub trail_squares: BTreeMap<TrailSquareKey, TrailSquare>,
@@ -507,6 +594,7 @@ impl Deltas {
         cells.extend(self.handover_bins.keys().flat_map(|key| [key.from.clone(), key.to.clone()]));
         cells.extend(self.cell_transitions.keys().flat_map(|key| [key.from.clone(), key.to.clone()]));
         cells.extend(self.nsa_links.keys().map(|key| key.anchor.clone()));
+        cells.extend(self.carrier_sets.keys().map(|key| key.anchor.clone()));
         cells.extend(self.same_reading_pairs.keys().flat_map(|key| [key.first.clone(), key.second.clone()]));
         cells
     }
@@ -522,6 +610,7 @@ impl Deltas {
         self.handover_bins.retain(|key, _| reaches(&key.from) || reaches(&key.to));
         self.cell_transitions.retain(|key, _| reaches(&key.from) || reaches(&key.to));
         self.nsa_links.retain(|key, _| reaches(&key.anchor));
+        self.carrier_sets.retain(|key, _| reaches(&key.anchor));
         self.same_reading_pairs.retain(|key, _| reaches(&key.first) || reaches(&key.second));
         self.neighbour_bins.clear();
         self.trail_squares.clear();

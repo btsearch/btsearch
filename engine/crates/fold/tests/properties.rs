@@ -117,6 +117,7 @@ fn counts_of(digest: &MemoryDigest) -> String {
     lines.extend(tables.cell_transitions.iter().map(|(key, row)| format!("{key:?} {}", row.transition_count)));
     lines.extend(tables.neighbour_bins.iter().map(|(key, row)| format!("{key:?} {} {} {}", row.sample_count, row.weight_milli, row.level_wsum)));
     lines.extend(tables.nsa_links.iter().map(|(key, row)| format!("{key:?} {} {}", row.sample_count, row.level_wsum)));
+    lines.extend(tables.carrier_sets.iter().map(|(key, row)| format!("{key:?} {}", row.sample_count)));
     lines.extend(tables.same_reading_pairs.iter().map(|(key, row)| format!("{key:?} {}", row.sample_count)));
     lines.extend(tables.trail_squares.keys().map(|key| format!("{key:?}")));
     lines.extend(tables.trail_levels.iter().map(|(key, row)| format!("{key:?} {}", row.sample_count)));

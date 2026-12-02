@@ -3,6 +3,7 @@ mod common;
 use common::database_enum;
 use engine_estimate::input::EvidenceClass;
 use engine_fold::deltas::ValueKind;
+use engine_fold::inputs::BlockAccess;
 use engine_fold::report::{DropReason, ValuePattern};
 
 #[test]
@@ -21,6 +22,12 @@ fn cell_value_kinds_are_the_database_enum() {
 fn evidence_classes_are_the_database_enum() {
     let in_engine: Vec<&str> = EvidenceClass::ALL.iter().map(|class| class.label()).collect();
     assert_eq!(in_engine, database_enum("evidence_class"));
+}
+
+#[test]
+fn reading_block_access_is_the_database_enum() {
+    let in_engine: Vec<&str> = BlockAccess::ALL.iter().map(|access| access.as_str()).collect();
+    assert_eq!(in_engine, database_enum("reading_block_access"));
 }
 
 #[test]

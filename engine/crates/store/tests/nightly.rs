@@ -1,6 +1,6 @@
 mod common;
 
-use common::{DATES_AND_BITS, Harness, corpus, fixture_upload};
+use common::{Harness, NOT_SUBTRACTED, corpus, fixture_upload};
 use engine_store::nightly::calibrate::recalibrate;
 use engine_store::nightly::evaluate::evaluate;
 use engine_store::pipeline::Outcome;
@@ -21,7 +21,7 @@ async fn a_model_given_its_own_group_after_a_fold_still_subtracts_exactly() {
         return;
     };
     fold_corpus(&harness, 21).await;
-    let before = harness.digest().await.without(&DATES_AND_BITS);
+    let before = harness.digest().await.without(&NOT_SUBTRACTED);
 
     let extra = fixture_upload("appendix-a.json", 500);
     harness.seed_phone(extra.device_id, "qualcomm").await;
@@ -40,7 +40,7 @@ async fn a_model_given_its_own_group_after_a_fold_still_subtracts_exactly() {
 
     harness.set_status(extra.upload_id, "withdrawn").await;
     assert!(matches!(harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs"), Done::Folded(_)));
-    assert_eq!(harness.digest().await.without(&DATES_AND_BITS), before, "the subtraction used the group its fold recorded");
+    assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), before, "the subtraction used the group its fold recorded");
 
     let mut later = fixture_upload("appendix-a.json", 501);
     later.device_id = extra.device_id;

@@ -26,6 +26,7 @@ impl MemoryDigest {
         apply_table(&mut tables.cell_transitions, &deltas.cell_transitions, direction);
         apply_table(&mut tables.neighbour_bins, &deltas.neighbour_bins, direction);
         apply_table(&mut tables.nsa_links, &deltas.nsa_links, direction);
+        apply_table(&mut tables.carrier_sets, &deltas.carrier_sets, direction);
         apply_table(&mut tables.same_reading_pairs, &deltas.same_reading_pairs, direction);
         apply_table(&mut tables.trail_squares, &deltas.trail_squares, direction);
         apply_table(&mut tables.trail_levels, &deltas.trail_levels, direction);

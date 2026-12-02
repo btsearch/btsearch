@@ -38,6 +38,7 @@ describe("POST /measurements/reading-blocks", () => {
       rats: ["LTE", "NR"],
       roles: null,
       mode: "corroborate",
+      access: "both",
       createdById: STAFF_ID,
     });
     expect(inserted("engine_runs")).toEqual({ kind: "refold", params: { readingBlockId: 2 } });
@@ -53,6 +54,18 @@ describe("POST /measurements/reading-blocks", () => {
 
     expect(response.statusCode).toBe(201);
     expect(inserted("engine_runs")).toBeUndefined();
+  });
+
+  it("reaches only the readings the access names", async () => {
+    const nonRoot = readingBlockRow({ access: "nonRoot" });
+    scriptAudit();
+    dbMock.enqueueFor("insert", "reading_blocks", [nonRoot.block]);
+    dbMock.enqueueFor("select", "reading_blocks", [nonRoot]);
+    const response = await create({ ...block, access: "nonRoot" });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json().data).toMatchObject({ access: "nonRoot" });
+    expect(inserted("reading_blocks")).toMatchObject({ access: "nonRoot" });
   });
 
   it("drops whole readings when no fields are named", async () => {

@@ -258,6 +258,10 @@ impl Store {
                            AND (b.sdk_int_min IS NULL OR f.sdk_int >= b.sdk_int_min)
                            AND (b.sdk_int_max IS NULL OR f.sdk_int <= b.sdk_int_max)
                            AND (b.radio_version_prefix IS NULL OR starts_with(f.radio_version, b.radio_version_prefix))
+                           AND (b.access = 'both' OR EXISTS (
+                             SELECT 1 FROM observations.upload_ta_groups g
+                             WHERE g.upload_id = u.id AND (g.source IN ('modemLog', 'modemPoll')) = (b.access = 'root')
+                           ))
                        ))
                        AND ($5::text IS NULL OR EXISTS (
                          SELECT 1 FROM observations.upload_corrections c WHERE c.upload_id = u.id AND c.quirk_rule_id = $5
@@ -380,6 +384,7 @@ async fn reset_cells(transaction: &Transaction<'_>, cell_ids: &[i32]) -> Result<
         transaction.execute(&format!("DELETE FROM observations.{table} WHERE from_cell_id = ANY($1) OR to_cell_id = ANY($1)"), &[&cell_ids]).await?;
     }
     transaction.execute("DELETE FROM observations.nsa_links WHERE anchor_cell_id = ANY($1)", &[&cell_ids]).await?;
+    transaction.execute("DELETE FROM observations.carrier_sets WHERE anchor_cell_id = ANY($1)", &[&cell_ids]).await?;
     transaction
         .execute("DELETE FROM observations.same_reading_pairs WHERE observed_cell_id = ANY($1) OR other_observed_cell_id = ANY($1)", &[&cell_ids])
         .await?;

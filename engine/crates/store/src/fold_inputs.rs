@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use engine_batch::document::{Batch, ReaderSource};
 use engine_fold::identity::{CellEntry, CellIdentity, Rat};
-use engine_fold::inputs::{BlockField, BlockMode, BlockRole, ConfirmedCell, ReaderVersion, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, BlockRole, ConfirmedCell, ReaderVersion, ReadingBlock};
 use engine_fold::report::SquareOrigin;
 use engine_geo::Point;
 use tokio_postgres::types::ToSql;
@@ -182,7 +182,7 @@ pub async fn blocked_quirk_rules(client: &impl GenericClient) -> Result<BTreeSet
     Ok(rows.iter().map(|row| row.get(0)).collect())
 }
 
-const READING_BLOCK_COLUMNS: &str = "b.id, v.reader_name, v.version, b.rats::text[], b.roles::text[], b.fields::text[], b.mode::text";
+const READING_BLOCK_COLUMNS: &str = "b.id, v.reader_name, v.version, b.rats::text[], b.roles::text[], b.fields::text[], b.mode::text, b.access::text";
 
 pub async fn matching_reading_blocks(client: &impl GenericClient, phone: &Phone, batch: &Batch) -> Result<Vec<ReadingBlock>, StoreError> {
     let sdk_int = i32::try_from(batch.os.sdk_int).unwrap_or(i32::MAX);
@@ -216,7 +216,13 @@ fn reading_block(row: &Row) -> Result<ReadingBlock, StoreError> {
         "corroborate" => BlockMode::Corroborate,
         other => return Err(StoreError::data(format!("unknown reading block mode {other}"))),
     };
-    Ok(ReadingBlock { id: row.get(0), reader_version, rats, roles, fields, mode })
+    let access = match row.get::<_, &str>(7) {
+        "nonRoot" => BlockAccess::NonRoot,
+        "root" => BlockAccess::Root,
+        "both" => BlockAccess::Both,
+        other => return Err(StoreError::data(format!("unknown reading block access {other}"))),
+    };
+    Ok(ReadingBlock { id: row.get(0), reader_version, rats, roles, fields, mode, access })
 }
 
 fn parse_labels<T>(labels: &[String], parse: fn(&str) -> Result<T, StoreError>) -> Result<Vec<T>, StoreError> {

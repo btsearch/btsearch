@@ -29,7 +29,7 @@ function raise(patterns: PatternTotal[], checks: CheckTotal[] = [areaCodeChecks]
 }
 
 function block(overrides: Partial<ActiveBlock>): ActiveBlock {
-  return { readerVersionId: null, deviceModelId: null, socId: null, modemFamily: null, fields: null, ...overrides };
+  return { readerVersionId: null, deviceModelId: null, socId: null, modemFamily: null, fields: null, access: "both", ...overrides };
 }
 
 describe("readerQuirk", () => {
@@ -97,5 +97,27 @@ describe("readerQuirk", () => {
       raised: [{ kind: "readerQuirk" }],
       fixed: [],
     });
+  });
+
+  it("counts a block as covering a model only when it reaches root and non-root readings alike", () => {
+    expect(judge([swappedTacs], [areaCodeChecks], [block({ modemFamily: "mediatek", access: "nonRoot" })])).toMatchObject({
+      raised: [{ kind: "readerQuirk" }],
+      fixed: [],
+    });
+  });
+
+  it("counts a block as covering a reader version only when it reaches that reader's readings", () => {
+    const factor: PatternTotal = { ...swappedTacs, groupId: 12, pattern: "factor", parameter: 256 };
+    const judgeReader = (access: ActiveBlock["access"]) =>
+      raiseReaderQuirkFlags({
+        byReaderVersion: { patterns: [factor], checks: [{ ...areaCodeChecks, groupId: 12 }] },
+        byDeviceModel: noTotals,
+        readerVersions,
+        models,
+        blocks: [block({ readerVersionId: 12, access })],
+      });
+
+    expect(judgeReader("nonRoot")).toEqual({ raised: [], fixed: [{ kind: "readerQuirk", subjectKey: "readerVersion:12:areaCode:factor:256" }] });
+    expect(judgeReader("root")).toMatchObject({ raised: [{ subjectKey: "readerVersion:12:areaCode:factor:256" }], fixed: [] });
   });
 });

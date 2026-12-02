@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use common::{fixture, fixture_document, inputs, no_outlines, read_batch};
 use engine_fold::fold;
-use engine_fold::inputs::{BlockMode, ReaderVersion, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockMode, ReaderVersion, ReadingBlock};
 use engine_fold::report::DropReason;
 use serde_json::json;
 
@@ -20,8 +20,15 @@ fn a_shadow_reader_counts_as_a_duplicate_unless_its_readings_are_blocked_whole()
 
     let shadow = ReaderVersion { name: "netmonsterCore".to_owned(), version: "1.2.9".to_owned() };
     let mut blocking = inputs(&outlines);
-    blocking.reading_blocks =
-        vec![ReadingBlock { id: 3, reader_version: Some(shadow.clone()), rats: None, roles: None, fields: None, mode: BlockMode::Drop }];
+    blocking.reading_blocks = vec![ReadingBlock {
+        id: 3,
+        reader_version: Some(shadow.clone()),
+        rats: None,
+        roles: None,
+        fields: None,
+        mode: BlockMode::Drop,
+        access: BlockAccess::Both,
+    }];
     let blocked = fold(&batch, &blocking);
     assert_eq!(blocked.report.drops.get(&DropReason::ReadingBlock), Some(&1));
     assert_eq!(blocked.report.drops.get(&DropReason::Duplicate), None);

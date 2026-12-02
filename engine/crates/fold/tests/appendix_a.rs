@@ -6,7 +6,7 @@ use common::{USER_ID, fixture, inputs, launch_block, no_outlines};
 use engine_fold::deltas::{NeighbourKey, NsaKey, ValueKind};
 use engine_fold::fold;
 use engine_fold::identity::{CellIdentity, Rat};
-use engine_fold::inputs::{BlockField, BlockMode, ConfirmedCell, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, ConfirmedCell, ReadingBlock};
 use engine_fold::report::DropReason;
 use engine_geo::plane::LocalPlane;
 use engine_geo::square::square_centre;
@@ -76,8 +76,15 @@ fn a_samsung_modem_folds_appendix_a_as_the_plan_shows_it() {
 fn a_drop_block_on_the_pci_drops_neighbours_whole() {
     let outlines = no_outlines();
     let mut inputs = inputs(&outlines);
-    inputs.reading_blocks =
-        vec![ReadingBlock { id: 2, reader_version: None, rats: None, roles: None, fields: Some(vec![BlockField::Pci]), mode: BlockMode::Drop }];
+    inputs.reading_blocks = vec![ReadingBlock {
+        id: 2,
+        reader_version: None,
+        rats: None,
+        roles: None,
+        fields: Some(vec![BlockField::Pci]),
+        mode: BlockMode::Drop,
+        access: BlockAccess::Both,
+    }];
     let fold = fold(&fixture("appendix-a.json"), &inputs);
 
     assert_eq!(fold.report.drops.get(&DropReason::ReadingBlock), Some(&2));

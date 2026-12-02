@@ -10,7 +10,7 @@ import {
   uploadValuePatterns,
   uploads,
 } from "@openbts/drizzle";
-import type { MeasurementModemFamily } from "@openbts/shared/contract";
+import type { MeasurementModemFamily, MeasurementReadingBlock } from "@openbts/shared/contract";
 import { and, countDistinct, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 
 import db from "../../../database/psql.js";
@@ -25,6 +25,7 @@ const SEEN_WITHIN_DAYS = 90;
 const MIN_VALUES = 20;
 const MIN_UPLOADS = 3;
 const MIN_DIFFERING_SHARE = 0.1;
+const ROOT_SOURCES: ReadonlySet<ReaderVersion["source"]> = new Set(["modemLog", "modemPoll"]);
 
 type QuirkFlag = RaisedFlag<"readerQuirk">;
 type QuirkPhones = { readerVersionId: number } | { deviceModelId: number };
@@ -49,6 +50,7 @@ export type ActiveBlock = {
   socId: number | null;
   modemFamily: MeasurementModemFamily | null;
   fields: readonly string[] | null;
+  access: MeasurementReadingBlock["access"];
 };
 export type ReaderQuirkInput = {
   byReaderVersion: QuirkTotals;
@@ -70,6 +72,10 @@ function findQuirks({ patterns, checks }: QuirkTotals): PatternTotal[] {
 
 function blocksField(block: ActiveBlock, field: MatchedField): boolean {
   return block.fields === null || block.fields.includes(field);
+}
+
+function reachesReader(block: ActiveBlock, source: ReaderVersion["source"]): boolean {
+  return block.access === "both" || (block.access === "root") === ROOT_SOURCES.has(source);
 }
 
 function coversModel(block: ActiveBlock, model: DeviceModelName): boolean {
@@ -116,7 +122,9 @@ export function raiseReaderQuirkFlags({
   for (const quirk of findQuirks(byReaderVersion)) {
     const readerVersion = readerVersions.get(quirk.groupId);
     if (readerVersion === undefined) continue;
-    const isBlocked = blocks.some((block) => block.readerVersionId === quirk.groupId && blocksField(block, quirk.field));
+    const isBlocked = blocks.some(
+      (block) => block.readerVersionId === quirk.groupId && reachesReader(block, readerVersion.source) && blocksField(block, quirk.field),
+    );
     if (isBlocked) findings.fixed.push({ kind: "readerQuirk", subjectKey: subjectOf(quirk, "readerVersion") });
     else findings.raised.push(quirkFlag(quirk, { readerVersionId: quirk.groupId }, { readerVersion, deviceModel: null }));
   }
@@ -124,7 +132,7 @@ export function raiseReaderQuirkFlags({
     const found = models.get(quirk.groupId);
     if (found === undefined) continue;
     const deviceModel = { id: found.id, manufacturer: found.manufacturer, model: found.model };
-    const isBlocked = blocks.some((block) => coversModel(block, found) && blocksField(block, quirk.field));
+    const isBlocked = blocks.some((block) => block.access === "both" && coversModel(block, found) && blocksField(block, quirk.field));
     if (isBlocked) findings.fixed.push({ kind: "readerQuirk", subjectKey: subjectOf(quirk, "deviceModel") });
     else findings.raised.push(quirkFlag(quirk, { deviceModelId: found.id }, { readerVersion: null, deviceModel }));
   }
@@ -219,6 +227,7 @@ async function loadActiveBlocks(): Promise<ActiveBlock[]> {
       socId: readingBlocks.socId,
       modemFamily: readingBlocks.modemFamily,
       fields: readingBlocks.fields,
+      access: readingBlocks.access,
     })
     .from(readingBlocks)
     .where(

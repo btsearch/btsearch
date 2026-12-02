@@ -98,7 +98,7 @@ export function useFlagActions({ onOutcome, onConflict }: FlagActionsArgs) {
 
   function addReadingBlock(flag: FlagOfKind<"readerQuirk">, reason: string): void {
     if (flag.suggestion === null) return;
-    blockMutation.mutate({ flagId: flag.id, block: { ...flag.suggestion.readingBlock, reason, refold: false } });
+    blockMutation.mutate({ flagId: flag.id, block: { ...flag.suggestion.readingBlock, access: "both", reason, refold: false } });
   }
 
   function afterDismiss(flag: ObservationFlag): void {

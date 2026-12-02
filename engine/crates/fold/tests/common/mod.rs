@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use engine_batch::document::{Batch, ReaderSource};
 use engine_batch::read_document;
-use engine_fold::inputs::{BlockField, BlockMode, FoldInputs, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FoldInputs, ReadingBlock};
 use engine_geo::outlines::CountryOutlines;
 use serde_json::{Value, json};
 
@@ -94,6 +94,7 @@ pub fn launch_block() -> ReadingBlock {
         roles: None,
         fields: Some(vec![BlockField::Pci, BlockField::Channel]),
         mode: BlockMode::Corroborate,
+        access: BlockAccess::NonRoot,
     }
 }
 

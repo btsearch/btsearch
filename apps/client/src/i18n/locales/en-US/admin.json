@@ -1720,6 +1720,10 @@
         "allTechnologiesAndRoles": "all technologies and roles",
         "allTechnologies": "all technologies",
         "allRoles": "all roles",
+        "access": {
+          "nonRoot": "readers without root",
+          "root": "readers with root"
+        },
         "sdkRange": "Android API {{min}} to {{max}}",
         "sdkFrom": "Android API {{min}} and up",
         "sdkTo": "Android API up to {{max}}",
@@ -1793,6 +1797,17 @@
         "mode": "Mode",
         "corroborateNote": "A value counts only once a phone outside the block or a cell in the database confirms it. Applies to PCI, channel, area code and bandwidth",
         "dropNote": "The chosen values from these phones are dropped",
+        "access": "Readers",
+        "accessLabels": {
+          "nonRoot": "Without root",
+          "root": "With root",
+          "both": "All"
+        },
+        "accessNotes": {
+          "nonRoot": "Readings from readers that use the Android API, with or without Shizuku",
+          "root": "Readings from modem log and modem polling readers",
+          "both": "Readings from every reader"
+        },
         "technologies": "Technologies",
         "roles": "Cell roles",
         "roleLabels": {

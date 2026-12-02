@@ -275,6 +275,43 @@ async fn two_fold_orders_give_one_digest() {
     assert_eq!(in_order, reversed);
 }
 
+fn naming_the_aggregated_cell(seed: u64, eci: Option<i64>) -> GeneratedUpload {
+    let mut upload = fixture_upload("shizuku-and-modem-log.json", seed);
+    let aggregated = upload.document["cells"][1].as_object_mut().expect("a cell is an object");
+    match eci {
+        Some(eci) => aggregated.insert("eci".to_owned(), json!(eci)),
+        None => aggregated.remove("eci"),
+    };
+    upload
+}
+
+const SET_WITH_THE_SMALLEST_CELL: &str = "SELECT count(*) FROM observations.carrier_sets
+     WHERE sample_count = 3 AND members->0->>'plmn' = '26003' AND members->0->>'cellKey' = '2834946' AND members->1->>'cellKey' IS NULL";
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_smallest_cell_named_for_a_carrier_wins_in_either_fold_order() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    let uploads =
+        [naming_the_aggregated_cell(901, Some(2_834_947)), naming_the_aggregated_cell(902, Some(2_834_946)), naming_the_aggregated_cell(903, None)];
+
+    let mut digests = Vec::new();
+    for order in [[0, 1, 2], [2, 1, 0]] {
+        harness.reset().await;
+        harness.seed_phones(&uploads, "qualcomm").await;
+        for upload in &uploads {
+            harness.store_upload(upload).await;
+        }
+        for index in order {
+            harness.fold(uploads[index].upload_id).await;
+        }
+        assert_eq!(harness.count(SET_WITH_THE_SMALLEST_CELL).await, 1, "one set holds all three uploads under the smallest cell");
+        digests.push(harness.digest().await.without(&["new_squares"]));
+    }
+    assert_eq!(digests[0], digests[1]);
+}
+
 const SUMMARIES_MISCOUNTING_SQUARES: &str = "SELECT count(*) FROM observations.observed_cell_summaries s
      WHERE s.square_count <> (SELECT count(*) FROM observations.cell_bins b WHERE b.observed_cell_id = s.observed_cell_id)";
 

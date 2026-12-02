@@ -36,6 +36,7 @@ type ReadingBlockOverrides = {
   roles: string[] | null;
   fields: string[] | null;
   mode: string;
+  access: string;
   disabledAt: Date | null;
   disabledById: string | null;
 };
@@ -55,6 +56,7 @@ export function readingBlockRow(overrides: Partial<ReadingBlockOverrides> = {}) 
     radioVersionPrefix: null,
     fields: ["pci", "channel"],
     mode: "corroborate",
+    access: "both",
     reason: "Samsung modems misreport",
     createdById: STAFF_ID,
     createdAt: new Date("2026-10-24T10:00:00Z"),

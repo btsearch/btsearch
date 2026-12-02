@@ -39,6 +39,37 @@ pub enum BlockMode {
     Corroborate,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub enum BlockAccess {
+    NonRoot,
+    Root,
+    Both,
+}
+
+impl BlockAccess {
+    pub const ALL: [Self; 3] = [Self::NonRoot, Self::Root, Self::Both];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::NonRoot => "nonRoot",
+            Self::Root => "root",
+            Self::Both => "both",
+        }
+    }
+
+    pub fn reaches(self, source: ReaderSource) -> bool {
+        let is_root = match source {
+            ReaderSource::Api => false,
+            ReaderSource::ModemLog | ReaderSource::ModemPoll => true,
+        };
+        match self {
+            Self::NonRoot => !is_root,
+            Self::Root => is_root,
+            Self::Both => true,
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct ReadingBlock {
     pub id: i16,
@@ -47,6 +78,7 @@ pub struct ReadingBlock {
     pub roles: Option<Vec<BlockRole>>,
     pub fields: Option<Vec<BlockField>>,
     pub mode: BlockMode,
+    pub access: BlockAccess,
 }
 
 #[derive(Debug, Clone, PartialEq)]

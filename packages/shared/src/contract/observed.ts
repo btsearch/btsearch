@@ -890,6 +890,78 @@ export type ObservedCellListQuery = z.infer<typeof observedCellListQuerySchema>;
 export const observedCellListSchema = z.object({ data: z.array(observedCellRecordSchema), paging: pagingSchema });
 export type ObservedCellList = z.infer<typeof observedCellListSchema>;
 
+export const OBSERVED_CARRIER_ROLES = ["aggregated", "nrSecondary"] as const;
+
+const observedCarrierShape = {
+  role: z
+    .enum(OBSERVED_CARRIER_ROLES)
+    .describe(
+      "`aggregated` for a carrier aggregated with the primary cell, `nrSecondary` for an NR carrier added by dual connectivity: 5G NSA, or NR-DC under an NR cell",
+    ),
+  bandId: z
+    .number()
+    .int()
+    .nullable()
+    .describe(
+      "The band of its cell, as `GET /observed/cells` gives it, when you may see that cell, else the band of its channel in the primary cell's country. `null` when no single band holds the channel",
+    ),
+  pci: z.number().int().describe(CELL_FIELD_NOTES.pci),
+  observedCellId: z
+    .number()
+    .int()
+    .nullable()
+    .describe("The cell the phones named for the carrier, or the cell it copies. `null` when they named no known cell, or you may not see it"),
+  observedSiteId: z.number().int().nullable().describe("The site of that cell. It can differ from the primary cell's site"),
+  bandwidthKhz: z.number().int().nullable().describe("The downlink bandwidth of that cell, once two people reported it"),
+};
+
+export const lteObservedCarrierSchema = z.object({
+  ...observedCarrierShape,
+  rat: z.literal("lte"),
+  earfcn: z.number().int().describe(CELL_FIELD_NOTES.earfcn),
+});
+
+export const nrObservedCarrierSchema = z.object({
+  ...observedCarrierShape,
+  rat: z.literal("nr"),
+  arfcn: z.number().int().describe(CELL_FIELD_NOTES.arfcn),
+});
+
+export const observedCarrierSchema = z.discriminatedUnion("rat", [lteObservedCarrierSchema, nrObservedCarrierSchema]);
+export type ObservedCarrier = z.infer<typeof observedCarrierSchema>;
+
+export const observedCarrierSetSchema = z.object({
+  primaryObservedCellId: z.number().int().describe("The cell that served the phones"),
+  carriers: z
+    .array(observedCarrierSchema)
+    .describe(
+      "The extra carriers the phones used at the same time as the primary cell. `aggregated` carriers come first, then `nrSecondary` ones, each LTE before NR, then by channel and PCI",
+    ),
+  sampleCount: z.number().int(),
+  personCount: z.number().int(),
+  firstSeenOn: daySchema.describe("The first day phones used the set, in UTC"),
+  lastSeenOn: daySchema.describe("The latest day phones used the set, in UTC"),
+});
+export type ObservedCarrierSet = z.infer<typeof observedCarrierSetSchema>;
+
+export const observedCarrierSetListQuerySchema = z
+  .object({
+    observedSiteIds: csvIdsSchema.optional().describe("Sets whose primary cell is on one of these sites. Comma-separated ids"),
+    matchedStationIds: csvIdsSchema.optional().describe("Sets whose primary cell is matched to one of these stations. Comma-separated ids"),
+    limit: limitSchema,
+    cursor: cursorSchema.optional(),
+    includeTotal: booleanQuerySchema.optional(),
+  })
+  .strict()
+  .refine((query) => query.observedSiteIds !== undefined || query.matchedStationIds !== undefined, {
+    path: ["observedSiteIds"],
+    error: "Send `observedSiteIds`, `matchedStationIds` or both",
+  });
+export type ObservedCarrierSetListQuery = z.infer<typeof observedCarrierSetListQuerySchema>;
+
+export const observedCarrierSetListSchema = z.object({ data: z.array(observedCarrierSetSchema), paging: pagingSchema });
+export type ObservedCarrierSetList = z.infer<typeof observedCarrierSetListSchema>;
+
 export type ObservationFlagKind = (typeof OBSERVATION_FLAG_KINDS)[number];
 
 export const OBSERVATION_FLAG_STATUSES = ["open", "resolved", "dismissed"] as const;

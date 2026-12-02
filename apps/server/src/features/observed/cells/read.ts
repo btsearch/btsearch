@@ -204,6 +204,34 @@ export async function findObservedCellRecords(
   return rows.flatMap((row) => toObservedCellRecord(row) ?? []);
 }
 
+export type ObservedCellBasics = ObservedCellRow & { values: ConfirmedValueRow[] };
+export type ObservedCellBand = Pick<ObservedCellRecord, "id" | "observedSiteId" | "bandId" | "bandwidthKhz">;
+
+export async function loadObservedCellBasics(observedCellIds: readonly number[]): Promise<ObservedCellBasics[]> {
+  if (observedCellIds.length === 0) return [];
+
+  const [rows, values] = await Promise.all([selectObservedCells(observedCellIds), selectConfirmedValues(observedCellIds)]);
+  const valuesById = Map.groupBy(values, (value) => value.observedCellId);
+  return rows.map((row) => ({ ...row, values: valuesById.get(row.cell.id) ?? [] }));
+}
+
+export function toObservedCellBand(
+  row: ObservedCellBasics,
+  network: Network | undefined,
+  plans: ReadonlyMap<string, BandRow[]>,
+): ObservedCellBand | null {
+  const record = toObservedCellRecord({
+    ...row,
+    listedNetworks: [],
+    operatorId: network?.operatorId ?? null,
+    planBands: network ? (plans.get(network.countryCode) ?? []) : [],
+    gnbidLength: null,
+    shape: null,
+    levels: [],
+  });
+  return record && { id: record.id, observedSiteId: record.observedSiteId, bandId: record.bandId, bandwidthKhz: record.bandwidthKhz };
+}
+
 function matchedToStations(stationIds: readonly number[]): SQL {
   const byStation = db
     .select({ id: cellMatches.observedCellId })

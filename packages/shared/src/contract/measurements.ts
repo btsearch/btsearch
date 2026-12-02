@@ -23,6 +23,7 @@ import {
   MEASUREMENT_MODEM_FAMILIES,
   MEASUREMENT_READER_SOURCES,
   MEASUREMENT_UPLOAD_STATUSES,
+  READING_BLOCK_ACCESSES,
   READING_BLOCK_FIELDS,
   READING_BLOCK_MODES,
   READING_BLOCK_ROLES,
@@ -871,6 +872,12 @@ const readingBlockModeSchema = z
       "`corroborate` takes only `pci`, `channel`, `areaCode` and `bandwidth`",
   );
 
+const readingBlockAccessSchema = z
+  .enum(READING_BLOCK_ACCESSES)
+  .describe(
+    "Which readings it reaches: `nonRoot` those from `api` readers, which use Android's API with or without Shizuku, `root` those from `modemLog` and `modemPoll` readers, and `both` all of them",
+  );
+
 const sdkIntSchema = z.number().int().min(1).max(1000);
 
 export const measurementReadingBlockSchema = z.object({
@@ -883,6 +890,7 @@ export const measurementReadingBlockSchema = z.object({
   radioVersionPrefix: z.string().nullable(),
   fields: z.array(z.enum(READING_BLOCK_FIELDS)).nullable().describe("`null` for the whole reading: every cell and value in it"),
   mode: readingBlockModeSchema,
+  access: readingBlockAccessSchema,
   reason: z.string(),
   createdBy: userRefSchema.nullable(),
   createdAt: z.iso.datetime(),
@@ -910,6 +918,7 @@ export const measurementReadingBlockCreateSchema = z
     radioVersionPrefix: z.string().trim().min(1).max(128).optional(),
     fields: z.array(z.enum(READING_BLOCK_FIELDS)).min(1).optional().describe("Leave it out to drop whole readings"),
     mode: readingBlockModeSchema,
+    access: readingBlockAccessSchema.default("both"),
     reason: reasonSchema,
     refold: z.boolean().default(false).describe("Also fold again the uploads it applies to whose file is still kept"),
   })

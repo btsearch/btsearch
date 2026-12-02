@@ -1872,6 +1872,10 @@
         "allTechnologiesAndRoles": "wszystkie technologie i role",
         "allTechnologies": "wszystkie technologie",
         "allRoles": "wszystkie role",
+        "access": {
+          "nonRoot": "czytniki bez roota",
+          "root": "czytniki z rootem"
+        },
         "sdkRange": "API Androida od {{min}} do {{max}}",
         "sdkFrom": "API Androida od {{min}}",
         "sdkTo": "API Androida do {{max}}",
@@ -1945,6 +1949,17 @@
         "mode": "Tryb",
         "corroborateNote": "Wartość liczy się dopiero wtedy, gdy potwierdzi ją telefon spoza blokady albo komórka w bazie. Dotyczy PCI, kanału, kodu obszaru i szerokości pasma",
         "dropNote": "Wybrane wartości z tych telefonów są pomijane",
+        "access": "Czytniki",
+        "accessLabels": {
+          "nonRoot": "Bez roota",
+          "root": "Z rootem",
+          "both": "Wszystkie"
+        },
+        "accessNotes": {
+          "nonRoot": "Odczyty z czytników korzystających z API Androida, z Shizuku lub bez niego",
+          "root": "Odczyty z logu modemu i z odpytywania modemu",
+          "both": "Odczyty ze wszystkich czytników"
+        },
         "technologies": "Technologie",
         "roles": "Role komórek",
         "roleLabels": {

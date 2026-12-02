@@ -122,6 +122,7 @@ export type MeasurementModemFamily = (typeof MEASUREMENT_MODEM_FAMILIES)[number]
 export const READING_BLOCK_ROLES = ["serving", "neighbour", "nsa"] as const;
 export const READING_BLOCK_FIELDS = ["pci", "channel", "areaCode", "bandwidth", "timingAdvance", "signal"] as const;
 export const READING_BLOCK_MODES = ["drop", "corroborate"] as const;
+export const READING_BLOCK_ACCESSES = ["nonRoot", "root", "both"] as const;
 
 export const ENGINE_RUN_KINDS = [
   "subtract",

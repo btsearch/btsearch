@@ -50,6 +50,7 @@ function toReadingBlock({ block, creator, disabler }: Awaited<ReturnType<typeof 
     radioVersionPrefix: block.radioVersionPrefix,
     fields: block.fields,
     mode: block.mode,
+    access: block.access,
     reason: block.reason,
     createdBy: creator === null ? null : toUserRef(creator),
     createdAt: block.createdAt.toISOString(),
@@ -91,6 +92,7 @@ export async function createReadingBlock(req: FastifyRequest, body: MeasurementR
         radioVersionPrefix: body.radioVersionPrefix ?? null,
         fields: body.fields ?? null,
         mode: body.mode,
+        access: body.access,
         reason: body.reason,
         createdById: actorIdFromRequest(req),
       })

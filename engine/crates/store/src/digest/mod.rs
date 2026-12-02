@@ -121,6 +121,7 @@ pub async fn apply(
     writer.cell_transitions(deltas, &cells).await?;
     writer.neighbour_bins(deltas).await?;
     writer.nsa_links(deltas, &cells).await?;
+    writer.carrier_sets(deltas, &cells).await?;
     writer.same_reading_pairs(deltas, &cells).await?;
     let new_squares = match direction {
         Direction::Add => {

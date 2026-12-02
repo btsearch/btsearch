@@ -1,6 +1,6 @@
 use engine_fold::memory::Direction;
 
-use Merge::{Bits, First, Last, Sum};
+use Merge::{Bits, First, Last, SmallestIdentities, Sum};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Merge {
@@ -8,6 +8,7 @@ pub enum Merge {
     Bits,
     First,
     Last,
+    SmallestIdentities,
 }
 
 pub struct Table {
@@ -107,6 +108,13 @@ pub const NSA_LINKS: Table = Table {
     rest: &[("sample_count", Sum), ("weight_milli", Sum), ("level_wsum", Sum), ("first_seen_on", First), ("last_seen_on", Last)],
 };
 
+pub const CARRIER_SETS: Table = Table {
+    name: "carrier_sets",
+    counts: &["sample_count"],
+    key: &["anchor_cell_id", "members_key", "held"],
+    rest: &[("members", SmallestIdentities), ("sample_count", Sum), ("contributor_bits", Bits), ("first_seen_on", First), ("last_seen_on", Last)],
+};
+
 pub const SAME_READING_PAIRS: Table = Table {
     name: "same_reading_pairs",
     counts: &["sample_count"],
@@ -142,7 +150,7 @@ pub const CONTRIBUTOR_MONTHS: Table = Table {
     rest: &[("sample_count", Sum), ("new_squares", Sum)],
 };
 
-pub const DIGEST: [&Table; 15] = [
+pub const DIGEST: [&Table; 16] = [
     &CELL_BINS,
     &CELL_TA_BINS,
     &CELL_VALUES,
@@ -153,12 +161,24 @@ pub const DIGEST: [&Table; 15] = [
     &CELL_TRANSITIONS,
     &NEIGHBOUR_BINS,
     &NSA_LINKS,
+    &CARRIER_SETS,
     &SAME_READING_PAIRS,
     &TRAIL_SQUARES,
     &TRAIL_LEVELS,
     &PERSON_TRAIL_BINS,
     &CONTRIBUTOR_MONTHS,
 ];
+
+fn smallest_identities(column: &str) -> String {
+    let identity = |member: &str| format!("(({member}->>'plmn') COLLATE \"C\", ({member}->>'cellKey')::bigint)");
+    format!(
+        "(SELECT jsonb_agg(CASE WHEN n.member->>'plmn' IS NULL OR (o.member->>'plmn' IS NOT NULL AND {old} <= {new}) THEN o.member ELSE n.member END ORDER BY position)
+          FROM jsonb_array_elements(t.{column}) WITH ORDINALITY AS o(member, position)
+          JOIN jsonb_array_elements(excluded.{column}) WITH ORDINALITY AS n(member, position) USING (position))",
+        old = identity("o.member"),
+        new = identity("n.member"),
+    )
+}
 
 impl Table {
     pub fn columns(&self) -> String {
@@ -182,6 +202,7 @@ impl Table {
                     (Bits, Direction::Add) => format!("t.{column} | excluded.{column}"),
                     (First, Direction::Add) => format!("least(t.{column}, excluded.{column})"),
                     (Last, Direction::Add) => format!("greatest(t.{column}, excluded.{column})"),
+                    (SmallestIdentities, Direction::Add) => smallest_identities(column),
                 };
                 Some(format!("{column} = {merged}"))
             })

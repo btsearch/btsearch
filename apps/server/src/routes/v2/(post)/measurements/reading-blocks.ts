@@ -12,7 +12,8 @@ type ReqBody = { Body: MeasurementReadingBlockCreate };
 const schemaRoute = {
   summary: "Add a reading block",
   description:
-    "A block drops or holds back the values some phones misreport, or drops their readings whole. Without `refold`, it acts only on uploads folded from now on.",
+    "A block drops or holds back the values some phones misreport, or drops their readings whole, and `access` says whether it reaches their root readings, non-root readings or both. " +
+    "Without `refold`, it acts only on uploads folded from now on.",
   tags: ["measurement-administration"],
   body: measurementReadingBlockCreateSchema,
   response: {

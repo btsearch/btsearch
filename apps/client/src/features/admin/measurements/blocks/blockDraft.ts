@@ -11,7 +11,7 @@ import {
 } from "@openbts/shared/contract";
 
 import type { ReaderQuirkFlag } from "../api/readingBlocks";
-import type { PhonesKind, ReadingBlockField, ReadingBlockPhones, ReadingBlockRole } from "./blockText";
+import type { PhonesKind, ReadingBlockAccess, ReadingBlockField, ReadingBlockPhones, ReadingBlockRole } from "./blockText";
 
 type ReadingBlockMode = MeasurementReadingBlockCreate["mode"];
 
@@ -28,6 +28,7 @@ export type BlockDraft = {
   readerVersionId: number | null;
   fields: readonly ReadingBlockField[];
   mode: ReadingBlockMode;
+  access: ReadingBlockAccess;
   technologies: readonly CellRat[];
   roles: readonly ReadingBlockRole[];
   sdkIntMin: string;
@@ -51,6 +52,7 @@ const NEW_DRAFT: BlockDraft = {
   readerVersionId: null,
   fields: [],
   mode: "drop",
+  access: "both",
   technologies: [],
   roles: [],
   sdkIntMin: "",
@@ -121,7 +123,7 @@ export function toBlockCreate(draft: BlockDraft): MeasurementReadingBlockCreate 
   const sdkErrors = readSdkLimitErrors(draft);
   if (phones === null || reason === "" || sdkErrors.min !== null || sdkErrors.max !== null) return null;
 
-  const block: MeasurementReadingBlockCreate = { phones, mode: "drop", reason, refold: draft.refold };
+  const block: MeasurementReadingBlockCreate = { phones, mode: "drop", access: draft.access, reason, refold: draft.refold };
   if (draft.fields.length > 0) {
     block.fields = inOrder(READING_BLOCK_FIELDS, draft.fields);
     block.mode = canCorroborate(draft.fields) ? draft.mode : "drop";

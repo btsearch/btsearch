@@ -1,5 +1,34 @@
 {
   "deltas": {
+    "carrier_sets": [
+      [
+        {
+          "anchor": {
+            "cell_key": 31604747,
+            "plmn": "26006",
+            "rat": "Lte"
+          },
+          "held": true,
+          "members": [
+            {
+              "channel": 636666,
+              "pci": 512,
+              "rat": "Nr",
+              "role": "NrSecondary"
+            }
+          ]
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "identities": [null],
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ]
+    ],
     "cell_bins": [
       [
         {

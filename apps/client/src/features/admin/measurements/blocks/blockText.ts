@@ -14,6 +14,7 @@ import { getDeviceModelName } from "../components/deviceModelPicker";
 export type ReadingBlockPhones = MeasurementReadingBlock["phones"];
 export type ReadingBlockField = NonNullable<MeasurementReadingBlockCreate["fields"]>[number];
 export type ReadingBlockRole = NonNullable<MeasurementReadingBlockCreate["roles"]>[number];
+export type ReadingBlockAccess = MeasurementReadingBlock["access"];
 export type PhonesKind = "modemFamily" | "soc" | "deviceModel" | "readerVersion";
 
 export type BlockLookups = {
@@ -22,7 +23,7 @@ export type BlockLookups = {
   readerVersions: ReadonlyMap<number, MeasurementReaderVersion>;
 };
 
-type ScopedBlock = Pick<MeasurementReadingBlock, "fields" | "technologies" | "roles" | "sdkIntMin" | "sdkIntMax" | "radioVersionPrefix">;
+type ScopedBlock = Pick<MeasurementReadingBlock, "fields" | "technologies" | "roles" | "access" | "sdkIntMin" | "sdkIntMax" | "radioVersionPrefix">;
 
 export function getPhonesKind(phones: ReadingBlockPhones): PhonesKind {
   if ("modemFamily" in phones) return "modemFamily";
@@ -108,6 +109,7 @@ export function getScopeText(t: TFunction, block: ScopedBlock, locale: string): 
     }
   }
 
+  if (block.access !== "both") parts.push(t(`measurements.blocks.scope.access.${block.access}`));
   const sdkText = getSdkText(t, block);
   if (sdkText !== null) parts.push(sdkText);
   if (block.radioVersionPrefix !== null) parts.push(t("measurements.blocks.scope.radioVersion", { prefix: block.radioVersionPrefix }));

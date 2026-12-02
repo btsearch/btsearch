@@ -11,6 +11,7 @@ import {
   OBSERVATION_FLAG_CLOSED_REASONS,
   OBSERVATION_FLAG_DISMISSED_REASONS,
   OBSERVATION_FLAG_KINDS,
+  READING_BLOCK_ACCESSES,
   READING_BLOCK_FIELDS,
   READING_BLOCK_MODES,
   READING_BLOCK_ROLES,
@@ -58,6 +59,7 @@ export const ReaderSource = pgEnum("reader_source", MEASUREMENT_READER_SOURCES);
 export const ReadingBlockRole = pgEnum("reading_block_role", READING_BLOCK_ROLES);
 export const ReadingBlockField = pgEnum("reading_block_field", READING_BLOCK_FIELDS);
 export const ReadingBlockMode = pgEnum("reading_block_mode", READING_BLOCK_MODES);
+export const ReadingBlockAccess = pgEnum("reading_block_access", READING_BLOCK_ACCESSES);
 export const CellValueField = pgEnum("cell_value_field", [
   "areaCode",
   "pci",
@@ -199,6 +201,7 @@ export const readingBlocks = ObservationsSchema.table(
     radioVersionPrefix: varchar("radio_version_prefix", { length: 128 }),
     fields: ReadingBlockField("fields").array(),
     mode: ReadingBlockMode("mode").notNull(),
+    access: ReadingBlockAccess("access").notNull().default("both"),
     reason: varchar("reason", { length: 500 }).notNull(),
     createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null", onUpdate: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -737,6 +740,30 @@ export const nsaLinks = ObservationsSchema.table(
     lastSeenOn: date("last_seen_on").notNull(),
   },
   (t) => [primaryKey({ columns: [t.anchorCellId, t.nrArfcn, t.nrPci, t.held] })],
+);
+
+export type CarrierSetMember = {
+  role: "aggregated" | "nrSecondary";
+  rat: "lte" | "nr";
+  channel: number;
+  pci: number;
+  plmn: string | null;
+  cellKey: number | null;
+};
+
+export const carrierSets = ObservationsSchema.table(
+  "carrier_sets",
+  {
+    anchorCellId: observedCellColumn("anchor_cell_id"),
+    membersKey: text("members_key").notNull(),
+    members: jsonb("members").$type<CarrierSetMember[]>().notNull(),
+    held: boolean("held").notNull(),
+    sampleCount: integer("sample_count").notNull(),
+    contributorBits: contributorBitsColumn(),
+    firstSeenOn: date("first_seen_on").notNull(),
+    lastSeenOn: date("last_seen_on").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.anchorCellId, t.membersKey, t.held] })],
 );
 
 export const sameReadingPairs = ObservationsSchema.table(

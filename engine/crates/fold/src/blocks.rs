@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use engine_batch::document::Role;
+use engine_batch::document::{ReaderSource, Role};
 
 use crate::identity::Rat;
 use crate::inputs::{BlockField, BlockMode, BlockRole, ReaderVersion, ReadingBlock};
@@ -67,19 +67,19 @@ fn block_role(role: Role) -> BlockRole {
     }
 }
 
-fn reaches_reader(block: &ReadingBlock, reader: &ReaderVersion) -> bool {
-    block.reader_version.as_ref().is_none_or(|version| version == reader)
+fn reaches_reader(block: &ReadingBlock, reader: &ReaderVersion, source: ReaderSource) -> bool {
+    block.access.reaches(source) && block.reader_version.as_ref().is_none_or(|version| version == reader)
 }
 
-pub fn whole_reading_block<'a>(blocks: &'a [ReadingBlock], reader: &ReaderVersion) -> Option<&'a ReadingBlock> {
-    blocks.iter().find(|block| block.fields.is_none() && reaches_reader(block, reader))
+pub fn whole_reading_block<'a>(blocks: &'a [ReadingBlock], reader: &ReaderVersion, source: ReaderSource) -> Option<&'a ReadingBlock> {
+    blocks.iter().find(|block| block.fields.is_none() && reaches_reader(block, reader, source))
 }
 
-pub fn blocked_fields(blocks: &[ReadingBlock], reader: &ReaderVersion, rat: Rat, role: Role) -> BlockedFields {
+pub fn blocked_fields(blocks: &[ReadingBlock], reader: &ReaderVersion, source: ReaderSource, rat: Rat, role: Role) -> BlockedFields {
     let role = block_role(role);
     let mut fields = BlockedFields::default();
     for block in blocks {
-        let reaches = reaches_reader(block, reader)
+        let reaches = reaches_reader(block, reader, source)
             && block.rats.as_ref().is_none_or(|rats| rats.contains(&rat))
             && block.roles.as_ref().is_none_or(|roles| roles.contains(&role));
         if !reaches {

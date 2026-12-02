@@ -1,5 +1,47 @@
 {
   "deltas": {
+    "carrier_sets": [
+      [
+        {
+          "anchor": {
+            "cell_key": 2834945,
+            "plmn": "26003",
+            "rat": "Lte"
+          },
+          "held": true,
+          "members": [
+            {
+              "channel": 38950,
+              "pci": 130,
+              "rat": "Lte",
+              "role": "Aggregated"
+            },
+            {
+              "channel": 636666,
+              "pci": 512,
+              "rat": "Nr",
+              "role": "NrSecondary"
+            }
+          ]
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "identities": [
+            {
+              "cell_key": 2834947,
+              "plmn": "26003",
+              "rat": "Lte"
+            },
+            null
+          ],
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ]
+    ],
     "cell_bins": [
       [
         {
@@ -281,12 +323,52 @@
             "rat": "Lte"
           },
           "field": "Pci",
+          "held": false,
+          "value": 128
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ],
+      [
+        {
+          "cell": {
+            "cell_key": 2834945,
+            "plmn": "26003",
+            "rat": "Lte"
+          },
+          "field": "Pci",
           "held": true,
           "value": 128
         },
         {
           "contributor_bits": 2199023255552,
-          "sample_count": 2,
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ],
+      [
+        {
+          "cell": {
+            "cell_key": 2834945,
+            "plmn": "26003",
+            "rat": "Lte"
+          },
+          "field": "Channel",
+          "held": false,
+          "value": 1300
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "sample_count": 1,
           "seen": {
             "first": 20735,
             "last": 20735
@@ -306,7 +388,7 @@
         },
         {
           "contributor_bits": 2199023255552,
-          "sample_count": 2,
+          "sample_count": 1,
           "seen": {
             "first": 20735,
             "last": 20735
@@ -561,7 +643,7 @@
             "rat": "Lte"
           },
           "field": "Pci",
-          "held": true,
+          "held": false,
           "value": 77
         },
         {
@@ -581,7 +663,7 @@
             "rat": "Lte"
           },
           "field": "Channel",
-          "held": true,
+          "held": false,
           "value": 6300
         },
         {
@@ -704,7 +786,7 @@
     "blocked_values": {
       "1": {
         "dropped": 0,
-        "held": 10
+        "held": 6
       }
     },
     "bounding_box": {

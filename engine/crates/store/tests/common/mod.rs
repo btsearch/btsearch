@@ -63,8 +63,8 @@ const RESET: &str = "
     DELETE FROM public.regions WHERE code = 'ZZT';
     DELETE FROM public.operators WHERE full_name = 'engine-test';
     UPDATE public.countries SET tools = '{analyzer,measurements}';
-    INSERT INTO observations.reading_blocks (modem_family, fields, mode, reason)
-    VALUES ('samsung', '{pci,channel}', 'corroborate', 'Samsung modems, Exynos and Tensor, sometimes report the PCI or the channel of another cell');";
+    INSERT INTO observations.reading_blocks (modem_family, fields, mode, access, reason)
+    VALUES ('samsung', '{pci,channel}', 'corroborate', 'nonRoot', 'Samsung modems, Exynos and Tensor, sometimes report the PCI or the channel of another cell');";
 
 impl Harness {
     pub async fn start() -> Option<Self> {
@@ -301,13 +301,14 @@ impl Dump {
             "handover_bins",
             "cell_transitions",
             "nsa_links",
+            "carrier_sets",
             "same_reading_pairs",
         ];
         self.lines().into_iter().filter(|line| by_cell.iter().any(|table| line.starts_with(&format!("{table} ")))).collect()
     }
 }
 
-pub const DATES_AND_BITS: [&str; 3] = ["first_seen_on", "last_seen_on", "contributor_bits"];
+pub const NOT_SUBTRACTED: [&str; 4] = ["first_seen_on", "last_seen_on", "contributor_bits", "members"];
 
 const DIGEST_DUMPS: &[&str] = &[
     "SELECT 'cell_bins ' || concat_ws(' ', c.plmn, c.rat, c.cell_key), to_jsonb(t) - 'observed_cell_id'
@@ -338,6 +339,8 @@ const DIGEST_DUMPS: &[&str] = &[
     "SELECT 'neighbour_bins', to_jsonb(t) FROM observations.neighbour_bins t",
     "SELECT 'nsa_links ' || concat_ws(' ', c.plmn, c.rat, c.cell_key), to_jsonb(t) - 'anchor_cell_id'
      FROM observations.nsa_links t JOIN observations.observed_cells c ON c.id = t.anchor_cell_id",
+    "SELECT 'carrier_sets ' || concat_ws(' ', c.plmn, c.rat, c.cell_key, t.members_key), to_jsonb(t) - 'anchor_cell_id'
+     FROM observations.carrier_sets t JOIN observations.observed_cells c ON c.id = t.anchor_cell_id",
     "SELECT 'same_reading_pairs ' || least(concat_ws(' ', a.plmn, a.rat, a.cell_key), concat_ws(' ', b.plmn, b.rat, b.cell_key))
        || ' & ' || greatest(concat_ws(' ', a.plmn, a.rat, a.cell_key), concat_ws(' ', b.plmn, b.rat, b.cell_key)),
        to_jsonb(t) - 'observed_cell_id' - 'other_observed_cell_id'

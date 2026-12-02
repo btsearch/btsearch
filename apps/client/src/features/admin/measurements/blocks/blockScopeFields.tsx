@@ -1,4 +1,4 @@
-import { CELL_RATS, READING_BLOCK_FIELDS, READING_BLOCK_ROLES } from "@openbts/shared/contract";
+import { CELL_RATS, READING_BLOCK_ACCESSES, READING_BLOCK_FIELDS, READING_BLOCK_ROLES } from "@openbts/shared/contract";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +10,7 @@ import { PRESSED_TOGGLE_CLASS } from "@/features/admin/reference/components/shar
 import { SegmentedControl } from "@/features/settings/components/settingsPrimitives";
 import { cn } from "@/lib/utils";
 
-type ScopeDraft = Pick<BlockDraft, "fields" | "mode" | "technologies" | "roles">;
+type ScopeDraft = Pick<BlockDraft, "fields" | "mode" | "access" | "technologies" | "roles">;
 
 type BlockScopeFieldsProps = {
   draft: ScopeDraft;
@@ -65,12 +65,14 @@ function ToggleGroup({ title, description, children }: ToggleGroupProps) {
 export function BlockScopeFields({ draft, disabled, onChange }: BlockScopeFieldsProps) {
   const { t } = useTranslation("admin");
   const modeTitleId = useId();
+  const accessTitleId = useId();
   const isWhole = draft.fields.length === 0;
   const isCorroborateAllowed = canCorroborate(draft.fields);
   const modeOptions = [
     { value: "corroborate" as const, label: t("measurements.blocks.modes.corroborate") },
     { value: "drop" as const, label: t("measurements.blocks.modes.drop") },
   ];
+  const accessOptions = READING_BLOCK_ACCESSES.map((access) => ({ value: access, label: t(`measurements.blocks.dialog.accessLabels.${access}`) }));
 
   function changeFields(fields: BlockDraft["fields"]) {
     onChange({ fields, mode: canCorroborate(fields) ? draft.mode : "drop" });
@@ -109,6 +111,18 @@ export function BlockScopeFields({ draft, disabled, onChange }: BlockScopeFields
         <FieldDescription>
           {draft.mode === "corroborate" ? t("measurements.blocks.dialog.corroborateNote") : t("measurements.blocks.dialog.dropNote")}
         </FieldDescription>
+      </Field>
+      <Field>
+        <FieldTitle id={accessTitleId}>{t("measurements.blocks.dialog.access")}</FieldTitle>
+        <SegmentedControl
+          value={draft.access}
+          options={accessOptions}
+          ariaLabelledBy={accessTitleId}
+          disabled={disabled}
+          onValueChange={(access) => onChange({ access })}
+          className="flex w-full *:flex-auto"
+        />
+        <FieldDescription>{t(`measurements.blocks.dialog.accessNotes.${draft.access}`)}</FieldDescription>
       </Field>
       {isWhole ? null : (
         <div className="grid gap-3 sm:grid-cols-2">

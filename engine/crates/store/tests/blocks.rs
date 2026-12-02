@@ -1,6 +1,6 @@
 mod common;
 
-use common::{DATES_AND_BITS, Harness, corpus, fixture_upload};
+use common::{Harness, NOT_SUBTRACTED, corpus, fixture_upload};
 use engine_store::runs::Done;
 
 const LAUNCH_BLOCK_OFF: &str = "UPDATE observations.reading_blocks SET disabled_at = now() WHERE modem_family = 'samsung'";
@@ -29,14 +29,14 @@ async fn a_block_switched_off_and_refolded_leaves_what_a_fold_without_it_gives()
     assert_eq!(harness.count("SELECT count(*) FROM observations.upload_blocked_values").await, 0);
     assert_eq!(harness.digest().await.without(&["new_squares"]), without_the_block);
 
-    let refolded = harness.digest().await.without(&DATES_AND_BITS);
+    let refolded = harness.digest().await.without(&NOT_SUBTRACTED);
     let extra = fixture_upload("appendix-a.json", 500);
     harness.seed_phone(extra.device_id, "samsung").await;
     harness.store_upload(&extra).await;
     harness.fold(extra.upload_id).await;
     harness.set_status(extra.upload_id, "withdrawn").await;
     assert!(matches!(harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs"), Done::Folded(_)));
-    assert_eq!(harness.digest().await.without(&DATES_AND_BITS), refolded);
+    assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), refolded);
 }
 
 const CURRENT_PCI: &str = "SELECT count(*) FROM observations.observed_cell_values v
@@ -132,6 +132,36 @@ async fn a_new_whole_reading_block_on_a_reader_version_refolds_the_uploads_read_
     let candidates = harness.store.refold_candidates(&serde_json::json!({ "readingBlockId": block })).await.expect("the candidates");
     assert!(!candidates.is_empty());
     assert_eq!(candidates, read_with_it);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_new_block_for_root_readers_refolds_only_the_uploads_a_root_reader_read() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    let uploads = [fixture_upload("shizuku-and-modem-log.json", 610), fixture_upload("appendix-a.json", 611)];
+    harness.store_and_fold(&uploads, "qualcomm").await;
+
+    let mut candidates = Vec::new();
+    for access in ["root", "nonRoot"] {
+        let client = harness.store.database.pool.get().await.expect("a connection");
+        let block: i16 = client
+            .query_one(
+                "INSERT INTO observations.reading_blocks (modem_family, fields, mode, access, reason)
+                 VALUES ('qualcomm', '{pci}', 'drop', $1::text::reading_block_access, 'engine test') RETURNING id",
+                &[&access],
+            )
+            .await
+            .expect("a block")
+            .get(0);
+        drop(client);
+        candidates.push(harness.store.refold_candidates(&serde_json::json!({ "readingBlockId": block })).await.expect("the candidates"));
+    }
+
+    let mut by_received_at: Vec<_> = uploads.iter().map(|upload| (upload.received_at_millis, upload.upload_id)).collect();
+    by_received_at.sort();
+    let both: Vec<uuid::Uuid> = by_received_at.into_iter().map(|(_, upload_id)| upload_id).collect();
+    assert_eq!(candidates, [vec![uploads[0].upload_id], both]);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

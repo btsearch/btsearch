@@ -1,6 +1,6 @@
 mod common;
 
-use common::{DATES_AND_BITS, Harness, corpus};
+use common::{Harness, NOT_SUBTRACTED, corpus};
 use engine_corpus::GeneratedUpload;
 use engine_store::runs::Done;
 use uuid::Uuid;
@@ -77,7 +77,7 @@ async fn a_vouch_refolded_gives_what_folding_with_it_gives_and_a_withdrawal_stil
         return;
     };
     let uploads = corpus(12, 3, 51);
-    let without_dates_bits_and_new_squares: Vec<&str> = DATES_AND_BITS.iter().copied().chain(["new_squares"]).collect();
+    let without_unsubtracted_and_new_squares: Vec<&str> = NOT_SUBTRACTED.iter().copied().chain(["new_squares"]).collect();
 
     store_and_fold(&harness, &uploads, false, None).await;
     harness.execute(VOUCH_FOR_EVERYONE).await;
@@ -102,7 +102,7 @@ async fn a_vouch_refolded_gives_what_folding_with_it_gives_and_a_withdrawal_stil
     let withdrawn = withdrawn.expect("the corpus has a processed upload");
     harness.set_status(withdrawn, "withdrawn").await;
     assert!(matches!(harness.store.subtract_due(withdrawn).await.expect("the subtraction runs"), Done::Folded(_)));
-    let after_withdrawal = harness.digest().await.without(&without_dates_bits_and_new_squares);
+    let after_withdrawal = harness.digest().await.without(&without_unsubtracted_and_new_squares);
 
     harness.reset().await;
     store_and_fold(&harness, &uploads, true, None).await;
@@ -110,5 +110,5 @@ async fn a_vouch_refolded_gives_what_folding_with_it_gives_and_a_withdrawal_stil
 
     harness.reset().await;
     store_and_fold(&harness, &uploads, true, Some(withdrawn)).await;
-    assert_eq!(harness.digest().await.without(&without_dates_bits_and_new_squares), after_withdrawal);
+    assert_eq!(harness.digest().await.without(&without_unsubtracted_and_new_squares), after_withdrawal);
 }

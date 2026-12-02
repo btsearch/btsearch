@@ -1,17 +1,19 @@
 use std::collections::BTreeMap;
 
-use engine_fold::deltas::{ContributorMonthKey, Deltas, TrailSquareKey};
+use engine_fold::deltas::{Carrier, ContributorMonthKey, Deltas, TrailSquareKey};
+use engine_fold::identity::CellIdentity;
 use engine_fold::inputs::ReaderVersion;
 use engine_fold::memory::Direction;
 use engine_fold::report::SquareOrigin;
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::StoreError;
 use crate::digest::Writer;
 use crate::digest::cells::CellIds;
 use crate::digest::tables::{
-    CELL_BINS, CELL_CONTRIBUTORS, CELL_NETWORKS, CELL_READERS, CELL_TA_BINS, CELL_TRANSITIONS, CELL_VALUES, CONTRIBUTOR_MONTHS, HANDOVER_BINS,
-    NEIGHBOUR_BINS, NSA_LINKS, PERSON_TRAIL_BINS, SAME_READING_PAIRS, TRAIL_LEVELS, TRAIL_SQUARES,
+    CARRIER_SETS, CELL_BINS, CELL_CONTRIBUTORS, CELL_NETWORKS, CELL_READERS, CELL_TA_BINS, CELL_TRANSITIONS, CELL_VALUES, CONTRIBUTOR_MONTHS,
+    HANDOVER_BINS, NEIGHBOUR_BINS, NSA_LINKS, PERSON_TRAIL_BINS, SAME_READING_PAIRS, TRAIL_LEVELS, TRAIL_SQUARES,
 };
 use crate::fold_inputs::rat_of_label;
 use crate::record::reader_id;
@@ -19,6 +21,17 @@ use crate::sql_types::{Date, Label, int, smallint};
 
 fn uuid_of(text: &str) -> Result<Uuid, StoreError> {
     Uuid::parse_str(text).map_err(|_| StoreError::data(format!("{text} is not a uuid")))
+}
+
+fn member_json(carrier: &Carrier, identity: Option<&CellIdentity>) -> Value {
+    json!({
+        "role": carrier.role.as_str(),
+        "rat": carrier.rat.as_api_value(),
+        "channel": carrier.channel,
+        "pci": carrier.pci,
+        "plmn": identity.map(|cell| &cell.plmn),
+        "cellKey": identity.map(|cell| cell.cell_key),
+    })
 }
 
 impl Writer<'_> {
@@ -237,6 +250,30 @@ impl Writer<'_> {
                 .await?;
         }
         self.merge(copy, &NSA_LINKS).await
+    }
+
+    pub(super) async fn carrier_sets(&self, deltas: &Deltas, cells: &CellIds) -> Result<(), StoreError> {
+        if deltas.carrier_sets.is_empty() {
+            return Ok(());
+        }
+        let sign = self.sign();
+        let mut copy = self.open_table(&CARRIER_SETS).await?;
+        for (key, row) in &deltas.carrier_sets {
+            let members = key.members.iter().zip(&row.identities).map(|(carrier, identity)| member_json(carrier, identity.as_ref())).collect();
+            copy.as_mut()
+                .write(&[
+                    &cells.of(&key.anchor)?,
+                    &key.members_key(),
+                    &key.held,
+                    &Value::Array(members),
+                    &int(sign * row.sample_count)?,
+                    &row.contributor_bits.cast_signed(),
+                    &Date(row.seen.first),
+                    &Date(row.seen.last),
+                ])
+                .await?;
+        }
+        self.merge(copy, &CARRIER_SETS).await
     }
 
     pub(super) async fn same_reading_pairs(&self, deltas: &Deltas, cells: &CellIds) -> Result<(), StoreError> {

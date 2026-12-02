@@ -2,7 +2,7 @@ mod common;
 
 use std::time::Duration;
 
-use common::{DATES_AND_BITS, Harness, corpus, fixture_upload, fixtures_directory};
+use common::{Harness, NOT_SUBTRACTED, corpus, fixture_upload, fixtures_directory};
 use engine_corpus::{GeneratedUpload, read_fixtures};
 use engine_store::outlines;
 use engine_store::pipeline::Outcome;
@@ -33,7 +33,7 @@ async fn a_withdrawal_returns_every_count_and_sum() {
         return;
     };
     harness.store_and_fold(&corpus(24, 4, 11), "samsung").await;
-    let before = harness.digest().await.without(&DATES_AND_BITS);
+    let before = harness.digest().await.without(&NOT_SUBTRACTED);
 
     let names: Vec<String> = read_fixtures(&fixtures_directory()).expect("the fixtures are readable").into_iter().map(|(name, _)| name).collect();
     for (index, name) in names.iter().enumerate() {
@@ -43,7 +43,7 @@ async fn a_withdrawal_returns_every_count_and_sum() {
         let done = harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs");
         assert_eq!(matches!(done, Done::Folded(_)), folded, "{name}: a folded upload is subtracted, a rejected one has nothing to subtract");
         assert_eq!(unfolded(&harness, &extra).await, folded, "{name}");
-        assert_eq!(harness.digest().await.without(&DATES_AND_BITS), before, "{name}: the digest is what it was before the upload");
+        assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), before, "{name}: the digest is what it was before the upload");
     }
 }
 
@@ -53,19 +53,19 @@ async fn an_exclusion_subtracts_and_a_restore_gives_the_digest_back() {
         return;
     };
     harness.store_and_fold(&corpus(24, 4, 12), "samsung").await;
-    let before = harness.digest().await.without(&DATES_AND_BITS);
+    let before = harness.digest().await.without(&NOT_SUBTRACTED);
     let extra = fixture_upload("appendix-a.json", 200);
     assert!(add(&harness, &extra, "samsung").await);
-    let with_extra = harness.digest().await.without(&DATES_AND_BITS);
+    let with_extra = harness.digest().await.without(&NOT_SUBTRACTED);
 
     harness.set_status(extra.upload_id, "excluded").await;
     assert!(matches!(harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs"), Done::Folded(_)));
-    assert_eq!(harness.digest().await.without(&DATES_AND_BITS), before);
+    assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), before);
 
     harness.set_status(extra.upload_id, "processed").await;
     assert!(matches!(harness.store.restore_due(extra.upload_id).await.expect("the restore runs"), Done::Folded(_)));
     assert!(!unfolded(&harness, &extra).await);
-    assert_eq!(harness.digest().await.without(&DATES_AND_BITS), with_extra);
+    assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), with_extra);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -81,7 +81,7 @@ async fn a_subtraction_reads_only_what_its_fold_recorded() {
         .await;
     build_outlines(&harness).await;
     harness.store_and_fold(&corpus(24, 4, 13), "samsung").await;
-    let before = harness.digest().await.without(&DATES_AND_BITS);
+    let before = harness.digest().await.without(&NOT_SUBTRACTED);
     let extras: Vec<GeneratedUpload> = ["appendix-a.json", "nr-standalone.json", "umts.json"]
         .iter()
         .enumerate()
@@ -107,7 +107,7 @@ async fn a_subtraction_reads_only_what_its_fold_recorded() {
         harness.set_status(extra.upload_id, "withdrawn").await;
         assert!(matches!(harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs"), Done::Folded(_)));
     }
-    assert_eq!(harness.digest().await.without(&DATES_AND_BITS), before);
+    assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), before);
 }
 
 const OUR_CONFIRMED_CELL: &str = "
