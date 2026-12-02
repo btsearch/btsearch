@@ -93,6 +93,9 @@ services:
         condition: on-failure
         delay: 5s
         max_attempts: 3
+      resources:
+        limits:
+          memory: 2G
       placement:
         constraints:
           - node.role == manager
