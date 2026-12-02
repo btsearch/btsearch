@@ -5,6 +5,7 @@ import { type ComponentProps, type ReactNode, Suspense, lazy, useEffect, useRef,
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { toBrandLook } from "../data/mapLookups";
 import type { MapStationGuest } from "../data/mapPoints";
 import { type BrandLook, BrandMark } from "@/components/cellular/brandMark";
 import { Button } from "@/components/ui/button";
@@ -200,7 +201,7 @@ type PopupBrandMarkProps = {
 };
 
 export function PopupBrandMark({ brand, color }: PopupBrandMarkProps) {
-  return <BrandMark brand={{ color, logo: brand?.logo ?? null }} size={POPUP_MARK_SIZE} />;
+  return <BrandMark brand={toBrandLook({ color, brand })} size={POPUP_MARK_SIZE} />;
 }
 
 type PopupGuestMarksProps = {
@@ -213,7 +214,7 @@ export function PopupGuestMarks({ guests, isStatic = false }: PopupGuestMarksPro
     key: String(guest.operatorId),
     name: guest.name,
     code: guest.code,
-    brand: { color: guest.color, logo: guest.brand?.logo ?? null },
+    brand: toBrandLook(guest),
   }));
 
   return <StationGuestMarks marks={marks} size={POPUP_MARK_SIZE} isNested isStatic={isStatic} />;

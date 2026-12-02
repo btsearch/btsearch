@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { PLANNED_PEM_LAYER_ID, POINT_LAYER_ID } from "../constants";
-import { requestStationCoverage } from "../crowd/coverage/coverageStore";
+import { requestMeasuredCoverage } from "../crowd/coverage/coverageStore";
 import type { MapFilters } from "../data/mapFilters";
 import { useMapLookups } from "../data/mapLookups";
 import { type MapPlace, type MapPoint, listOfficialSites, toMapPlace } from "../data/mapPoints";
@@ -150,6 +150,7 @@ export function StationsLayer({
     microwaveLinkId,
     observedSiteId,
     coverage,
+    siteCoverage,
   }: UrlInitialization) {
     if (urlFilters) onFiltersFromUrl?.(urlFilters);
     const activeFilters = urlFilters ?? savedFilters;
@@ -177,7 +178,7 @@ export function StationsLayer({
           : queryClient.query(stationRecordQueryOptions(Number(stationId))).then((station) => {
               if (station.location === null) return;
               flyToSharedTarget(map, station.location.longitude, station.location.latitude);
-              if (coverage?.stationId === station.id) requestStationCoverage(coverage);
+              if (coverage?.stationId === station.id) requestMeasuredCoverage(coverage);
               onOpenStationDetails(station.id, "internal");
             });
       stationPromise.catch((error) => {
@@ -189,8 +190,10 @@ export function StationsLayer({
         showApiError(error);
       });
     } else if (microwaveLinkId) onMicrowaveLinkIdFromUrl?.(microwaveLinkId);
-    else if (observedSiteId) onObservedSiteIdFromUrl?.(observedSiteId);
-    else if (locationId) setLinkedLocation({ locationId, source: activeFilters.source });
+    else if (observedSiteId) {
+      if (siteCoverage?.observedSiteId === observedSiteId) requestMeasuredCoverage(siteCoverage);
+      onObservedSiteIdFromUrl?.(observedSiteId);
+    } else if (locationId) setLinkedLocation({ locationId, source: activeFilters.source });
   }
 
   useUrlSync({

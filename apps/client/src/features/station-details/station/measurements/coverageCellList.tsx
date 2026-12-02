@@ -6,11 +6,10 @@ import { getBandCode, getBandLabel, toRatType } from "../utils/bands";
 import { formatSectorAzimuth } from "../utils/sectors";
 import { type CellMeasurementsStatus, NOT_IN_DATABASE_CLASS, ObservedCellMeasurementsPopover } from "./cellMeasurementsPopover";
 import { SECTOR_COLOR_CLASS, formatDayMonth, getSectorColorStyle } from "./measurementFormat";
-import type { StationMeasurements } from "./useStationMeasurements";
+import type { MeasuredCellsStatus } from "./useMeasuredCells";
 import { AzimuthCompassMark } from "@/components/cellular/azimuthCompass";
 import { InlineError } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { MeasuredCoverageSector } from "@/features/map/crowd/coverage/coverageStore";
 import type { MeasuredCoverageBand, MeasuredCoverageCell } from "@/features/map/crowd/coverage/coverageView";
 import { describeObservedCellNumber } from "@/features/map/crowd/coverage/observedCells";
 import { RatGenerationLabel } from "@/features/shared/RatGenerationLabel";
@@ -21,11 +20,11 @@ export type CoverageCellRowMode =
   | { kind: "page"; getHash: (observedCellId: number) => string; onOpen?: () => void };
 
 type CoverageCellListProps = {
-  measurements: StationMeasurements;
+  measurements: MeasuredCellsStatus;
   band: MeasuredCoverageBand | null;
   chosenCellId: number | null;
-  sectorsByCellId: ReadonlyMap<number, MeasuredCoverageSector>;
   mode: CoverageCellRowMode;
+  emptyText: string;
   onChooseBand: (band: MeasuredCoverageBand) => void;
   action?: ReactNode;
 };
@@ -33,7 +32,6 @@ type CoverageCellListProps = {
 type CoverageCellRowProps = {
   cell: MeasuredCoverageCell;
   band: MeasuredCoverageBand;
-  sector: MeasuredCoverageSector | null;
   isChosen: boolean;
   hasTrailingSlot: boolean;
   mode: CoverageCellRowMode;
@@ -51,7 +49,7 @@ function readCellIdentity(cell: MeasuredCoverageCell): { label: string; value: n
   return { label: "PCI", value: record.pci };
 }
 
-export function CoverageCellList({ measurements, band, chosenCellId, sectorsByCellId, mode, onChooseBand, action }: CoverageCellListProps) {
+export function CoverageCellList({ measurements, band, chosenCellId, mode, emptyText, onChooseBand, action }: CoverageCellListProps) {
   const { t, i18n } = useTranslation(["stationDetails", "main", "stations"]);
 
   if (measurements.state === "loading") {
@@ -77,11 +75,7 @@ export function CoverageCellList({ measurements, band, chosenCellId, sectorsByCe
     );
   }
   if (band === null) {
-    return (
-      <p className="px-4 pb-3 text-xs text-muted-foreground">
-        {t(measurements.isCountryPrivate ? "main:crowd.coverage.notPublic" : "main:crowd.coverage.noCells")}
-      </p>
-    );
+    return <p className="px-4 pb-3 text-xs text-muted-foreground">{emptyText}</p>;
   }
 
   const hasTrailingSlot = band.cells.some((cell) => cell.isOutsideDatabase);
@@ -113,29 +107,25 @@ export function CoverageCellList({ measurements, band, chosenCellId, sectorsByCe
       </div>
       {action}
       <ul className="border-t">
-        {band.cells.map((cell) => {
-          const sector = cell.record.matchedCellId === null ? null : (sectorsByCellId.get(cell.record.matchedCellId) ?? null);
-          return (
-            <CoverageCellRow
-              key={cell.record.id}
-              cell={cell}
-              band={band}
-              sector={sector}
-              isChosen={cell.record.id === chosenCellId}
-              hasTrailingSlot={hasTrailingSlot}
-              mode={mode}
-              status={measurements}
-            />
-          );
-        })}
+        {band.cells.map((cell) => (
+          <CoverageCellRow
+            key={cell.record.id}
+            cell={cell}
+            band={band}
+            isChosen={cell.record.id === chosenCellId}
+            hasTrailingSlot={hasTrailingSlot}
+            mode={mode}
+            status={measurements}
+          />
+        ))}
       </ul>
     </>
   );
 }
 
-function CoverageCellRow({ cell, band, sector, isChosen, hasTrailingSlot, mode, status }: CoverageCellRowProps) {
+function CoverageCellRow({ cell, band, isChosen, hasTrailingSlot, mode, status }: CoverageCellRowProps) {
   const { t, i18n } = useTranslation(["stationDetails", "main"]);
-  const { record } = cell;
+  const { record, sector } = cell;
   const identity = readCellIdentity(cell);
   const place = sector === null ? describeObservedCellNumber(record) : formatSectorAzimuth(sector.azimuth, t);
   const rowLabel = t("main:crowd.coverage.showCell", { cell: cell.label });
@@ -143,7 +133,7 @@ function CoverageCellRow({ cell, band, sector, isChosen, hasTrailingSlot, mode, 
     <>
       <AzimuthCompassMark azimuth={cell.bearingDegrees ?? undefined} color="var(--sector-color)" />
       <span className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap">
-        {sector === null ? null : <span className="text-[11px] leading-5 font-semibold text-foreground/80">{sector.label}</span>}
+        {cell.sectorLabel === null ? null : <span className="text-[11px] leading-5 font-semibold text-foreground/80">{cell.sectorLabel}</span>}
         <span className={cn("truncate", (sector === null || sector.azimuth !== null) && "font-mono")}>{place}</span>
         {cell.isOutsideDatabase ? <span className={NOT_IN_DATABASE_CLASS}>{t("measurements.notInDatabase")}</span> : null}
       </span>

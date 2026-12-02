@@ -6,7 +6,13 @@ import { useTranslation } from "react-i18next";
 import { FLOATING_DIALOG_FADE_MOTION, FLOATING_DIALOG_SCALE_MOTION } from "../animation";
 import { FLOATING_DIALOG_DESKTOP_MIN_WIDTH, type FloatingDialogRect, type FloatingDialogSize } from "../geometry";
 import { assertNever, getStationHistoryTriggerId, getTopDialog } from "../types";
-import type { FloatingDialogItem, FloatingDialogPanelFrameProps, StationDialogTarget, StationHistoryFloatingDialogItem } from "../types";
+import type {
+  EstimatedSiteSwitchRequest,
+  FloatingDialogItem,
+  FloatingDialogPanelFrameProps,
+  StationDialogTarget,
+  StationHistoryFloatingDialogItem,
+} from "../types";
 import { FloatingDialogFrame } from "./floatingDialogFrame";
 import { ErrorBoundary } from "@/components/app/errorBoundary";
 import { Button } from "@/components/ui/button";
@@ -27,6 +33,9 @@ const MicrowaveLinkDetailsDialogPanel = lazy(() =>
 const SI2PEMAntennaDialogPanel = lazy(() =>
   import("@/features/station-details/components/si2pemAntennaDialog").then((module) => ({ default: module.SI2PEMAntennaDialogPanel })),
 );
+const EstimatedSiteDialogPanel = lazy(() =>
+  import("@/features/station-details/estimated/estimatedSitePanel").then((module) => ({ default: module.EstimatedSiteDialogPanel })),
+);
 const StationHistoryDialogPanel = lazy(() =>
   import("@/features/station-details/station/history/stationHistoryDialogPanel").then((module) => ({ default: module.StationHistoryDialogPanel })),
 );
@@ -37,6 +46,7 @@ type FloatingDialogStackProps = {
   onFocus: (key: string) => void;
   onRectChange: (key: string, rect: FloatingDialogRect) => void;
   onSwitchStation: (key: string, target: StationDialogTarget) => void;
+  onSwitchEstimatedSite: (key: string, request: EstimatedSiteSwitchRequest) => void;
   onStartTerrainProfile: ((station: TerrainProfileStationTarget) => void) | null;
 };
 
@@ -49,6 +59,7 @@ type DialogPanelProps = FloatingDialogPanelFrameProps & {
   isMobile: boolean;
   onContentLayoutChange?: () => void;
   onSwitchStation?: (target: StationDialogTarget) => void;
+  onSwitchEstimatedSite?: (request: EstimatedSiteSwitchRequest) => void;
   onStartTerrainProfile: ((station: TerrainProfileStationTarget) => void) | null;
 };
 
@@ -100,7 +111,7 @@ function renderDialogPanel(dialog: FloatingDialogItem, props: DialogPanelProps):
 
 function renderDialogPanelContent(
   dialog: FloatingDialogItem,
-  { isMobile, onContentLayoutChange, onSwitchStation, onStartTerrainProfile, ...frameProps }: DialogPanelProps,
+  { isMobile, onContentLayoutChange, onSwitchStation, onSwitchEstimatedSite, onStartTerrainProfile, ...frameProps }: DialogPanelProps,
 ): ReactNode {
   switch (dialog.kind) {
     case "station":
@@ -144,6 +155,20 @@ function renderDialogPanelContent(
           stationCode={dialog.stationCode}
           operatorName={dialog.operatorName}
           operatorBrandId={dialog.operatorBrandId}
+        />
+      );
+    case "estimated-site":
+      return (
+        <EstimatedSiteDialogPanel
+          key={dialog.key}
+          {...frameProps}
+          markerKey={dialog.markerKey}
+          latitude={dialog.latitude}
+          longitude={dialog.longitude}
+          operatorId={dialog.operatorId}
+          placeEntries={dialog.placeEntries}
+          onContentLayoutChange={onContentLayoutChange}
+          onSwitchEstimatedSite={onSwitchEstimatedSite}
         />
       );
     case "terrain-profile":
@@ -210,10 +235,11 @@ type MobileFloatingDialogProps = {
   dialog: FloatingDialogItem;
   onClose: () => void;
   onSwitchStation: (target: StationDialogTarget) => void;
+  onSwitchEstimatedSite: (request: EstimatedSiteSwitchRequest) => void;
   onStartTerrainProfile: ((station: TerrainProfileStationTarget) => void) | null;
 };
 
-function MobileFloatingDialog({ dialog, onClose, onSwitchStation, onStartTerrainProfile }: MobileFloatingDialogProps) {
+function MobileFloatingDialog({ dialog, onClose, onSwitchStation, onSwitchEstimatedSite, onStartTerrainProfile }: MobileFloatingDialogProps) {
   const isPresent = useIsPresent();
   const reduceMotion = useReducedMotion() === true;
 
@@ -226,13 +252,28 @@ function MobileFloatingDialog({ dialog, onClose, onSwitchStation, onStartTerrain
         className="fixed inset-0 z-50 flex items-start justify-center p-4 overflow-y-auto pointer-events-none"
         {...(reduceMotion ? FLOATING_DIALOG_FADE_MOTION : FLOATING_DIALOG_SCALE_MOTION)}
       >
-        {renderDialogPanel(dialog, { ...MOBILE_PANEL_CLASS_NAMES, isMobile: true, onClose, onSwitchStation, onStartTerrainProfile })}
+        {renderDialogPanel(dialog, {
+          ...MOBILE_PANEL_CLASS_NAMES,
+          isMobile: true,
+          onClose,
+          onSwitchStation,
+          onSwitchEstimatedSite,
+          onStartTerrainProfile,
+        })}
       </motion.div>
     </Suspense>
   );
 }
 
-export function FloatingDialogStack({ dialogs, onClose, onFocus, onRectChange, onSwitchStation, onStartTerrainProfile }: FloatingDialogStackProps) {
+export function FloatingDialogStack({
+  dialogs,
+  onClose,
+  onFocus,
+  onRectChange,
+  onSwitchStation,
+  onSwitchEstimatedSite,
+  onStartTerrainProfile,
+}: FloatingDialogStackProps) {
   const isMobile = useIsMobile();
   const topDialog = getTopDialog(isMobile ? dialogs.filter(isShownOnPhones) : dialogs);
   const previousTopDialogRef = useRef<FloatingDialogItem | undefined>(undefined);
@@ -260,6 +301,7 @@ export function FloatingDialogStack({ dialogs, onClose, onFocus, onRectChange, o
               dialog={topDialog}
               onClose={() => onClose(topDialog.key)}
               onSwitchStation={(target) => onSwitchStation(topDialog.key, target)}
+              onSwitchEstimatedSite={(request) => onSwitchEstimatedSite(topDialog.key, request)}
               onStartTerrainProfile={onStartTerrainProfile}
             />
           )}
@@ -291,6 +333,7 @@ export function FloatingDialogStack({ dialogs, onClose, onFocus, onRectChange, o
                 isMobile: false,
                 onClose: () => onClose(dialog.key),
                 onSwitchStation: (target) => onSwitchStation(dialog.key, target),
+                onSwitchEstimatedSite: (request) => onSwitchEstimatedSite(dialog.key, request),
                 onStartTerrainProfile,
               })
             }

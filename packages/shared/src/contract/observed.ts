@@ -1085,8 +1085,9 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
       radiusMeters: z.number().int().nullable().describe("The fit's radius. `null` when the site snapped to a known place"),
     }),
     stationCreateSchema.describe(
-      "A body for `POST /observed/sites/{id}/station`. Each cell whose observed cell has a `geometry` hangs on a sector at its `bearingDegrees`, " +
-        "rounded to the degree, up to the 15 bearings with the most cells",
+      "A body for `POST /observed/sites/{id}/station`. Cells whose observed cells have a `geometry` are grouped by `bearingDegrees` " +
+        "into sectors no more than 30 degrees wide, split where the bearings lie furthest apart. " +
+        "Each sector sits at its cells' mean bearing, rounded to the degree, up to the 15 sectors with the most cells",
     ),
   ),
   flagOf(

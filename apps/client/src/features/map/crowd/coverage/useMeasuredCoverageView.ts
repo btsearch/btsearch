@@ -4,12 +4,21 @@ import { useMemo } from "react";
 
 import { type ObservedCellsScope, observedCellsQueryOptions } from "../api/observedQueries";
 import type { MeasuredCoverage, MeasuredCoverageTarget } from "./coverageStore";
-import { type MeasuredCoverageBand, type MeasuredCoverageView, listCoverageBands, readCoverageView } from "./coverageView";
+import {
+  type MeasuredCoverageBand,
+  type MeasuredCoverageView,
+  NO_DIRECTION_LABELS,
+  clusterObservedDirections,
+  indexDirectionLabels,
+  listCoverageBands,
+  listTargetRecords,
+  readCoverageView,
+} from "./coverageView";
 
 const NO_BANDS: MeasuredCoverageBand[] = [];
 
 function toCellsScope(target: MeasuredCoverageTarget): ObservedCellsScope {
-  return target.kind === "station" ? { kind: "station", stationId: target.stationId } : { kind: "sites", observedSiteIds: target.observedSiteIds };
+  return target.kind === "station" ? { kind: "station", stationId: target.stationId } : { kind: "sites", observedSiteIds: target.placeSiteIds };
 }
 
 export function useMeasuredCoverageView(coverage: MeasuredCoverage | null, bandsById: ReadonlyMap<number, Band> | undefined) {
@@ -19,7 +28,9 @@ export function useMeasuredCoverageView(coverage: MeasuredCoverage | null, bands
 
   const bands = useMemo(() => {
     if (target === null || records === undefined || bandsById === undefined) return NO_BANDS;
-    return listCoverageBands(records, target, bandsById);
+    const targetRecords = listTargetRecords(records, target);
+    const labels = target.kind === "estimatedSite" ? indexDirectionLabels(clusterObservedDirections(targetRecords)) : NO_DIRECTION_LABELS;
+    return listCoverageBands(targetRecords, target, bandsById, labels);
   }, [target, records, bandsById]);
 
   const view: MeasuredCoverageView | null =

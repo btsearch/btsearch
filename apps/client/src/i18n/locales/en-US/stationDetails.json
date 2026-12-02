@@ -2,6 +2,7 @@
   "tabs": {
     "specs": "Specification",
     "sectors": "Azimuths",
+    "measuredDirections": "Measured directions",
     "permits": "{{source}} permits",
     "registerPermits": "Permits from the register",
     "comments": "Comments",
@@ -313,6 +314,24 @@
       "faded": "The signal fades",
       "otherLayer": "The network moves phones to another band",
       "unmeasured": "Nobody measured further"
+    }
+  },
+  "estimated": {
+    "position": "Estimated position",
+    "squares_one": "{{count, number}} square",
+    "squares_other": "{{count, number}} squares",
+    "days_one": "{{count, number}} day with measurements",
+    "days_other": "{{count, number}} days with measurements",
+    "directionHint": "The direction in which phones used the cell. It is not the antenna azimuth",
+    "bandsInDirection": "Bands in this direction",
+    "directionsNote": "The directions come from measurements. They show where phones used the cells, not how the antennas are set",
+    "endcHint": "The cell offers 5G NSA",
+    "reportedBands": "announced as {{bands}}",
+    "remarks": "Remarks",
+    "cellFlags": {
+      "barred": "Barred",
+      "accessClosed": "Emergency calls only",
+      "reservedForOperator": "Reserved for the operator"
     }
   }
 }

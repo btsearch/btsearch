@@ -1,7 +1,6 @@
-import { ArrowRight01Icon, ViewOffIcon } from "@hugeicons/core-free-icons";
+import { ViewOffIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { ObservedCellRecord, ObservedSite, ObservedSiteNotPublicReason } from "@openbts/shared/contract";
-import { calculateDistance, formatDistance } from "@openbts/shared/geo";
+import type { ObservedCellRecord } from "@openbts/shared/contract";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -13,19 +12,28 @@ import { getObservedSiteMapHash } from "../../mapLinks";
 import { getObservedCellTechnologyBands } from "../../utils";
 import { observedCellsQueryOptions } from "../api/observedQueries";
 import { type MeasuredCoverageTarget, hideMeasuredCoverage, showMeasuredCoverage, useIsMeasuredCoverageShownFor } from "../coverage/coverageStore";
-import { type EstimatedSiteEntry, type EstimatedSiteMarker, getEstimatedSiteName } from "./estimatedSites";
+import {
+  type EstimatedSiteMarker,
+  type EstimatedSiteOperator,
+  describeMeasuredBy,
+  findMatchedStationId,
+  findPlaceOperator,
+  findPrimarySite,
+  findSuggestedStation,
+  getEstimatedSiteName,
+  getEstimatedSitesName,
+  listEstimatedSiteOperators,
+  readSiteVisibility,
+} from "./estimatedSites";
+import { LinkedStation } from "./linkedStation";
 import { SitePlacementLine } from "./sitePlacementLine";
-import { BrandMark } from "@/components/cellular/brandMark";
 import { CloseButton } from "@/components/ui/close-button";
 import { InlineError } from "@/components/ui/error-state";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { stationRecordQueryOptions } from "@/features/station-details/station/api";
 import { useIsMobile } from "@/hooks/useMobile";
 import { APP_NAME } from "@/lib/api";
-import { getOperatorTintGradient } from "@/lib/cellular/operators";
-import { formatShortDate, formatShortUtcDate } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 
 type EstimatedSitePopupProps = {
   marker: EstimatedSiteMarker;
@@ -33,83 +41,47 @@ type EstimatedSitePopupProps = {
   isStaff: boolean;
   onClose: () => void;
   onOpenStation: (stationId: number) => void;
+  onOpenSite: (operator: EstimatedSiteOperator) => void;
 };
 
-type SiteRowProps = {
-  entry: EstimatedSiteEntry;
+type OperatorRowProps = {
+  operator: EstimatedSiteOperator;
   cells: readonly ObservedCellRecord[] | null;
   lookups: MapLookups | undefined;
-};
-
-type StationLinkProps = {
-  site: ObservedSite;
-  stationId: number;
-  isMatched: boolean;
-  lookups: MapLookups | undefined;
-  onOpenStation: (stationId: number) => void;
+  onOpen: () => void;
 };
 
 const NO_CELLS: ObservedCellRecord[] = [];
-const HIDDEN_STAFF_REASONS: ReadonlySet<ObservedSiteNotPublicReason> = new Set(["ignored", "replaced"]);
 const NOTE_CLASS = "px-3 pt-2 text-[11px] leading-4 text-muted-foreground";
 
-function SiteRow({ entry, cells, lookups }: SiteRowProps) {
+function OperatorRow({ operator, cells, lookups, onOpen }: OperatorRowProps) {
   const { t } = useTranslation("main");
-  const { site } = entry;
-  const look = getOperatorLook(lookups, site.operatorId);
-  const guests = lookups === undefined ? [] : listGuests(site.guestOperatorIds, lookups);
+  const sites = operator.entries.map((entry) => entry.site);
+  const siteIds = new Set(sites.map((site) => site.id));
+  const operatorCells = cells?.filter((cell) => cell.observedSiteId !== null && siteIds.has(cell.observedSiteId)) ?? null;
+  const look = getOperatorLook(lookups, operator.operatorId);
+  const guestOperatorIds = [...new Set(sites.flatMap((site) => site.guestOperatorIds))];
+  const guests = lookups === undefined ? [] : listGuests(guestOperatorIds, lookups);
 
   return (
     <PopupRow
       brand={look.brand}
       color={look.color}
+      onOpen={onOpen}
       title={
         <>
           <PopupOperatorName name={look.operator?.name ?? t("unknownOperator")} />
           {guests.length > 0 ? <PopupGuestMarks guests={guests} /> : null}
-          <PopupStationId id={getEstimatedSiteName(site)} />
+          <PopupStationId id={getEstimatedSitesName(sites)} />
         </>
       }
     >
-      {cells === null ? (
+      {operatorCells === null ? (
         <TechnologySummarySkeleton />
       ) : (
-        <TechnologySummary bands={getObservedCellTechnologyBands(cells, lookups?.bandsById)} className="pl-0" />
+        <TechnologySummary bands={getObservedCellTechnologyBands(operatorCells, lookups?.bandsById)} className="pl-0" />
       )}
     </PopupRow>
-  );
-}
-
-function StationLink({ site, stationId, isMatched, lookups, onOpenStation }: StationLinkProps) {
-  const { t } = useTranslation("main");
-  const { data: station, isError, isFetching, refetch } = useQuery(stationRecordQueryOptions(stationId));
-
-  if (isError && station === undefined) return <InlineError size="sm" onRetry={() => void refetch()} isRetrying={isFetching} className="mx-1 mt-1" />;
-
-  const look = getOperatorLook(lookups, station?.operatorId);
-  const location = station?.location;
-  const distance =
-    location === null || location === undefined || site.latitude === null || site.longitude === null
-      ? null
-      : formatDistance(calculateDistance(site.latitude, site.longitude, location.latitude, location.longitude));
-  let lead = isMatched ? t("crowd.popup.matchedHere") : t("crowd.popup.suggestedHere");
-  if (distance !== null) lead = isMatched ? t("crowd.popup.matched", { distance }) : t("crowd.popup.suggested", { distance });
-
-  return (
-    <div className="border-t border-border/50 px-3 py-2">
-      {station === undefined ? <Skeleton className="h-3 w-40" /> : <p className="text-[11px] leading-4 text-muted-foreground">{lead}</p>}
-      <button
-        type="button"
-        onClick={() => onOpenStation(stationId)}
-        className="mt-1.5 flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md border border-border/60 px-2 py-1.5 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50"
-        style={{ backgroundImage: getOperatorTintGradient(look.color) }}
-      >
-        <BrandMark brand={{ color: look.color, logo: look.brand?.logo ?? null }} size={16} />
-        <PopupOperatorName name={look.operator?.name ?? t("unknownOperator")} />
-        <PopupStationId id={station?.siteId ?? station?.nodeName ?? ""} />
-        <HugeiconsIcon icon={ArrowRight01Icon} className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </button>
-    </div>
   );
 }
 
@@ -122,35 +94,33 @@ function VisibilityNote({ children }: { children: string }) {
   );
 }
 
-export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, onOpenStation }: EstimatedSitePopupProps) {
+export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, onOpenStation, onOpenSite }: EstimatedSitePopupProps) {
   const { t, i18n } = useTranslation("main");
   const isMobile = useIsMobile();
   const [first] = marker.entries;
   const { site } = first;
-  const siteIds = marker.entries.map((entry) => entry.site.id);
-  const cellsQuery = useQuery(observedCellsQueryOptions({ kind: "sites", observedSiteIds: siteIds }));
+  const placeSiteIds = marker.placeEntries.map((entry) => entry.site.id);
+  const cellsQuery = useQuery(observedCellsQueryOptions({ kind: "sites", observedSiteIds: placeSiteIds }));
   const cells = cellsQuery.data ?? (cellsQuery.isError ? NO_CELLS : null);
   const title = getEstimatedSiteName(site);
   const language = i18n.resolvedLanguage ?? i18n.language;
   const coverageTarget: MeasuredCoverageTarget = {
     kind: "estimatedSite",
-    observedSiteIds: siteIds,
+    observedSiteIds: marker.entries.map((entry) => entry.site.id),
+    placeSiteIds,
+    hasOwnSites: marker.entries.some((entry) => entry.source === "mine"),
     operatorId: site.operatorId,
     title,
     latitude: marker.latitude,
     longitude: marker.longitude,
   };
   const isCoverageShown = useIsMeasuredCoverageShownFor(coverageTarget);
-  const isOwn = first.source === "mine" && !site.isPublic;
-  const people = site.evidence?.people ?? 0;
-  const lastSeen = formatShortUtcDate(site.lastSeenOn, language);
-  const staffReasons = site.notPublicReasons.filter((reason) => !HIDDEN_STAFF_REASONS.has(reason));
-  const linkedSite = marker.entries.find((entry) => entry.site.status === "matched" || entry.site.status === "suggested")?.site;
-  const linkedStationId = linkedSite?.status === "matched" ? linkedSite.matchedStationId : (linkedSite?.suggestedStationId ?? null);
-  const shareUrl = `${window.location.origin}/#${getObservedSiteMapHash(site.id, marker)}`;
-
-  let peopleLine = t("crowd.popup.measuredBy", { people: t("crowd.popup.people", { count: people }), date: lastSeen });
-  if (isOwn && people <= 1) peopleLine = t("crowd.popup.measuredByYou", { date: lastSeen });
+  const visibility = readSiteVisibility(first, isStaff, t);
+  const measuredLine = describeMeasuredBy([site], visibility.isOwn, language, t);
+  const suggested = findSuggestedStation(marker.placeEntries.map((entry) => entry.site));
+  const operators = listEstimatedSiteOperators(marker.entries).map((shown) => findPlaceOperator(marker.placeEntries, shown.operatorId));
+  const sharedSite = findPrimarySite(operators[0].entries.map((entry) => entry.site));
+  const shareUrl = `${window.location.origin}/#${getObservedSiteMapHash(sharedSite.id, marker)}`;
 
   function changeCoverage(isOn: boolean) {
     if (!isOn) {
@@ -181,44 +151,47 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
       </div>
 
       <div className="max-h-72 overflow-y-auto">
-        {marker.entries.map((entry) => (
-          <SiteRow
-            key={entry.site.id}
-            entry={entry}
-            cells={cells === null ? null : cells.filter((cell) => cell.observedSiteId === entry.site.id)}
-            lookups={lookups}
-          />
-        ))}
+        {operators.map((operator) => {
+          const matchedStationId = findMatchedStationId(operator);
+          return (
+            <OperatorRow
+              key={String(operator.operatorId)}
+              operator={operator}
+              cells={cells}
+              lookups={lookups}
+              onOpen={() => (matchedStationId === null ? onOpenSite(operator) : onOpenStation(matchedStationId))}
+            />
+          );
+        })}
         {cellsQuery.isError ? (
           <InlineError size="sm" onRetry={() => void cellsQuery.refetch()} isRetrying={cellsQuery.isFetching} className="m-1" />
         ) : null}
       </div>
 
-      {linkedSite === undefined || linkedStationId === null ? null : (
-        <StationLink
-          site={linkedSite}
-          stationId={linkedStationId}
-          isMatched={linkedSite.status === "matched"}
+      {suggested === null ? null : (
+        <LinkedStation
+          site={suggested.site}
+          stationId={suggested.stationId}
+          isMatched={false}
           lookups={lookups}
           onOpenStation={onOpenStation}
+          className="border-t border-border/50 px-3 py-2"
         />
       )}
 
       <div className="border-t border-border/50">
-        {site.evidence === null ? null : <p className={NOTE_CLASS}>{peopleLine}</p>}
+        {measuredLine === null ? null : <p className={NOTE_CLASS}>{measuredLine}</p>}
         {site.ignore ? (
           <p className={NOTE_CLASS}>
             {t("crowd.popup.ignored", { reason: site.ignore.reason, date: formatShortDate(site.ignore.ignoredAt, language) })}
           </p>
         ) : null}
-        {isOwn ? <VisibilityNote>{t("crowd.popup.ownNote")}</VisibilityNote> : null}
-        {!isOwn && isStaff && !site.isPublic ? (
+        {visibility.isOwn ? <VisibilityNote>{t("crowd.popup.ownNote")}</VisibilityNote> : null}
+        {visibility.staffReasons === null ? null : (
           <VisibilityNote>
-            {staffReasons.length > 0
-              ? t("crowd.popup.staffNoteReasons", { reasons: staffReasons.map((reason) => t(`crowd.notPublicReasons.${reason}`)).join(", ") })
-              : t("crowd.popup.staffNote")}
+            {visibility.staffReasons === "" ? t("crowd.popup.staffNote") : t("crowd.popup.staffNoteReasons", { reasons: visibility.staffReasons })}
           </VisibilityNote>
-        ) : null}
+        )}
         <label className="flex h-8 cursor-pointer items-center justify-between gap-2 px-3 transition-colors hover:bg-muted/50">
           <span className="text-xs leading-4 font-medium">{t("crowd.coverage.title")}</span>
           <Switch size="sm" checked={isCoverageShown} onCheckedChange={changeCoverage} />

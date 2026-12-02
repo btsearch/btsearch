@@ -6,6 +6,7 @@ import db from "../../../../database/psql.js";
 import { unique } from "../../../../lib/collections.js";
 import type { DbTx } from "../../../../types/global.js";
 import { toAzimuth } from "../../../stations/serialize.js";
+import { toTenths } from "../../cells/serialize.js";
 import type { RaisedFlag } from "../kinds.js";
 import { sectorSubject } from "../subjects.js";
 import { type FlagSyncCounts, NOTHING_SYNCED, syncFlags } from "../sync.js";
@@ -26,10 +27,6 @@ export type SectorCell = {
 function aroundTheCircle(a: number, b: number): number {
   const difference = Math.abs(a - b) % 360;
   return Math.min(difference, 360 - difference);
-}
-
-function toTenths(value: number): number {
-  return Math.round(value * 10) / 10;
 }
 
 export function raiseBearingFlags(cells: readonly SectorCell[], sitesOffTheirStation: ReadonlySet<number>): RaisedFlag<"bearingDiffers">[] {

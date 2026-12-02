@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { type FloatingDialogRect, areFloatingDialogRectsEqual, createInitialFloatingDialogRect } from "../geometry";
 import { assertNever, getTopDialog } from "../types";
 import type {
+  EstimatedSiteDialogPayload,
+  EstimatedSiteSwitchRequest,
   FloatingDialogItem,
   FloatingDialogKind,
   FloatingDialogOpenRequest,
@@ -53,6 +55,8 @@ function getDialogKey(request: FloatingDialogOpenRequest): string {
       return `si2pem-report:${request.report.url}`;
     case "station-history":
       return `station-history:${request.stationId}`;
+    case "estimated-site":
+      return `estimated-site:${request.markerKey}:${request.operatorId}`;
     case "terrain-profile":
       return TERRAIN_PROFILE_DIALOG_KEY;
     default:
@@ -76,6 +80,12 @@ function hasSamePayload(dialog: FloatingDialogItem, request: FloatingDialogOpenR
         dialog.operatorName === request.operatorName &&
         dialog.operatorBrandId === request.operatorBrandId
       );
+    case "estimated-site":
+      return (
+        dialog.kind === "estimated-site" &&
+        dialog.placeEntries.length === request.placeEntries.length &&
+        dialog.placeEntries.every((entry, index) => entry.site === request.placeEntries[index].site)
+      );
     case "terrain-profile":
       return (
         dialog.kind === "terrain-profile" &&
@@ -91,6 +101,23 @@ function hasSamePayload(dialog: FloatingDialogItem, request: FloatingDialogOpenR
 function isTypingOutsideTerrainProfileDialog(target: EventTarget | null): boolean {
   if (!(target instanceof Element) || !isTextEntryTarget(target)) return false;
   return target.closest(TERRAIN_PROFILE_DIALOG_SELECTOR) === null;
+}
+
+function replaceDialog(current: FloatingDialogItem[], dialog: FloatingDialogItem, request: FloatingDialogOpenRequest): FloatingDialogItem[] {
+  const key = getDialogKey(request);
+  if (current.some((item) => item.key === key)) {
+    const zIndex = getNextZIndex(current);
+    return current.filter((item) => item !== dialog).map((item) => (item.key === key ? { ...item, zIndex } : item));
+  }
+
+  const switched: FloatingDialogItem = { ...request, key, frameId: dialog.frameId, rect: dialog.rect, zIndex: dialog.zIndex };
+  return current.map((item) => (item === dialog ? switched : item));
+}
+
+function hasRoomFor(current: FloatingDialogItem[], dialog: FloatingDialogItem, request: FloatingDialogOpenRequest): boolean {
+  const family = getDialogFamily(request);
+  if (getDialogFamily(dialog) === family || current.some((item) => item.key === getDialogKey(request))) return true;
+  return current.filter((item) => getDialogFamily(item) === family).length < MAX_DIALOGS_PER_KIND;
 }
 
 function createDialogRect(request: FloatingDialogOpenRequest, familyCount: number): FloatingDialogRect {
@@ -171,23 +198,24 @@ export function useFloatingDialogStackState() {
         const dialog = current.find((item) => item.key === key);
         if (dialog?.kind !== "station" || key === targetKey) return current;
 
-        if (current.some((item) => item.key === targetKey)) {
-          const zIndex = getNextZIndex(current);
-          return current.filter((item) => item !== dialog).map((item) => (item.key === targetKey ? { ...item, zIndex } : item));
-        }
-
-        const switched: FloatingDialogItem = {
-          ...request,
-          switchedFrom: target.switchedFrom ?? { id: dialog.id, source: dialog.source, officialSite: dialog.officialSite },
-          key: targetKey,
-          frameId: dialog.frameId,
-          rect: dialog.rect,
-          zIndex: dialog.zIndex,
-        };
-        return current.map((item) => (item === dialog ? switched : item));
+        const switchedFrom = target.switchedFrom ?? { id: dialog.id, source: dialog.source, officialSite: dialog.officialSite };
+        return replaceDialog(current, dialog, { ...request, switchedFrom });
       });
     },
     [setDialogsSynced],
+  );
+
+  const switchEstimatedSiteDialog = useCallback(
+    (key: string, request: EstimatedSiteSwitchRequest) => {
+      const dialog = dialogsRef.current.find((item) => item.key === key);
+      if (dialog?.kind !== "estimated-site" || key === getDialogKey(request)) return;
+      if (!hasRoomFor(dialogsRef.current, dialog, request)) {
+        toast.info(t("toast.closeStationDialogFirst"));
+        return;
+      }
+      setDialogsSynced((current) => replaceDialog(current, dialog, request));
+    },
+    [setDialogsSynced, t],
   );
 
   const openStationDialog = useCallback(
@@ -212,6 +240,11 @@ export function useFloatingDialogStackState() {
 
   const openStationHistoryDialog = useCallback(
     (payload: StationHistoryDialogPayload) => openDialog({ kind: "station-history", ...payload }),
+    [openDialog],
+  );
+
+  const openEstimatedSiteDialog = useCallback(
+    (payload: EstimatedSiteDialogPayload) => openDialog({ kind: "estimated-site", ...payload }),
     [openDialog],
   );
 
@@ -270,11 +303,13 @@ export function useFloatingDialogStackState() {
   return {
     dialogs,
     switchStationDialog,
+    switchEstimatedSiteDialog,
     openStationDialog,
     openOfficialSiteDialog,
     openMicrowaveLinkDialog,
     openSI2PEMReportDialog,
     openStationHistoryDialog,
+    openEstimatedSiteDialog,
     openTerrainProfileDialog,
     closeTerrainProfileDialog,
     focusTerrainProfileDialog,

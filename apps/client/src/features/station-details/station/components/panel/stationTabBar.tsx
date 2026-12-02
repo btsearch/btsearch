@@ -1,21 +1,20 @@
-import { HugeiconsIcon } from "@hugeicons/react";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
-import type { TAB_OPTIONS, TabId } from "../../../tabs";
 import { cn } from "@/lib/utils";
 
 const TAB_GAP_REM = 0.25;
 
-type StationTab = (typeof TAB_OPTIONS)[number];
+type StationTab<Id extends string> = { id: Id; labelKey: string; icon: IconSvgElement };
 
-type StationTabBarProps = {
-  tabs: readonly StationTab[];
-  activeTab: TabId;
-  counts: Partial<Record<TabId, number>>;
-  onTabChange: (tab: TabId) => void;
+type StationTabBarProps<Id extends string> = {
+  tabs: readonly StationTab<Id>[];
+  activeTab: Id;
+  counts: Partial<Record<Id, number>>;
+  onTabChange: (tab: Id) => void;
 };
 
-export function StationTabBar({ tabs, activeTab, counts, onTabChange }: StationTabBarProps) {
+export function StationTabBar<Id extends string>({ tabs, activeTab, counts, onTabChange }: StationTabBarProps<Id>) {
   const { t } = useTranslation("stationDetails");
   const tabCount = Math.max(tabs.length, 1);
   const activeTabIndex = Math.max(

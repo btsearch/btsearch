@@ -1,14 +1,16 @@
 import type { Band, ObservedCellRecord } from "@openbts/shared/contract";
+import { clusterMeasuredBearings } from "@openbts/shared/geo";
 
-import type { MeasuredCoverage, MeasuredCoverageBandId, MeasuredCoverageTarget } from "./coverageStore";
+import type { MeasuredCoverage, MeasuredCoverageBandId, MeasuredCoverageSector, MeasuredCoverageTarget } from "./coverageStore";
 import { describeObservedCellNumber, readObservedCellPci } from "./observedCells";
 
 export type MeasuredCoverageCell = {
   record: ObservedCellRecord;
   label: string;
+  sectorLabel: string | null;
+  sector: MeasuredCoverageSector | null;
   colorIndex: number;
   bearingDegrees: number | null;
-  sectorAzimuth: number | null;
   isOutsideDatabase: boolean;
 };
 
@@ -18,19 +20,38 @@ export type MeasuredCoverageBand = {
   cells: MeasuredCoverageCell[];
 };
 
+export type ObservedDirection = {
+  label: string;
+  bearing: number;
+  cells: ObservedCellRecord[];
+};
+
 export type MeasuredCoverageView = {
   bands: MeasuredCoverageBand[];
   band: MeasuredCoverageBand | null;
   chosenCell: MeasuredCoverageCell | null;
 };
 
-const ESTIMATED_SECTOR_PREFIX = "A";
+const DIRECTION_LABEL_PREFIX = "A";
 const UNLABELLED_BAND_MHZ = Number.POSITIVE_INFINITY;
+export const NO_DIRECTION_LABELS: ReadonlyMap<number, string> = new Map();
 
 function compareByBearing(left: ObservedCellRecord, right: ObservedCellRecord): number {
   const leftBearing = left.geometry?.bearingDegrees ?? Number.POSITIVE_INFINITY;
   const rightBearing = right.geometry?.bearingDegrees ?? Number.POSITIVE_INFINITY;
   return leftBearing - rightBearing || left.id - right.id;
+}
+
+export function clusterObservedDirections(records: readonly ObservedCellRecord[]): ObservedDirection[] {
+  return clusterMeasuredBearings(records, (record) => record.geometry?.bearingDegrees).map((direction, index) => ({
+    label: `${DIRECTION_LABEL_PREFIX}${index + 1}`,
+    bearing: direction.bearing,
+    cells: direction.members,
+  }));
+}
+
+export function indexDirectionLabels(directions: readonly ObservedDirection[]): ReadonlyMap<number, string> {
+  return new Map(directions.flatMap((direction) => direction.cells.map((cell) => [cell.id, direction.label] as const)));
 }
 
 function labelCell(record: ObservedCellRecord, sectorLabel: string | null): string {
@@ -39,16 +60,22 @@ function labelCell(record: ObservedCellRecord, sectorLabel: string | null): stri
   return parts.length > 0 ? parts.join(", ") : describeObservedCellNumber(record);
 }
 
-function toCoverageCell(record: ObservedCellRecord, index: number, target: MeasuredCoverageTarget): MeasuredCoverageCell {
+function toCoverageCell(
+  record: ObservedCellRecord,
+  index: number,
+  target: MeasuredCoverageTarget,
+  directionLabels: ReadonlyMap<number, string>,
+): MeasuredCoverageCell {
   const sector = target.kind === "station" && record.matchedCellId !== null ? (target.sectorsByCellId.get(record.matchedCellId) ?? null) : null;
-  const sectorLabel = target.kind === "estimatedSite" ? `${ESTIMATED_SECTOR_PREFIX}${index + 1}` : (sector?.label ?? null);
+  const sectorLabel = target.kind === "estimatedSite" ? (directionLabels.get(record.id) ?? null) : (sector?.label ?? null);
 
   return {
     record,
     label: labelCell(record, sectorLabel),
+    sectorLabel,
+    sector,
     colorIndex: index,
     bearingDegrees: record.geometry?.bearingDegrees ?? null,
-    sectorAzimuth: sector?.azimuth ?? null,
     isOutsideDatabase: target.kind === "station" && record.matchedCellId === null,
   };
 }
@@ -57,10 +84,21 @@ function getBandMhz(band: Band | undefined): number {
   return band?.labelMhz ?? UNLABELLED_BAND_MHZ;
 }
 
+export function getNoCellsKey(kind: MeasuredCoverageTarget["kind"], isCountryPrivate: boolean): string {
+  if (isCountryPrivate) return "crowd.coverage.notPublic";
+  return kind === "estimatedSite" ? "crowd.coverage.noEstimatedCells" : "crowd.coverage.noCells";
+}
+
+export function listTargetRecords(records: readonly ObservedCellRecord[], target: MeasuredCoverageTarget): readonly ObservedCellRecord[] {
+  if (target.kind === "station") return records;
+  return records.filter((record) => record.observedSiteId !== null && target.observedSiteIds.includes(record.observedSiteId));
+}
+
 export function listCoverageBands(
   records: readonly ObservedCellRecord[],
   target: MeasuredCoverageTarget,
   bandsById: ReadonlyMap<number, Band>,
+  directionLabels: ReadonlyMap<number, string>,
 ): MeasuredCoverageBand[] {
   const recordsByBand = new Map<MeasuredCoverageBandId, ObservedCellRecord[]>();
   for (const record of records) {
@@ -73,7 +111,7 @@ export function listCoverageBands(
     .map(([bandId, bandRecords]) => ({
       bandId,
       band: bandId === null ? undefined : bandsById.get(bandId),
-      cells: bandRecords.sort(compareByBearing).map((record, index) => toCoverageCell(record, index, target)),
+      cells: bandRecords.sort(compareByBearing).map((record, index) => toCoverageCell(record, index, target, directionLabels)),
     }))
     .sort((left, right) => getBandMhz(left.band) - getBandMhz(right.band) || (left.bandId ?? 0) - (right.bandId ?? 0));
 }

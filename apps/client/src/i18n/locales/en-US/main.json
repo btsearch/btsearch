@@ -282,6 +282,7 @@
       "band": "Band",
       "loadError": "Could not load coverage",
       "noCells": "Nobody has measured this station's cells yet",
+      "noEstimatedCells": "There are no cells to show yet",
       "notPublic": "This country does not share measurements publicly",
       "zoomIn": "Zoom in to see the coverage",
       "cells": "Cells",
@@ -301,7 +302,9 @@
         "unmeasured": "Here nobody measured further"
       },
       "edgesCaptionCell": "The outline runs from the station to every place where phones used this cell",
-      "edgesCaptionShort": "The outline runs from the station to where phones used this cell"
+      "edgesCaptionShort": "The outline runs from the station to where phones used this cell",
+      "edgesCaptionEstimatedCell": "The outline runs from the station's estimated position to every place where phones used this cell",
+      "edgesCaptionEstimatedShort": "The outline runs from the station's estimated position to where phones used this cell"
     },
     "popup": {
       "share": "Share station",

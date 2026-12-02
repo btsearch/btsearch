@@ -94,13 +94,39 @@ describe("the suggested station", () => {
     ]);
   });
 
-  it("keeps the 15 bearings that hold the most cells, so the station stays within its sector limit", () => {
-    const cells = Array.from({ length: 17 }, (_, index): MeasuredCell => ({ cell: { ...SUGGESTED_CELL, clid: index }, bearingDeg: index * 20 }));
-    const suggestion = suggestStation(siteRecord(), [...cells, { cell: { ...SUGGESTED_CELL, clid: 40 }, bearingDeg: 320 }], null);
+  it("joins the cells whose bearings lie within 30 degrees on one sector at their mean bearing, across north too", () => {
+    const cellAt = (clid: number, bearingDeg: number): MeasuredCell => ({ cell: { ...SUGGESTED_CELL, clid }, bearingDeg });
+    const suggestion = suggestStation(siteRecord(), [cellAt(1, 100), cellAt(2, 124), cellAt(3, 350.4), cellAt(4, 9.6), cellAt(5, 160)], null);
+
+    expect(suggestion?.sectors).toEqual([
+      { key: "azimuth-0", azimuth: 0 },
+      { key: "azimuth-112", azimuth: 112 },
+      { key: "azimuth-160", azimuth: 160 },
+    ]);
+    expect(suggestion?.cells?.map((cell) => [cell.rat === "lte" ? cell.clid : null, cell.sectorKey])).toEqual([
+      [1, "azimuth-112"],
+      [2, "azimuth-112"],
+      [3, "azimuth-0"],
+      [4, "azimuth-0"],
+      [5, "azimuth-160"],
+    ]);
+  });
+
+  it("groups the bearings rounded to tenths, as the cells' geometry sends them", () => {
+    const cellAt = (clid: number, bearingDeg: number): MeasuredCell => ({ cell: { ...SUGGESTED_CELL, clid }, bearingDeg });
+    const suggestion = suggestStation(siteRecord(), [cellAt(1, 10), cellAt(2, 40.04)], null);
+
+    expect(suggestion?.sectors).toEqual([{ key: "azimuth-25", azimuth: 25 }]);
+  });
+
+  it("keeps the 15 directions that hold the most cells, so the station stays within its sector limit", () => {
+    const cells = Array.from({ length: 18 }, (_, index): MeasuredCell => ({ cell: { ...SUGGESTED_CELL, clid: index }, bearingDeg: index * 20 }));
+    const suggestion = suggestStation(siteRecord(), cells, null);
 
     expect(suggestion?.sectors).toHaveLength(15);
-    expect(suggestion?.sectors?.map((sector) => sector.azimuth)).toContain(320);
-    expect(suggestion?.cells?.filter((cell) => cell.sectorKey === undefined)).toHaveLength(2);
+    expect(suggestion?.sectors?.map((sector) => sector.azimuth)).toContain(330);
+    const unplaced = suggestion?.cells?.filter((cell) => cell.sectorKey === undefined);
+    expect(unplaced?.map((cell) => (cell.rat === "lte" ? cell.clid : null))).toEqual([14, 15]);
   });
 
   it("is not made for a network without an operator, nor without cells or a number", () => {

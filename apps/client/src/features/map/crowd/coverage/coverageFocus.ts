@@ -11,5 +11,5 @@ export function keepFocusedPoints(points: MapPoint[], target: MeasuredCoverageTa
 export function keepFocusedMarkers(markers: readonly EstimatedSiteMarker[], target: MeasuredCoverageTarget | null): readonly EstimatedSiteMarker[] {
   if (target === null) return markers;
   if (target.kind === "station") return [];
-  return markers.filter((marker) => marker.entries.some((entry) => target.observedSiteIds.includes(entry.site.id)));
+  return markers.filter((marker) => marker.placeEntries.some((entry) => target.observedSiteIds.includes(entry.site.id)));
 }

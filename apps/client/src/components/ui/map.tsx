@@ -1094,29 +1094,25 @@ function UserLocationMarker({ longitude, latitude, accuracy, gpsFormat }: UserLo
   const { map } = useMap();
   const { t } = useTranslation("main");
   const markerRef = useRef<Marker | null>(null);
-  const [markerEl, setMarkerEl] = useState<HTMLDivElement | null>(null);
-  const [popupContainer, setPopupContainer] = useState<HTMLDivElement | null>(null);
+  const [markerEl] = useState(() => document.createElement("div"));
+  const [popupContainer] = useState(() => document.createElement("div"));
 
   const animFrameRef = useRef<number | null>(null);
   const animFromRef = useRef<{ longitude: number; latitude: number } | null>(null);
 
   useEffect(() => {
     if (!map) return;
-    const el = document.createElement("div");
-    const container = document.createElement("div");
-    const popup = new Popup({ closeButton: true, closeOnClick: true, offset: 16 }).setDOMContent(container);
-    const marker = new Marker({ element: el }).setLngLat([longitude, latitude]).setPopup(popup).addTo(map);
+    const popup = new Popup({ closeButton: true, closeOnClick: true, offset: 16 }).setDOMContent(popupContainer);
+    const marker = new Marker({ element: markerEl }).setLngLat([longitude, latitude]).setPopup(popup).addTo(map);
     markerRef.current = marker;
     animFromRef.current = { longitude, latitude };
-    setMarkerEl(el);
-    setPopupContainer(container);
     return () => {
       marker.remove();
       popup.remove();
       markerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map]);
+  }, [map, markerEl, popupContainer]);
 
   useEffect(() => {
     const marker = markerRef.current;
@@ -1149,20 +1145,19 @@ function UserLocationMarker({ longitude, latitude, accuracy, gpsFormat }: UserLo
 
   return (
     <>
-      {markerEl && createPortal(GPS_DOT, markerEl)}
-      {popupContainer &&
-        createPortal(
-          <div className="min-w-40 space-y-1 p-3 text-xs">
-            <div className="mb-2 text-sm font-semibold">{t("popup.yourLocation")}</div>
-            <div className="font-mono">{formatCoordinates(latitude, longitude, gpsFormat)}</div>
-            <div className="flex justify-between gap-4 font-mono">
-              <span className="text-muted-foreground">{t("popup.accuracy")}</span>
-              <span>±{Math.round(accuracy)} m</span>
-            </div>
-            <NavigationLinks latitude={latitude} longitude={longitude} displayMode="buttons" className="border-t pt-2" />
-          </div>,
-          popupContainer,
-        )}
+      {createPortal(GPS_DOT, markerEl)}
+      {createPortal(
+        <div className="min-w-40 space-y-1 p-3 text-xs">
+          <div className="mb-2 text-sm font-semibold">{t("popup.yourLocation")}</div>
+          <div className="font-mono">{formatCoordinates(latitude, longitude, gpsFormat)}</div>
+          <div className="flex justify-between gap-4 font-mono">
+            <span className="text-muted-foreground">{t("popup.accuracy")}</span>
+            <span>±{Math.round(accuracy)} m</span>
+          </div>
+          <NavigationLinks latitude={latitude} longitude={longitude} displayMode="buttons" className="border-t pt-2" />
+        </div>,
+        popupContainer,
+      )}
     </>
   );
 }

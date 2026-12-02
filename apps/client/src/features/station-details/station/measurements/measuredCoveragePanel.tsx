@@ -1,6 +1,5 @@
 import { MapsLocation01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { StationSightings } from "@openbts/shared/contract";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -10,7 +9,8 @@ import type { StationRecord } from "../types";
 import { CoverageCellList } from "./coverageCellList";
 import { findBusiestBand } from "./measuredCells";
 import { formatDayMonth } from "./measurementFormat";
-import { type StationMeasurements, useStationMeasurements } from "./useStationMeasurements";
+import type { MeasuredCellsStatus } from "./useMeasuredCells";
+import { useStationMeasurements } from "./useStationMeasurements";
 import { CollapsibleSection } from "@/components/content/collapsibleSection";
 import { entityPageChipClassName } from "@/components/content/entityPage";
 import { Button } from "@/components/ui/button";
@@ -18,17 +18,19 @@ import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Switch } from "@/components/ui/switch";
 import {
   type MeasuredCoverageBandId,
-  type StationCoverageTarget,
+  type MeasuredCoverageTarget,
   chooseMeasuredCoverageBand,
   chooseMeasuredCoverageCell,
   hideMeasuredCoverage,
   showMeasuredCoverage,
-  showRequestedStationCoverage,
+  showRequestedCoverage,
   useCanShowMeasuredCoverage,
+  useIsMeasuredCoverageShownFor,
   useMeasuredCoverage,
 } from "@/features/map/crowd/coverage/coverageStore";
-import { readCoverageView } from "@/features/map/crowd/coverage/coverageView";
-import { getStationCoverageMapHash } from "@/features/map/mapLinks";
+import { getNoCellsKey, readCoverageView } from "@/features/map/crowd/coverage/coverageView";
+import type { SeenDays } from "@/features/map/crowd/sites/estimatedSites";
+import { getSiteCoverageMapHash, getStationCoverageMapHash } from "@/features/map/mapLinks";
 import { useIsMobile } from "@/hooks/useMobile";
 import { formatShortUtcDate } from "@/lib/format";
 
@@ -38,53 +40,64 @@ type MeasuredCoveragePanelProps = {
   onClose?: () => void;
 };
 
-type CoverageBodyProps = {
-  station: StationRecord;
-  target: StationCoverageTarget;
-  measurements: StationMeasurements;
+type MeasuredCoverageSectionProps = {
+  target: MeasuredCoverageTarget;
+  measurements: MeasuredCellsStatus;
+  seenDays: SeenDays | null;
   onClose?: () => void;
 };
 
 const COLLAPSIBLE_CLASS =
   "h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out [&[hidden]:not([hidden='until-found'])]:hidden data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none";
 
-function describeSeenDays(sightings: StationSightings, language: string, t: TFunction): string {
-  const last = formatShortUtcDate(sightings.lastSeenOn, language);
-  if (sightings.firstSeenOn === sightings.lastSeenOn) return t("measurements.coverage.seenOnce", { date: last });
-  const isSameYear = sightings.firstSeenOn.slice(0, 4) === sightings.lastSeenOn.slice(0, 4);
-  const first = isSameYear ? formatDayMonth(sightings.firstSeenOn, language) : formatShortUtcDate(sightings.firstSeenOn, language);
+function describeSeenDays(seenDays: SeenDays, language: string, t: TFunction): string {
+  const last = formatShortUtcDate(seenDays.lastSeenOn, language);
+  if (seenDays.firstSeenOn === seenDays.lastSeenOn) return t("measurements.coverage.seenOnce", { date: last });
+  const isSameYear = seenDays.firstSeenOn.slice(0, 4) === seenDays.lastSeenOn.slice(0, 4);
+  const first = isSameYear ? formatDayMonth(seenDays.firstSeenOn, language) : formatShortUtcDate(seenDays.firstSeenOn, language);
   return t("measurements.coverage.seenRange", { first, last });
+}
+
+function getTargetKey(target: MeasuredCoverageTarget): string {
+  return target.kind === "station" ? `station:${target.stationId}` : `sites:${target.observedSiteIds.join(",")}`;
+}
+
+function getTargetMapHash(target: MeasuredCoverageTarget, bandId: MeasuredCoverageBandId | undefined, observedCellId: number | null): string {
+  if (target.kind === "station") return getStationCoverageMapHash({ stationId: target.stationId, bandId, observedCellId }, target);
+  return getSiteCoverageMapHash({ observedSiteId: target.observedSiteIds[0], bandId, observedCellId }, target);
 }
 
 export function MeasuredCoveragePanel({ station, sectionTitle, onClose }: MeasuredCoveragePanelProps) {
   const measurements = useStationMeasurements(station);
-  const canShowOnMap = useCanShowMeasuredCoverage();
   const { target } = measurements;
 
   if (measurements.state === "unavailable" || target === null) return null;
-  const panel = canShowOnMap ? (
-    <SwitchedCoverage station={station} target={target} measurements={measurements} onClose={onClose} />
-  ) : (
-    <LinkedCoverage station={station} target={target} measurements={measurements} onClose={onClose} />
-  );
+  const panel = <MeasuredCoverageSection target={target} measurements={measurements} seenDays={station.sightings ?? null} onClose={onClose} />;
   return sectionTitle === undefined ? panel : <CollapsibleSection title={sectionTitle}>{panel}</CollapsibleSection>;
 }
 
-function SwitchedCoverage({ station, target, measurements, onClose }: CoverageBodyProps) {
+export function MeasuredCoverageSection(props: MeasuredCoverageSectionProps) {
+  const canShowOnMap = useCanShowMeasuredCoverage();
+
+  return canShowOnMap ? <SwitchedCoverage {...props} /> : <LinkedCoverage {...props} />;
+}
+
+function SwitchedCoverage({ target, measurements, seenDays, onClose }: MeasuredCoverageSectionProps) {
   const { t, i18n } = useTranslation(["stationDetails", "main", "common"]);
   const coverage = useMeasuredCoverage();
+  const isOn = useIsMeasuredCoverageShownFor(target);
   const isMobile = useIsMobile();
+  const targetKey = getTargetKey(target);
 
-  const showRequestedCoverage = useEffectEvent(() => {
-    if (showRequestedStationCoverage(target) && isMobile) onClose?.();
+  const showRequested = useEffectEvent(() => {
+    if (showRequestedCoverage(target) && isMobile) onClose?.();
   });
 
   useEffect(() => {
-    showRequestedCoverage();
-  }, [station.id]);
+    showRequested();
+  }, [targetKey]);
 
-  const isOn = coverage !== null && coverage.target.kind === "station" && coverage.target.stationId === station.id;
-  const view = isOn ? readCoverageView(measurements.bands, coverage) : null;
+  const view = isOn && coverage !== null ? readCoverageView(measurements.bands, coverage) : null;
   const changeCoverage = (checked: boolean) => {
     if (checked) showMeasuredCoverage(target, { bandId: findBusiestBand(measurements.bands)?.bandId });
     else hideMeasuredCoverage();
@@ -95,9 +108,7 @@ function SwitchedCoverage({ station, target, measurements, onClose }: CoverageBo
       <label className="flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium">{t("main:crowd.coverage.title")}</span>
-          {station.sightings ? (
-            <span className="block text-xs text-muted-foreground">{describeSeenDays(station.sightings, i18n.language, t)}</span>
-          ) : null}
+          {seenDays === null ? null : <span className="block text-xs text-muted-foreground">{describeSeenDays(seenDays, i18n.language, t)}</span>}
         </span>
         <Switch checked={isOn} onCheckedChange={changeCoverage} />
       </label>
@@ -107,8 +118,8 @@ function SwitchedCoverage({ station, target, measurements, onClose }: CoverageBo
             measurements={measurements}
             band={view?.band ?? findBusiestBand(measurements.bands) ?? null}
             chosenCellId={view?.chosenCell?.record.id ?? null}
-            sectorsByCellId={target.sectorsByCellId}
             mode={{ kind: "switch", onChoose: chooseMeasuredCoverageCell }}
+            emptyText={t(`main:${getNoCellsKey(target.kind, measurements.isCountryPrivate)}`)}
             onChooseBand={(band) => chooseMeasuredCoverageBand(band.bandId)}
             action={
               isMobile && onClose !== undefined ? (
@@ -127,18 +138,17 @@ function SwitchedCoverage({ station, target, measurements, onClose }: CoverageBo
   );
 }
 
-function LinkedCoverage({ station, target, measurements, onClose }: CoverageBodyProps) {
+function LinkedCoverage({ target, measurements, seenDays, onClose }: MeasuredCoverageSectionProps) {
   const { t, i18n } = useTranslation(["stationDetails", "main"]);
   const [chosenBandId, setChosenBandId] = useState<MeasuredCoverageBandId | undefined>(undefined);
   const { bands } = measurements;
   const band = bands.find((entry) => entry.bandId === chosenBandId) ?? findBusiestBand(bands) ?? null;
-  const getHash = (observedCellId: number | null) =>
-    getStationCoverageMapHash({ stationId: station.id, bandId: band?.bandId, observedCellId }, target);
+  const getHash = (observedCellId: number | null) => getTargetMapHash(target, band?.bandId, observedCellId);
 
   return (
     <section aria-label={t("main:crowd.coverage.title")} className="@container overflow-hidden rounded-xl border">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
-        {station.sightings ? <span className="text-xs text-muted-foreground">{describeSeenDays(station.sightings, i18n.language, t)}</span> : null}
+        {seenDays === null ? null : <span className="text-xs text-muted-foreground">{describeSeenDays(seenDays, i18n.language, t)}</span>}
         <Link to="/" hash={getHash(null)} onClick={onClose} className={entityPageChipClassName}>
           <HugeiconsIcon icon={MapsLocation01Icon} className="size-3.5" aria-hidden="true" />
           {t("measurements.coverage.showOnMap")}
@@ -148,8 +158,8 @@ function LinkedCoverage({ station, target, measurements, onClose }: CoverageBody
         measurements={measurements}
         band={band}
         chosenCellId={null}
-        sectorsByCellId={target.sectorsByCellId}
         mode={{ kind: "page", getHash, onOpen: onClose }}
+        emptyText={t(`main:${getNoCellsKey(target.kind, measurements.isCountryPrivate)}`)}
         onChooseBand={(chosen) => setChosenBandId(chosen.bandId)}
       />
     </section>

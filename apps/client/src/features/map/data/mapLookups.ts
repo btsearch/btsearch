@@ -4,6 +4,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useMemo } from "react";
 
 import { UNKNOWN_BAND_LABEL } from "./mapFilters";
+import type { BrandLook } from "@/components/cellular/brandMark";
 import { bandPlanQueryOptions } from "@/features/admin/reference/api/bandPlan";
 import { listOfficialLabelMhz } from "@/features/official/labels";
 import { officialBandLabelsQueryOptions } from "@/features/official/queries";
@@ -187,6 +188,10 @@ export function useMapLookups() {
 export function getOperatorLook(lookups: MapLookups | undefined, operatorId: number | null | undefined): OperatorLook {
   if (lookups === undefined || operatorId === null || operatorId === undefined) return UNKNOWN_OPERATOR_LOOK;
   return lookups.operatorsById.get(operatorId) ?? UNKNOWN_OPERATOR_LOOK;
+}
+
+export function toBrandLook(look: { color: string; brand: Pick<BrandLook, "logo"> | null }): BrandLook {
+  return { color: look.color, logo: look.brand?.logo ?? null };
 }
 
 export function listKeybindOperatorIds(lookups: MapLookups | undefined, countryCode: string | null): number[] {

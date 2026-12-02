@@ -10,6 +10,7 @@ export type EstimatedSiteSource = "public" | "mine" | "staff";
 export type ObservedCellsScope = { kind: "sites"; observedSiteIds: readonly number[] } | { kind: "station"; stationId: number };
 
 export const ESTIMATED_SITES_FAMILY = "estimated-sites";
+export const ESTIMATED_PLACE_FAMILY = "estimated-place";
 export const OBSERVED_SITE_FAMILY = "observed-site";
 export const OBSERVED_CELLS_FAMILY = "observed-cells";
 
@@ -43,6 +44,14 @@ export function estimatedSitesQueryOptions(bbox: string, source: EstimatedSiteSo
     queryFn: bbox === "" ? skipToken : ({ signal }) => fetchEstimatedSites(bbox, source, statuses, signal),
     staleTime: ESTIMATED_SITES_STALE_TIME,
     gcTime: ESTIMATED_SITES_GC_TIME,
+  });
+}
+
+export function estimatedPlaceQueryOptions(bbox: string, source: EstimatedSiteSource, statuses: readonly EstimatedSiteStatus[]) {
+  return queryOptions({
+    queryKey: [ESTIMATED_PLACE_FAMILY, bbox, source, statuses] as const,
+    queryFn: ({ signal }) => fetchEstimatedSites(bbox, source, statuses, signal),
+    staleTime: ESTIMATED_SITES_STALE_TIME,
   });
 }
 

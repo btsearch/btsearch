@@ -1,6 +1,11 @@
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
+const FULL_CIRCLE_DEGREES = 360;
+const MEASURED_DIRECTION_MAX_SPREAD_DEGREES = 30;
 export const EARTH_RADIUS_M = 6_371_000;
+
+type MeasuredBearing<T> = { item: T; bearing: number };
+type MeasuredDirection<T> = { bearing: number; members: T[] };
 
 export function formatDistance(meters: number): string {
   return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
@@ -32,5 +37,45 @@ export function calculateBearing(lat1: number, lon1: number, lat2: number, lon2:
   const dLonRad = (lon2 - lon1) * DEG_TO_RAD;
   const y = Math.sin(dLonRad) * Math.cos(lat2Rad);
   const x = Math.cos(lat1Rad) * Math.sin(lat2Rad) - Math.sin(lat1Rad) * Math.cos(lat2Rad) * Math.cos(dLonRad);
-  return (Math.atan2(y, x) * RAD_TO_DEG + 360) % 360;
+  return withinCircle(Math.atan2(y, x) * RAD_TO_DEG);
+}
+
+function withinCircle(bearing: number): number {
+  return ((bearing % FULL_CIRCLE_DEGREES) + FULL_CIRCLE_DEGREES) % FULL_CIRCLE_DEGREES;
+}
+
+function indexOfWidest(gaps: readonly number[]): number {
+  return gaps.reduce((widest, gap, index) => (gap > gaps[widest]! ? index : widest), 0);
+}
+
+function splitAtWidestGaps<T>(run: MeasuredBearing<T>[]): MeasuredBearing<T>[][] {
+  if (run.at(-1)!.bearing - run[0]!.bearing <= MEASURED_DIRECTION_MAX_SPREAD_DEGREES) return [run];
+
+  const cut = indexOfWidest(run.slice(1).map((member, index) => member.bearing - run[index]!.bearing)) + 1;
+  return [...splitAtWidestGaps(run.slice(0, cut)), ...splitAtWidestGaps(run.slice(cut))];
+}
+
+function circularMeanDegrees(bearings: readonly number[]): number {
+  const sin = bearings.reduce((sum, bearing) => sum + Math.sin(bearing * DEG_TO_RAD), 0);
+  const cos = bearings.reduce((sum, bearing) => sum + Math.cos(bearing * DEG_TO_RAD), 0);
+  return withinCircle(Math.atan2(sin, cos) / DEG_TO_RAD);
+}
+
+export function clusterMeasuredBearings<T>(items: readonly T[], bearingOf: (item: T) => number | null | undefined): MeasuredDirection<T>[] {
+  const measured = items
+    .flatMap((item) => {
+      const bearing = bearingOf(item);
+      return bearing === null || bearing === undefined ? [] : [{ item, bearing: withinCircle(bearing) }];
+    })
+    .sort((a, b) => a.bearing - b.bearing);
+  if (measured.length === 0) return [];
+
+  const gapsBefore = measured.map((member, index) =>
+    index === 0 ? member.bearing + FULL_CIRCLE_DEGREES - measured.at(-1)!.bearing : member.bearing - measured[index - 1]!.bearing,
+  );
+  const start = indexOfWidest(gapsBefore);
+  const pastNorth = measured.slice(0, start).map((member) => ({ ...member, bearing: member.bearing + FULL_CIRCLE_DEGREES }));
+  return splitAtWidestGaps([...measured.slice(start), ...pastNorth])
+    .map((members) => ({ bearing: circularMeanDegrees(members.map((member) => member.bearing)), members: members.map((member) => member.item) }))
+    .sort((a, b) => a.bearing - b.bearing);
 }

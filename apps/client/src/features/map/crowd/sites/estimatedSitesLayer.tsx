@@ -7,15 +7,19 @@ import { createPortal } from "react-dom";
 import { ESTIMATED_SITES_LAYER_ID, ESTIMATED_SITES_SOURCE_ID, ESTIMATED_SITE_AREA_SOURCE_ID, POINT_LAYER_ID } from "../../constants";
 import type { MapLookups } from "../../data/mapLookups";
 import type { CrowdAccess } from "../access/useCrowdAccess";
-import { type EstimatedSiteSource, observedCellsQueryOptions, observedSiteQueryOptions } from "../api/observedQueries";
+import { observedCellsQueryOptions, observedSiteQueryOptions } from "../api/observedQueries";
+import { clearRequestedCoverage } from "../coverage/coverageStore";
 import { useGeoJsonLayers } from "../layers/useGeoJsonLayers";
 import type { CrowdTheme } from "../style/palette";
 import { EstimatedSitePopupContent } from "./estimatedSitePopup";
-import { type EstimatedSiteMarker, toEstimatedSiteMarker } from "./estimatedSites";
+import { type EstimatedSiteMarker, findMatchedStationId, findPlaceMarker, findPlaceOperator, getPlaceKey } from "./estimatedSites";
 import { AREA_LAYERS, RING_LAYERS, toAreaFeatures, toRingFeatures } from "./siteLayers";
 import { addRingImages } from "./siteRingImages";
 import { useEstimatedSitePopup } from "./useEstimatedSitePopup";
+import { fetchPlaceEntries } from "./useEstimatedSites";
 import { useMap } from "@/components/ui/map";
+import { useFloatingDialogStack } from "@/features/floating-dialogs/components/floatingDialogStackProvider";
+import type { EstimatedSiteDialogPayload } from "@/features/floating-dialogs/types";
 import { hasReliableHoverPointer } from "@/lib/dom/pointer";
 import { queryClient } from "@/lib/queryClient";
 
@@ -31,6 +35,8 @@ type EstimatedSitesLayerProps = {
 };
 
 const STATION_LAYER_IDS = [POINT_LAYER_ID, `${POINT_LAYER_ID}-symbol`];
+const SHARED_SITE_ZOOM = 15;
+const SHARED_SITE_FLIGHT_SPEED = 1.5;
 
 function hasStationUnder(map: MapLibreMap, event: MapLayerMouseEvent): boolean {
   const layers = STATION_LAYER_IDS.filter((layerId) => map.getLayer(layerId) !== undefined);
@@ -42,9 +48,17 @@ function readMarkerKey(event: MapLayerMouseEvent): string | null {
   return typeof key === "string" ? key : null;
 }
 
-function readSharedSiteSource(site: ObservedSite, isStaff: boolean): EstimatedSiteSource {
-  if (site.isPublic) return "public";
-  return isStaff ? "staff" : "mine";
+function toSiteDialogPayload(marker: EstimatedSiteMarker, operatorId: number | null): EstimatedSiteDialogPayload {
+  return { markerKey: marker.key, latitude: marker.latitude, longitude: marker.longitude, operatorId, placeEntries: marker.placeEntries };
+}
+
+function flyToSharedSite(map: MapLibreMap, marker: EstimatedSiteMarker): void {
+  map.flyTo({
+    center: [marker.longitude, marker.latitude],
+    zoom: Math.max(map.getZoom(), SHARED_SITE_ZOOM),
+    essential: true,
+    speed: SHARED_SITE_FLIGHT_SPEED,
+  });
 }
 
 export function EstimatedSitesLayer({
@@ -58,12 +72,32 @@ export function EstimatedSitesLayer({
   onOpenStation,
 }: EstimatedSitesLayerProps) {
   const { map, isLoaded } = useMap();
-  const { openPopup, showPopup, flyToPopup } = useEstimatedSitePopup(map);
+  const { openPopup, showPopup } = useEstimatedSitePopup(map);
+  const { openEstimatedSiteDialog } = useFloatingDialogStack();
   const rings = useMemo(() => markers.map((marker) => marker.ring), [markers]);
   const ringFeatures = useMemo(() => toRingFeatures(markers), [markers]);
   const markersByKey = useMemo(() => new Map(markers.map((marker) => [marker.key, marker])), [markers]);
   const { data: sharedSite, isError: hasSharedSiteFailed } = useQuery(observedSiteQueryOptions(sharedSiteId));
   const markSharedSiteHandled = useEffectEvent(onSharedSiteHandled);
+  const findSharedSitePlace = useEffectEvent(async (site: ObservedSite) => {
+    const { latitude, longitude } = site;
+    if (latitude === null || longitude === null) return null;
+    const loaded = markersByKey.get(getPlaceKey(latitude, longitude));
+    if (loaded?.placeEntries.some((entry) => entry.site.id === site.id)) return loaded;
+    return findPlaceMarker(await fetchPlaceEntries(site, latitude, longitude, access), site, lookups, theme);
+  });
+  const openSharedSite = useEffectEvent((site: ObservedSite, marker: EstimatedSiteMarker | null) => {
+    markSharedSiteHandled();
+    if (!map || marker === null) return;
+    flyToSharedSite(map, marker);
+    const matchedStationId = findMatchedStationId(findPlaceOperator(marker.placeEntries, site.operatorId));
+    if (matchedStationId === null) {
+      openEstimatedSiteDialog(toSiteDialogPayload(marker, site.operatorId));
+      return;
+    }
+    clearRequestedCoverage();
+    onOpenStation(matchedStationId);
+  });
 
   const findMarker = (event: MapLayerMouseEvent) => {
     const key = readMarkerKey(event);
@@ -77,7 +111,7 @@ export function EstimatedSitesLayer({
   const prefetchPressedSite = useEffectEvent((event: MapLayerMouseEvent) => {
     const marker = findMarker(event);
     if (marker === undefined) return;
-    void queryClient.prefetchQuery(observedCellsQueryOptions({ kind: "sites", observedSiteIds: marker.entries.map((entry) => entry.site.id) }));
+    void queryClient.prefetchQuery(observedCellsQueryOptions({ kind: "sites", observedSiteIds: marker.placeEntries.map((entry) => entry.site.id) }));
   });
 
   useGeoJsonLayers({
@@ -133,11 +167,15 @@ export function EstimatedSitesLayer({
       markSharedSiteHandled();
       return;
     }
-    if (!map || sharedSite?.id !== sharedSiteId) return;
-    markSharedSiteHandled();
-    const marker = toEstimatedSiteMarker({ site: sharedSite, source: readSharedSiteSource(sharedSite, access.isStaff) }, lookups, theme);
-    if (marker !== null) flyToPopup(marker);
-  }, [map, sharedSiteId, sharedSite, hasSharedSiteFailed, access.isStaff, lookups, theme, flyToPopup]);
+    if (!map || !access.isSettled || sharedSite?.id !== sharedSiteId) return;
+    let isCurrent = true;
+    void findSharedSitePlace(sharedSite).then((marker) => {
+      if (isCurrent) openSharedSite(sharedSite, marker);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [map, access.isSettled, sharedSiteId, sharedSite, hasSharedSiteFailed]);
 
   if (openPopup === null) return null;
   return createPortal(
@@ -148,6 +186,10 @@ export function EstimatedSitesLayer({
       onClose={() => openPopup.popup.remove()}
       onOpenStation={(stationId) => {
         onOpenStation(stationId);
+        openPopup.popup.remove();
+      }}
+      onOpenSite={(operator) => {
+        openEstimatedSiteDialog(toSiteDialogPayload(openPopup.marker, operator.operatorId));
         openPopup.popup.remove();
       }}
     />,

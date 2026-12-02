@@ -21,12 +21,16 @@ type CoordinatesProps = {
   longitude: number;
 };
 
+type CoordinatesItemProps = CoordinatesProps & {
+  note?: string;
+};
+
 type RegionItemProps = {
   countryCode: string;
   regionName: string;
 };
 
-export function CoordinatesItem({ latitude, longitude }: CoordinatesProps) {
+export function CoordinatesItem({ latitude, longitude, note }: CoordinatesItemProps) {
   const { t } = useTranslation("common");
   const { preferences } = usePreferences();
 
@@ -37,6 +41,7 @@ export function CoordinatesItem({ latitude, longitude }: CoordinatesProps) {
         <NavigationLinks latitude={latitude} longitude={longitude} displayMode="inline" className="flex" />
       ) : null}
       <CopyButton text={`${latitude}, ${longitude}`} fieldLabel={t("labels.coordinates")} />
+      {note === undefined ? null : <span className="basis-full text-xs leading-4 font-normal text-muted-foreground">{note}</span>}
     </StationInfoItem>
   );
 }

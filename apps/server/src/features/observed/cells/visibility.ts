@@ -43,6 +43,10 @@ export function isPublicObservedCell({ readsAllSitesOnce = false } = {}): SQL {
   return sql`(${matchedToPublicStation()} OR ${onPublicSite})`;
 }
 
+export function isOwnObservedCell(userId: string): SQL {
+  return observedSiteMeasuredBy(userId, observedCells.observedSiteId);
+}
+
 export async function observedCellsVisibleTo(req: FastifyRequest): Promise<SQL | undefined> {
   if (await hasStaffPermission(req, { observations: ["manage"] })) return undefined;
 
@@ -51,7 +55,7 @@ export async function observedCellsVisibleTo(req: FastifyRequest): Promise<SQL |
     hasStaffPermission(req, { observations: ["moderate"] }).then((isStaff) => (isStaff ? accessFromRequest(req) : null)),
   ]);
   const userId = ownDataUserId(req);
-  const ownSite = userId === null ? undefined : observedSiteMeasuredBy(userId, observedCells.observedSiteId);
+  const ownSite = userId === null ? undefined : isOwnObservedCell(userId);
   if (staffAccess === null) return or(isPublicObservedCell(), ownSite);
 
   const grantedCountryCodes = staffAccess.grants.map((grant) => grant.countryCode);

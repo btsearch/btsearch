@@ -2,6 +2,7 @@
   "tabs": {
     "specs": "Specyfikacja",
     "sectors": "Azymuty",
+    "measuredDirections": "Kierunki z pomiarów",
     "permits": "Pozwolenia {{source}}",
     "registerPermits": "Pozwolenia z rejestru",
     "comments": "Komentarze",
@@ -337,6 +338,28 @@
       "faded": "Sygnał zanika",
       "otherLayer": "Sieć przenosi telefony na inne pasmo",
       "unmeasured": "Dalej nikt nie mierzył"
+    }
+  },
+  "estimated": {
+    "position": "Szacowane położenie",
+    "squares_one": "{{count, number}} miejsce",
+    "squares_few": "{{count, number}} miejsca",
+    "squares_many": "{{count, number}} miejsc",
+    "squares_other": "{{count, number}} miejsca",
+    "days_one": "{{count, number}} dzień z pomiarami",
+    "days_few": "{{count, number}} dni z pomiarami",
+    "days_many": "{{count, number}} dni z pomiarami",
+    "days_other": "{{count, number}} dnia z pomiarami",
+    "directionHint": "Kierunek, w którym telefony korzystały z komórki. To nie jest azymut anteny",
+    "bandsInDirection": "Pasma w tym kierunku",
+    "directionsNote": "Kierunki pochodzą z pomiarów. Pokazują, gdzie telefony korzystały z komórek, a nie jak ustawiono anteny",
+    "endcHint": "Komórka obsługuje 5G NSA",
+    "reportedBands": "podawane jako {{bands}}",
+    "remarks": "Uwagi",
+    "cellFlags": {
+      "barred": "Zablokowana",
+      "accessClosed": "Tylko połączenia alarmowe",
+      "reservedForOperator": "Zarezerwowana dla operatora"
     }
   }
 }

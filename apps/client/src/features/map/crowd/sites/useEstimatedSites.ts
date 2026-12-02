@@ -1,15 +1,17 @@
-import type { ObservedSiteList } from "@openbts/shared/contract";
+import type { ObservedSite, ObservedSiteList } from "@openbts/shared/contract";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { formatV2Bbox } from "../../data/mapBox";
 import { ESTIMATED_SITE_STATUSES, type EstimatedSiteStatus, type MapFilters } from "../../data/mapFilters";
 import type { MapLookups } from "../../data/mapLookups";
 import { listCellRats } from "../../data/mapRequests";
 import { useMapQueryHousekeeping } from "../../hooks/useMapQueryHousekeeping";
 import type { CrowdAccess } from "../access/useCrowdAccess";
-import { ESTIMATED_SITES_FAMILY, estimatedSitesQueryOptions } from "../api/observedQueries";
+import { ESTIMATED_SITES_FAMILY, type EstimatedSiteSource, estimatedPlaceQueryOptions, estimatedSitesQueryOptions } from "../api/observedQueries";
 import type { CrowdTheme } from "../style/palette";
-import { type EstimatedSiteMarker, listEstimatedSiteMarkers, mergeEstimatedSites } from "./estimatedSites";
+import { type EstimatedSiteEntry, type EstimatedSiteMarker, listEstimatedSiteMarkers, mergeEstimatedSites } from "./estimatedSites";
+import { queryClient } from "@/lib/queryClient";
 
 type UseEstimatedSitesArgs = {
   bbox: string;
@@ -25,6 +27,7 @@ export type EstimatedSitesOverflow = { shown: number; total: number };
 const PUBLIC_STATUSES: readonly EstimatedSiteStatus[] = ["unmatched", "suggested"];
 const ESTIMATED_SITES_QUERY_FAMILIES = new Set([ESTIMATED_SITES_FAMILY]);
 const NO_MARKERS: EstimatedSiteMarker[] = [];
+const PLACE_BBOX_DEGREES = 0.0001;
 
 function findOverflow(lists: readonly (ObservedSiteList | undefined)[]): EstimatedSitesOverflow | null {
   for (const list of lists) {
@@ -34,32 +37,64 @@ function findOverflow(lists: readonly (ObservedSiteList | undefined)[]): Estimat
   return null;
 }
 
+function readSharedSiteSource(site: ObservedSite, isStaff: boolean): EstimatedSiteSource {
+  if (site.isPublic) return "public";
+  return isStaff ? "staff" : "mine";
+}
+
+function listSiteSources(access: CrowdAccess): EstimatedSiteSource[] {
+  const sources: EstimatedSiteSource[] = access.isStaff ? ["staff"] : [];
+  if (access.isAdmin) return sources;
+  return access.isSignedIn ? [...sources, "mine", "public"] : [...sources, "public"];
+}
+
+async function fetchPlaceSites(bbox: string, source: EstimatedSiteSource): Promise<readonly [EstimatedSiteSource, ObservedSite[] | undefined]> {
+  const statuses = source === "staff" ? ESTIMATED_SITE_STATUSES : PUBLIC_STATUSES;
+  const sites = await queryClient.fetchQuery(estimatedPlaceQueryOptions(bbox, source, statuses)).then(
+    (list) => list.data,
+    () => undefined,
+  );
+  return [source, sites];
+}
+
+export async function fetchPlaceEntries(site: ObservedSite, latitude: number, longitude: number, access: CrowdAccess): Promise<EstimatedSiteEntry[]> {
+  const bbox = formatV2Bbox({
+    west: longitude - PLACE_BBOX_DEGREES,
+    south: latitude - PLACE_BBOX_DEGREES,
+    east: longitude + PLACE_BBOX_DEGREES,
+    north: latitude + PLACE_BBOX_DEGREES,
+  });
+  const lists = await Promise.all(listSiteSources(access).map((source) => fetchPlaceSites(bbox, source)));
+  return mergeEstimatedSites([...lists, [readSharedSiteSource(site, access.isStaff), [site]]]);
+}
+
 export function useEstimatedSites({ bbox, isMoving, filters, access, lookups, theme }: UseEstimatedSitesArgs) {
   const isShown = filters.showEstimatedSites && access.isAvailable;
   const canFetch = isShown && !isMoving && bbox !== "";
   const staffStatuses = ESTIMATED_SITE_STATUSES.filter((status) => filters.estimatedSiteStatuses.includes(status));
+  const sources = listSiteSources(access);
 
   useMapQueryHousekeeping({ bounds: bbox, isMoving, queryFamilies: ESTIMATED_SITES_QUERY_FAMILIES });
 
   const publicQuery = useQuery({
     ...estimatedSitesQueryOptions(bbox, "public", PUBLIC_STATUSES),
-    enabled: canFetch && !access.isAdmin,
+    enabled: canFetch && sources.includes("public"),
     placeholderData: keepPreviousData,
   });
   const mineQuery = useQuery({
     ...estimatedSitesQueryOptions(bbox, "mine", PUBLIC_STATUSES),
-    enabled: canFetch && access.isSignedIn && !access.isAdmin,
+    enabled: canFetch && sources.includes("mine"),
     placeholderData: keepPreviousData,
   });
   const staffQuery = useQuery({
     ...estimatedSitesQueryOptions(bbox, "staff", staffStatuses),
-    enabled: canFetch && access.isStaff && staffStatuses.length > 0,
+    enabled: canFetch && sources.includes("staff") && staffStatuses.length > 0,
     placeholderData: keepPreviousData,
   });
 
-  const staffList = access.isStaff ? staffQuery.data : undefined;
-  const mineList = access.isSignedIn && !access.isAdmin ? mineQuery.data : undefined;
-  const publicList = access.isAdmin ? undefined : publicQuery.data;
+  const staffList = sources.includes("staff") ? staffQuery.data : undefined;
+  const mineList = sources.includes("mine") ? mineQuery.data : undefined;
+  const publicList = sources.includes("public") ? publicQuery.data : undefined;
   const { operatorIds, rat } = filters;
   const statusFilter = access.isStaff ? filters.estimatedSiteStatuses : null;
 

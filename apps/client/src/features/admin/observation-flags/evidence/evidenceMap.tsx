@@ -284,7 +284,7 @@ function EvidenceMapContent({ evidence, choices, chosenKey, isStaff, isAdmin, on
     layerId: COVERAGE_LAYER_ID,
     sourceLayer: COVERAGE_SOURCE_LAYER,
     order: LAYER_ORDER,
-    tileJsonUrl: toggles.readings && cellIds.length > 0 ? getCoverageTileJsonUrl(cellIds, isStaff) : null,
+    tileJsonUrl: toggles.readings && cellIds.length > 0 ? getCoverageTileJsonUrl(cellIds, isStaff ? "staff" : "public") : null,
     fillColor: levelColor(theme),
     opacity: SHOWN_SQUARE_OPACITY,
     sortKey: ["get", "level"],

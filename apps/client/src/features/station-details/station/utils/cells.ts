@@ -1,3 +1,5 @@
+import { CID_RANGE } from "@openbts/shared/contract";
+
 import type { Brand, CellType, NrCell, NrMode, Operator, StationCell } from "../types";
 import { getBandSortValue, getCellChannel, toRatType } from "./bands";
 import { type SectorIndex, findCellSector } from "./sectors";
@@ -15,7 +17,10 @@ export type CellColumn =
   | { kind: "channel"; label: string; tooltip?: string }
   | { kind: "notes" };
 
-type SharedCellValue = { field: CellIdentifierField; label: string; value: number };
+export type IdentifierColumn = Extract<CellColumn, { kind: "identifier" }>;
+export type ChannelColumn = Extract<CellColumn, { kind: "channel" }>;
+
+export type SharedCellValue = { field: CellIdentifierField; label: string; value: number };
 
 export type CellFreshness = "new" | "updated";
 
@@ -34,18 +39,24 @@ export type CellTable = {
 };
 
 type TableLayout = {
-  identifiers: readonly CellIdentifierField[];
   channel: string | null;
   hoistable: readonly CellIdentifierField[];
 };
 
-type CellIdentifiers = Partial<Record<CellIdentifierField, number | null>>;
+export type CellIdentifiers = Partial<Record<CellIdentifierField, number | null>>;
+
+export const CELL_IDENTIFIER_FIELDS: Record<RatType, readonly CellIdentifierField[]> = {
+  GSM: ["lac", "cid", "bsic"],
+  UMTS: ["lac", "rnc", "cid", "longCid", "psc"],
+  LTE: ["tac", "enbid", "clid", "eci", "pci"],
+  NR: ["tac", "gnbid", "clid", "nci", "pci"],
+};
 
 const TABLE_LAYOUTS: Record<RatType, TableLayout> = {
-  GSM: { identifiers: ["lac", "cid", "bsic"], channel: null, hoistable: ["lac"] },
-  UMTS: { identifiers: ["lac", "rnc", "cid", "longCid", "psc"], channel: "UARFCN", hoistable: ["rnc", "lac"] },
-  LTE: { identifiers: ["tac", "enbid", "clid", "eci", "pci"], channel: "EARFCN", hoistable: ["tac"] },
-  NR: { identifiers: ["tac", "gnbid", "clid", "nci", "pci"], channel: "ARFCN", hoistable: ["gnbid", "tac"] },
+  GSM: { channel: null, hoistable: ["lac"] },
+  UMTS: { channel: "UARFCN", hoistable: ["rnc", "lac"] },
+  LTE: { channel: "EARFCN", hoistable: ["tac"] },
+  NR: { channel: "ARFCN", hoistable: ["gnbid", "tac"] },
 };
 
 const IDENTIFIER_LABELS: Record<CellIdentifierField, string> = {
@@ -78,12 +89,10 @@ const CELL_TYPE_NAME_KEYS_BY_TYPE: ReadonlyMap<string, string> = new Map(Object.
 
 const NCI_BITS = 36;
 const ECI_ENBID_FACTOR = 256;
-const LONG_CID_RNC_FACTOR = 65536;
 const NO_AZIMUTH_SORT_VALUE = Number.MAX_SAFE_INTEGER;
 
-export function getCellIdentifier(cell: StationCell, field: CellIdentifierField): number | null {
-  const identifiers: CellIdentifiers = cell;
-  return identifiers[field] ?? null;
+export function getCellIdentifier(cell: CellIdentifiers, field: CellIdentifierField): number | null {
+  return cell[field] ?? null;
 }
 
 export function findCellIdentifierLabel(field: string): string | undefined {
@@ -127,8 +136,8 @@ export function findCellTypeNameKey(cellType: string): string | undefined {
   return CELL_TYPE_NAME_KEYS_BY_TYPE.get(cellType);
 }
 
-export function getColumnKey(column: CellColumn): string {
-  return column.kind === "identifier" ? column.field : column.kind;
+export function getColumnKey(column: { kind: string; field?: CellIdentifierField }): string {
+  return column.field ?? column.kind;
 }
 
 function isNsaCell(cell: StationCell): boolean {
@@ -149,7 +158,7 @@ function getStandaloneIdentity(cell: NrCell): number {
 
 function getIdentitySortValue(cell: StationCell): number {
   if (cell.rat === "gsm") return cell.cid;
-  if (cell.rat === "umts") return cell.longCid ?? (cell.rnc ?? 0) * LONG_CID_RNC_FACTOR + (cell.cid ?? 0);
+  if (cell.rat === "umts") return cell.longCid ?? (cell.rnc ?? 0) * CID_RANGE + (cell.cid ?? 0);
   if (cell.rat === "lte") return cell.eci ?? (cell.enbid ?? 0) * ECI_ENBID_FACTOR + (cell.clid ?? 0);
   return cell.mode === "sa" ? getStandaloneIdentity(cell) : (cell.pci ?? 0);
 }
@@ -168,7 +177,7 @@ function compareCells(left: StationCell, right: StationCell, sectorsById: Sector
   );
 }
 
-function findSharedValue(cells: readonly StationCell[], field: CellIdentifierField): number | null {
+export function findSharedValue(cells: readonly CellIdentifiers[], field: CellIdentifierField): number | null {
   const values = new Set(cells.map((cell) => getCellIdentifier(cell, field)));
   if (values.size !== 1) return null;
 
@@ -196,19 +205,19 @@ function findHeaderTooltip(rat: RatType, label: string): string | undefined {
   return getRatDetailFields(rat).find((field) => field.label === label)?.tooltip;
 }
 
-function toIdentifierColumn(rat: RatType, field: CellIdentifierField): CellColumn {
+export function toIdentifierColumn(rat: RatType, field: CellIdentifierField): IdentifierColumn {
   const label = IDENTIFIER_LABELS[field];
   return { kind: "identifier", field, label, tooltip: findHeaderTooltip(rat, label) ?? SITE_SWITCH_IDENTIFIER_TOOLTIPS[field] };
 }
 
-function toChannelColumn(rat: RatType, label: string): CellColumn {
+export function toChannelColumn(rat: RatType, label: string): ChannelColumn {
   return { kind: "channel", label, tooltip: findHeaderTooltip(rat, label) };
 }
 
 function listColumns(rat: RatType, sharedValues: readonly SharedCellValue[], hasSharedExtras: boolean): CellColumn[] {
-  const { identifiers, channel } = TABLE_LAYOUTS[rat];
+  const { channel } = TABLE_LAYOUTS[rat];
   const hoistedFields = new Set(sharedValues.map((shared) => shared.field));
-  const identifierColumns = identifiers.filter((field) => !hoistedFields.has(field)).map((field) => toIdentifierColumn(rat, field));
+  const identifierColumns = CELL_IDENTIFIER_FIELDS[rat].filter((field) => !hoistedFields.has(field)).map((field) => toIdentifierColumn(rat, field));
   const channelColumns = channel === null ? [] : [toChannelColumn(rat, channel)];
 
   const networkColumns: CellColumn[] = hasSharedExtras ? [] : [{ kind: "networks" }];

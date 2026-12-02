@@ -1,4 +1,4 @@
-import type { Sector, StationCell } from "../../types";
+import type { Band, CellRat, Sector, StationCell } from "../../types";
 import { getBandCode, getBandLabel, getBandSortValue, toRatType } from "../../utils/bands";
 import { type SectorInfo, findCellSector, indexSectorInfo, listSectorInfo } from "../../utils/sectors";
 import { RAT_ORDER, type RatType } from "@/features/shared/rat";
@@ -8,10 +8,11 @@ export type SectorBandRow = SectorInfo & { bands: SectorBand[] };
 
 type SectorBandSummary = { rows: SectorBandRow[]; hasLinkedCells: boolean; unlinkedCellCount: number };
 type RankedSectorBand = { band: SectorBand; labelMhz: number };
+type BandedCell = { rat: CellRat; band?: Band };
 
 const BAND_KEY_SEPARATOR = "|";
 
-function toRankedSectorBand(cell: StationCell, language: string): RankedSectorBand {
+function toRankedSectorBand(cell: BandedCell, language: string): RankedSectorBand {
   const rat = toRatType(cell.rat);
   const label = getBandLabel(cell.band, language);
   const code = getBandCode(cell.band);
@@ -28,7 +29,7 @@ function compareRankedSectorBands(left: RankedSectorBand, right: RankedSectorBan
   );
 }
 
-function listSectorBands(cells: readonly StationCell[], language: string): SectorBand[] {
+export function listSectorBands(cells: readonly BandedCell[], language: string): SectorBand[] {
   const rankedBands = new Map<string, RankedSectorBand>();
   for (const cell of cells) {
     const rankedBand = toRankedSectorBand(cell, language);

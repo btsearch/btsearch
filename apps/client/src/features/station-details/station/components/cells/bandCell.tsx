@@ -12,7 +12,7 @@ import { type SectorInfo, formatSectorAzimuth } from "../../utils/sectors";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-const DUPLEX_NAMES: Record<DuplexMark, string> = {
+export const DUPLEX_NAMES: Record<DuplexMark, string> = {
   FDD: "Frequency Division Duplex",
   TDD: "Time Division Duplex",
   SDL: "Supplemental Downlink",
@@ -103,7 +103,7 @@ export function BandCell({ cell, sector, measurements }: BandCellProps) {
   );
 }
 
-function TextMark({ label, name, isHighlighted = false }: TextMarkProps) {
+export function TextMark({ label, name, isHighlighted = false }: TextMarkProps) {
   return (
     <Tooltip>
       <TooltipTrigger

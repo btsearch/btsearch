@@ -2,7 +2,12 @@ import type { ObservedSite, ObservedSiteEvidence, ObservedSiteList, ObservedSite
 import { type QueryClient, queryOptions, skipToken } from "@tanstack/react-query";
 
 import { invalidateFlagQueries, observationFlagKeys } from "./keys";
-import { ESTIMATED_SITES_FAMILY, OBSERVED_CELLS_FAMILY, OBSERVED_SITE_FAMILY } from "@/features/map/crowd/api/observedQueries";
+import {
+  ESTIMATED_PLACE_FAMILY,
+  ESTIMATED_SITES_FAMILY,
+  OBSERVED_CELLS_FAMILY,
+  OBSERVED_SITE_FAMILY,
+} from "@/features/map/crowd/api/observedQueries";
 import { STATION_INCLUDE } from "@/features/station-details/station/api";
 import type { StationRecord } from "@/features/station-details/station/types";
 import { API_V2_BASE, JSON_HEADERS, appendList, fetchJson, fetchV2Data } from "@/lib/api";
@@ -13,7 +18,7 @@ const NEAREST_STATION_LIMIT = 1;
 const MIN_GROUP_SIZE = 2;
 const NEAREST_STATION_INCLUDE = "operator,location.region,cells.band";
 const EVIDENCE_STALE_TIME = 1000 * 60;
-const OBSERVED_SITE_FAMILIES = [OBSERVED_SITE_FAMILY, ESTIMATED_SITES_FAMILY, OBSERVED_CELLS_FAMILY];
+const OBSERVED_SITE_FAMILIES = [OBSERVED_SITE_FAMILY, ESTIMATED_SITES_FAMILY, ESTIMATED_PLACE_FAMILY, OBSERVED_CELLS_FAMILY];
 
 export function siteEvidenceQueryOptions(observedSiteId: number | null) {
   return queryOptions({

@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useEffectEvent, useRef } from "react";
 
-import type { StationCoverageRequest } from "../crowd/coverage/coverageStore";
+import type { CoverageSelection, SiteCoverageRequest, StationCoverageRequest } from "../crowd/coverage/coverageStore";
 import {
   DEFAULT_MAP_FILTERS,
   DEFAULT_RECENT_DAYS,
@@ -16,7 +16,7 @@ import {
   sanitizeMapFilters,
 } from "../data/mapFilters";
 import { findOperatorIdsByMncs } from "../data/mapLookups";
-import { UNKNOWN_COVERAGE_BAND_TOKEN } from "../mapLinks";
+import { SITE_COVERAGE_TOKEN, UNKNOWN_COVERAGE_BAND_TOKEN } from "../mapLinks";
 import { operatorsQueryOptions } from "@/features/shared/lookups";
 import { isRecordId } from "@/lib/apiValues";
 import { isBackhaulMedium } from "@/lib/format/backhaul";
@@ -32,6 +32,7 @@ export type UrlInitialization = {
   microwaveLinkId?: number;
   observedSiteId?: number;
   coverage?: StationCoverageRequest;
+  siteCoverage?: SiteCoverageRequest;
 };
 
 type UseUrlSyncArgs = {
@@ -122,19 +123,19 @@ function parseLegacyFilters(params: URLSearchParams): UrlFilters | null {
   return { filters, legacyOperatorMncs: parseNumberList(params.get("operators")) };
 }
 
-function parseCoverageBandToken(value: string | undefined): StationCoverageRequest["bandId"] {
+function parseCoverageBandToken(value: string | undefined): CoverageSelection["bandId"] {
   if (value === UNKNOWN_COVERAGE_BAND_TOKEN) return null;
   const bandId = Number(value);
   return isRecordId(bandId) ? bandId : undefined;
 }
 
-function parseCoverageToken(value: string): StationCoverageRequest | undefined {
-  const [station, band, cell] = value.split(",");
-  const stationId = Number(station);
-  if (!isRecordId(stationId)) return undefined;
+function parseCoverageValue(value: string): { id: number; selection: CoverageSelection } | undefined {
+  const [subject, band, cell] = value.split(",");
+  const id = Number(subject);
+  if (!isRecordId(id)) return undefined;
 
   const observedCellId = Number(cell);
-  return { stationId, bandId: parseCoverageBandToken(band), observedCellId: isRecordId(observedCellId) ? observedCellId : null };
+  return { id, selection: { bandId: parseCoverageBandToken(band), observedCellId: isRecordId(observedCellId) ? observedCellId : null } };
 }
 
 function parseRecentToken(value: string): Pick<MapFilters, "recentDays" | "recentDateFields"> {
@@ -238,6 +239,7 @@ function parseUrlHash(): ParsedUrlHash {
   let microwaveLinkId: number | undefined;
   let observedSiteId: number | undefined;
   let coverage: StationCoverageRequest | undefined;
+  let siteCoverage: SiteCoverageRequest | undefined;
 
   if (hasTokens) {
     const tokens = hash.split("~").slice(1);
@@ -253,9 +255,16 @@ function parseUrlHash(): ParsedUrlHash {
       } else if (key === "E") {
         const id = Number(value);
         if (isRecordId(id)) observedSiteId = id;
-      } else if (key === "C") coverage = parseCoverageToken(value);
+      } else if (key === "C" && value.startsWith(SITE_COVERAGE_TOKEN)) {
+        const parsed = parseCoverageValue(value.slice(SITE_COVERAGE_TOKEN.length));
+        siteCoverage = parsed === undefined ? undefined : { observedSiteId: parsed.id, ...parsed.selection };
+      } else if (key === "C") {
+        const parsed = parseCoverageValue(value);
+        coverage = parsed === undefined ? undefined : { stationId: parsed.id, ...parsed.selection };
+      }
     }
     if (stationId === undefined && coverage !== undefined) stationId = String(coverage.stationId);
+    if (observedSiteId === undefined && siteCoverage !== undefined) observedSiteId = siteCoverage.observedSiteId;
     urlFilters = parseTokenFilters(tokens.filter((token) => !TARGET_TOKEN_KEYS.has(token[0])));
   } else if (hasQuery) {
     const queryPart = hash.split("?")[1] ?? "";
@@ -278,6 +287,7 @@ function parseUrlHash(): ParsedUrlHash {
     microwaveLinkId: microwaveLinkId !== undefined && !Number.isNaN(microwaveLinkId) ? microwaveLinkId : undefined,
     observedSiteId,
     coverage,
+    siteCoverage,
   };
 }
 
@@ -351,7 +361,8 @@ export function useUrlSync({ map, isLoaded, filters, enabled = true, onInitializ
     if (!enabled || !isLoaded || !map || hasStartedInitialization.current) return;
     hasStartedInitialization.current = true;
 
-    const { urlFilters, center, zoom, stationId, officialSiteId, locationId, microwaveLinkId, observedSiteId, coverage } = parseUrlHash();
+    const { urlFilters, center, zoom, stationId, officialSiteId, locationId, microwaveLinkId, observedSiteId, coverage, siteCoverage } =
+      parseUrlHash();
 
     if (center || zoom !== undefined) {
       map.flyTo({
@@ -366,7 +377,18 @@ export function useUrlSync({ map, isLoaded, filters, enabled = true, onInitializ
       if (!isMounted.current) return;
 
       const initialFilters = urlFilters === null ? undefined : addOperatorIds(urlFilters.filters, convertedOperatorIds);
-      notifyInitialized({ filters: initialFilters, center, zoom, stationId, officialSiteId, locationId, microwaveLinkId, observedSiteId, coverage });
+      notifyInitialized({
+        filters: initialFilters,
+        center,
+        zoom,
+        stationId,
+        officialSiteId,
+        locationId,
+        microwaveLinkId,
+        observedSiteId,
+        coverage,
+        siteCoverage,
+      });
       isInitialized.current = true;
     };
 

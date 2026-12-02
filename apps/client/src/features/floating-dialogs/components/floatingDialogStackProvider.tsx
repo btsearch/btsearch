@@ -2,7 +2,7 @@ import type { OfficialSite } from "@openbts/shared/contract";
 import { type ReactNode, Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { useFloatingDialogStackState } from "../hooks/useFloatingDialogStackState";
-import type { SI2PEMReportDialogPayload, StationHistoryDialogPayload, TerrainProfileDialogPayload } from "../types";
+import type { EstimatedSiteDialogPayload, SI2PEMReportDialogPayload, StationHistoryDialogPayload, TerrainProfileDialogPayload } from "../types";
 import type { DuplexMicrowaveLink } from "@/features/map/utils";
 import type { TerrainProfileStationTarget } from "@/features/terrain-profile/types";
 import type { StationSource } from "@/types/station";
@@ -13,6 +13,7 @@ type FloatingDialogStackContextValue = {
   openMicrowaveLinkDialog: (link: DuplexMicrowaveLink) => boolean;
   openSI2PEMReportDialog: (payload: SI2PEMReportDialogPayload) => boolean;
   openStationHistoryDialog: (payload: StationHistoryDialogPayload) => boolean;
+  openEstimatedSiteDialog: (payload: EstimatedSiteDialogPayload) => boolean;
   openTerrainProfileDialog: (payload: TerrainProfileDialogPayload) => boolean;
   closeTerrainProfileDialog: () => void;
   focusTerrainProfileDialog: () => void;
@@ -44,6 +45,7 @@ export function FloatingDialogStackProvider({ children }: { children: ReactNode 
       openMicrowaveLinkDialog: stack.openMicrowaveLinkDialog,
       openSI2PEMReportDialog: stack.openSI2PEMReportDialog,
       openStationHistoryDialog: stack.openStationHistoryDialog,
+      openEstimatedSiteDialog: stack.openEstimatedSiteDialog,
       openTerrainProfileDialog: stack.openTerrainProfileDialog,
       closeTerrainProfileDialog: stack.closeTerrainProfileDialog,
       focusTerrainProfileDialog: stack.focusTerrainProfileDialog,
@@ -53,6 +55,7 @@ export function FloatingDialogStackProvider({ children }: { children: ReactNode 
       setTerrainProfileStartHandler,
       stack.closeTerrainProfileDialog,
       stack.focusTerrainProfileDialog,
+      stack.openEstimatedSiteDialog,
       stack.openMicrowaveLinkDialog,
       stack.openOfficialSiteDialog,
       stack.openSI2PEMReportDialog,
@@ -73,6 +76,7 @@ export function FloatingDialogStackProvider({ children }: { children: ReactNode 
             onFocus={stack.focusDialog}
             onRectChange={stack.updateDialogRect}
             onSwitchStation={stack.switchStationDialog}
+            onSwitchEstimatedSite={stack.switchEstimatedSiteDialog}
             onStartTerrainProfile={terrainProfileStartHandler}
           />
         </Suspense>

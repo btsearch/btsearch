@@ -20,7 +20,8 @@ const schemaRoute = {
     "Ask for one cell to see its signal everywhere it was measured. A cell's copies under other networks count as the cell itself. " +
     "A square shows only when fewer than half of its samples were taken while standing still, " +
     "and only the cells everyone may see count: those matched to a station in a country whose observations are public, and those of public estimated sites. " +
-    "Editors get the other cells they may see at `GET /observed/coverage/staff/{z}/{x}/{y}`. " +
+    "Editors get the other cells they may see at `GET /observed/coverage/staff/{z}/{x}/{y}`, and you get those of the sites you measured " +
+    "at `GET /observed/coverage/mine/{z}/{x}/{y}`. " +
     "From zoom 14 a square is a zoom-20 tile, at zooms 12 and 13 a zoom-18 tile, and below zoom 12 the tile is empty. " +
     "`GET /observed/coverage/tilejson` describes the fields.",
   params: tileParamsSchema,

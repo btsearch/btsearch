@@ -1,19 +1,27 @@
-import type { ObservedSite } from "@openbts/shared/contract";
+import { CID_RANGE, type ObservedSite, type ObservedSiteNotPublicReason } from "@openbts/shared/contract";
 import type { CellRat } from "@openbts/shared/contract/constants";
+import type { TFunction } from "i18next";
 
 import type { EstimatedSiteStatus } from "../../data/mapFilters";
 import { type MapLookups, getOperatorLook } from "../../data/mapLookups";
 import type { EstimatedSiteSource } from "../api/observedQueries";
 import { type CrowdTheme, MUTED_MARK_COLORS } from "../style/palette";
 import { type RingLook, getRingImageId } from "./siteRingImages";
+import { formatShortUtcDate } from "@/lib/format";
 
 export type EstimatedSiteEntry = { site: ObservedSite; source: EstimatedSiteSource };
+
+export type EstimatedSiteOperator = {
+  operatorId: number | null;
+  entries: EstimatedSiteEntry[];
+};
 
 export type EstimatedSiteMarker = {
   key: string;
   latitude: number;
   longitude: number;
   entries: EstimatedSiteEntry[];
+  placeEntries: EstimatedSiteEntry[];
   ringImageId: string;
   ring: RingLook;
 };
@@ -24,12 +32,22 @@ type EstimatedSiteFilter = {
   statuses: readonly EstimatedSiteStatus[] | null;
 };
 
+export type SeenDays = { firstSeenOn: string; lastSeenOn: string };
+
+export type SiteVisibility = { isOwn: boolean; staffReasons: string | null };
+
+export type SuggestedStation = { site: ObservedSite; stationId: number };
+
+export type LinkedStationSite = SuggestedStation & { isMatched: boolean };
+
 type SiteList = readonly [source: EstimatedSiteSource, sites: readonly ObservedSite[] | undefined];
 
 const SOURCE_RANK: Record<EstimatedSiteSource, number> = { staff: 0, mine: 1, public: 2 };
 const NODE_RATS: Record<ObservedSite["node"], CellRat | null> = { enb: "lte", gnb: "nr", gsmCell: "gsm", umtsCell: "umts", station: null };
 const STATION_SITE_RATS: ReadonlySet<CellRat> = new Set(["gsm", "umts"]);
 const NO_FILTER: EstimatedSiteFilter = { operatorIds: [], rats: [], statuses: null };
+const NAME_NODE_ORDER: readonly ObservedSite["node"][] = ["enb", "gnb", "umtsCell", "gsmCell", "station"];
+const HIDDEN_STAFF_REASONS: ReadonlySet<ObservedSiteNotPublicReason> = new Set(["ignored", "replaced"]);
 
 export function getEstimatedSiteName(site: ObservedSite): string {
   switch (site.node) {
@@ -44,6 +62,107 @@ export function getEstimatedSiteName(site: ObservedSite): string {
     case "station":
       return `#${site.id}`;
   }
+}
+
+function getNameSortValue(site: ObservedSite): number {
+  switch (site.node) {
+    case "enb":
+      return site.enbid;
+    case "gnb":
+      return site.gnbid;
+    case "umtsCell":
+      return site.rnc * CID_RANGE + site.cid;
+    case "gsmCell":
+      return site.lac * CID_RANGE + site.cid;
+    case "station":
+      return site.id;
+  }
+}
+
+export function getEstimatedSitesName(sites: readonly ObservedSite[]): string {
+  const [named] = [...sites].sort(
+    (left, right) => NAME_NODE_ORDER.indexOf(left.node) - NAME_NODE_ORDER.indexOf(right.node) || getNameSortValue(left) - getNameSortValue(right),
+  );
+  return getEstimatedSiteName(named);
+}
+
+export function findPrimarySite(sites: readonly ObservedSite[]): ObservedSite {
+  return sites.find((site) => site.copyOfObservedSiteId === null) ?? sites[0];
+}
+
+export function getPlaceKey(latitude: number, longitude: number): string {
+  return `${latitude},${longitude}`;
+}
+
+export function listEstimatedSiteOperators(entries: readonly EstimatedSiteEntry[]): EstimatedSiteOperator[] {
+  const operators = new Map<number | null, EstimatedSiteOperator>();
+  for (const entry of entries) {
+    const { operatorId } = entry.site;
+    const operator = operators.get(operatorId) ?? { operatorId, entries: [] };
+    operator.entries.push(entry);
+    operators.set(operatorId, operator);
+  }
+  return [...operators.values()];
+}
+
+export function readMatchedStationId(site: ObservedSite): number | null {
+  return site.status === "matched" ? site.matchedStationId : null;
+}
+
+export function findPlaceOperator(placeEntries: readonly EstimatedSiteEntry[], operatorId: number | null): EstimatedSiteOperator {
+  return { operatorId, entries: placeEntries.filter((entry) => entry.site.operatorId === operatorId) };
+}
+
+export function findMatchedStationId(operator: EstimatedSiteOperator): number | null {
+  for (const { site } of operator.entries) {
+    const stationId = readMatchedStationId(site);
+    if (stationId !== null) return stationId;
+  }
+  return null;
+}
+
+export function findSuggestedStation(sites: readonly ObservedSite[]): SuggestedStation | null {
+  for (const site of sites) if (site.status === "suggested" && site.suggestedStationId !== null) return { site, stationId: site.suggestedStationId };
+  return null;
+}
+
+export function findLinkedStation(sites: readonly ObservedSite[]): LinkedStationSite | null {
+  for (const site of sites) {
+    const stationId = readMatchedStationId(site);
+    if (stationId !== null) return { site, stationId, isMatched: true };
+  }
+  const suggested = findSuggestedStation(sites);
+  return suggested === null ? null : { ...suggested, isMatched: false };
+}
+
+export function readSeenDays(sites: readonly ObservedSite[]): SeenDays | null {
+  const firstDays = sites.flatMap((site) => (site.firstSeenOn === null ? [] : [site.firstSeenOn])).sort();
+  const lastDays = sites.flatMap((site) => (site.lastSeenOn === null ? [] : [site.lastSeenOn])).sort();
+  const firstSeenOn = firstDays.at(0);
+  const lastSeenOn = lastDays.at(-1);
+  return firstSeenOn === undefined || lastSeenOn === undefined ? null : { firstSeenOn, lastSeenOn };
+}
+
+export function readHighestPeople(sites: readonly ObservedSite[]): number | null {
+  const counts = sites.flatMap((site) => (site.evidence === null ? [] : [site.evidence.people]));
+  return counts.length === 0 ? null : Math.max(...counts);
+}
+
+export function readSiteVisibility(entry: EstimatedSiteEntry, isStaff: boolean, t: TFunction): SiteVisibility {
+  const isOwn = entry.source === "mine" && !entry.site.isPublic;
+  if (isOwn || !isStaff || entry.site.isPublic) return { isOwn, staffReasons: null };
+
+  const reasons = entry.site.notPublicReasons.filter((reason) => !HIDDEN_STAFF_REASONS.has(reason));
+  return { isOwn, staffReasons: reasons.map((reason) => t(`main:crowd.notPublicReasons.${reason}`)).join(", ") };
+}
+
+export function describeMeasuredBy(sites: readonly ObservedSite[], isOwn: boolean, language: string, t: TFunction): string | null {
+  const people = readHighestPeople(sites);
+  if (people === null) return null;
+
+  const date = formatShortUtcDate(readSeenDays(sites)?.lastSeenOn ?? null, language);
+  if (isOwn && people <= 1) return t("main:crowd.popup.measuredByYou", { date });
+  return t("main:crowd.popup.measuredBy", { people: t("main:crowd.popup.people", { count: people }), date });
 }
 
 export function getSiteRat(site: ObservedSite): CellRat | null {
@@ -99,23 +218,32 @@ export function listEstimatedSiteMarkers(
   lookups: MapLookups | undefined,
   theme: CrowdTheme,
 ): EstimatedSiteMarker[] {
-  const groups = new Map<string, Pick<EstimatedSiteMarker, "key" | "latitude" | "longitude" | "entries">>();
+  const groups = new Map<string, Pick<EstimatedSiteMarker, "key" | "latitude" | "longitude" | "entries" | "placeEntries">>();
   for (const entry of entries) {
     const { latitude, longitude } = entry.site;
-    if (latitude === null || longitude === null || !matchesFilter(entry, filter)) continue;
-    const key = `${latitude},${longitude}`;
-    const group = groups.get(key) ?? { key, latitude, longitude, entries: [] };
-    group.entries.push(entry);
+    if (latitude === null || longitude === null) continue;
+    const key = getPlaceKey(latitude, longitude);
+    const group = groups.get(key) ?? { key, latitude, longitude, entries: [], placeEntries: [] };
+    group.placeEntries.push(entry);
+    if (matchesFilter(entry, filter)) group.entries.push(entry);
     groups.set(key, group);
   }
 
-  return [...groups.values()].map((group) => {
-    const sorted = group.entries.sort(compareEntries);
-    const ring = describeRing(sorted, lookups, theme);
-    return { ...group, entries: sorted, ring, ringImageId: getRingImageId(ring) };
-  });
+  return [...groups.values()]
+    .filter((group) => group.entries.length > 0)
+    .map((group) => {
+      const sorted = group.entries.sort(compareEntries);
+      const ring = describeRing(sorted, lookups, theme);
+      return { ...group, entries: sorted, placeEntries: group.placeEntries.sort(compareEntries), ring, ringImageId: getRingImageId(ring) };
+    });
 }
 
-export function toEstimatedSiteMarker(entry: EstimatedSiteEntry, lookups: MapLookups | undefined, theme: CrowdTheme): EstimatedSiteMarker | null {
-  return listEstimatedSiteMarkers([entry], NO_FILTER, lookups, theme).at(0) ?? null;
+export function findPlaceMarker(
+  entries: readonly EstimatedSiteEntry[],
+  site: ObservedSite,
+  lookups: MapLookups | undefined,
+  theme: CrowdTheme,
+): EstimatedSiteMarker | null {
+  const markers = listEstimatedSiteMarkers(entries, NO_FILTER, lookups, theme);
+  return markers.find((marker) => marker.placeEntries.some((entry) => entry.site.id === site.id)) ?? null;
 }

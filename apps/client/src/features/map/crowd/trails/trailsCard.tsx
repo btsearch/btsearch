@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Reveal } from "../../components/search-overlay/mapFilterMotion";
-import type { MapOperator } from "../../data/mapLookups";
+import { type MapOperator, toBrandLook } from "../../data/mapLookups";
 import { CARD_NOTE_CLASS, CARD_SECTION_TITLE_CLASS, CollapseButton, SwitchRow } from "../card/cardParts";
 import { LegendTitle, LevelLegend, MyTrailsLegend } from "../card/crowdLegend";
 import type { TileStatus } from "../layers/useVectorFillLayer";
@@ -64,7 +64,7 @@ export function TrailsCard({
           <TabsList aria-label={t("crowd.trails.network")} className="w-full">
             {operators.map(({ operator, brand, color }) => (
               <TabsTrigger key={operator.id} value={String(operator.id)} className="cursor-pointer text-xs">
-                <BrandMark brand={{ color, logo: brand?.logo ?? null }} size={14} />
+                <BrandMark brand={toBrandLook({ color, brand })} size={14} />
                 {operator.name}
               </TabsTrigger>
             ))}

@@ -10,7 +10,12 @@ type MeasuredCoveragePlace = {
 };
 
 export type MeasuredCoverageTarget =
-  | (MeasuredCoveragePlace & { kind: "estimatedSite"; observedSiteIds: readonly number[] })
+  | (MeasuredCoveragePlace & {
+      kind: "estimatedSite";
+      observedSiteIds: readonly number[];
+      placeSiteIds: readonly number[];
+      hasOwnSites: boolean;
+    })
   | (MeasuredCoveragePlace & {
       kind: "station";
       stationId: number;
@@ -19,6 +24,7 @@ export type MeasuredCoverageTarget =
     });
 
 export type StationCoverageTarget = Extract<MeasuredCoverageTarget, { kind: "station" }>;
+export type EstimatedSiteCoverageTarget = Extract<MeasuredCoverageTarget, { kind: "estimatedSite" }>;
 
 export type MeasuredCoverageBandId = number | null;
 
@@ -29,14 +35,19 @@ export type MeasuredCoverage = {
   colorBySinr: boolean;
 };
 
-export type StationCoverageRequest = Pick<MeasuredCoverage, "bandId" | "observedCellId"> & { stationId: number };
+export type CoverageSelection = Pick<MeasuredCoverage, "bandId" | "observedCellId">;
 
-type CoverageChoice = Partial<Pick<MeasuredCoverage, "bandId" | "observedCellId">>;
+export type StationCoverageRequest = CoverageSelection & { stationId: number };
+export type SiteCoverageRequest = CoverageSelection & { observedSiteId: number };
+
+type CoverageRequest = StationCoverageRequest | SiteCoverageRequest;
+
+type CoverageChoice = Partial<CoverageSelection>;
 
 const listeners = new Set<() => void>();
 let current: MeasuredCoverage | null = null;
 let hostCount = 0;
-let stationRequest: StationCoverageRequest | null = null;
+let coverageRequest: CoverageRequest | null = null;
 
 function notify(): void {
   for (const listener of listeners) listener();
@@ -93,14 +104,23 @@ export function colorMeasuredCoverageBySinr(colorBySinr: boolean): void {
   changeCoverage({ colorBySinr });
 }
 
-export function requestStationCoverage(request: StationCoverageRequest): void {
-  stationRequest = request;
+function isRequestFor(request: CoverageRequest, target: MeasuredCoverageTarget): boolean {
+  if ("stationId" in request) return target.kind === "station" && target.stationId === request.stationId;
+  return target.kind === "estimatedSite" && target.observedSiteIds.includes(request.observedSiteId);
 }
 
-export function showRequestedStationCoverage(target: StationCoverageTarget): boolean {
-  const request = stationRequest;
-  if (request?.stationId !== target.stationId) return false;
-  stationRequest = null;
+export function requestMeasuredCoverage(request: CoverageRequest): void {
+  coverageRequest = request;
+}
+
+export function clearRequestedCoverage(): void {
+  coverageRequest = null;
+}
+
+export function showRequestedCoverage(target: MeasuredCoverageTarget): boolean {
+  const request = coverageRequest;
+  if (request === null || !isRequestFor(request, target)) return false;
+  coverageRequest = null;
   showMeasuredCoverage(target, { bandId: request.bandId, observedCellId: request.observedCellId });
   return true;
 }
@@ -134,7 +154,7 @@ export function useMeasuredCoverageHost(isActive: boolean): void {
       hostCount -= 1;
       if (hostCount === 0) {
         current = null;
-        stationRequest = null;
+        coverageRequest = null;
       }
       notify();
     };

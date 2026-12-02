@@ -41,6 +41,12 @@ const COVERAGE_FIELDS = {
   lastSeenOn: "String: the last day that cell was measured here, as YYYY-MM-DD",
 };
 
+const COVERAGE_TILES = {
+  public: { name: "Coverage", path: "observed/coverage" },
+  staff: { name: "Coverage for editors", path: "observed/coverage/staff" },
+  mine: { name: "Coverage with your sites", path: "observed/coverage/mine" },
+};
+
 function sortedIds(ids: readonly number[]): number[] {
   return [...new Set(ids)].toSorted((a, b) => a - b);
 }
@@ -97,10 +103,11 @@ export function myTrailTileJson(query: MyTrailTileQuery): TileJson {
   );
 }
 
-export function coverageTileJson(query: CoverageTileQuery, audience: TileAudience): TileJson {
+export function coverageTileJson(query: CoverageTileQuery, audience: keyof typeof COVERAGE_TILES): TileJson {
+  const { name, path } = COVERAGE_TILES[audience];
   return tileJsonOf(
-    audience === "public" ? "Coverage" : "Coverage for editors",
-    audience === "public" ? "observed/coverage" : "observed/coverage/staff",
+    name,
+    path,
     [["observedCellIds", sortedIds(query.observedCellIds)]],
     { minzoom: COVERAGE_MIN_ZOOM, maxzoom: TILE_JSON_MAX_ZOOM },
     { id: "coverage", fields: COVERAGE_FIELDS },

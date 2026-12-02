@@ -6,18 +6,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Reveal } from "../../components/search-overlay/mapFilterMotion";
-import { type MapLookups, getOperatorLook } from "../../data/mapLookups";
+import { type MapLookups, getOperatorLook, toBrandLook } from "../../data/mapLookups";
 import { CARD_NOTE_CLASS, CARD_SECTION_TITLE_CLASS, CollapseButton, SwitchRow } from "../card/cardParts";
 import { EdgesLegend, LegendTitle, LevelLegend, SinrLegend } from "../card/crowdLegend";
 import { type CrowdTheme, getSectorColor } from "../style/palette";
 import {
   type MeasuredCoverage,
+  type MeasuredCoverageTarget,
   chooseMeasuredCoverageBand,
   chooseMeasuredCoverageCell,
   colorMeasuredCoverageBySinr,
   hideMeasuredCoverage,
 } from "./coverageStore";
-import type { MeasuredCoverageBand, MeasuredCoverageCell, MeasuredCoverageView } from "./coverageView";
+import { type MeasuredCoverageBand, type MeasuredCoverageCell, type MeasuredCoverageView, getNoCellsKey } from "./coverageView";
 import { BrandMark } from "@/components/cellular/brandMark";
 import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/ui/close-button";
@@ -60,6 +61,11 @@ type OneCellViewProps = {
 const ROW_BUTTON_CLASS =
   "flex min-h-7 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50";
 const CELL_NODE_NAMES: Record<CellRat, string | null> = { lte: "eNBID", nr: "gNBID", umts: null, gsm: null };
+
+function getEdgesCaptionKey(kind: MeasuredCoverageTarget["kind"], isShort: boolean): string {
+  if (kind === "estimatedSite") return isShort ? "crowd.coverage.edgesCaptionEstimatedShort" : "crowd.coverage.edgesCaptionEstimatedCell";
+  return isShort ? "crowd.coverage.edgesCaptionShort" : "crowd.coverage.edgesCaptionCell";
+}
 
 function formatBearing(bearing: number | null): string | null {
   return bearing === null ? null : `${Math.round(bearing)}°`;
@@ -204,7 +210,7 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
             {isLoading ? <Spinner className="size-3" /> : null}
           </h3>
           <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-            <BrandMark brand={{ color: look.color, logo: look.brand?.logo ?? null }} size={14} />
+            <BrandMark brand={toBrandLook(look)} size={14} />
             <span className="truncate text-xs leading-4 font-medium">{look.operator?.name ?? t("unknownOperator")}</span>
             <span className="shrink-0 font-mono text-xs leading-4 text-foreground/70 tabular-nums">{target.title}</span>
             {target.kind === "estimatedSite" ? (
@@ -223,7 +229,7 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
           <InlineError size="sm" title={t("crowd.coverage.loadError")} onRetry={error.onRetry} isRetrying={error.isRetrying} className="mt-2.5" />
         )}
         {view !== null && band === null && error === null ? (
-          <p className={CARD_NOTE_CLASS}>{t(isCountryPrivate ? "crowd.coverage.notPublic" : "crowd.coverage.noCells")}</p>
+          <p className={CARD_NOTE_CLASS}>{t(getNoCellsKey(target.kind, isCountryPrivate))}</p>
         ) : null}
         {isZoomedOut && band !== null && error === null ? <p className={CARD_NOTE_CLASS}>{t("crowd.coverage.zoomIn")}</p> : null}
         {band !== null && chosenCell === null && error === null ? (
@@ -237,11 +243,7 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
           <>
             <OneCellView cell={chosenCell} coverage={coverage} theme={theme} />
             <div className="mt-3">
-              <EdgesLegend
-                theme={theme}
-                caption={t(isMobile ? "crowd.coverage.edgesCaptionShort" : "crowd.coverage.edgesCaptionCell")}
-                showsTitle={!isMobile}
-              />
+              <EdgesLegend theme={theme} caption={t(getEdgesCaptionKey(target.kind, isMobile))} showsTitle={!isMobile} />
             </div>
           </>
         ) : null}

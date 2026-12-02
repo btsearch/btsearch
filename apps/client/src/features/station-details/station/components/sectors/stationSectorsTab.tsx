@@ -171,7 +171,7 @@ function MeasuredBearingCell({ bearing }: { bearing: MeasuredBearing | undefined
   );
 }
 
-function SectorBandChips({ bands }: SectorBandChipsProps) {
+export function SectorBandChips({ bands }: SectorBandChipsProps) {
   const { t } = useTranslation("stations");
 
   if (bands.length === 0) return <span className="text-sm text-muted-foreground">-</span>;

@@ -2,13 +2,13 @@ import type { ExpressionSpecification, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { COVERAGE_LAYER_ID, COVERAGE_SHAPES_SOURCE_ID, COVERAGE_SOURCE_ID } from "../../constants";
-import { COVERAGE_MIN_ZOOM, COVERAGE_SOURCE_LAYER, getCoverageTileJsonUrl } from "../api/tiles";
+import { COVERAGE_MIN_ZOOM, COVERAGE_SOURCE_LAYER, type TileAccess, getCoverageTileJsonUrl } from "../api/tiles";
 import { useGeoJsonLayers } from "../layers/useGeoJsonLayers";
 import { useVectorFillLayer } from "../layers/useVectorFillLayer";
 import { SHOWN_SQUARE_OPACITY, cellLevelColor, levelColor, matchNumber, sinrColor } from "../style/expressions";
 import { type CrowdTheme, getSectorColor } from "../style/palette";
 import { COVERAGE_SHAPE_LAYERS, buildCoverageShapes } from "./coverageShapes";
-import type { MeasuredCoverage } from "./coverageStore";
+import type { MeasuredCoverage, MeasuredCoverageTarget } from "./coverageStore";
 import type { MeasuredCoverageView } from "./coverageView";
 import { useCoverageFootprintClicks } from "./useCoverageFootprintClicks";
 
@@ -30,6 +30,11 @@ function listTileCellIds(view: MeasuredCoverageView | null): number[] {
   if (view === null || view.band === null) return [];
   if (view.chosenCell !== null) return [view.chosenCell.record.id];
   return view.band.cells.map((cell) => cell.record.id);
+}
+
+function readTileAccess(target: MeasuredCoverageTarget, isStaff: boolean): TileAccess {
+  if (isStaff) return "staff";
+  return target.kind === "estimatedSite" && target.hasOwnSites ? "mine" : "public";
 }
 
 function buildSquareColor(coverage: MeasuredCoverage | null, view: MeasuredCoverageView | null, theme: CrowdTheme): ExpressionSpecification {
@@ -63,7 +68,7 @@ export function useMeasuredCoverageLayers({
     layerId: COVERAGE_LAYER_ID,
     sourceLayer: COVERAGE_SOURCE_LAYER,
     level: "squares",
-    tileJsonUrl: coverage !== null && tileCellIds.length > 0 ? getCoverageTileJsonUrl(tileCellIds, isStaff) : null,
+    tileJsonUrl: coverage !== null && tileCellIds.length > 0 ? getCoverageTileJsonUrl(tileCellIds, readTileAccess(coverage.target, isStaff)) : null,
     fillColor: buildSquareColor(coverage, view, theme),
     opacity: isOneCell ? SHOWN_SQUARE_OPACITY : 1,
   });

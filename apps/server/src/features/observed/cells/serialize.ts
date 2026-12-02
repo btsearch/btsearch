@@ -42,7 +42,7 @@ function fromCenti(value: number | null): number | null {
   return value === null ? null : value / CENTI;
 }
 
-function toTenths(value: number): number {
+export function toTenths(value: number): number {
   return Math.round(value * 10) / 10;
 }
 

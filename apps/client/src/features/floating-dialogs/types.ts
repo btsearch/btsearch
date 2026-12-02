@@ -2,6 +2,7 @@ import type { OfficialSite } from "@openbts/shared/contract";
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 
 import type { FloatingDialogRect } from "./geometry";
+import type { EstimatedSiteEntry } from "@/features/map/crowd/sites/estimatedSites";
 import type { DuplexMicrowaveLink } from "@/features/map/utils";
 import type { EmfReport, EmfSite, EmfSitePlace } from "@/features/station-details/station/emf/types";
 import type { StationSource } from "@/types/station";
@@ -50,6 +51,14 @@ export type StationDialogTarget = {
   switchedFrom?: StationDialogTarget;
 };
 
+export type EstimatedSiteDialogPayload = {
+  markerKey: string;
+  latitude: number;
+  longitude: number;
+  operatorId: number | null;
+  placeEntries: readonly EstimatedSiteEntry[];
+};
+
 export type TerrainProfileDialogPayload = {
   placement: FloatingDialogRect;
   isCollapsed: boolean;
@@ -62,9 +71,12 @@ export type FloatingDialogOpenRequest =
   | { kind: "microwave-link"; link: DuplexMicrowaveLink }
   | ({ kind: "si2pem-report"; openRequestId: number } & SI2PEMReportDialogPayload)
   | ({ kind: "station-history" } & StationHistoryDialogPayload)
+  | ({ kind: "estimated-site" } & EstimatedSiteDialogPayload)
   | ({ kind: "terrain-profile" } & TerrainProfileDialogPayload);
 
 export type FloatingDialogKind = FloatingDialogOpenRequest["kind"];
+
+export type EstimatedSiteSwitchRequest = Extract<FloatingDialogOpenRequest, { kind: "estimated-site" | "station" }>;
 
 export type FloatingDialogItem = FloatingDialogOpenRequest & {
   key: string;

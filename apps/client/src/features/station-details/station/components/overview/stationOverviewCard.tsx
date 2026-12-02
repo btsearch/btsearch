@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { NavigationLinks } from "../../../components/navLinks";
 import { StationInfoItemSkeleton } from "../../../components/stationInfoItem";
-import type { StationLocationRecord, StationRecord, Structure } from "../../types";
+import type { StationRecord, Structure } from "../../types";
 import { BackhaulItem } from "./backhaulItem";
 import { EmfReportsItem } from "./emfReportsItem";
 import { IdentifierItems, SiteIdItem } from "./identifierItems";
@@ -37,7 +37,9 @@ type StationOverviewGridProps = {
 };
 
 type OverviewLinksProps = {
-  location: StationLocationRecord;
+  latitude: number;
+  longitude: number;
+  mapHash: string;
   onClose: () => void;
 };
 
@@ -46,7 +48,14 @@ export function StationOverviewCard({ station, onClose }: StationOverviewCardPro
     <section className="@container">
       <div className={CARD_CLASS}>
         <StationOverviewGrid station={station} />
-        {station.location !== null ? <OverviewLinks location={station.location} onClose={onClose} /> : null}
+        {station.location !== null ? (
+          <OverviewLinks
+            latitude={station.location.latitude}
+            longitude={station.location.longitude}
+            mapHash={getLocationMapHash(station.location)}
+            onClose={onClose}
+          />
+        ) : null}
       </div>
     </section>
   );
@@ -99,7 +108,7 @@ export function StationOverviewCardSkeleton() {
   );
 }
 
-function OverviewLinks({ location, onClose }: OverviewLinksProps) {
+export function OverviewLinks({ latitude, longitude, mapHash, onClose }: OverviewLinksProps) {
   const { t } = useTranslation("common");
   const { isMapLinkShown, navigationApps } = useOverviewLinks();
 
@@ -109,14 +118,14 @@ function OverviewLinks({ location, onClose }: OverviewLinksProps) {
     <div className={LINKS_CLASS}>
       {isMapLinkShown ? (
         <Tooltip>
-          <TooltipTrigger render={<Link to="/" hash={getLocationMapHash(location)} className={MAP_LINK_CLASS} onClick={onClose} />}>
+          <TooltipTrigger render={<Link to="/" hash={mapHash} className={MAP_LINK_CLASS} onClick={onClose} />}>
             <HugeiconsIcon icon={MapsLocation01Icon} aria-hidden="true" className="size-3.5" />
             {t("actions.showOnMap")}
           </TooltipTrigger>
           <TooltipContent>{t("actions.showOnMap")}</TooltipContent>
         </Tooltip>
       ) : null}
-      {navigationApps.length > 0 ? <NavigationLinks latitude={location.latitude} longitude={location.longitude} displayMode="buttons" /> : null}
+      {navigationApps.length > 0 ? <NavigationLinks latitude={latitude} longitude={longitude} displayMode="buttons" /> : null}
     </div>
   );
 }

@@ -60,10 +60,11 @@ function buildFootprint(cell: MeasuredCoverageCell, color: string): Feature | nu
 }
 
 function buildWedge(cell: MeasuredCoverageCell, latitude: number, longitude: number, color: string): Feature | null {
-  if (cell.record.geometry !== null || cell.sectorAzimuth === null) return null;
+  const azimuth = cell.sector?.azimuth ?? null;
+  if (cell.record.geometry !== null || azimuth === null) return null;
   const ring: [number, number][] = [[longitude, latitude]];
   for (let offset = -WEDGE_HALF_SPREAD_DEGREES; offset <= WEDGE_HALF_SPREAD_DEGREES; offset += WEDGE_STEP_DEGREES) {
-    const [pointLatitude, pointLongitude] = destinationPoint(latitude, longitude, cell.sectorAzimuth + offset, WEDGE_LENGTH_METERS);
+    const [pointLatitude, pointLongitude] = destinationPoint(latitude, longitude, azimuth + offset, WEDGE_LENGTH_METERS);
     ring.push([pointLongitude, pointLatitude]);
   }
   ring.push([longitude, latitude]);

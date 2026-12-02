@@ -8,7 +8,7 @@ import type { Band, CellRat } from "../types";
 import { getBandCode, getBandLabel, toRatType } from "../utils/bands";
 import { DetailGrid, MeasurementNote, RecordDetails } from "./cellMeasurementDetails";
 import { SECTOR_COLOR_CLASS, formatBandwidth, formatDayRange, getSectorColorStyle } from "./measurementFormat";
-import type { StationMeasurements } from "./useStationMeasurements";
+import type { MeasuredCellsStatus } from "./useMeasuredCells";
 import { InlineError } from "@/components/ui/error-state";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,12 +26,13 @@ type CellMeasurementSubject = {
   measured: MeasuredCoverageCell | undefined;
 };
 
-export type CellMeasurementsStatus = Pick<StationMeasurements, "state" | "isSwitchedOff" | "isCountryPrivate" | "isRetrying" | "retry">;
+export type CellMeasurementsStatus = Pick<MeasuredCellsStatus, "state" | "isSwitchedOff" | "isCountryPrivate" | "isRetrying" | "retry">;
 
 type CellMeasurementsPopoverProps = {
   subject: CellMeasurementSubject;
   status?: CellMeasurementsStatus;
   showsBandwidth?: boolean;
+  hint?: string;
   className?: string;
 };
 
@@ -69,7 +70,7 @@ function describeMeasuredBand(band: Band | undefined, rat: CellRat, language: st
   return code === null ? `${toRatType(rat)} ${label}` : `${label} ${code}`;
 }
 
-export function CellMeasurementsPopover({ subject, status = LOADED_STATUS, showsBandwidth = false, className }: CellMeasurementsPopoverProps) {
+export function CellMeasurementsPopover({ subject, status = LOADED_STATUS, showsBandwidth = false, hint, className }: CellMeasurementsPopoverProps) {
   const { t, i18n } = useTranslation("stationDetails");
   const title = `${describeMeasuredBand(subject.band, subject.rat, i18n.language, t)} · ${subject.place}`;
   const bandwidthKhz = subject.sightings?.bandwidthKhz ?? null;
@@ -83,7 +84,7 @@ export function CellMeasurementsPopover({ subject, status = LOADED_STATUS, shows
           <HugeiconsIcon icon={SmartPhone01Icon} className="size-3" aria-hidden="true" />
           {showsBandwidth && bandwidthKhz !== null ? <span className="tabular-nums">{formatBandwidth(bandwidthKhz, i18n.language)}</span> : null}
         </TooltipTrigger>
-        <TooltipContent>{t("measurements.popover.label")}</TooltipContent>
+        <TooltipContent>{hint ?? t("measurements.popover.label")}</TooltipContent>
       </Tooltip>
       <PopoverContent
         align="start"
@@ -105,7 +106,7 @@ export function ObservedCellMeasurementsPopover({ cell, band, status, className 
     rat: cell.record.rat,
     band,
     place: describeObservedCellNumber(cell.record),
-    sectorAzimuth: cell.sectorAzimuth,
+    sectorAzimuth: cell.sector?.azimuth ?? null,
     sightings: null,
     measured: cell,
   };

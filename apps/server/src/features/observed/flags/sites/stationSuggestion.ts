@@ -1,11 +1,13 @@
 import { cellConfirmations, cellCopies, cellShapes, observedCells, plmns } from "@openbts/drizzle";
 import type { CellApplyNewCell, StationCreate } from "@openbts/shared/contract";
+import { clusterMeasuredBearings } from "@openbts/shared/geo";
 import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { unique } from "../../../../lib/collections.js";
 import type { DbTx } from "../../../../types/global.js";
 import { findGnbidLengths } from "../../../analyzer/match.js";
 import { loadKnownPlmns } from "../../../cells/networkWrites.js";
+import { toTenths } from "../../cells/serialize.js";
 import { withCodeVariants } from "../../networks.js";
 import type { ObservedSiteRecord } from "../../sites/read.js";
 import {
@@ -41,8 +43,8 @@ export function buildSiteCells(
     });
 }
 
-function azimuthOf({ bearingDeg }: MeasuredCell): number | null {
-  return bearingDeg === null ? null : Math.round(bearingDeg) % FULL_CIRCLE_DEGREES;
+function azimuthOf(bearing: number): number {
+  return Math.round(bearing) % FULL_CIRCLE_DEGREES;
 }
 
 function sectorKeyOf(azimuth: number): string {
@@ -50,20 +52,21 @@ function sectorKeyOf(azimuth: number): string {
 }
 
 function withMeasuredSectors(cells: readonly MeasuredCell[]): Pick<StationCreate, "sectors" | "cells"> {
-  const measured = cells.map((cell) => ({ cell: cell.cell, azimuth: azimuthOf(cell) }));
-  const cellsByAzimuth = Map.groupBy(
-    measured.flatMap(({ azimuth }) => (azimuth === null ? [] : [azimuth])),
-    (azimuth) => azimuth,
-  );
-  const azimuths = [...cellsByAzimuth]
-    .toSorted(([a, atA], [b, atB]) => atB.length - atA.length || a - b)
+  const directions = clusterMeasuredBearings(cells, (cell) => (cell.bearingDeg === null ? null : toTenths(cell.bearingDeg)));
+  const directionsByAzimuth = Map.groupBy(directions, (direction) => azimuthOf(direction.bearing));
+  const sectors = [...directionsByAzimuth]
+    .map(([azimuth, atAzimuth]) => ({ azimuth, members: atAzimuth.flatMap((direction) => direction.members) }))
+    .toSorted((a, b) => b.members.length - a.members.length || a.azimuth - b.azimuth)
     .slice(0, MOST_SECTORS)
-    .map(([azimuth]) => azimuth)
-    .toSorted((a, b) => a - b);
-  const placed = measured.map(({ cell, azimuth }) =>
-    azimuth !== null && azimuths.includes(azimuth) ? { ...cell, sectorKey: sectorKeyOf(azimuth) } : cell,
-  );
-  return azimuths.length === 0 ? { cells: placed } : { sectors: azimuths.map((azimuth) => ({ key: sectorKeyOf(azimuth), azimuth })), cells: placed };
+    .toSorted((a, b) => a.azimuth - b.azimuth);
+  const sectorKeyByCell = new Map(sectors.flatMap(({ azimuth, members }) => members.map((member) => [member, sectorKeyOf(azimuth)] as const)));
+  const placed = cells.map((measured) => {
+    const sectorKey = sectorKeyByCell.get(measured);
+    return sectorKey === undefined ? measured.cell : { ...measured.cell, sectorKey };
+  });
+  return sectors.length === 0
+    ? { cells: placed }
+    : { sectors: sectors.map(({ azimuth }) => ({ key: sectorKeyOf(azimuth), azimuth })), cells: placed };
 }
 
 function locationOf({ snap, estimate }: ObservedSiteRecord): StationCreate["location"] {
