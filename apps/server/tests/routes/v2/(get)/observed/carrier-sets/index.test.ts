@@ -93,7 +93,7 @@ describe("GET /observed/carrier-sets", () => {
       ],
       paging: { limit: 50, nextCursor: null },
     });
-    expect(dbMock.calls.map((call) => call.table).toSorted()).toEqual([
+    expect(dbMock.calls.map((call) => call.table ?? "").toSorted((a, b) => a.localeCompare(b))).toEqual([
       "carrier_sets",
       "country_bands",
       "named_cell",

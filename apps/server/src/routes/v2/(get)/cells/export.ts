@@ -24,7 +24,7 @@ import { logger } from "../../../../utils/logger.js";
 const MAX_ACTIVE_EXPORTS = 2;
 const BUSY_RETRY_SECONDS = 30;
 const UNREAD_CHUNK_TIMEOUT_MS = 30_000;
-const OUTPUT_REVISION = 2;
+const OUTPUT_REVISION = 3;
 const HTTP_DATE_PRECISION_MS = 1000;
 const FILE_EXTENSIONS: Partial<Record<ClfExportFormat, string>> = { ntm: "ntm", netmonitor: "csv", celldex: "cdx" };
 const FILE_HEADERS = ["Content-Type", "Content-Disposition", "Last-Modified", "ETag", "X-Cell-Count"];
@@ -35,10 +35,11 @@ const schemaRoute = {
     "Returns the cells as a text file: `.clf` for the CLF versions, `.ntm` for `ntm`, `.csv` for `netmonitor` and `.cdx` for `celldex`. " +
     "Only cells of active stations on commercial bands are exported. The line formats skip cells without the identifiers they need, " +
     "and `celldex` writes such a cell with `-` in place of its identity.\n\n" +
-    "`X-Cell-Count` is the number of cells your filters select. `ETag` changes when those cells, their stations, sectors, locations " +
-    "or structures change, also when a cell is removed. Send it back in `If-None-Match` and, while nothing changed, you get a 304 " +
-    "without the file. `Last-Modified` is the time of the newest change, and `If-Modified-Since` works the same way, but it misses " +
-    "removals and sector changes. A `HEAD` request returns the same headers without the file. The server only runs a few exports " +
+    "`X-Cell-Count` is the number of cells your filters select. `ETag` changes when those cells, their stations, sectors, locations, " +
+    "structures, operator names or brand colors change, also when a cell is removed. Send it back in `If-None-Match` and, while " +
+    "nothing changed, you get a 304 without the file. `Last-Modified` is the time of the newest change, and `If-Modified-Since` works " +
+    "the same way, but it misses removals and changes to sectors and operators. " +
+    "A `HEAD` request returns the same headers without the file. The server only runs a few exports " +
     "at the same time, but a 304 does not wait for one of them. " +
     "You can send up to 10 `GET` requests every 5 minutes, 304s included. `HEAD` requests do not count toward them. " +
     "Editors and administrators are not held to those 10 calls, unless they use an API key.",

@@ -575,6 +575,7 @@ describe("getCellsExport", () => {
   it("streams a Celldex export as a .cdx file that starts with its header and keeps each site's cells under it", async () => {
     dbMock.enqueueFor("select", "countries", []);
     dbMock.enqueueFor("select", "cells", [{ cellsChanged: readDate }], [gsmExportRow, { ...gsmExportRow, gsm_cid: 100 }]);
+    dbMock.enqueueFor("select", "operators", [{ mnc: 310260, name: "T-Mobile", color: "#E20074" }]);
     dbMock.enqueueFor("select", getTableName(stations), [{ id: 1 }], [stationMetadataRow], []);
     dbMock.enqueueFor("select", "station_sectors", []);
     const app = await createRouteHarness(getCellsExport);
@@ -584,7 +585,7 @@ describe("getCellsExport", () => {
     expect(response.headers["content-type"]).toBe("text/plain; charset=utf-8");
     expect(response.headers["content-disposition"]).toBe('attachment; filename="cells_export_celldex.cdx"');
     expect(response.body).toBe(
-      'celldex 1\n\nsite 310260 52 21 "#[SITE]" id=SITE\n  gsm 45/100 band=900 type=macro\n  gsm 45/123 band=900 type=macro\n',
+      'celldex 1\nnet 310260 "T-Mobile" color=E20074\n\nsite 310260 52 21 "#[SITE]" id=SITE\n  gsm 45/100 band=900 type=macro\n  gsm 45/123 band=900 type=macro\n',
     );
     expect(dbMock.pendingResults()).toBe(0);
   });
@@ -1200,12 +1201,19 @@ describe("Celldex export", () => {
     expect(dbMock.pendingResults()).toBe(0);
   });
 
-  it("starts with the version line and one net line per network, by code", () => {
-    const networks = [
+  it("starts with the version line and one net line per network, by code, with its name, brand color and gNBID length", () => {
+    const labels = [
+      { mnc: 26006, name: "Play", color: "#5A2C88" },
+      { mnc: 26001, name: 'Plus "5G"', color: "#24B570" },
+      { mnc: 26003, name: "Orange", color: null },
+    ];
+    const nrNetworks = [
       { mnc: 26006, countryCode: "PL" },
       { mnc: 26003, countryCode: "PL" },
       { mnc: 26006, countryCode: "PL" },
     ];
-    expect(writeCelldexHeader(networks)).toBe("celldex 1\nnet 26003 gnb=24\nnet 26006 gnb=28\n");
+    expect(writeCelldexHeader(labels, nrNetworks)).toBe(
+      'celldex 1\nnet 26001 "Plus \\"5G\\"" color=24B570\nnet 26003 "Orange" gnb=24\nnet 26006 "Play" color=5A2C88 gnb=28\n',
+    );
   });
 });

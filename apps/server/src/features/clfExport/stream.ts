@@ -1,6 +1,7 @@
 // oxlint-disable no-await-in-loop
 import {
   bands,
+  brands,
   cells,
   countries,
   gsmCells,
@@ -16,7 +17,7 @@ import {
 } from "@openbts/drizzle";
 import { type CLFDescriptionTemplates, CLF_DESCRIPTION_TEMPLATE_RATS } from "@openbts/shared/clfExportTemplates";
 import { CELL_EXPORT_TEMPLATE_PARAMS, CELL_RATS, type CellExportQuery, type CellRat, type IotRat, type NrMode } from "@openbts/shared/contract";
-import { type SQL, and, asc, count, eq, gt, gte, inArray, isNotNull, max, or, sql } from "drizzle-orm";
+import { type SQL, and, asc, count, eq, exists, gt, gte, inArray, isNotNull, max, or, sql } from "drizzle-orm";
 
 import db from "../../database/psql.js";
 import { bandCondition, splitBandFilter } from "../bands/unknown.js";
@@ -119,6 +120,8 @@ export async function loadCellExportVersion({ stationConditions, cells: selectio
       stations.updatedAt,
       locations.updatedAt,
       structureOwners.updatedAt,
+      operators.name,
+      brands.color,
       stationSectors.azimuth,
       countries.psc,
       countries.bsic,
@@ -131,6 +134,7 @@ export async function loadCellExportVersion({ stationConditions, cells: selectio
       stationsChanged: max(stations.updatedAt),
       locationsChanged: max(locations.updatedAt),
       ownersChanged: max(structureOwners.updatedAt),
+      brandsChanged: max(brands.updatedAt),
       cellCount: count(),
       contentSum: sql<string | null>`sum(hashtext(concat_ws(':', ${rowMarks})))`,
     })
@@ -138,6 +142,7 @@ export async function loadCellExportVersion({ stationConditions, cells: selectio
     .innerJoin(stations, eq(cells.station_id, stations.id))
     .innerJoin(bands, and(eq(cells.band_id, bands.id), eq(bands.variant, "commercial")))
     .leftJoin(operators, eq(stations.operator_id, operators.id))
+    .leftJoin(brands, eq(operators.brandId, brands.id))
     .leftJoin(locations, eq(stations.location_id, locations.id))
     .leftJoin(regions, eq(locations.region_id, regions.id))
     .leftJoin(structureOwners, eq(locations.structure_owner_id, structureOwners.id))
@@ -148,7 +153,7 @@ export async function loadCellExportVersion({ stationConditions, cells: selectio
     .leftJoin(lteCells, eq(lteCells.cell_id, cells.id))
     .leftJoin(nrCells, eq(nrCells.cell_id, cells.id))
     .where(and(...stationConditions, ...selection.cellConditions, inExportedRat(selection)));
-  const changes = [row?.cellsChanged, row?.stationsChanged, row?.locationsChanged, row?.ownersChanged].flatMap((changedAt) =>
+  const changes = [row?.cellsChanged, row?.stationsChanged, row?.locationsChanged, row?.ownersChanged, row?.brandsChanged].flatMap((changedAt) =>
     changedAt ? [new Date(changedAt).getTime()] : [],
   );
   return {
@@ -158,25 +163,43 @@ export async function loadCellExportVersion({ stationConditions, cells: selectio
   };
 }
 
-async function loadCelldexHeader({ stationConditions, cells: selection }: CellExport): Promise<string> {
-  const networks = selection.rats.nr
-    ? await db
-        .selectDistinct({ mnc: operators.mnc, countryCode: stationCountryCode })
-        .from(cells)
-        .innerJoin(nrCells, eq(nrCells.cell_id, cells.id))
-        .innerJoin(stations, eq(cells.station_id, stations.id))
-        .innerJoin(bands, and(eq(cells.band_id, bands.id), eq(bands.variant, "commercial")))
-        .leftJoin(operators, eq(stations.operator_id, operators.id))
-        .leftJoin(locations, eq(stations.location_id, locations.id))
-        .leftJoin(regions, eq(locations.region_id, regions.id))
-        .where(and(...stationConditions, ...selection.cellConditions, ...selection.nrConditions, isNotNull(nrCells.nci)))
-    : [];
-  return writeCelldexHeader(networks);
+async function loadCelldexHeader({ stationConditions, cells: selection }: CellExport, stationFilter: SQL | undefined): Promise<string> {
+  const exportsOperatorStation = exists(
+    db
+      .select({ id: stations.id })
+      .from(stations)
+      .leftJoin(locations, eq(stations.location_id, locations.id))
+      .leftJoin(regions, eq(locations.region_id, regions.id))
+      .where(and(eq(stations.operator_id, operators.id), stationFilter)),
+  );
+  const [labels, nrNetworks] = await Promise.all([
+    exportsNoRat(selection)
+      ? []
+      : db
+          .select({ mnc: operators.mnc, name: operators.name, color: brands.color })
+          .from(operators)
+          .leftJoin(brands, eq(operators.brandId, brands.id))
+          .where(exportsOperatorStation),
+    selection.rats.nr
+      ? db
+          .selectDistinct({ mnc: operators.mnc, countryCode: stationCountryCode })
+          .from(cells)
+          .innerJoin(nrCells, eq(nrCells.cell_id, cells.id))
+          .innerJoin(stations, eq(cells.station_id, stations.id))
+          .innerJoin(bands, and(eq(cells.band_id, bands.id), eq(bands.variant, "commercial")))
+          .leftJoin(operators, eq(stations.operator_id, operators.id))
+          .leftJoin(locations, eq(stations.location_id, locations.id))
+          .leftJoin(regions, eq(locations.region_id, regions.id))
+          .where(and(...stationConditions, ...selection.cellConditions, ...selection.nrConditions, isNotNull(nrCells.nci)))
+      : [],
+  ]);
+  return writeCelldexHeader(labels, nrNetworks);
 }
 
 function hasExportedCells(selection: CellExport["cells"]): SQL {
   return sql`EXISTS (
     SELECT 1 FROM ${cells}
+    JOIN ${bands} ON ${and(eq(bands.id, cells.band_id), eq(bands.variant, "commercial"))}
     LEFT JOIN ${lteCells} ON ${lteCells.cell_id} = ${cells.id}
     LEFT JOIN ${nrCells} ON ${nrCells.cell_id} = ${cells.id}
     WHERE ${and(eq(cells.station_id, stations.id), ...selection.cellConditions, inExportedRat(selection))}
@@ -201,7 +224,7 @@ export async function* readCellExportChunks(cellExport: CellExport, format: ClfF
   const isCelldex = format === "celldex";
   const stationFilter = and(...cellExport.stationConditions, hasExportedCells(cellExport.cells));
   const [header, firstStationIds] = await Promise.all([
-    isCelldex ? loadCelldexHeader(cellExport) : null,
+    isCelldex ? loadCelldexHeader(cellExport, stationFilter) : null,
     exportsNoRat(cellExport.cells) ? [] : nextStationIds(stationFilter, 0),
   ]);
   if (header !== null) yield header;

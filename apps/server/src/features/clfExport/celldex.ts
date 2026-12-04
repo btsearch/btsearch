@@ -12,6 +12,7 @@ type CelldexRat = "GSM" | "UMTS" | "LTE" | "NR";
 type CellIdentity = { text: string; sortKey: bigint };
 type CellLine = { rat: CelldexRat; identity: CellIdentity | null; channel: number | null; code: number | null; keys: string[] };
 type CelldexNetwork = { mnc: number | null; countryCode: string | null };
+type CelldexNetworkLabel = { mnc: number | null; name: string; color: string | null };
 type LineRadio = { code: number | null; gnbidLength: number | null };
 type SiteContext = {
   plmn: string;
@@ -209,15 +210,25 @@ function writeSite(
   return ["", siteParts.join(" "), ...cellLines];
 }
 
-export function writeCelldexHeader(networks: readonly CelldexNetwork[]): string {
-  const netLines = new Map(
-    networks.map(({ mnc, countryCode }) => {
+function labelValuesOf({ name, color }: CelldexNetworkLabel): string[] {
+  return color ? [quote(name), `color=${color.replace("#", "")}`] : [quote(name)];
+}
+
+export function writeCelldexHeader(labels: readonly CelldexNetworkLabel[], nrNetworks: readonly CelldexNetwork[]): string {
+  const labelValues = new Map(labels.map((label) => [plmnOf(label.mnc), labelValuesOf(label)]));
+  const gnbValues = new Map(
+    nrNetworks.map(({ mnc, countryCode }) => {
       const plmn = plmnOf(mnc);
-      return [plmn, `net ${plmn} gnb=${gnbidLengthOf(plmn, countryCode)}`];
+      return [plmn, `gnb=${gnbidLengthOf(plmn, countryCode)}`];
     }),
   );
-  const sortedNetLines = [...netLines].sort(([a], [b]) => a.localeCompare(b)).map(([, line]) => line);
-  return [VERSION_LINE, ...sortedNetLines].map((line) => `${line}\n`).join("");
+  const netLines = [...new Set([...labelValues.keys(), ...gnbValues.keys()])]
+    .sort((a, b) => a.localeCompare(b))
+    .map((plmn) => {
+      const values = [...(labelValues.get(plmn) ?? []), gnbValues.get(plmn)].filter((value) => value !== undefined);
+      return `net ${plmn} ${values.join(" ")}`;
+    });
+  return [VERSION_LINE, ...netLines].map((line) => `${line}\n`).join("");
 }
 
 export function writeCelldexSites(
