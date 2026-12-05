@@ -64,7 +64,6 @@ export type CloudUserPreferences = {
   allowMultipleMapPopups?: boolean;
   closeMapPopupsOnMapClick?: boolean;
   mapPointStyle?: "dots" | "markers";
-  mapRightClickMeasure?: boolean;
   mapMeasureCircle?: boolean;
   showStationPhotoPanel?: boolean;
   showElevation?: boolean;

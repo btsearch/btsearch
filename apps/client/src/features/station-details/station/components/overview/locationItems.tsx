@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { fetchElevation } from "../../../api";
+import { elevationQueryOptions } from "../../../api";
 import { CopyButton } from "../../../components/copyButton";
 import { NavigationLinks } from "../../../components/navLinks";
 import { StationInfoItem } from "../../../components/stationInfoItem";
@@ -13,8 +13,6 @@ import { countriesQueryOptions } from "@/features/shared/lookups";
 import { usePreferences } from "@/hooks/usePreferences";
 import { formatCoordinates } from "@/lib/geo/coordinates";
 import { getCountryName } from "@/lib/geo/countryName";
-
-const ELEVATION_STALE_TIME = 1000 * 60 * 60 * 24;
 
 type CoordinatesProps = {
   latitude: number;
@@ -33,14 +31,15 @@ type RegionItemProps = {
 export function CoordinatesItem({ latitude, longitude, note }: CoordinatesItemProps) {
   const { t } = useTranslation("common");
   const { preferences } = usePreferences();
+  const coordinates = formatCoordinates(latitude, longitude, preferences.gpsFormat);
 
   return (
     <StationInfoItem icon={<HugeiconsIcon icon={Location01Icon} aria-hidden="true" className="size-4" />} label={t("labels.coordinates")}>
-      <span className="font-mono wrap-break-word">{formatCoordinates(latitude, longitude, preferences.gpsFormat)}</span>
+      <span className="font-mono wrap-break-word">{coordinates}</span>
       {preferences.navLinksDisplay === "inline" ? (
         <NavigationLinks latitude={latitude} longitude={longitude} displayMode="inline" className="flex" />
       ) : null}
-      <CopyButton text={`${latitude}, ${longitude}`} fieldLabel={t("labels.coordinates")} />
+      <CopyButton text={coordinates} fieldLabel={t("labels.coordinates")} />
       {note === undefined ? null : <span className="basis-full text-xs leading-4 font-normal text-muted-foreground">{note}</span>}
     </StationInfoItem>
   );
@@ -62,13 +61,7 @@ export function RegionItem({ countryCode, regionName }: RegionItemProps) {
 export function ElevationItem({ latitude, longitude }: CoordinatesProps) {
   const { t } = useTranslation("common");
   const { preferences } = usePreferences();
-  const { data: elevation, isPending } = useQuery({
-    queryKey: ["elevation", latitude, longitude],
-    queryFn: () => fetchElevation(latitude, longitude),
-    staleTime: ELEVATION_STALE_TIME,
-    enabled: preferences.showElevation,
-    retry: false,
-  });
+  const { data: elevation, isPending } = useQuery({ ...elevationQueryOptions(latitude, longitude), enabled: preferences.showElevation });
 
   if (!preferences.showElevation) return null;
 

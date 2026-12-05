@@ -60,8 +60,6 @@
     "mapPointStyleHint": "Choose how stations are displayed on the map",
     "mapPointStyleDots": "Dots",
     "mapPointStyleMarkers": "Markers",
-    "mapRightClickMeasure": "Measure from any location",
-    "mapRightClickMeasureHint": "Right-click anywhere on the map to set a measurement reference point",
     "mapMeasureCircle": "Coverage circle",
     "mapMeasureCircleHint": "Draw a circle with a specified radius around the reference point on the map",
     "mapMeasureCircleNote": "Tip: Press <kbd>C</kbd> on the map to quickly toggle the coverage circle. Press <kbd>Space</kbd> to save the current circle, or <kbd>Esc</kbd> to clear all saved circles",

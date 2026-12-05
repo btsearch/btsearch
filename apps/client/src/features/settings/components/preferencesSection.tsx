@@ -643,12 +643,6 @@ function MapCard({
           />
         ) : null}
         <PreferenceSwitchRow
-          title={t("preferences.mapRightClickMeasure")}
-          description={t("preferences.mapRightClickMeasureHint")}
-          checked={preferences.mapRightClickMeasure}
-          onCheckedChange={(mapRightClickMeasure) => updatePreferences({ mapRightClickMeasure })}
-        />
-        <PreferenceSwitchRow
           title={t("preferences.mapMeasureCircle")}
           description={t("preferences.mapMeasureCircleHint")}
           checked={preferences.mapMeasureCircle}

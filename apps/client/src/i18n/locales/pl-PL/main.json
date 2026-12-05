@@ -137,6 +137,10 @@
     "copyCoordinates": "Kopiuj współrzędne",
     "moreStations": "+{{count}} więcej"
   },
+  "mapMenu": {
+    "measure": "Zmierz odległość",
+    "copyDecimal": "Kopiuj w formacie dziesiętnym"
+  },
   "overlay": {
     "locations_one": "lokalizacja",
     "locations_few": "lokalizacje",

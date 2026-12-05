@@ -4,6 +4,7 @@ import { type DragEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { AnalysisState, AnalyzerFile } from "../model/types";
+import { ANALYZER_TOOLTIP_DELAY_MS } from "./analyzerLayout";
 import { Button } from "@/components/ui/button";
 import { InlineError } from "@/components/ui/error-state";
 import { Spinner } from "@/components/ui/spinner";
@@ -289,6 +290,7 @@ export function FileBar({ file, analysis, analyzedAt, reading, failure, isCompac
             {analyzedText === null ? null : (
               <Tooltip>
                 <TooltipTrigger
+                  delay={ANALYZER_TOOLTIP_DELAY_MS}
                   aria-label={analyzeAgainLabel}
                   onClick={onAnalyze}
                   render={<Button type="button" variant="ghost" size="icon-sm" className="shrink-0 cursor-pointer" />}

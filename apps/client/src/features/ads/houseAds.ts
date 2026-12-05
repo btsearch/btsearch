@@ -19,7 +19,7 @@ function webpCreative(path: string): HouseAdCreative {
 export const HOUSE_ADS: readonly HouseAdEntry[] = [
   {
     name: "bunnylock",
-    href: "https://github.com/btsearch/bunnylock/releases",
+    href: "https://github.com/btsearch/bunnylock/releases/latest",
     altKey: "ads.bunnylock",
     descriptionKey: "about.ads.bunnylock",
     creatives: {

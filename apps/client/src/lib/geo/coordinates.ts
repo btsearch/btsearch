@@ -12,11 +12,10 @@ export function formatCoordinate(value: number, axis: "lat" | "lng", format: Gps
 }
 
 function toDms(decimal: number, axis: "lat" | "lng"): string {
-  const absolute = Math.abs(decimal);
-  const degrees = Math.floor(absolute);
-  const minutesDecimal = (absolute - degrees) * 60;
-  const minutes = Math.floor(minutesDecimal);
-  const seconds = ((minutesDecimal - minutes) * 60).toFixed(1);
+  const tenthsOfSecond = Math.round(Math.abs(decimal) * 36000);
+  const degrees = Math.floor(tenthsOfSecond / 36000);
+  const minutes = Math.floor((tenthsOfSecond % 36000) / 600);
+  const seconds = ((tenthsOfSecond % 600) / 10).toFixed(1);
 
   const direction = axis === "lat" ? (decimal >= 0 ? "N" : "S") : decimal >= 0 ? "E" : "W";
 

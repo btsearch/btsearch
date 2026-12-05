@@ -60,8 +60,6 @@
     "mapPointStyleHint": "Wybierz sposób wyświetlania stacji na mapie",
     "mapPointStyleDots": "Kropki",
     "mapPointStyleMarkers": "Znaczniki",
-    "mapRightClickMeasure": "Pomiar z dowolnego miejsca",
-    "mapRightClickMeasureHint": "Kliknij prawym przyciskiem myszy w dowolnym miejscu mapy, aby ustawić punkt odniesienia pomiaru odległości",
     "mapMeasureCircle": "Okrąg zasięgu",
     "mapMeasureCircleHint": "Rysuj okrąg o podanym promieniu wokół punktu odniesienia na mapie",
     "mapMeasureCircleNote": "Tip: Naciśnij <kbd>C</kbd> na mapie, aby schować lub pokazać z powrotem okrąg zasięgu. Naciśnij <kbd>Space</kbd>, aby zapisać bieżący okrąg, lub <kbd>Esc</kbd>, aby usunąć wszystkie zapisane okręgi",

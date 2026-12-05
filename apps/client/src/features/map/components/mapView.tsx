@@ -275,6 +275,7 @@ function MapViewInner() {
         wantAzimuths={wantAzimuths}
         isPickingReceiver={terrainProfile.isPickingReceiver}
         onActiveMarkerChange={setActiveMarker}
+        onStartTerrainProfile={terrainProfile.start}
         stationActions={stationActions}
         popupActions={popupActions}
         onMicrowaveLinkIdFromUrl={setPendingMicrowaveLinkId}

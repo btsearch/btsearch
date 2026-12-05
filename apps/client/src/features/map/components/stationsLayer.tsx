@@ -1,12 +1,12 @@
 import type { OfficialSite } from "@openbts/shared/contract";
 import { OFFICIAL_SITE_INCLUDES, type OfficialSiteInclude } from "@openbts/shared/contract/constants";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Map as MapLibreMap, MapMouseEvent, MapTouchEvent } from "maplibre-gl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import type { Map as MapLibreMap, MapMouseEvent } from "maplibre-gl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { PLANNED_PEM_LAYER_ID, POINT_LAYER_ID } from "../constants";
+import { PLANNED_PEM_LAYER_ID, POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID } from "../constants";
 import { requestMeasuredCoverage } from "../crowd/coverage/coverageStore";
 import type { MapFilters } from "../data/mapFilters";
 import { useMapLookups } from "../data/mapLookups";
@@ -18,11 +18,13 @@ import { useMapKeybinds } from "../hooks/useMapKeybinds";
 import { type FeatureClickData, useMapLayer } from "../hooks/useMapLayer";
 import type { FollowMapPoints, MapPopupLocation, ShowMapPopup } from "../hooks/useMapPopup";
 import { type UrlInitialization, useUrlSync } from "../hooks/useURLSync";
+import { MapContextMenu, type MapContextMenuTarget } from "./mapContextMenu";
 import { StationHoverTooltipContent } from "./stationHoverTooltipContent";
 import { useMap } from "@/components/ui/map";
 import { fetchOfficialSite, fetchOfficialSites } from "@/features/official/api";
 import { officialSiteQueryOptions } from "@/features/official/queries";
 import { locationRecordQueryOptions, stationRecordQueryOptions } from "@/features/station-details/station/api";
+import type { TerrainProfileStationTarget } from "@/features/terrain-profile/types";
 import { usePreferences } from "@/hooks/usePreferences";
 import { showApiError } from "@/lib/api";
 import type { StationSource } from "@/types/station";
@@ -30,8 +32,6 @@ import type { StationSource } from "@/types/station";
 const EMPTY_GEOJSON = { type: "FeatureCollection" as const, features: [] };
 const EMPTY_BLOCKED_LAYERS: string[] = [];
 const PLANNED_PEM_BLOCKED_LAYERS = [PLANNED_PEM_LAYER_ID];
-const MAP_TOUCH_LONG_PRESS_MS = 500;
-const MAP_TOUCH_MOVE_TOLERANCE_PX = 12;
 const SHARED_STATION_COORDINATE_TOLERANCE = 0.00001;
 const SHARED_TARGET_ZOOM = 16;
 const LEGACY_SITE_INCLUDE: OfficialSiteInclude[] = ["location"];
@@ -102,6 +102,7 @@ type CommonStationsLayerProps = {
   wantAzimuths: boolean;
   isPickingReceiver?: boolean;
   onActiveMarkerChange?: (marker: { latitude: number; longitude: number } | null) => void;
+  onStartTerrainProfile?: (station: TerrainProfileStationTarget) => void;
   stationActions: StationActions;
   popupActions: PopupActions;
   onMicrowaveLinkIdFromUrl?: (id: number) => void;
@@ -123,6 +124,7 @@ export function StationsLayer({
   wantAzimuths,
   isPickingReceiver = false,
   onActiveMarkerChange,
+  onStartTerrainProfile,
   stationActions,
   popupActions,
   onMicrowaveLinkIdFromUrl,
@@ -136,6 +138,8 @@ export function StationsLayer({
   const { lookups } = useMapLookups();
   const queryClient = useQueryClient();
   const [linkedLocation, setLinkedLocation] = useState<MapPopupLocation | null>(null);
+  const [contextMenuTarget, setContextMenuTarget] = useState<MapContextMenuTarget | null>(null);
+  const closeContextMenu = useCallback(() => setContextMenuTarget(null), []);
   const hasOpenedLinkedLocation = useRef(false);
 
   const { show: showPopup, followPoints, cleanup: cleanupPopup } = popupActions;
@@ -221,7 +225,7 @@ export function StationsLayer({
     const apply = () => {
       const visibility = filters.showStations ? "visible" : "none";
       if (map.getLayer(POINT_LAYER_ID)) map.setLayoutProperty(POINT_LAYER_ID, "visibility", visibility);
-      if (map.getLayer(`${POINT_LAYER_ID}-symbol`)) map.setLayoutProperty(`${POINT_LAYER_ID}-symbol`, "visibility", visibility);
+      if (map.getLayer(POINT_SYMBOL_LAYER_ID)) map.setLayoutProperty(POINT_SYMBOL_LAYER_ID, "visibility", visibility);
     };
 
     apply();
@@ -282,9 +286,9 @@ export function StationsLayer({
     showPopup(coordinates, place, point === undefined || point.isUnlisted ? null : point.stations, null, source);
   }
 
-  function handleFeatureContextMenu({ coordinates }: FeatureClickData) {
+  function handleFeatureContextMenu({ coordinates, locationId, source }: FeatureClickData) {
     const [longitude, latitude] = coordinates;
-    onActiveMarkerChange?.({ latitude, longitude });
+    setContextMenuTarget({ latitude, longitude, location: findPoint(pointsById, locationId, source) });
   }
 
   function renderHoverTooltip({ locationId, source }: FeatureClickData) {
@@ -324,13 +328,9 @@ export function StationsLayer({
   useEffect(() => cleanupPopup, [cleanupPopup]);
 
   const onActiveMarkerChangeRef = useRef(onActiveMarkerChange);
-  const mapRightClickMeasureRef = useRef(preferences.mapRightClickMeasure);
   useEffect(() => {
     onActiveMarkerChangeRef.current = onActiveMarkerChange;
   }, [onActiveMarkerChange]);
-  useEffect(() => {
-    mapRightClickMeasureRef.current = preferences.mapRightClickMeasure;
-  }, [preferences.mapRightClickMeasure]);
 
   useMapKeybinds(({ key }) => {
     if (key === "escape") onActiveMarkerChangeRef.current?.(null);
@@ -340,77 +340,25 @@ export function StationsLayer({
   useEffect(() => {
     if (!map || onActiveMarkerChange === undefined) return;
 
-    let longPressTimer: number | null = null;
-    let longPressStartPoint: { x: number; y: number } | null = null;
-    let longPressLngLat: { lat: number; lng: number } | null = null;
-
-    const clearLongPressTimer = () => {
-      if (longPressTimer === null) return;
-      window.clearTimeout(longPressTimer);
-      longPressTimer = null;
-      longPressStartPoint = null;
-      longPressLngLat = null;
-    };
-
     const handleContextMenu = (e: MapMouseEvent) => {
-      const features = map.queryRenderedFeatures(e.point, { layers: [POINT_LAYER_ID, `${POINT_LAYER_ID}-symbol`] });
-      if (features.length === 0) {
-        if (mapRightClickMeasureRef.current) {
-          onActiveMarkerChangeRef.current?.({ latitude: e.lngLat.lat, longitude: e.lngLat.lng });
-        } else {
-          onActiveMarkerChangeRef.current?.(null);
-        }
-      }
-    };
-
-    const handleTouchStart = (e: MapTouchEvent) => {
-      if (!mapRightClickMeasureRef.current) return;
-      if (e.originalEvent.touches.length !== 1) return;
-
-      const features = map.queryRenderedFeatures(e.point, { layers: [POINT_LAYER_ID, `${POINT_LAYER_ID}-symbol`] });
-      if (features.length > 0) return;
-
-      clearLongPressTimer();
-      longPressStartPoint = { x: e.point.x, y: e.point.y };
-      longPressLngLat = { lat: e.lngLat.lat, lng: e.lngLat.lng };
-      longPressTimer = window.setTimeout(() => {
-        const lngLat = longPressLngLat;
-        clearLongPressTimer();
-        if (!lngLat) return;
-        e.preventDefault();
-        onActiveMarkerChangeRef.current?.({ latitude: lngLat.lat, longitude: lngLat.lng });
-      }, MAP_TOUCH_LONG_PRESS_MS);
-    };
-
-    const handleTouchMove = (e: MapTouchEvent) => {
-      if (longPressTimer === null || longPressStartPoint === null) return;
-      if (e.originalEvent.touches.length !== 1) {
-        clearLongPressTimer();
-        return;
-      }
-      const dx = e.point.x - longPressStartPoint.x;
-      const dy = e.point.y - longPressStartPoint.y;
-      if (Math.hypot(dx, dy) > MAP_TOUCH_MOVE_TOLERANCE_PX) clearLongPressTimer();
-    };
-
-    const handleTouchEnd = () => {
-      clearLongPressTimer();
+      const features = map.queryRenderedFeatures(e.point, { layers: [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID] });
+      if (features.length === 0) setContextMenuTarget({ latitude: e.lngLat.lat, longitude: e.lngLat.lng });
     };
 
     map.on("contextmenu", handleContextMenu);
-    map.on("touchstart", handleTouchStart);
-    map.on("touchmove", handleTouchMove);
-    map.on("touchend", handleTouchEnd);
-    map.on("touchcancel", handleTouchEnd);
     return () => {
       map.off("contextmenu", handleContextMenu);
-      map.off("touchstart", handleTouchStart);
-      map.off("touchmove", handleTouchMove);
-      map.off("touchend", handleTouchEnd);
-      map.off("touchcancel", handleTouchEnd);
-      clearLongPressTimer();
     };
   }, [map, onActiveMarkerChange]);
 
-  return null;
+  if (onActiveMarkerChange === undefined) return null;
+
+  return (
+    <MapContextMenu
+      target={contextMenuTarget}
+      onClose={closeContextMenu}
+      onMeasure={onActiveMarkerChange}
+      onStartTerrainProfile={onStartTerrainProfile}
+    />
+  );
 }

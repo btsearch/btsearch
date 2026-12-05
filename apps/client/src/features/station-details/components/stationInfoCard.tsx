@@ -1,22 +1,18 @@
-import { Building06Icon, Location01Icon, MapsLocation01Icon, MountainIcon, Radar01Icon, Tag01Icon } from "@hugeicons/core-free-icons";
+import { Building06Icon, MapsLocation01Icon, Radar01Icon, Tag01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { fetchElevation } from "../api";
-import { RegionItem } from "../station/components/overview/locationItems";
+import { CoordinatesItem, ElevationItem, RegionItem } from "../station/components/overview/locationItems";
 import type { EmfSite } from "../station/emf/types";
 import { CopyButton } from "./copyButton";
 import { ExtraIdentificatorsDisplay, hasExtraIdentificators } from "./extraIdentificators";
 import { NavigationLinks } from "./navLinks";
 import { SI2PEMReportsMenu } from "./si2pemReportsMenu";
 import { StationInfoItem } from "./stationInfoItem";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getLocationMapHash } from "@/features/map/mapLinks";
 import { usePreferences } from "@/hooks/usePreferences";
-import { formatCoordinates } from "@/lib/geo/coordinates";
 import type { ExtraIdentificator, Region, StationSource } from "@/types/station";
 
 const stationInfoGridClassName =
@@ -48,40 +44,19 @@ type StationInfoGridProps = {
 
 export function StationInfoGrid({ stationCode, operator, location, registerObjectId, emfSite, extraIdentificators }: StationInfoGridProps) {
   const { t } = useTranslation(["stationDetails", "common"]);
-  const { preferences } = usePreferences();
   const reportedEmfSite = !!stationCode && !!location && typeof operator.mnc === "number" ? emfSite : undefined;
-  const isElevationEnabled = !!location && preferences.showElevation;
-
-  const { data: elevation, isPending: isElevationPending } = useQuery({
-    queryKey: ["elevation", location?.latitude, location?.longitude],
-    queryFn: () => fetchElevation(location!.latitude, location!.longitude),
-    staleTime: 1000 * 60 * 60 * 24,
-    enabled: isElevationEnabled,
-    retry: false,
-  });
 
   return (
     <div className={stationInfoGridClassName}>
       {location ? (
         <div className={stationInfoGroupClassName}>
-          <StationInfoItem icon={<HugeiconsIcon icon={Location01Icon} className="size-4" />} label={t("common:labels.coordinates")}>
-            <span className="font-mono wrap-break-word">{formatCoordinates(location.latitude, location.longitude, preferences.gpsFormat)}</span>
-            {preferences.navLinksDisplay === "inline" && (
-              <NavigationLinks latitude={location.latitude} longitude={location.longitude} displayMode="inline" className="flex" />
-            )}
-            <CopyButton text={`${location.latitude}, ${location.longitude}`} fieldLabel={t("common:labels.coordinates")} />
-            {typeof location.precisionMeters === "number" ? (
-              <span className="basis-full text-xs font-normal text-muted-foreground">
-                {t("specs.positionPrecision", { meters: location.precisionMeters })}
-              </span>
-            ) : null}
-          </StationInfoItem>
+          <CoordinatesItem
+            latitude={location.latitude}
+            longitude={location.longitude}
+            note={typeof location.precisionMeters === "number" ? t("specs.positionPrecision", { meters: location.precisionMeters }) : undefined}
+          />
           <RegionItem countryCode={location.countryCode} regionName={location.region?.name || "-"} />
-          {isElevationEnabled ? (
-            <StationInfoItem icon={<HugeiconsIcon icon={MountainIcon} className="size-4" />} label={t("common:labels.elevation")}>
-              {isElevationPending ? <Skeleton className="h-4 w-12 rounded" /> : <span>{elevation === undefined ? "-" : `${elevation} m`}</span>}
-            </StationInfoItem>
-          ) : null}
+          <ElevationItem latitude={location.latitude} longitude={location.longitude} />
         </div>
       ) : null}
       <div className={stationInfoGroupClassName}>

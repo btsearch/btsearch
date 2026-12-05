@@ -17,24 +17,24 @@ const TRAILING_COMMAS = /,+$/;
 export const UNKNOWN_COVERAGE_BAND_TOKEN = "u";
 export const SITE_COVERAGE_TOKEN = "E";
 
-function getPlaceHash({ latitude, longitude }: MapLinkPlace): string {
+export function getPlaceMapHash({ latitude, longitude }: MapLinkPlace): string {
   return `map=${MAP_LINK_ZOOM}/${latitude}/${longitude}`;
 }
 
 export function getLocationMapHash(location: MapLinkLocation, source: StationSource = "internal"): string {
-  return `${getPlaceHash(location)}~${SOURCE_FLAGS[source]}~L${location.id}`;
+  return `${getPlaceMapHash(location)}~${SOURCE_FLAGS[source]}~L${location.id}`;
 }
 
 export function getStationMapHash(stationId: number, place: MapLinkPlace): string {
-  return `${getPlaceHash(place)}~${SOURCE_FLAGS.internal}~S${stationId}`;
+  return `${getPlaceMapHash(place)}~${SOURCE_FLAGS.internal}~S${stationId}`;
 }
 
 export function getOfficialSiteMapHash(officialSiteId: number, place: MapLinkPlace): string {
-  return `${getPlaceHash(place)}~${SOURCE_FLAGS.official}~U${officialSiteId}`;
+  return `${getPlaceMapHash(place)}~${SOURCE_FLAGS.official}~U${officialSiteId}`;
 }
 
 export function getObservedSiteMapHash(observedSiteId: number, place: MapLinkPlace): string {
-  return `${getPlaceHash(place)}~${SOURCE_FLAGS.internal}~E${observedSiteId}`;
+  return `${getPlaceMapHash(place)}~${SOURCE_FLAGS.internal}~E${observedSiteId}`;
 }
 
 function getCoverageBandToken(bandId: CoverageSelection["bandId"]): string {
@@ -44,7 +44,7 @@ function getCoverageBandToken(bandId: CoverageSelection["bandId"]): string {
 
 function getCoverageMapHash(subject: string, { bandId, observedCellId }: CoverageSelection, place: MapLinkPlace): string {
   const value = [subject, getCoverageBandToken(bandId), observedCellId ?? ""].join(",").replace(TRAILING_COMMAS, "");
-  return `${getPlaceHash(place)}~${SOURCE_FLAGS.internal}~C${value}`;
+  return `${getPlaceMapHash(place)}~${SOURCE_FLAGS.internal}~C${value}`;
 }
 
 export function getStationCoverageMapHash(request: StationCoverageRequest, place: MapLinkPlace): string {

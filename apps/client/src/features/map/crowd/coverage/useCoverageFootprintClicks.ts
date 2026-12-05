@@ -8,6 +8,7 @@ import {
   MICROWAVE_LINKS_HITBOX_LAYER_ID,
   PLANNED_PEM_LAYER_ID,
   POINT_LAYER_ID,
+  POINT_SYMBOL_LAYER_ID,
 } from "../../constants";
 import { chooseMeasuredCoverageCell } from "./coverageStore";
 import { hasReliableHoverPointer } from "@/lib/dom/pointer";
@@ -20,7 +21,7 @@ type UseCoverageFootprintClicksArgs = {
 
 const MARKER_LAYER_IDS = [
   POINT_LAYER_ID,
-  `${POINT_LAYER_ID}-symbol`,
+  POINT_SYMBOL_LAYER_ID,
   ESTIMATED_SITES_LAYER_ID,
   MICROWAVE_LINKS_HITBOX_LAYER_ID,
   MICROWAVE_LINKS_ENDPOINT_LAYER_ID,

@@ -19,6 +19,7 @@ import {
   MICROWAVE_LINKS_LINE_LAYER_ID,
   MICROWAVE_LINKS_SOURCE_ID,
   POINT_LAYER_ID,
+  POINT_SYMBOL_LAYER_ID,
 } from "../constants";
 import type { DuplexMicrowaveLink, MicrowaveLinkLookups } from "../utils";
 import { onBeforeStyleChange } from "@/components/ui/map";
@@ -168,7 +169,7 @@ export function useMicrowaveLinksLayer({
     };
 
     const isNearStation = (point: Point): boolean => {
-      const layers = [POINT_LAYER_ID, `${POINT_LAYER_ID}-symbol`].filter((id) => map.getLayer(id));
+      const layers = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID].filter((id) => map.getLayer(id));
       if (!layers.length) return false;
       const t = 12;
       const bbox: [PointLike, PointLike] = [

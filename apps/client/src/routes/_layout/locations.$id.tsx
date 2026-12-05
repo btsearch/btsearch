@@ -1,4 +1,4 @@
-import { Globe02Icon, Location01Icon, LocationRemove01Icon, MapsLocation01Icon } from "@hugeicons/core-free-icons";
+import { Globe02Icon, LocationRemove01Icon, MapsLocation01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { OfficialSource } from "@openbts/shared/contract";
 import { createLocationSEOMetadata, parseSEOEntityId } from "@openbts/shared/seo";
@@ -19,6 +19,7 @@ import { ShareButton } from "@/features/station-details/components/shareButton";
 import { stationDialogHeaderIconActionClassName } from "@/features/station-details/components/stationDialogHeaderStyles";
 import { StationInfoItem } from "@/features/station-details/components/stationInfoItem";
 import { locationPhotoRecordsQueryOptions, locationRecordQueryOptions } from "@/features/station-details/station/api";
+import { CoordinatesItem } from "@/features/station-details/station/components/overview/locationItems";
 import { StructureNoteItem, StructureOwnerItem, StructureTypeItem } from "@/features/station-details/station/components/overview/structureItems";
 import type { LocationRecord } from "@/features/station-details/station/types";
 import { getStationNumber, toV1StationStatus } from "@/features/station-details/station/utils/stations";
@@ -95,8 +96,8 @@ function LocationPage() {
             </h1>
             {location.city && location.address ? <p className="text-sm leading-5 text-muted-foreground">{location.address}</p> : null}
             <div className="group/copy flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="font-mono text-[11px] text-muted-foreground/80">GPS: {coordinates}</span>
-              <CopyButton text={`${location.latitude}, ${location.longitude}`} compact />
+              <span className="font-mono text-[11px] text-muted-foreground">GPS: {coordinates}</span>
+              <CopyButton text={coordinates} compact />
             </div>
           </div>
           <div className="absolute top-3 right-3 flex shrink-0 items-center gap-0.5 sm:static sm:-mt-1 sm:-mr-2">
@@ -125,13 +126,7 @@ function LocationPage() {
         <aside className="min-w-0 space-y-5 sm:space-y-6 lg:col-start-2">
           <CollapsibleSection title={t("page.info")}>
             <div className="space-y-4">
-              <StationInfoItem icon={<HugeiconsIcon icon={Location01Icon} className="size-4" />} label={t("common:labels.coordinates")}>
-                <span className="font-mono break-all">{coordinates}</span>
-                {preferences.navLinksDisplay === "inline" ? (
-                  <NavigationLinks latitude={location.latitude} longitude={location.longitude} displayMode="inline" />
-                ) : null}
-                <CopyButton text={`${location.latitude}, ${location.longitude}`} />
-              </StationInfoItem>
+              <CoordinatesItem latitude={location.latitude} longitude={location.longitude} />
               <StationInfoItem icon={<HugeiconsIcon icon={Globe02Icon} className="size-4" />} label={t("common:labels.region")}>
                 <span>{location.region?.name || "-"}</span>
               </StationInfoItem>

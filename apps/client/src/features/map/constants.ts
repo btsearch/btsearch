@@ -8,6 +8,7 @@ export { RAT_ORDER };
 
 export const SOURCE_ID = "stations-source";
 export const POINT_LAYER_ID = "stations-layer";
+export const POINT_SYMBOL_LAYER_ID = `${POINT_LAYER_ID}-symbol`;
 
 export const POLAND_CENTER: [number, number] = [19.9, 52.0];
 export const POLAND_BOUNDS: [[number, number], [number, number]] = [

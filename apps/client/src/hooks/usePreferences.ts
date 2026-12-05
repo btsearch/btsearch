@@ -41,7 +41,6 @@ export interface UserPreferences {
   allowMultipleMapPopups: boolean;
   closeMapPopupsOnMapClick: boolean;
   mapPointStyle: MapPointStyle;
-  mapRightClickMeasure: boolean;
   mapMeasureCircle: boolean;
   showStationPhotoPanel: boolean;
   showElevation: boolean;
@@ -105,7 +104,6 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   allowMultipleMapPopups: true,
   closeMapPopupsOnMapClick: false,
   mapPointStyle: "dots",
-  mapRightClickMeasure: false,
   mapMeasureCircle: false,
   showStationPhotoPanel: true,
   showElevation: false,

@@ -137,6 +137,10 @@
     "copyCoordinates": "Copy coordinates",
     "moreStations": "+{{count}} more"
   },
+  "mapMenu": {
+    "measure": "Measure distance",
+    "copyDecimal": "Copy as decimal degrees"
+  },
   "overlay": {
     "locations_one": "location",
     "locations_few": "locations",

@@ -171,6 +171,8 @@ export function MicrowaveLinkDetailsDialogPanel({
   const operatorBrand = getLicenseeBrand(direction.licensee, lookups);
   const operatorColor = getBrandColor(operatorBrand);
   const operatorName = direction.licensee?.name ? normalizeOperatorName(direction.licensee.name) : t("unknownOperator");
+  const txCoordinates = formatCoordinates(direction.tx.latitude, direction.tx.longitude, preferences.gpsFormat);
+  const rxCoordinates = formatCoordinates(direction.rx.latitude, direction.rx.longitude, preferences.gpsFormat);
   const linkTypeStyle = getLinkTypeStyle(link.linkType);
 
   const distance = calculateDistance(link.a.latitude, link.a.longitude, link.b.latitude, link.b.longitude);
@@ -304,10 +306,8 @@ export function MicrowaveLinkDetailsDialogPanel({
                   <h3 className="mb-3 text-sm font-semibold text-foreground">{t("radiolines.txSide")}</h3>
                   <div className="grid gap-y-3">
                     <StationInfoItem icon={<HugeiconsIcon icon={Location01Icon} className="size-4" />} label={t("common:labels.coordinates")}>
-                      <span className="break-all font-mono">
-                        {formatCoordinates(direction.tx.latitude, direction.tx.longitude, preferences.gpsFormat)}
-                      </span>
-                      <CopyButton text={`${direction.tx.latitude}, ${direction.tx.longitude}`} />
+                      <span className="break-all font-mono">{txCoordinates}</span>
+                      <CopyButton text={txCoordinates} />
                     </StationInfoItem>
                     {direction.tx.groundHeightMeters !== null ? (
                       <StationInfoItem icon={<HugeiconsIcon icon={RulerIcon} className="size-4" />} label={t("common:labels.height")}>
@@ -351,10 +351,8 @@ export function MicrowaveLinkDetailsDialogPanel({
                   <h3 className="mb-3 text-sm font-semibold text-foreground">{t("radiolines.rxSide")}</h3>
                   <div className="grid gap-y-3">
                     <StationInfoItem icon={<HugeiconsIcon icon={Location01Icon} className="size-4" />} label={t("common:labels.coordinates")}>
-                      <span className="break-all font-mono">
-                        {formatCoordinates(direction.rx.latitude, direction.rx.longitude, preferences.gpsFormat)}
-                      </span>
-                      <CopyButton text={`${direction.rx.latitude}, ${direction.rx.longitude}`} />
+                      <span className="break-all font-mono">{rxCoordinates}</span>
+                      <CopyButton text={rxCoordinates} />
                     </StationInfoItem>
                     {direction.rx.groundHeightMeters !== null ? (
                       <StationInfoItem icon={<HugeiconsIcon icon={RulerIcon} className="size-4" />} label={t("common:labels.height")}>

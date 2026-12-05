@@ -3,16 +3,14 @@ import {
   type GeoJSONFeature,
   type GeoJSONSource,
   type LayerSpecification,
-  type MapLayerTouchEvent,
+  type MapLayerMouseEvent,
   type Map as MapLibreMap,
-  type MapMouseEvent,
-  type MapTouchEvent,
   Popup,
 } from "maplibre-gl";
 import { type ReactNode, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
-import { POINT_LAYER_ID, SOURCE_ID } from "../constants";
+import { POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID, SOURCE_ID } from "../constants";
 import { MAP_POINT_STATUS_STROKE_COLORS, MAP_POINT_STROKE_COLOR } from "../geojson";
 import { syncMarkerImages, syncPieImages } from "../pieChart";
 import { onBeforeStyleChange } from "@/components/ui/map";
@@ -77,10 +75,8 @@ function buildTooltip(state: ActiveTooltip | null, locationId: number): ActiveTo
   return { popup, root, activeLocationId: locationId };
 }
 
-const SYMBOL_LAYER_ID = `${POINT_LAYER_ID}-symbol`;
-const LAYER_IDS = [POINT_LAYER_ID, SYMBOL_LAYER_ID] as const;
-const TOUCH_LONG_PRESS_MS = 500;
-const TOUCH_MOVE_TOLERANCE_PX = 12;
+const LAYER_IDS = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID];
+const CLICK_AFTER_LONG_PRESS_MS = 500;
 
 const CIRCLE_LAYER_CONFIG: LayerSpecification = {
   id: POINT_LAYER_ID,
@@ -104,7 +100,7 @@ const CIRCLE_LAYER_CONFIG: LayerSpecification = {
 };
 
 const SYMBOL_LAYER_CONFIG: LayerSpecification = {
-  id: SYMBOL_LAYER_ID,
+  id: POINT_SYMBOL_LAYER_ID,
   type: "symbol",
   source: SOURCE_ID,
   filter: ["get", "isMultiOperator"],
@@ -129,7 +125,7 @@ const MARKER_SINGLE_LAYER_CONFIG: LayerSpecification = {
 };
 
 const MARKER_MULTI_LAYER_CONFIG: LayerSpecification = {
-  id: SYMBOL_LAYER_ID,
+  id: POINT_SYMBOL_LAYER_ID,
   type: "symbol",
   source: SOURCE_ID,
   filter: ["get", "isMultiOperator"],
@@ -140,6 +136,11 @@ const MARKER_MULTI_LAYER_CONFIG: LayerSpecification = {
     "icon-anchor": "bottom",
   },
 };
+
+function getFeatureClickData({ features }: MapLayerMouseEvent): FeatureClickData | null {
+  const feature = features?.[0];
+  return feature === undefined ? null : extractFeatureClickData(feature);
+}
 
 function extractFeatureClickData(feature: GeoJSONFeature): FeatureClickData | null {
   if (feature.geometry.type !== "Point") return null;
@@ -185,17 +186,9 @@ export function useMapLayer({
     if (!map || !isLoaded) return;
 
     const useHoverListeners = hasReliableHoverPointer();
-    let longPressTimer: number | null = null;
-    let longPressStartPoint: { x: number; y: number } | null = null;
+    let isTouching = false;
     let suppressNextClick = false;
     let suppressClickTimer: number | null = null;
-
-    const clearLongPressTimer = () => {
-      if (longPressTimer === null) return;
-      window.clearTimeout(longPressTimer);
-      longPressTimer = null;
-      longPressStartPoint = null;
-    };
 
     const clearSuppressClickTimer = () => {
       if (suppressClickTimer === null) return;
@@ -203,13 +196,12 @@ export function useMapLayer({
       suppressClickTimer = null;
     };
 
-    const suppressUpcomingClick = () => {
+    const stopSuppressingClickSoon = () => {
       clearSuppressClickTimer();
-      suppressNextClick = true;
       suppressClickTimer = window.setTimeout(() => {
         suppressNextClick = false;
         suppressClickTimer = null;
-      }, TOUCH_LONG_PRESS_MS * 2);
+      }, CLICK_AFTER_LONG_PRESS_MS);
     };
 
     const ensureLayersExist = () => {
@@ -224,26 +216,25 @@ export function useMapLayer({
 
         if (pointStyle === "markers") {
           if (!map.getLayer(POINT_LAYER_ID)) map.addLayer(MARKER_SINGLE_LAYER_CONFIG);
-          if (!map.getLayer(SYMBOL_LAYER_ID)) map.addLayer(MARKER_MULTI_LAYER_CONFIG);
+          if (!map.getLayer(POINT_SYMBOL_LAYER_ID)) map.addLayer(MARKER_MULTI_LAYER_CONFIG);
           syncMarkerImages(map, geoJSONRef.current.features, addedImagesRef.current);
         } else {
           if (!map.getLayer(POINT_LAYER_ID)) map.addLayer(CIRCLE_LAYER_CONFIG);
-          if (!map.getLayer(SYMBOL_LAYER_ID)) map.addLayer(SYMBOL_LAYER_CONFIG);
+          if (!map.getLayer(POINT_SYMBOL_LAYER_ID)) map.addLayer(SYMBOL_LAYER_CONFIG);
           syncPieImages(map, geoJSONRef.current.features, addedImagesRef.current);
         }
       } catch {}
     };
 
-    const handleMouseDown = (e: MapMouseEvent) => {
+    const handleMouseDown = (e: MapLayerMouseEvent) => {
       const { onFeatureMouseDown } = callbackRefs.current;
       if (!onFeatureMouseDown) return;
 
-      const features = map.queryRenderedFeatures(e.point, { layers: [...LAYER_IDS] });
-      const locationId = features[0]?.properties?.locationId;
+      const locationId = e.features?.[0]?.properties?.locationId;
       if (locationId) onFeatureMouseDown(locationId);
     };
 
-    const handleClick = (e: MapMouseEvent) => {
+    const handleClick = (e: MapLayerMouseEvent) => {
       if (suppressNextClick) {
         suppressNextClick = false;
         clearSuppressClickTimer();
@@ -252,68 +243,40 @@ export function useMapLayer({
       }
       const blockedLayers = blockedByLayersRef.current;
       if (blockedLayers.length > 0 && map.queryRenderedFeatures(e.point, { layers: blockedLayers }).length > 0) return;
-      const features = map.queryRenderedFeatures(e.point, { layers: [...LAYER_IDS] });
-      const data = features[0] && extractFeatureClickData(features[0]);
+      const data = getFeatureClickData(e);
       if (!data) return;
       callbackRefs.current.onFeatureClick(data);
       tooltipRef.current = destroyTooltip(tooltipRef.current);
     };
 
-    const handleContextMenu = (e: MapMouseEvent) => {
+    const handleContextMenu = (e: MapLayerMouseEvent) => {
       const { onFeatureContextMenu } = callbackRefs.current;
       if (!onFeatureContextMenu) return;
 
-      const features = map.queryRenderedFeatures(e.point, { layers: [...LAYER_IDS] });
-      const data = features[0] && extractFeatureClickData(features[0]);
+      const data = getFeatureClickData(e);
       if (data) {
         e.preventDefault();
+        if (isTouching) suppressNextClick = true;
         onFeatureContextMenu(data);
       }
     };
 
-    const handleTouchStart = (e: MapLayerTouchEvent) => {
-      const { onFeatureContextMenu } = callbackRefs.current;
-      if (!onFeatureContextMenu) return;
-      if (e.originalEvent.touches.length !== 1) return;
-
-      const features = map.queryRenderedFeatures(e.point, { layers: [...LAYER_IDS] });
-      const data = features[0] && extractFeatureClickData(features[0]);
-      if (!data) return;
-
-      clearLongPressTimer();
-      longPressStartPoint = { x: e.point.x, y: e.point.y };
-      longPressTimer = window.setTimeout(() => {
-        longPressTimer = null;
-        longPressStartPoint = null;
-        suppressUpcomingClick();
-        e.preventDefault();
-        onFeatureContextMenu(data);
-      }, TOUCH_LONG_PRESS_MS);
-    };
-
-    const handleTouchMove = (e: MapTouchEvent) => {
-      if (longPressTimer === null || longPressStartPoint === null) return;
-      if (e.originalEvent.touches.length !== 1) {
-        clearLongPressTimer();
-        return;
-      }
-      const dx = e.point.x - longPressStartPoint.x;
-      const dy = e.point.y - longPressStartPoint.y;
-      if (Math.hypot(dx, dy) > TOUCH_MOVE_TOLERANCE_PX) clearLongPressTimer();
+    const handleTouchStart = () => {
+      isTouching = true;
     };
 
     const handleTouchEnd = () => {
-      clearLongPressTimer();
+      isTouching = false;
+      if (suppressNextClick) stopSuppressingClickSoon();
     };
 
-    const handleMouseEnter = (e: MapMouseEvent) => {
+    const handleMouseEnter = (e: MapLayerMouseEvent) => {
       map.getCanvas().style.cursor = "pointer";
 
       const { renderHoverTooltip } = callbackRefs.current;
       if (!renderHoverTooltip) return;
 
-      const features = map.queryRenderedFeatures(e.point, { layers: [...LAYER_IDS] });
-      const data = features[0] && extractFeatureClickData(features[0]);
+      const data = getFeatureClickData(e);
       if (!data) return;
 
       const content = renderHoverTooltip(data);
@@ -328,12 +291,11 @@ export function useMapLayer({
       tooltip.popup.setLngLat(data.coordinates).addTo(map);
     };
 
-    const handleMouseMove = (e: MapMouseEvent) => {
+    const handleMouseMove = (e: MapLayerMouseEvent) => {
       const { renderHoverTooltip } = callbackRefs.current;
       if (!renderHoverTooltip) return;
 
-      const features = map.queryRenderedFeatures(e.point, { layers: [...LAYER_IDS] });
-      const data = features[0] && extractFeatureClickData(features[0]);
+      const data = getFeatureClickData(e);
 
       if (!data) {
         tooltipRef.current = destroyTooltip(tooltipRef.current);
@@ -364,36 +326,31 @@ export function useMapLayer({
     };
 
     const attachLayerListeners = () => {
-      for (const layerId of LAYER_IDS) {
-        map.on("mousedown", layerId, handleMouseDown);
-        map.on("click", layerId, handleClick);
-        map.on("contextmenu", layerId, handleContextMenu);
-        map.on("touchstart", layerId, handleTouchStart);
-        if (!useHoverListeners) continue;
-        map.on("mouseenter", layerId, handleMouseEnter);
-        map.on("mousemove", layerId, handleMouseMove);
-        map.on("mouseleave", layerId, handleMouseLeave);
+      map.on("mousedown", LAYER_IDS, handleMouseDown);
+      map.on("click", LAYER_IDS, handleClick);
+      map.on("contextmenu", LAYER_IDS, handleContextMenu);
+      if (useHoverListeners) {
+        map.on("mouseenter", LAYER_IDS, handleMouseEnter);
+        map.on("mousemove", LAYER_IDS, handleMouseMove);
+        map.on("mouseleave", LAYER_IDS, handleMouseLeave);
       }
-      map.on("touchmove", handleTouchMove);
+      map.on("touchstart", handleTouchStart);
       map.on("touchend", handleTouchEnd);
       map.on("touchcancel", handleTouchEnd);
     };
 
     const detachLayerListeners = () => {
-      for (const layerId of LAYER_IDS) {
-        map.off("mousedown", layerId, handleMouseDown);
-        map.off("click", layerId, handleClick);
-        map.off("contextmenu", layerId, handleContextMenu);
-        map.off("touchstart", layerId, handleTouchStart);
-        if (!useHoverListeners) continue;
-        map.off("mouseenter", layerId, handleMouseEnter);
-        map.off("mousemove", layerId, handleMouseMove);
-        map.off("mouseleave", layerId, handleMouseLeave);
+      map.off("mousedown", LAYER_IDS, handleMouseDown);
+      map.off("click", LAYER_IDS, handleClick);
+      map.off("contextmenu", LAYER_IDS, handleContextMenu);
+      if (useHoverListeners) {
+        map.off("mouseenter", LAYER_IDS, handleMouseEnter);
+        map.off("mousemove", LAYER_IDS, handleMouseMove);
+        map.off("mouseleave", LAYER_IDS, handleMouseLeave);
       }
-      map.off("touchmove", handleTouchMove);
+      map.off("touchstart", handleTouchStart);
       map.off("touchend", handleTouchEnd);
       map.off("touchcancel", handleTouchEnd);
-      clearLongPressTimer();
       clearSuppressClickTimer();
       if (useHoverListeners) map.getCanvas().style.cursor = "";
       tooltipRef.current = destroyTooltip(tooltipRef.current);

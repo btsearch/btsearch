@@ -54,7 +54,7 @@
     "reflect-metadata": "^0.2.2",
     "resend": "6.39.0",
     "sharp": "0.35.5",
-    "si2pem-reader": "0.4.4",
+    "si2pem-reader": "0.4.5",
     "svgo": "4.1.0",
     "undici": "8.13.1",
     "web-push": "4.0.0",

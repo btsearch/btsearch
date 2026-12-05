@@ -11,6 +11,7 @@ import {
   ANALYZER_DESCRIPTION_TEXT_CLASS,
   ANALYZER_REGION_CLASS,
   ANALYZER_SECOND_LINE_CLASS,
+  ANALYZER_TOOLTIP_DELAY_MS,
 } from "./analyzerLayout";
 import { useAnalyzerTexts } from "./analyzerTexts";
 import type { RowOpeners, RowView, StationView } from "./rowView";
@@ -129,7 +130,7 @@ export function UnconfirmedMark() {
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className={UNCONFIRMED_MARK_CLASS} />}>
+      <TooltipTrigger delay={ANALYZER_TOOLTIP_DELAY_MS} render={<span className={UNCONFIRMED_MARK_CLASS} />}>
         <HugeiconsIcon icon={AlertCircleIcon} className="size-3" aria-hidden="true" />
         <span className="sr-only">{label}</span>
       </TooltipTrigger>
@@ -196,6 +197,7 @@ function IdChipMark({ chip }: { chip: IdChip }) {
   return (
     <Tooltip>
       <TooltipTrigger
+        delay={ANALYZER_TOOLTIP_DELAY_MS}
         aria-label={accessibleLabel}
         onClick={() => copy(String(chip.value))}
         render={
@@ -339,7 +341,7 @@ export function RegisterHint({ sites, hasMoreSites = true, onOpen }: RegisterHin
     <>
       {sourceName === null ? null : (
         <Tooltip>
-          <TooltipTrigger render={<span className="inline-flex shrink-0 cursor-help" />}>
+          <TooltipTrigger delay={ANALYZER_TOOLTIP_DELAY_MS} render={<span className="inline-flex shrink-0 cursor-help" />}>
             <Badge variant="secondary" className={REGISTER_TAG_CLASS}>
               {sourceName}
             </Badge>
@@ -499,7 +501,7 @@ export function RowTick({ view, isTicked, onToggle }: RowTickProps) {
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className="inline-flex cursor-not-allowed" />}>
+      <TooltipTrigger delay={ANALYZER_TOOLTIP_DELAY_MS} render={<span className="inline-flex cursor-not-allowed" />}>
         <Checkbox checked={false} disabled aria-label={label} className="pointer-events-none" />
       </TooltipTrigger>
       <TooltipContent align="start" className="max-w-72">

@@ -521,8 +521,8 @@ importers:
         specifier: 0.35.5
         version: 0.35.5(@types/node@26.6.6)
       si2pem-reader:
-        specifier: 0.4.4
-        version: 0.4.4
+        specifier: 0.4.5
+        version: 0.4.5
       svgo:
         specifier: 4.1.0
         version: 4.1.0
@@ -6684,8 +6684,8 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  si2pem-reader@0.4.4:
-    resolution: {integrity: sha512-cSM2KE2D95SmsLNzCb1SCY/xDKL0J5vDViDKGrw0tozifoVSeKfBwlBFmg6VyofOxedrFA0/7yMY9yH9ZxwZCg==}
+  si2pem-reader@0.4.5:
+    resolution: {integrity: sha512-BNaRGml5r03n7PMESiTp24Xgc3oPhPPbnW1+S0C7j5oz6y0CgpmfHbmmGpvXKafz5N3pMO2mcxB6HThKfpy1yg==}
     engines: {node: '>=22'}
 
   side-channel-list@1.0.1:
@@ -13454,7 +13454,7 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  si2pem-reader@0.4.4:
+  si2pem-reader@0.4.5:
     dependencies:
       unpdf: 1.8.0
     transitivePeerDependencies:

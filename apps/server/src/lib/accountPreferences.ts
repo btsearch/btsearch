@@ -57,7 +57,6 @@ export const userPreferencesSchema = z
     allowMultipleMapPopups: z.boolean(),
     closeMapPopupsOnMapClick: z.boolean(),
     mapPointStyle: z.enum(["dots", "markers"]),
-    mapRightClickMeasure: z.boolean(),
     mapMeasureCircle: z.boolean(),
     showStationPhotoPanel: z.boolean(),
     showElevation: z.boolean(),

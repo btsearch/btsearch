@@ -28,4 +28,5 @@ export const ANALYZER_COMPACT_SORT_TRIGGER_CLASS = cn(
 export const ANALYZER_COMPACT_SORT_LABEL_CLASS = "@max-[939px]/analyzer:sr-only";
 export const ANALYZER_SECOND_LINE_CLASS = "text-xs leading-4 text-muted-foreground";
 export const ANALYZER_CARD_HEIGHT = 103;
+export const ANALYZER_TOOLTIP_DELAY_MS = 300;
 export const ANALYZER_PHONE_PAGE_SIZE = 25;

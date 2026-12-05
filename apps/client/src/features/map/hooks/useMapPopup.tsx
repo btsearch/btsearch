@@ -5,7 +5,7 @@ import { type ReactPortal, useCallback, useEffect, useRef, useState } from "reac
 import { createPortal } from "react-dom";
 
 import { PopupContent, type PopupStationEntry } from "../components/popupContent";
-import { POINT_LAYER_ID } from "../constants";
+import { POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID } from "../constants";
 import type { MapFilters } from "../data/mapFilters";
 import { type MapLookups, useMapLookups } from "../data/mapLookups";
 import { type MapPlace, type MapPoint, type MapPointStation, type MapPopupStation, toMapPlace, toMapPopupStations } from "../data/mapPoints";
@@ -290,7 +290,7 @@ export function useMapPopup({
         }
       }
 
-      const layers = [POINT_LAYER_ID, `${POINT_LAYER_ID}-symbol`].filter((id) => map.getLayer(id));
+      const layers = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID].filter((id) => map.getLayer(id));
       if (layers.length > 0 && map.queryRenderedFeatures(event.point, { layers }).length > 0) return;
       closePopups(() => true);
     };

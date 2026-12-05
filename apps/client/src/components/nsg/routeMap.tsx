@@ -13,7 +13,7 @@ import { MapControls, Map as MapView, useMap } from "@/components/ui/map";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { MapCoordinates } from "@/features/map/components/mapCoordinates";
 import { MapStyleSwitcher } from "@/features/map/components/search-overlay/mapStyleSwitcher";
-import { FLOATING_NAV_MAP_OFFSET_CLASS, POINT_LAYER_ID, POLAND_CENTER } from "@/features/map/constants";
+import { FLOATING_NAV_MAP_OFFSET_CLASS, POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID, POLAND_CENTER } from "@/features/map/constants";
 import { getMapVisibilityKeybind } from "@/features/map/filterKeybinds";
 import { useMapKeybinds } from "@/features/map/hooks/useMapKeybinds";
 import { type ResolvedOperator, getCellOperator } from "@/features/nsg-explorer/cells/operators";
@@ -33,8 +33,7 @@ import { usePreferences } from "@/hooks/usePreferences";
 import type { NsgCell, NsgLocation } from "@/lib/nsg-parser/model";
 import { isValidLatLng } from "@/lib/nsg-parser/values";
 
-const STATION_SYMBOL_LAYER_ID = `${POINT_LAYER_ID}-symbol`;
-const STATION_LAYER_IDS = [POINT_LAYER_ID, STATION_SYMBOL_LAYER_ID] as const;
+const STATION_LAYER_IDS = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID] as const;
 
 function formatSignalBandRange(minimumDbm: number | null, maximumDbm: number | null): string {
   if (minimumDbm === null) return `< ${maximumDbm}`;

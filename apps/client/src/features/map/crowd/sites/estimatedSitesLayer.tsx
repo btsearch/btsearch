@@ -4,7 +4,13 @@ import type { MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useEffectEvent, useMemo } from "react";
 import { createPortal } from "react-dom";
 
-import { ESTIMATED_SITES_LAYER_ID, ESTIMATED_SITES_SOURCE_ID, ESTIMATED_SITE_AREA_SOURCE_ID, POINT_LAYER_ID } from "../../constants";
+import {
+  ESTIMATED_SITES_LAYER_ID,
+  ESTIMATED_SITES_SOURCE_ID,
+  ESTIMATED_SITE_AREA_SOURCE_ID,
+  POINT_LAYER_ID,
+  POINT_SYMBOL_LAYER_ID,
+} from "../../constants";
 import type { MapLookups } from "../../data/mapLookups";
 import type { CrowdAccess } from "../access/useCrowdAccess";
 import { observedCellsQueryOptions, observedSiteQueryOptions } from "../api/observedQueries";
@@ -34,7 +40,7 @@ type EstimatedSitesLayerProps = {
   onOpenStation: (stationId: number) => void;
 };
 
-const STATION_LAYER_IDS = [POINT_LAYER_ID, `${POINT_LAYER_ID}-symbol`];
+const STATION_LAYER_IDS = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID];
 const SHARED_SITE_ZOOM = 15;
 const SHARED_SITE_FLIGHT_SPEED = 1.5;
 

@@ -7,6 +7,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { type MapLookups, getOperatorLook } from "../data/mapLookups";
 import type { MapPlace, MapPointStation } from "../data/mapPoints";
+import { getLocationMapHash } from "../mapLinks";
 import { getCellTechnologyBands, getOfficialPermitBands, isOfficialSiteExpired } from "../utils";
 import {
   PopupAddToListButton,
@@ -441,7 +442,7 @@ export function PopupContent({
   const items = isOfficialSource ? officialSites : stations;
   const isLoading = !items;
   const isEmpty = !isLoading && items.length === 0;
-  const shareUrl = `${window.location.origin}/#map=16/${location.latitude}/${location.longitude}~L${location.id}${isOfficialSource ? "~fu" : "~f"}`;
+  const shareUrl = `${window.location.origin}/#${getLocationMapHash(location, source)}`;
   const shareTitle = [location.city, location.address].filter(Boolean).join(" - ");
   const structure = location.structure;
   const showStructure =
