@@ -1085,6 +1085,7 @@ describe("Celldex export", () => {
     city: "Katowice",
     address: "Kościuszki 30",
     station_country_code: "PL",
+    structure_type: "lattice_tower",
     structure_owner: "Cellnex",
     structure_note: 'dach "A"\r\nwieża',
   };
@@ -1096,6 +1097,7 @@ describe("Celldex export", () => {
     longitude: null,
     city: null,
     address: null,
+    structure_type: null,
     structure_owner: null,
     structure_note: null,
   };
@@ -1183,7 +1185,7 @@ describe("Celldex export", () => {
     setCountryFeatures({ psc: true, bsic: false });
     expect(await renderExportLines(rows, "celldex", options, networks)).toEqual([
       "",
-      'site 26003 52.1 20.8 "#[61234] Katowice, Kościuszki 30" id=61234 owner="Cellnex" note="dach \\"A\\"\\nwieża"',
+      'site 26003 52.1 20.8 "#[61234] Katowice, Kościuszki 30" id=61234 structure=latticeTower owner="Cellnex" note="dach \\"A\\"\\nwieża"',
       "  nr  61234/1  tac=3300 pci=3 ch=636666 band=78 az=0",
       "  nr  -        pci=7 ch=636666 band=78 nsa",
       "  lte 61234/11 tac=3300 pci=41 ch=3050 plmns=26006",

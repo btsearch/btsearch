@@ -5,6 +5,7 @@ import type { CountryFeatures } from "@openbts/shared/contract";
 import { GNBID_MAX_LENGTH, GNBID_MIN_LENGTH, GSM_BAND_MHZ } from "@openbts/shared/contract/constants";
 
 import { disabledCountryFeatures } from "../stations/countryFeatures.js";
+import { toStructureType } from "../structures/serialize.js";
 import { type CellExportData, getMccMnc, sanitizeDescription } from "./converter.js";
 import type { ExportedCell } from "./lines.js";
 
@@ -196,6 +197,7 @@ function writeSite(
   const features = featuresByCountry.get(countryCode) ?? disabledCountryFeatures;
   const siteContext: SiteContext = { plmn, gnbidLength: gnbidLengthOf(plmn, countryCode), features, extraCodes };
   const siteParts = ["site", plmn, formatPosition(site.latitude, site.longitude), quote(siteNameOf(site)), `id=${textValue(site.station_id)}`];
+  if (site.structure_type) siteParts.push(`structure=${toStructureType(site.structure_type)}`);
   if (site.structure_owner) siteParts.push(`owner=${quote(site.structure_owner)}`);
   if (site.structure_note) siteParts.push(`note=${quote(site.structure_note)}`);
 
