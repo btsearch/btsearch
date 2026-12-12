@@ -105,6 +105,12 @@ function noteNamesStructureType(note: string, type: StructureType): boolean {
   return [folded.replace(FORMER_PHRASE, " "), folded].some((text) => matchStructureType(text, STRUCTURE_NOTE_LANGUAGES) === type);
 }
 
+function noteStartsWithTypeName(note: string, typeName: string): boolean {
+  const folded = foldText(note);
+  const name = foldText(typeName);
+  return folded.startsWith(name) && /^($|[\s,;(/-])/.test(folded.slice(name.length));
+}
+
 function continueStructureType(typeName: string, note: string, language: StructureNoteLanguage): string | null {
   const folded = foldText(note);
   const rules = CONTINUATION_RULES[language];
@@ -120,6 +126,6 @@ export function getFormerOwnerRemark(note: string): string | null {
 }
 
 export function getStructurePhrase(typeName: string, type: StructureType, note: string, language: StructureNoteLanguage): string | null {
-  if (noteNamesStructureType(note, type)) return note;
+  if (noteNamesStructureType(note, type) || noteStartsWithTypeName(note, typeName)) return note;
   return continueStructureType(typeName, note, language);
 }
