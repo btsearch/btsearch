@@ -48,19 +48,19 @@ export function StationStructureLine({ location, ownerBrand, showNote = false }:
           </span>
         </>
       ) : null}
-      {shownNote !== null ? (
-        <>
-          {address !== null || structureType !== null ? <MiddleDot /> : null}
-          <span className="min-w-0 wrap-break-word">{shownNote}</span>
-        </>
-      ) : null}
       {owner !== null ? (
         <>
-          {address !== null || structureType !== null || shownNote !== null ? <MiddleDot /> : null}
+          {address !== null || structureType !== null ? <MiddleDot /> : null}
           <span className="inline-flex items-center gap-1">
             {ownerBrand !== null ? <BrandMark brand={ownerBrand} size={12} /> : null}
             {ownerRemark === null ? owner.name : `${owner.name} (${ownerRemark})`}
           </span>
+        </>
+      ) : null}
+      {shownNote !== null ? (
+        <>
+          {address !== null || structureType !== null || owner !== null ? <MiddleDot /> : null}
+          <span className="min-w-0 wrap-break-word">{shownNote}</span>
         </>
       ) : null}
     </span>

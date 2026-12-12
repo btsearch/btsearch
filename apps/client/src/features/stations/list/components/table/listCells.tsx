@@ -75,7 +75,7 @@ function getStructureLines(structure: ListRowStructure, typeName: string | null,
   const ownerRemark = ownerName !== null && note !== null ? getFormerOwnerRemark(note) : null;
   const shownNote = typePhrase === null && ownerRemark === null ? note : null;
   const owner = ownerName !== null && ownerRemark !== null ? `${ownerName} (${ownerRemark})` : ownerName;
-  const parts = [typePhrase ?? typeName, shownNote, owner].filter((part) => part !== null);
+  const parts = [typePhrase ?? typeName, owner, shownNote].filter((part) => part !== null);
   const [firstLine = null, ...details] = parts;
 
   return { firstLine, secondLine: details.length === 0 ? null : joinDetails(details), summary: joinDetails(parts) };
