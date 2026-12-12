@@ -150,6 +150,7 @@ export async function loadNativeExportLines(
             nr_type: nrCells.type,
             band_value: bands.value,
             band_duplex: bands.duplex,
+            band_code: bands.code,
             nr_pci: nrCells.pci,
             is_confirmed: cells.is_confirmed,
           })

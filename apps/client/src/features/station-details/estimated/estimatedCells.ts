@@ -1,3 +1,4 @@
+import { BAND_CATALOG } from "@openbts/shared/bandCatalog";
 import { type Band, CID_RANGE, type ObservedCellRecord } from "@openbts/shared/contract";
 import { calcExactFrequency } from "@openbts/shared/frequency";
 
@@ -37,7 +38,8 @@ const TABLE_LAYOUTS: Record<RatType, TableLayout> = {
   LTE: { channel: "EARFCN", hoistable: ["enbid", "tac"] },
   NR: { channel: "ARFCN", hoistable: ["gnbid", "tac"] },
 };
-const REPORTED_BAND_PREFIXES: Record<ObservedCellRecord["rat"], string> = { gsm: "", umts: "b", lte: "b", nr: "n" };
+const REPORTED_BAND_PREFIXES: Record<Exclude<ObservedCellRecord["rat"], "umts">, string> = { gsm: "", lte: "B", nr: "n" };
+const UMTS_BAND_CODES = new Map(BAND_CATALOG.filter((band) => band.rat === "UMTS").map((band) => [band.number, band.code]));
 
 export function findObservedCellBand(record: ObservedCellRecord, bandsById: ReadonlyMap<number, Band>): Band | undefined {
   return record.bandId === null ? undefined : bandsById.get(record.bandId);
@@ -53,13 +55,17 @@ export function getObservedCellFrequency(record: ObservedCellRecord, band: Band 
   if (band === undefined) return null;
 
   const duplex = band.duplex === null ? null : DUPLEX_MARKS[band.duplex];
-  const downlink = calcExactFrequency(toRatType(record.rat), band.labelMhz ?? UNLABELLED_BAND_MHZ, getObservedCellChannel(record), duplex);
-  return downlink?.frequency ?? null;
+  return calcExactFrequency(toRatType(record.rat), band.labelMhz ?? UNLABELLED_BAND_MHZ, getObservedCellChannel(record), duplex);
+}
+
+function formatReportedBand(rat: ObservedCellRecord["rat"], band: number): string {
+  if (rat === "umts") return UMTS_BAND_CODES.get(band) ?? String(band);
+  return `${REPORTED_BAND_PREFIXES[rat]}${band}`;
 }
 
 export function formatReportedBands(record: ObservedCellRecord): string | null {
   if (record.reportedBands.length === 0) return null;
-  return record.reportedBands.map((band) => `${REPORTED_BAND_PREFIXES[record.rat]}${band}`).join(", ");
+  return record.reportedBands.map((band) => formatReportedBand(record.rat, band)).join(", ");
 }
 
 export function listObservedCellFlags(record: ObservedCellRecord): EstimatedCellFlag[] {

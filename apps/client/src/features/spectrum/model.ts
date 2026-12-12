@@ -71,10 +71,6 @@ export function getLocalDay(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function displayBandCode(code: string): string {
-  return /^B\d+$/.test(code) ? code.toLowerCase() : code;
-}
-
 export function widthKhz(range: KhzRange): number {
   return range[1] - range[0];
 }
@@ -143,7 +139,7 @@ export function listBandRanges(planBands: readonly Band[]): BandRanges[] {
       downlinkKhz,
       uplinkKhz,
     };
-    if (band.code !== null) entry.codes.push(displayBandCode(band.code));
+    if (band.code !== null) entry.codes.push(band.code);
     entry.bandIds.push(band.id);
     byKey.set(key, entry);
   }

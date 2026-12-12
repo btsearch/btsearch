@@ -13,7 +13,7 @@ import type { CellDraft, CellNumberField, DraftKey, EditError, Rat, RowKind, Sec
 import { useNewReveal } from "../frame/editPage";
 import { editTargetProps } from "../frame/editTargets";
 import { AreaCodeField } from "./areaCodeField";
-import { EMPTY_TEXT, ErrorLine, findSectorLabel, getBandMark } from "./cellFields";
+import { EMPTY_TEXT, ErrorLine, findSectorLabel } from "./cellFields";
 import type { CellColumn } from "./cellGrid";
 import { getCellRowClass } from "./cellRow";
 import {
@@ -34,7 +34,7 @@ import { IconAction } from "./ratCardHeader";
 import { ToolsMenu } from "./toolsMenu";
 import { UnchangedToggle } from "./unchangedToggle";
 import { GenerationTag } from "@/features/shared/RatGenerationLabel";
-import { getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
 import { cn } from "@/lib/utils";
 
 type PhoneCellListProps = {
@@ -89,7 +89,7 @@ function PhoneCellRowInner({ cell, rowKind, errors, band, sectors, columns, text
   const headlineField = HEADLINE_FIELDS[cell.rat];
   const headline = getCellNumber(cell, headlineField);
   const details = listCellDetails(cell, columns);
-  const mark = band === undefined ? null : getBandMark(band);
+  const mark = getBandCode(band);
 
   return (
     <div {...cellRowProps(cell.key)} className={cn("relative border-t border-border/60", getCellRowClass(cell, rowKind))}>

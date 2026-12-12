@@ -5,13 +5,12 @@ import type { StationDraftApi } from "../../hooks/useStationDraft";
 import { patchCell } from "../../model/draftReducer";
 import { RAT_FIELDS } from "../../model/ratFields";
 import type { CellDraft, Rat } from "../../model/types";
-import { getBandMark } from "./cellFields";
 import { getNetworkChoice } from "./cellRules";
 import { FIELD_NETWORKS_CLASS, NetworkPicker } from "./networksField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
 
 type SharedNetworksDialogProps = {
   edit: StationDraftApi;
@@ -116,7 +115,7 @@ function DialogBody({ edit, rat, onDone }: DialogBodyProps) {
               <BandRow
                 key={bandId}
                 label={band === undefined ? t("stations:cells.unknownBand") : (getBandLabel(band, i18n.language) ?? band.name)}
-                mark={band === undefined ? null : getBandMark(band)}
+                mark={getBandCode(band)}
                 cellCount={cells.filter((cell) => cell.bandId === bandId).length}
                 isPicked={pickedBandIds.has(bandId)}
                 onPickedChange={(isPicked) => setBandPicked(bandId, isPicked)}

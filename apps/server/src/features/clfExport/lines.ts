@@ -112,6 +112,7 @@ export type ExportRows = {
     nr_type: "nsa" | "sa" | null;
     band_value: number | null;
     band_duplex: BandDuplex;
+    band_code: string | null;
     nr_pci: number | null;
     is_confirmed: boolean | null;
   }[];
@@ -325,6 +326,7 @@ export async function loadExportLines(selection: ExportSelection, format: ClfFor
             nr_type: nrCells.type,
             band_value: bands.value,
             band_duplex: bands.duplex,
+            band_code: bands.code,
             nr_pci: nrCells.pci,
             is_confirmed: cells.is_confirmed,
           })
@@ -446,7 +448,7 @@ export async function renderExportLines(
   const stationNRBandPciMap = new Map<string, Map<string, NRBandPCIs>>();
   for (const row of nrBandRows) {
     if (!row.band_value) continue;
-    const key = `${row.band_value}:${row.band_duplex ?? "null"}`;
+    const key = `${row.band_value}:${row.band_duplex ?? "null"}:${row.band_code ?? ""}`;
     const stationKey = networkKey(row.station_id, row.network);
 
     if (row.nr_type === "nsa") {
@@ -454,6 +456,7 @@ export async function renderExportLines(
       const nrNonStandaloneEntry = nrNonStandaloneBandMap.get(key) ?? {
         value: row.band_value,
         duplex: row.band_duplex ?? null,
+        code: row.band_code,
         pcis: [],
         has_missing_pci: false,
       };
@@ -465,7 +468,13 @@ export async function renderExportLines(
 
     const stationNRKey = `${stationKey}:${row.nr_type ?? ""}`;
     const nrBandMap = stationNRBandPciMap.get(stationNRKey) ?? new Map();
-    const nrEntry = nrBandMap.get(key) ?? { value: row.band_value, duplex: row.band_duplex ?? null, pcis: [], has_missing_pci: false };
+    const nrEntry = nrBandMap.get(key) ?? {
+      value: row.band_value,
+      duplex: row.band_duplex ?? null,
+      code: row.band_code,
+      pcis: [],
+      has_missing_pci: false,
+    };
     if (row.nr_pci !== null && row.nr_pci !== undefined) nrEntry.pcis.push({ value: row.nr_pci, is_confirmed: row.is_confirmed });
     if (row.nr_pci === null || row.nr_pci === undefined) nrEntry.has_missing_pci = true;
     nrBandMap.set(key, nrEntry);

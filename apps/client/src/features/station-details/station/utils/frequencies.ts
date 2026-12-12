@@ -8,6 +8,5 @@ export function getCellDownlinkFrequency(cell: StationCell): string | null {
   if (band === undefined) return null;
 
   const duplex = band.duplex === null ? null : DUPLEX_MARKS[band.duplex];
-  const downlink = calcExactFrequency(toRatType(cell.rat), band.labelMhz ?? UNLABELLED_BAND_MHZ, getCellChannel(cell), duplex);
-  return downlink?.frequency ?? null;
+  return calcExactFrequency(toRatType(cell.rat), band.labelMhz ?? UNLABELLED_BAND_MHZ, getCellChannel(cell), duplex);
 }

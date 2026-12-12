@@ -154,7 +154,9 @@ function mixedExportRows(): { metadata: StationExportMetadata[]; rows: ExportRow
           nr_type: "sa",
         },
       ],
-      nrBandRows: [{ station_id: 2, cell_pk: 4, nr_type: "sa", band_value: 3500, band_duplex: "TDD", nr_pci: null, is_confirmed: false }],
+      nrBandRows: [
+        { station_id: 2, cell_pk: 4, nr_type: "sa", band_value: 3500, band_duplex: "TDD", band_code: "n78", nr_pci: null, is_confirmed: false },
+      ],
       stationSectorRows: [{ id: 101, station_id: 1, azimuth: 0 }],
     },
   };
@@ -863,13 +865,36 @@ describe("loadNativeExportLines", () => {
 
   it.each([null, "SDL"] as const)("ignores nullable NR band values with %s duplex metadata", async (duplex) => {
     const { metadata, rows } = mixedExportRows();
-    rows.nrBandRows.unshift({ station_id: 1, cell_pk: 5, nr_type: "nsa", band_value: null, band_duplex: duplex, nr_pci: 31, is_confirmed: true });
+    rows.nrBandRows.unshift({
+      station_id: 1,
+      cell_pk: 5,
+      nr_type: "nsa",
+      band_value: null,
+      band_duplex: duplex,
+      band_code: null,
+      nr_pci: 31,
+      is_confirmed: true,
+    });
     enqueueExportRows(rows, metadata);
     const templates = { ...options.templates, LTE: "{station_id} [{nr_band}:{nr_pcis}]" };
     const lines = await loadNativeExportLines(nativeSelection(), [1, 2], "2.0", { templates });
     expect(lines).toContain("01590043310260\tFIRST");
     expect(lines).toHaveLength(4);
     expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  it("writes {nr_band} from the stored NR band codes, the NSA bands of an LTE cell in band number order", async () => {
+    const { rows } = mixedExportRows();
+    rows.nrRows = rows.nrRows.map((row) => ({ ...row, band_code: "n77" }));
+    rows.nrBandRows = [
+      { station_id: 1, cell_pk: 7, nr_type: "nsa", band_value: 3500, band_duplex: "TDD", band_code: "n77", nr_pci: 12, is_confirmed: true },
+      { station_id: 1, cell_pk: 8, nr_type: "nsa", band_value: 2100, band_duplex: "FDD", band_code: "n1", nr_pci: 5, is_confirmed: true },
+    ];
+    const networks = { extraCodes: new Map<number, string[]>(), guestOnlyStationIds: new Set<number>() };
+    const templates = { ...options.templates, LTE: "{nr_band}", NR: "{nr_band}" };
+    const lines = await renderExportLines(rows, "ntm", { templates }, networks);
+    expect(lines).toContain("4G;310;260;89;67;1;0;0;0;n1 / n77;2147483647");
+    expect(lines).toContain("5G;310;260;456;78;;2147483647;0;0;n77!;2147483647");
   });
 
   it("returns an empty native selection without querying the database", async () => {
@@ -946,7 +971,7 @@ describe("cell fields beyond the identity", () => {
   });
 });
 
-describe("LTE EARFCN in export lines", () => {
+describe("LTE EARFCN and band in export lines", () => {
   const options: ConvertOptions = { templates: { LTE: "{lte_earfcn}" } };
   const selection: ExportSelection = { ...nativeSelection(), rats: { gsm: false, umts: false, lte: true, nr: false } };
   const station: StationExportMetadata = { ...stationMetadataRow, operator_mnc: 26002 };
@@ -985,6 +1010,19 @@ describe("LTE EARFCN in export lines", () => {
     expect(await loadNativeExportLines(selection, [1], format, options)).toEqual([stored]);
     enqueueLteCell(null);
     expect(await loadNativeExportLines(selection, [1], format, options)).toEqual([missing]);
+    expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  it.each<[rule: string, bandValue: number, storedCode: string | null, written: string]>([
+    ["from the band value when no code is stored", 1800, null, "B3"],
+    ["from the stored code over the band's default", 700, "B12", "B12"],
+    ["from the stored code for a band with no default", 1500, "B32", "B32"],
+  ])("writes {lte_band} as the 3GPP band code %s", async (_rule, bandValue, storedCode, written) => {
+    dbMock.enqueueFor("select", getTableName(stations), [station]);
+    dbMock.enqueueFor("select", "cells", [{ ...cell, band_value: bandValue, band_code: storedCode, lte_earfcn: 1300 }], []);
+    dbMock.enqueueFor("select", "station_sectors", []);
+    const lines = await loadNativeExportLines(selection, [1], "ntm", { templates: { LTE: "{lte_band}" } });
+    expect(lines).toEqual([`4G;260;02;89;67;1;7;52;21;${written};1300`]);
     expect(dbMock.pendingResults()).toBe(0);
   });
 
@@ -1049,7 +1087,7 @@ describe("export lines for shared cells", () => {
     band_value: 1800,
     band_name: "LTE 1800",
     band_duplex: "FDD" as const,
-    band_code: "b3",
+    band_code: "B3",
     is_confirmed: true,
     lte_tac: 67,
     lte_enbid: 1,

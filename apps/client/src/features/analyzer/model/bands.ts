@@ -42,7 +42,7 @@ export function getBandFacetKey(band: Band | undefined): string {
   if (band === undefined) return UNKNOWN_BAND_KEY;
 
   const code = getBandCode(band);
-  if (code !== null) return code;
+  if (code !== null && band.rat !== "umts") return code.toLowerCase();
   return band.labelMhz === null ? UNKNOWN_BAND_KEY : `${band.rat}${band.labelMhz}`;
 }
 

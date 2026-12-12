@@ -236,6 +236,7 @@ export default defineConfig({
     dedupe: ["zod"],
   },
   server: {
+    allowedHosts: ["dev.btsearch.pl"],
     warmup: {
       clientFiles: ["./src/components/**/*.tsx", "./src/features/**/*.tsx"],
     },

@@ -20,7 +20,6 @@ import {
   TypeField,
   UNUSED_FIELD_CLASS,
   findSectorLabel,
-  getBandMark,
   getCellFieldView,
   isEGsmBlocked,
 } from "./cellFields";
@@ -31,7 +30,7 @@ import type { CellTexts } from "./cellTexts";
 import { NetworkPicker, ROW_NETWORKS_CLASS } from "./networksField";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
 import { isRecent } from "@/lib/dateUtils";
 import { cn } from "@/lib/utils";
 
@@ -96,7 +95,7 @@ export function getCellRowClass(cell: CellDraft, kind: RowKind): string {
 function getCellLabel(cell: CellDraft, band: Band | undefined, sectors: readonly SectorDraft[], texts: CellTexts): string {
   const { name, cellIdField } = RAT_FIELDS[cell.rat];
   const parts = [name, band === undefined ? texts.unknownBand : (getBandLabel(band, texts.language) ?? band.name)];
-  const mark = band === undefined ? null : getBandMark(band);
+  const mark = getBandCode(band);
   const cellId = cellIdField === null ? null : getCellNumber(cell, cellIdField);
   const sectorLabel = findSectorLabel(sectors, cell.sectorKey);
 

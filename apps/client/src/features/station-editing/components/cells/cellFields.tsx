@@ -208,10 +208,6 @@ export function findSectorLabel(sectors: readonly SectorDraft[], sectorKey: Draf
   return sector === undefined ? null : getSectorLabel(sector, index);
 }
 
-export function getBandMark(band: Band): string | null {
-  return getBandCode(band) ?? (band.rat === "umts" ? band.code : null);
-}
-
 export function isEGsmBlocked(band: Band | undefined): boolean {
   return band !== undefined && band.rat === "gsm" && band.labelMhz === BAND_WITHOUT_E_GSM_MHZ;
 }
@@ -222,7 +218,7 @@ function toBandPatch(band: Band): CellPatch {
 
 function describeBandOption(band: Band, isLabelShared: boolean): string {
   const marks: string[] = [];
-  const mark = getBandMark(band);
+  const mark = getBandCode(band);
   const duplex = getBandDuplexMark(band);
 
   if (mark !== null) marks.push(mark);
@@ -258,7 +254,7 @@ function BandValue({ bandId, band, isNewRow, texts }: BandValueProps) {
     return <span className="truncate text-muted-foreground">{bandId === null ? placeholder : EMPTY_TEXT}</span>;
   }
 
-  const mark = getBandMark(band);
+  const mark = getBandCode(band);
   return (
     <>
       <span className="font-semibold">{getBandLabel(band, texts.language)}</span>

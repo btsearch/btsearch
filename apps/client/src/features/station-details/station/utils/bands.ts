@@ -45,10 +45,8 @@ export function getBandLabel(band: Band | undefined, language: string): string |
 }
 
 export function getBandCode(band: Band | undefined): string | null {
-  if (band === undefined || band.number === null) return null;
-  if (band.rat === "lte") return `b${band.number}`;
-  if (band.rat === "nr") return `n${band.number}`;
-  return null;
+  if (band === undefined || band.number === null || band.rat === "gsm") return null;
+  return band.code;
 }
 
 export function getBandDuplexMark(band: Band | undefined): DuplexMark | null {

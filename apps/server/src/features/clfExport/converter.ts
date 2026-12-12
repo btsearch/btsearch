@@ -1,3 +1,4 @@
+import { resolveCatalogBand } from "@openbts/shared/bandCatalog";
 import { CELL_TYPE_SHORT_LABELS } from "@openbts/shared/cellTypes";
 import {
   type CLFDescriptionTemplatePlaceholder,
@@ -11,7 +12,6 @@ import {
   compileCLFDescriptionTemplate,
   renderCLFDescriptionTemplate,
 } from "@openbts/shared/clfExportTemplates";
-import { getBandName } from "@openbts/shared/frequency";
 import { type StructureNoteLanguage, getFormerOwnerRemark, getStructurePhrase } from "@openbts/shared/structureNotes";
 
 import { type StoredStructureType, toStructureType } from "../structures/serialize.js";
@@ -142,34 +142,13 @@ export interface CellExportData {
 export interface NRBandPCIs {
   value: number;
   duplex: BandDuplex;
+  code: string | null;
   pcis: { value: number; is_confirmed: boolean | null }[];
   has_missing_pci: boolean;
 }
 
-function getNRDesignation(bandValue: number | null | undefined, duplex: BandDuplex | undefined): string | null {
-  switch (bandValue) {
-    case 700:
-      return "n28";
-    case 800:
-      return "n20";
-    case 900:
-      return "n8";
-    case 1800:
-      return "n3";
-    case 2100:
-      return "n1";
-    case 2600:
-      return duplex === "TDD" ? "n41" : "n7";
-    case 3500:
-      return "n78";
-    default:
-      return null;
-  }
-}
-
-function getLteBandName(bandValue: number | null | undefined, duplex: BandDuplex | undefined): string {
-  if (bandValue === null || bandValue === undefined) return "";
-  return getBandName("LTE", bandValue, duplex) ?? "";
+function getLteBandCode(cell: CellExportData): string {
+  return resolveCatalogBand({ rat: "LTE", value: cell.band_value, duplex: cell.band_duplex, code: cell.band_code })?.code ?? "";
 }
 
 function getCellTypeLabel(cell: CellExportData): string {
@@ -377,23 +356,18 @@ type NRBandPciTemplateEntry = {
 
 function getNRBandPciTemplateEntries(nr_band_pcis: NRBandPCIs[]): NRBandPciTemplateEntry[] {
   const entries = nr_band_pcis
-    .map((b) => ({
-      desig: getNRDesignation(b.value, b.duplex),
-      value: b.value,
-      pcis: uniqueNRPcis(b.pcis).sort((a, c) => a.value - c.value),
-      has_missing_pci: b.has_missing_pci,
-    }))
-    .filter(
-      (b): b is { desig: string; value: number; pcis: { value: number; is_confirmed: boolean | null }[]; has_missing_pci: boolean } =>
-        b.desig !== null,
-    )
-    .sort((a, b) => Number.parseInt(a.desig.slice(1), 10) - Number.parseInt(b.desig.slice(1), 10));
+    .flatMap((b) => {
+      const band = resolveCatalogBand({ rat: "NR", value: b.value, duplex: b.duplex, code: b.code });
+      if (band === null) return [];
+      return [{ band, value: b.value, pcis: uniqueNRPcis(b.pcis).sort((a, c) => a.value - c.value), has_missing_pci: b.has_missing_pci }];
+    })
+    .sort((a, b) => (a.band.number ?? 0) - (b.band.number ?? 0));
 
   return entries.map((b) => {
-    const bandPciBand = `${b.desig}${b.has_missing_pci ? "!" : ""}`;
+    const bandPciBand = `${b.band.code}${b.has_missing_pci ? "!" : ""}`;
     if (b.pcis.length === 0)
       return {
-        band: b.desig,
+        band: b.band.code,
         bandValue: b.value,
         pci: "",
         bandPci: bandPciBand,
@@ -403,7 +377,7 @@ function getNRBandPciTemplateEntries(nr_band_pcis: NRBandPCIs[]): NRBandPciTempl
     const pcis = b.pcis.map((pci) => `${pci.value}${pci.is_confirmed === false ? "!" : ""}`);
     const pci = pcis.join(",");
     return {
-      band: b.desig,
+      band: b.band.code,
       bandValue: b.value,
       pci,
       bandPci: `${bandPciBand}:${pci}`,
@@ -435,8 +409,8 @@ function hasMissingPciForNRBand(cell: CellExportData): boolean {
 }
 
 function getMarkedNRBand(cell: CellExportData): string {
-  const band = getNRDesignation(cell.band_value, cell.band_duplex);
-  if (band === null) return "";
+  const band = resolveCatalogBand({ rat: "NR", value: cell.band_value, duplex: cell.band_duplex, code: cell.band_code })?.code;
+  if (band === undefined) return "";
   return `${band}${hasMissingPciForNRBand(cell) ? "!" : ""}`;
 }
 
@@ -541,7 +515,7 @@ function buildTemplateVars(cell: CellExportData): CLFDescriptionTemplateValues {
     case "LTE":
       return {
         ...common,
-        lte_band: getLteBandName(cell.band_value, cell.band_duplex),
+        lte_band: getLteBandCode(cell),
         duplex: cell.band_duplex,
         lte_pci: cell.pci,
         lte_earfcn: cell.arfcn,

@@ -130,7 +130,7 @@ export const CLF_DESCRIPTION_TEMPLATE_PREVIEW_VALUES: Record<CLFDescriptionTempl
   },
   LTE: {
     ...CLF_DESCRIPTION_COMMON_TEMPLATE_PREVIEW_VALUES,
-    lte_band: "b3",
+    lte_band: "B3",
     duplex: "FDD",
     lte_pci: "128",
     lte_earfcn: "1300",
