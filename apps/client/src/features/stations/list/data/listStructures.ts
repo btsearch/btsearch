@@ -7,9 +7,6 @@ export type ListRowStructure = {
   typeKey: string | null;
   ownerName: string | null;
   note: string | null;
-  secondLine: string | null;
-  textWithoutType: string | null;
-  tooltipDetails: string[];
 };
 
 const STRUCTURE_TYPE_WORDS: Record<StructureType, StructureType> = {
@@ -44,9 +41,6 @@ const NO_STRUCTURE: ListRowStructure = {
   typeKey: null,
   ownerName: null,
   note: null,
-  secondLine: null,
-  textWithoutType: null,
-  tooltipDetails: [],
 };
 
 export function toShownText(text: string | null | undefined): string | null {
@@ -59,15 +53,11 @@ export function toListRowStructure(structure: Structure | null | undefined): Lis
 
   const ownerName = toShownText(structure.owner?.name);
   const note = toShownText(structure.note);
-  const tooltipDetails = [ownerName, note].flatMap((detail) => (detail === null ? [] : [detail]));
 
   return {
     type: structure.type,
     typeKey: structure.type === null ? null : getStructureTypeKey(structure.type),
     ownerName,
     note,
-    secondLine: structure.type === null ? null : (ownerName ?? note),
-    textWithoutType: structure.type === null ? note : null,
-    tooltipDetails,
   };
 }

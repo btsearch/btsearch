@@ -71,20 +71,14 @@ function joinDetails(details: readonly (string | null)[]): string {
 
 function getStructureLines(structure: ListRowStructure, typeName: string | null, language: StructureNoteLanguage): StructureLines {
   const { type, note, ownerName } = structure;
-  const ownerRemark = note === null ? null : getFormerOwnerRemark(note);
-  if (ownerName !== null && ownerRemark !== null) {
-    const owner = `${ownerName} (${ownerRemark})`;
-    return { firstLine: typeName ?? owner, secondLine: typeName === null ? null : owner, summary: joinDetails([typeName, owner]) };
-  }
-
   const typePhrase = type !== null && typeName !== null && note !== null ? getStructurePhrase(typeName, type, note, language) : null;
-  if (typePhrase !== null) return { firstLine: typePhrase, secondLine: ownerName, summary: joinDetails([typePhrase, ownerName]) };
+  const ownerRemark = ownerName !== null && note !== null ? getFormerOwnerRemark(note) : null;
+  const shownNote = typePhrase === null && ownerRemark === null ? note : null;
+  const owner = ownerName !== null && ownerRemark !== null ? `${ownerName} (${ownerRemark})` : ownerName;
+  const parts = [typePhrase ?? typeName, shownNote, owner].filter((part) => part !== null);
+  const [firstLine = null, ...details] = parts;
 
-  return {
-    firstLine: typeName ?? structure.textWithoutType,
-    secondLine: structure.secondLine,
-    summary: joinDetails([typeName, ...structure.tooltipDetails]),
-  };
+  return { firstLine, secondLine: details.length === 0 ? null : joinDetails(details), summary: joinDetails(parts) };
 }
 
 export function ListCell({ className, children }: { className?: string; children: ReactNode }) {
@@ -185,13 +179,12 @@ export function ListStructureCell({ structure, isFolding = false }: ListStructur
 export function ListStructureLine({ structure }: { structure: ListRowStructure }) {
   const { t, i18n } = useTranslation("common");
   const typeName = structure.typeKey === null ? null : t(structure.typeKey);
-  const { firstLine, secondLine } = getStructureLines(structure, typeName, getStructureNoteLanguage(i18n.language));
-  const text = typeName === null ? structure.textWithoutType : joinDetails([firstLine, secondLine]);
+  const { summary } = getStructureLines(structure, typeName, getStructureNoteLanguage(i18n.language));
 
   return (
     <span className="flex min-w-0 flex-1 items-center gap-1.5">
       {structure.type === null ? null : <StructureTypeIcon type={structure.type} className="size-3.5 shrink-0" />}
-      {text === null ? null : <span className="truncate">{text}</span>}
+      {summary === "" ? null : <span className="truncate">{summary}</span>}
     </span>
   );
 }

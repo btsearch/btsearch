@@ -39,13 +39,19 @@ export function StationStructureLine({ location, ownerBrand, showNote = false }:
   return (
     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
       {address !== null ? <span>{address}</span> : null}
-      {structureType !== null || shownNote !== null ? (
+      {structureType !== null ? (
         <>
           {address !== null ? <MiddleDot /> : null}
           <span className="inline-flex max-w-full min-w-0 items-center gap-1">
-            {structureType !== null ? <StructureTypeIcon type={structureType} className="size-3 shrink-0" /> : null}
-            <span className="min-w-0 wrap-break-word">{[typePhrase ?? typeName, shownNote].filter(Boolean).join(" ")}</span>
+            <StructureTypeIcon type={structureType} className="size-3 shrink-0" />
+            <span className="min-w-0 wrap-break-word">{typePhrase ?? typeName}</span>
           </span>
+        </>
+      ) : null}
+      {shownNote !== null ? (
+        <>
+          {address !== null || structureType !== null ? <MiddleDot /> : null}
+          <span className="min-w-0 wrap-break-word">{shownNote}</span>
         </>
       ) : null}
       {owner !== null ? (
