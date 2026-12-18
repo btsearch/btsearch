@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TOOLTIP_DELAY_MS, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 type CopyButtonProps = {
@@ -32,6 +32,7 @@ export function CopyButton({ text, compact = false, fieldLabel }: CopyButtonProp
   return (
     <Tooltip>
       <TooltipTrigger
+        delay={TOOLTIP_DELAY_MS}
         type="button"
         aria-label={label}
         onClick={handleCopy}

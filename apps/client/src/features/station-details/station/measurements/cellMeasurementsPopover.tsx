@@ -13,7 +13,7 @@ import type { MeasuredCellsStatus } from "./useMeasuredCells";
 import { InlineError } from "@/components/ui/error-state";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TOOLTIP_DELAY_MS, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { MeasuredCoverageCell } from "@/features/map/crowd/coverage/coverageView";
 import { describeObservedCellNumber } from "@/features/map/crowd/coverage/observedCells";
 import { cn } from "@/lib/utils";
@@ -81,6 +81,7 @@ export function CellMeasurementsPopover({ subject, status = LOADED_STATUS, shows
     <Popover>
       <Tooltip>
         <TooltipTrigger
+          delay={TOOLTIP_DELAY_MS}
           render={<PopoverTrigger aria-label={t("measurements.popover.open", { cell: title })} className={cn(TRIGGER_CLASS, className)} />}
         >
           <HugeiconsIcon icon={SmartPhone01Icon} className="size-3" aria-hidden="true" />
