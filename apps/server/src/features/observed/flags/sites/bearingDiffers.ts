@@ -1,5 +1,15 @@
-import { cellMatches, cellShapes, cells, observationFlags, observedCellSummaries, observedCells, stationSectors } from "@openbts/drizzle";
-import { BEARING_DIFFERS_BY_DEGREES, NARROW_SPREAD_DEGREES } from "@openbts/shared/contract";
+import {
+  cellMatches,
+  cellShapes,
+  cells,
+  locations,
+  observationFlags,
+  observedCellSummaries,
+  observedCells,
+  stationSectors,
+  stations,
+} from "@openbts/drizzle";
+import { BEAM_HALF_WIDTH_DEGREES, NARROW_SPREAD_DEGREES } from "@openbts/shared/contract";
 import { type SQL, and, desc, eq, exists, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 import db from "../../../../database/psql.js";
@@ -22,20 +32,23 @@ export type SectorCell = {
   people: number;
   bearingDeg: number;
   spreadDeg: number;
+  originOffStationM: number | null;
 };
+
+const MEASURED_NEAR_STATION_M = 300;
 
 function aroundTheCircle(a: number, b: number): number {
   const difference = Math.abs(a - b) % 360;
   return Math.min(difference, 360 - difference);
 }
 
-export function raiseBearingFlags(cells: readonly SectorCell[], sitesOffTheirStation: ReadonlySet<number>): RaisedFlag<"bearingDiffers">[] {
+export function raiseBearingFlags(cells: readonly SectorCell[]): RaisedFlag<"bearingDiffers">[] {
   return [...Map.groupBy(cells, (cell) => cell.sectorId)].flatMap(([sectorId, sectorCells]): RaisedFlag<"bearingDiffers">[] => {
     const [decides] = sectorCells.toSorted((a, b) => b.samples - a.samples || a.observedCellId - b.observedCellId);
     const azimuth = decides === undefined ? null : toAzimuth(decides.azimuth);
     if (decides === undefined || azimuth === null || decides.spreadDeg >= NARROW_SPREAD_DEGREES) return [];
-    if (aroundTheCircle(decides.bearingDeg, azimuth) <= BEARING_DIFFERS_BY_DEGREES) return [];
-    if (decides.observedSiteId !== null && sitesOffTheirStation.has(decides.observedSiteId)) return [];
+    if (aroundTheCircle(decides.bearingDeg, azimuth) - decides.spreadDeg / 2 <= BEAM_HALF_WIDTH_DEGREES) return [];
+    if (decides.originOffStationM !== null && decides.originOffStationM > MEASURED_NEAR_STATION_M) return [];
 
     const { stationId, cellId, observedCellId, observedSiteId } = decides;
     return [
@@ -88,9 +101,12 @@ async function loadSectorCells(tx: DbTx, sectorIds: readonly number[]): Promise<
       people: observedCellSummaries.personCount,
       bearingDeg: cellShapes.bearingDeg,
       spreadDeg: cellShapes.spreadDeg,
+      originOffStationM: sql<number | null>`ST_Distance(${cellShapes.origin}::geography, ${locations.point}::geography)`.mapWith(Number),
     })
     .from(cellMatches)
     .innerJoin(cells, eq(cells.id, cellMatches.cellId))
+    .innerJoin(stations, eq(stations.id, cells.station_id))
+    .leftJoin(locations, eq(locations.id, stations.location_id))
     .innerJoin(stationSectors, eq(stationSectors.id, cells.sector_id))
     .innerJoin(observedCells, eq(observedCells.id, cellMatches.observedCellId))
     .innerJoin(cellShapes, eq(cellShapes.observedCellId, cellMatches.observedCellId))
@@ -98,22 +114,6 @@ async function loadSectorCells(tx: DbTx, sectorIds: readonly number[]): Promise<
     .where(and(inArray(cells.sector_id, [...sectorIds]), eq(cellMatches.kind, "cell")))
     .orderBy(cellMatches.observedCellId, desc(cellShapes.shapeVersion));
   return rows.map(({ samples, people, ...cell }) => ({ ...cell, samples: samples ?? 0, people: people ?? 0 }));
-}
-
-async function findSitesOffTheirStation(tx: DbTx, siteIds: readonly number[]): Promise<Set<number>> {
-  if (siteIds.length === 0) return new Set();
-
-  const rows = await tx
-    .select({ observedSiteId: observationFlags.observedSiteId })
-    .from(observationFlags)
-    .where(
-      and(
-        isNull(observationFlags.closedReason),
-        eq(observationFlags.kind, "positionDiffers"),
-        inArray(observationFlags.observedSiteId, [...siteIds]),
-      ),
-    );
-  return new Set(unique(rows.map((row) => row.observedSiteId)));
 }
 
 function bearingSettledByEditor(): SQL | undefined {
@@ -135,8 +135,7 @@ export async function syncBearingFlags(tx: DbTx, siteIds: readonly number[], res
   if (sectorIds.length === 0) return NOTHING_SYNCED;
 
   const sectorCells = await loadSectorCells(tx, sectorIds);
-  const offTheirStation = await findSitesOffTheirStation(tx, unique(sectorCells.map((cell) => cell.observedSiteId)));
-  const raised = raiseBearingFlags(sectorCells, offTheirStation);
+  const raised = raiseBearingFlags(sectorCells);
   return syncFlags(tx, {
     kinds: ["bearingDiffers"],
     lookedAt: inArray(observationFlags.sectorId, sectorIds),

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use engine_batch::document::{Batch, ReaderSource};
 use engine_batch::read_document;
-use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FoldInputs, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FOLD_VERSION, FoldInputs, ReadingBlock};
 use engine_geo::outlines::CountryOutlines;
 use serde_json::{Value, json};
 
@@ -73,6 +73,7 @@ pub fn no_outlines() -> CountryOutlines {
 
 pub fn inputs(outlines: &CountryOutlines) -> FoldInputs<'_> {
     FoldInputs {
+        fold_version: FOLD_VERSION,
         received_at_millis: RECEIVED_AT_MILLIS,
         device_id: DEVICE_ID.to_owned(),
         user_id: Some(USER_ID.to_owned()),

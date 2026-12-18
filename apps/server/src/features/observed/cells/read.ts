@@ -25,7 +25,7 @@ import { loadBandPlans } from "../bandPlans.js";
 import { type ObservedCellFilters, namesNetwork, observedCellConditions } from "../filters.js";
 import { type Network, loadConfirmedNetworks, loadNetworks, withCodeVariants } from "../networks.js";
 import { withObservedSites } from "../sites/read.js";
-import { namedByTwoPeople } from "./confirmation.js";
+import { isConfirmedValue } from "./confirmation.js";
 import { toObservedCellRecord } from "./serialize.js";
 import { observedCellsVisibleTo } from "./visibility.js";
 
@@ -72,7 +72,12 @@ function selectConfirmedValues(observedCellIds: readonly number[]) {
       lastSeenOn: observedCellValues.lastSeenOn,
     })
     .from(observedCellValues)
-    .where(and(inArray(observedCellValues.observedCellId, [...observedCellIds]), namedByTwoPeople(observedCellValues.contributorBits)));
+    .where(
+      and(
+        inArray(observedCellValues.observedCellId, [...observedCellIds]),
+        isConfirmedValue(observedCellValues.observedCellId, observedCellValues.contributorBits),
+      ),
+    );
 }
 
 function selectShapes(observedCellIds: readonly number[], withFootprint: boolean) {

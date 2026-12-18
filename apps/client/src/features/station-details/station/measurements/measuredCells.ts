@@ -1,4 +1,4 @@
-import { BEARING_DIFFERS_BY_DEGREES, NARROW_SPREAD_DEGREES } from "@openbts/shared/contract";
+import { BEAM_HALF_WIDTH_DEGREES, NARROW_SPREAD_DEGREES, type ObservedCellRecord } from "@openbts/shared/contract";
 
 import type { Sector, StationCell, StationRecord } from "../types";
 import { type SectorIndex, findCellSector } from "../utils/sectors";
@@ -63,10 +63,21 @@ export function findBusiestBand(bands: readonly MeasuredCoverageBand[]): Measure
   return busiest;
 }
 
+function listConfirmedValues(record: ObservedCellRecord): (number | null)[] {
+  if (record.rat === "gsm") return [record.bsic, record.arfcn];
+  if (record.rat === "umts") return [record.lac, record.psc, record.uarfcn];
+  if (record.rat === "lte") return [record.tac, record.pci, record.earfcn, record.bandwidthKhz];
+  return [record.tac, record.pci, record.arfcn, record.bandwidthKhz];
+}
+
+export function waitsForSecondPerson(record: ObservedCellRecord): boolean {
+  return record.personCount < 2 && listConfirmedValues(record).every((value) => value === null);
+}
+
 export function doesBearingDiffer(shape: BearingShape, azimuth: number | null): boolean {
   if (azimuth === null || shape.spreadDegrees >= NARROW_SPREAD_DEGREES) return false;
   const difference = Math.abs(shape.bearingDegrees - azimuth) % FULL_TURN_DEGREES;
-  return Math.min(difference, FULL_TURN_DEGREES - difference) > BEARING_DIFFERS_BY_DEGREES;
+  return Math.min(difference, FULL_TURN_DEGREES - difference) - shape.spreadDegrees / 2 > BEAM_HALF_WIDTH_DEGREES;
 }
 
 export function listSectorBearings(

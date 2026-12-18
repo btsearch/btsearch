@@ -7,7 +7,7 @@ import db from "../../database/psql.js";
 import { loadUnknownBandIds, splitBandFilter } from "../bands/unknown.js";
 import { DATABASE_RATS } from "../stations/serialize.js";
 import { type PlannedBand, loadBandPlans, toPlannedBand } from "./bandPlans.js";
-import { namedByTwoPeople } from "./cells/confirmation.js";
+import { isConfirmedValue } from "./cells/confirmation.js";
 import { findOperatorCodes, selectReportedCodes } from "./networks.js";
 
 type CountryPlan = { networkCodes: string[]; bands: PlannedBand[] };
@@ -30,7 +30,11 @@ export function namesNetwork(codes: readonly string[]): SQL {
     .select({ id: cellNetworks.observedCellId })
     .from(cellNetworks)
     .where(
-      and(eq(cellNetworks.observedCellId, observedCells.id), inArray(cellNetworks.plmn, [...codes]), namedByTwoPeople(cellNetworks.contributorBits)),
+      and(
+        eq(cellNetworks.observedCellId, observedCells.id),
+        inArray(cellNetworks.plmn, [...codes]),
+        isConfirmedValue(cellNetworks.observedCellId, cellNetworks.contributorBits),
+      ),
     );
   return sql`(${inArray(observedCells.plmn, [...codes])} OR ${exists(listed)})`;
 }
@@ -63,7 +67,7 @@ function confirmedChannelIn(ranges: readonly ChannelRange[]): SQL {
       and(
         eq(observedCellValues.observedCellId, observedCells.id),
         eq(observedCellValues.field, "channel"),
-        namedByTwoPeople(observedCellValues.contributorBits),
+        isConfirmedValue(observedCellValues.observedCellId, observedCellValues.contributorBits),
         or(...ranges.map(([first, last]) => between(observedCellValues.value, first, last))),
       ),
     );

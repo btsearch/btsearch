@@ -5,7 +5,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { CellRat } from "../types";
-import { doesBearingDiffer } from "./measuredCells";
+import { doesBearingDiffer, waitsForSecondPerson } from "./measuredCells";
 import { formatBandwidth, formatDecibels } from "./measurementFormat";
 import { type DistanceRing, LEVEL_CHART_SCALE, SINR_CHART_SCALE, SignalDistanceChart } from "./signalDistanceChart";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -159,7 +159,7 @@ export function RecordDetails({ record, sectorAzimuth, isOutsideDatabase }: Reco
 
   return (
     <>
-      {record.personCount < 2 ? <MeasurementNote text={t("measurements.popover.onePerson")} /> : null}
+      {waitsForSecondPerson(record) ? <MeasurementNote text={t("measurements.popover.onePerson")} /> : null}
       {geometry === null ? <MeasurementNote text={t("measurements.popover.noShape")} /> : null}
       {isOutsideDatabase ? (
         <MeasurementNote

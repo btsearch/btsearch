@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::RangeInclusive;
 
 use engine_batch::document::ReaderSource;
 use engine_estimate::timing_advance::{GSM_STEP_M, LTE_STEP_M, NR_MODEM_STEP_M};
@@ -8,7 +9,8 @@ use serde::Serialize;
 
 use crate::identity::{CellIdentity, Rat};
 
-pub const FOLD_VERSION: i16 = 1;
+pub const FOLD_VERSION: i16 = 2;
+pub const FOLD_VERSIONS: RangeInclusive<i16> = 1..=FOLD_VERSION;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 pub struct ReaderVersion {
@@ -100,6 +102,7 @@ pub fn uncalibrated_step_m(rat: Rat, source: ReaderSource) -> Option<f64> {
 }
 
 pub struct FoldInputs<'a> {
+    pub fold_version: i16,
     pub received_at_millis: i64,
     pub device_id: String,
     pub user_id: Option<String>,

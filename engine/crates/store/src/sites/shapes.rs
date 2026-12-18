@@ -11,6 +11,7 @@ use crate::sites::{SiteInput, Worked};
 
 pub(crate) struct CellShape {
     pub shape: Shape,
+    pub origin: Point,
     pub edges: Vec<Edge>,
 }
 
@@ -63,7 +64,7 @@ pub(crate) async fn label_edges(client: &impl GenericClient, worked: &mut [(Site
             continue;
         };
         for cell_shape in work.shapes.iter().flatten() {
-            squares_by_plmn.entry(input.plmn.as_str()).or_default().extend(edge_squares(&cell_shape.shape, work.estimate.point));
+            squares_by_plmn.entry(input.plmn.as_str()).or_default().extend(edge_squares(&cell_shape.shape, cell_shape.origin));
         }
     }
     let layers_by_plmn = if squares_by_plmn.is_empty() { BTreeMap::new() } else { load_trail_layers(client, &squares_by_plmn).await? };
@@ -75,7 +76,7 @@ pub(crate) async fn label_edges(client: &impl GenericClient, worked: &mut [(Site
         let layers = layers_by_plmn.get(&input.plmn).unwrap_or(&nobody);
         for (cell, cell_shape) in input.site.cells.iter().zip(work.shapes.iter_mut()) {
             if let Some(cell_shape) = cell_shape {
-                cell_shape.edges = edges_of(cell, &cell_shape.shape, work.estimate.point, layers);
+                cell_shape.edges = edges_of(cell, &cell_shape.shape, cell_shape.origin, layers);
             }
         }
     }
@@ -132,19 +133,34 @@ async fn upsert_shapes(transaction: &Transaction<'_>, shaped: &[(i32, &CellShape
     let qualities: Vec<Option<i32>> = shapes.iter().map(|shape| shape.mean_quality_centi_db).collect();
     let sinrs: Vec<Option<i32>> = shapes.iter().map(|shape| shape.mean_sinr_centi_db).collect();
     let footprints: Vec<String> = shapes.iter().map(|shape| polygon_wkt(&shape.footprint)).collect();
+    let origin_longitudes: Vec<f64> = shaped.iter().map(|(_, cell_shape)| cell_shape.origin.longitude).collect();
+    let origin_latitudes: Vec<f64> = shaped.iter().map(|(_, cell_shape)| cell_shape.origin.latitude).collect();
     transaction
         .execute(
             "INSERT INTO observations.cell_shapes (observed_cell_id, shape_version, computed_at, bearing_deg, spread_deg, reach_m, reach_ta_m,
-               mean_quality_centi_db, mean_sinr_centi_db, footprint)
-             SELECT cell_id, $1::int2, now(), bearing, spread, reach, reach_ta, quality, sinr, ST_GeomFromText(footprint, 4326)
-             FROM unnest($2::int[], $3::real[], $4::real[], $5::int[], $6::int[], $7::int[], $8::int[], $9::text[])
-               AS t(cell_id, bearing, spread, reach, reach_ta, quality, sinr, footprint)
+               mean_quality_centi_db, mean_sinr_centi_db, footprint, origin)
+             SELECT cell_id, $1::int2, now(), bearing, spread, reach, reach_ta, quality, sinr, ST_GeomFromText(footprint, 4326),
+               ST_SetSRID(ST_MakePoint(origin_longitude, origin_latitude), 4326)
+             FROM unnest($2::int[], $3::real[], $4::real[], $5::int[], $6::int[], $7::int[], $8::int[], $9::text[], $10::float8[], $11::float8[])
+               AS t(cell_id, bearing, spread, reach, reach_ta, quality, sinr, footprint, origin_longitude, origin_latitude)
              ORDER BY cell_id
              ON CONFLICT (observed_cell_id, shape_version) DO UPDATE SET
                computed_at = excluded.computed_at, bearing_deg = excluded.bearing_deg, spread_deg = excluded.spread_deg, reach_m = excluded.reach_m,
                reach_ta_m = excluded.reach_ta_m, mean_quality_centi_db = excluded.mean_quality_centi_db,
-               mean_sinr_centi_db = excluded.mean_sinr_centi_db, footprint = excluded.footprint",
-            &[&SHAPE_VERSION, &shaped_ids, &bearings, &spreads, &reaches, &timing_advance_reaches, &qualities, &sinrs, &footprints],
+               mean_sinr_centi_db = excluded.mean_sinr_centi_db, footprint = excluded.footprint, origin = excluded.origin",
+            &[
+                &SHAPE_VERSION,
+                &shaped_ids,
+                &bearings,
+                &spreads,
+                &reaches,
+                &timing_advance_reaches,
+                &qualities,
+                &sinrs,
+                &footprints,
+                &origin_longitudes,
+                &origin_latitudes,
+            ],
         )
         .await?;
     Ok(())

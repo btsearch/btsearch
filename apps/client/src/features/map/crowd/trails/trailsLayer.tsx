@@ -67,7 +67,8 @@ export function TrailsLayer({ isShown, filters, lookups, countryCode, access, th
   let privateNote: TrailsPrivateNote | null = null;
   if (isCountryPrivate) privateNote = access.isAdmin ? "admin" : "guest";
 
-  const trails = useTrailsLayers({ map, isLoaded, theme, tiles, bandLabels: filters.bands, bands: lookups?.bands, rats: listCellRats(filters.rat) });
+  const rats = listCellRats(filters.rat);
+  const trails = useTrailsLayers({ map, isLoaded, theme, tiles, bandLabels: filters.bands, bands: lookups?.bands, rats });
 
   return (
     <AnimatePresence>
@@ -86,6 +87,7 @@ export function TrailsLayer({ isShown, filters, lookups, countryCode, access, th
             onRetry={trails.retry}
             bandNotes={listTrailBandNotes(filters.bands, lookups, t("crowd.unknownBand"))}
             privateNote={privateNote}
+            rats={rats}
           />
         </CrowdCardFrame>
       ) : null}

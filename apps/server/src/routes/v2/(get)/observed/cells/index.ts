@@ -22,7 +22,9 @@ const schemaRoute = {
     "- signed in through the app or the website, also the cells of the sites you measured\n" +
     "- as an editor, also the cells of the sites inside your grants\n" +
     "- as an administrator, every cell\n\n" +
-    "A value counts once two people reported it, and the latest such value is shown. " +
+    "A value counts once two people reported it, or once the cell is confirmed: by two people on different days, " +
+    "by one person whose phone in the `strong` tier saw it on two separate trips, or by a person an administrator lets confirm alone. " +
+    "The latest such value is shown. " +
     "Copies of a cell observed under another network are left out unless you ask with `includeCopies=true`.",
   querystring: observedCellListQuerySchema,
   response: {

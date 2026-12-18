@@ -1,10 +1,11 @@
+import type { CellRat } from "@openbts/shared/contract/constants";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Reveal } from "../../components/search-overlay/mapFilterMotion";
 import { type MapOperator, toBrandLook } from "../../data/mapLookups";
 import { CARD_NOTE_CLASS, CARD_SECTION_TITLE_CLASS, CollapseButton, SwitchRow } from "../card/cardParts";
-import { LegendTitle, LevelLegend, MyTrailsLegend } from "../card/crowdLegend";
+import { LegendTitle, MyTrailsLegend, TrailLevelLegend } from "../card/crowdLegend";
 import type { TileStatus } from "../layers/useVectorFillLayer";
 import type { CrowdTheme } from "../style/palette";
 import { BrandMark } from "@/components/cellular/brandMark";
@@ -29,6 +30,7 @@ type TrailsCardProps = {
   onRetry: () => void;
   bandNotes: readonly TrailBandNote[];
   privateNote: TrailsPrivateNote | null;
+  rats: readonly CellRat[];
 };
 
 export function TrailsCard({
@@ -44,6 +46,7 @@ export function TrailsCard({
   onRetry,
   bandNotes,
   privateNote,
+  rats,
 }: TrailsCardProps) {
   const { t } = useTranslation("main");
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -85,7 +88,7 @@ export function TrailsCard({
             <p className="mb-1.5 text-xs leading-4 font-medium">
               <LegendTitle title={t("crowd.legend.signal")} unit="dBm" />
             </p>
-            <LevelLegend theme={theme} caption={t("crowd.trails.levelCaption")} />
+            <TrailLevelLegend theme={theme} rats={rats} caption={t("crowd.trails.levelCaption")} />
           </div>
         ) : null}
         {isMine && !hasFailed ? (

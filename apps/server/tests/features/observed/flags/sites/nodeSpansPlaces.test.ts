@@ -18,13 +18,13 @@ describe("nodeSpansPlaces", () => {
     expect(places?.map((place) => place.observedCellIds)).toEqual([[50211, 50212], [50213]]);
   });
 
-  it("opens with one place when the cells agree and the timing advance does not", () => {
+  it("does not open when the cells serve from one place and only the timing advance disagrees", () => {
     const cells = [
       { observedCellId: 50211, ...krakow, weight: 300 },
       { observedCellId: 50212, latitude: krakow.latitude + 0.002, longitude: krakow.longitude, weight: 100 },
     ];
 
-    expect(raiseNodeSpansPlacesFlag(inconsistent, cells)?.evidence.places).toHaveLength(1);
+    expect(raiseNodeSpansPlacesFlag(inconsistent, cells)).toBeNull();
   });
 
   it("does not open for a consistent site, nor for one person's site", () => {

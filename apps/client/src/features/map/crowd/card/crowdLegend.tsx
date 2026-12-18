@@ -1,3 +1,4 @@
+import type { CellRat } from "@openbts/shared/contract/constants";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,6 +12,8 @@ import {
   NO_SINR_OPACITY,
   SINR_COLORS,
   SINR_TICKS_DB,
+  TRAIL_LEVEL_COLORS,
+  TRAIL_LEVEL_CUTS_DBM,
 } from "../style/palette";
 import { CARD_SECTION_TITLE_CLASS } from "./cardParts";
 import { cn } from "@/lib/utils";
@@ -26,6 +29,12 @@ type LegendTitleProps = {
   unit: string;
 };
 
+type TrailLevelLegendProps = {
+  theme: CrowdTheme;
+  rats: readonly CellRat[];
+  caption: string;
+};
+
 type EdgesLegendProps = {
   theme: CrowdTheme;
   caption: string;
@@ -35,6 +44,7 @@ type EdgesLegendProps = {
 const SWATCH_CLASS = "block h-2.5 flex-1 rounded-xs";
 const TICKS_CLASS = "relative mt-0.75 h-3.5 font-mono text-[10px] leading-3.5 text-muted-foreground tabular-nums";
 const CAPTION_CLASS = "mt-1.5 text-[11px] leading-4 text-muted-foreground";
+const TRAIL_LEGEND_ROWS: readonly (readonly CellRat[])[] = [["gsm"], ["umts"], ["lte", "nr"]];
 const EDGE_SAMPLES = [
   { kind: "handedOver", dash: undefined, width: 2, opacity: 1 },
   { kind: "faded", dash: "7 5", width: 2, opacity: 1 },
@@ -80,6 +90,26 @@ export function LevelLegend({ theme, caption }: { theme: CrowdTheme; caption: st
   return (
     <div>
       <Ramp colors={LEVEL_COLORS[theme]} ticks={LEVEL_TICKS_DBM} unit="dBm" />
+      <p className={CAPTION_CLASS}>{caption}</p>
+    </div>
+  );
+}
+
+export function TrailLevelLegend({ theme, rats, caption }: TrailLevelLegendProps) {
+  const rows = TRAIL_LEGEND_ROWS.map((row) => row.filter((rat) => rats.length === 0 || rats.includes(rat))).filter((row) => row.length > 0);
+
+  return (
+    <div>
+      <div className="flex flex-col gap-1.5">
+        {rows.map((row) => (
+          <div key={row.join()} className="flex items-start gap-2">
+            <span className="w-12 shrink-0 text-[10px] leading-2.5 font-medium">{row.map((rat) => rat.toUpperCase()).join(", ")}</span>
+            <div className="flex-1">
+              <Ramp colors={TRAIL_LEVEL_COLORS[theme]} ticks={TRAIL_LEVEL_CUTS_DBM[row[0]]} unit="dBm" />
+            </div>
+          </div>
+        ))}
+      </div>
       <p className={CAPTION_CLASS}>{caption}</p>
     </div>
   );

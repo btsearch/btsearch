@@ -18,7 +18,7 @@ import { hasStaffPermission } from "../../access/staff.js";
 import { findGnbidLengths } from "../../analyzer/match.js";
 import { toUserRef } from "../../users/userRef.js";
 import { assertModeratesObservations, assertObservationsOn, ownDataUserId } from "../access.js";
-import { namedByTwoPeople } from "../cells/confirmation.js";
+import { isConfirmedValue } from "../cells/confirmation.js";
 import { type Network, loadNetworks } from "../networks.js";
 import { findLiveSitesOfNodes, nodeKey } from "./nodes.js";
 import { type ObservedSiteRow, selectObservedSites } from "./select.js";
@@ -136,7 +136,7 @@ async function loadBroadcastNetworks(
     .selectDistinct({ siteId: observedCells.observedSiteId, plmn: cellNetworks.plmn })
     .from(cellNetworks)
     .innerJoin(observedCells, eq(observedCells.id, cellNetworks.observedCellId))
-    .where(and(inArray(observedCells.observedSiteId, siteIds), namedByTwoPeople(cellNetworks.contributorBits)));
+    .where(and(inArray(observedCells.observedSiteId, siteIds), isConfirmedValue(cellNetworks.observedCellId, cellNetworks.contributorBits)));
   const broadcastBySite = Map.groupBy(broadcast, (network) => network.siteId);
   const plmnsBySite = new Map(
     rows.map((row) => {

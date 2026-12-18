@@ -1,4 +1,8 @@
-import { type SQL, type SQLWrapper, sql } from "drizzle-orm";
+import { cellConfirmations, cellCopies } from "@openbts/drizzle";
+import { type SQL, type SQLWrapper, eq, exists, or, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+
+import db from "../../../database/psql.js";
 
 const CONTRIBUTOR_BITS = 64;
 
@@ -13,4 +17,17 @@ export function countPeople(contributorBits: bigint): number {
 
 export function namedByTwoPeople(contributorBits: SQLWrapper): SQL {
   return sql`bit_count(${contributorBits}::bit(64)) >= ${CONFIRMING_PEOPLE}`;
+}
+
+function isConfirmedCell(observedCellId: AnyPgColumn): SQL {
+  const primaryCell = db.select({ id: cellCopies.primaryCellId }).from(cellCopies).where(eq(cellCopies.observedCellId, observedCellId));
+  const confirmation = db
+    .select({ id: cellConfirmations.observedCellId })
+    .from(cellConfirmations)
+    .where(eq(cellConfirmations.observedCellId, sql`coalesce((${primaryCell}), ${observedCellId})`));
+  return exists(confirmation);
+}
+
+export function isConfirmedValue(observedCellId: AnyPgColumn, contributorBits: SQLWrapper): SQL | undefined {
+  return or(namedByTwoPeople(contributorBits), isConfirmedCell(observedCellId));
 }

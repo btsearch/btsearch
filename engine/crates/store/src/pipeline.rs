@@ -4,7 +4,7 @@ use std::sync::Arc;
 use engine_batch::document::{Batch, ReaderSource};
 use engine_batch::{DroppedValues, SealKeys, StoredUpload, Upload, read_upload};
 use engine_fold::identity::CellIdentity;
-use engine_fold::inputs::{ConfirmedCell, FOLD_VERSION, FoldInputs, ReaderVersion, ReadingBlock};
+use engine_fold::inputs::{ConfirmedCell, FOLD_VERSION, FOLD_VERSIONS, FoldInputs, ReaderVersion, ReadingBlock};
 use engine_fold::memory::Direction;
 use engine_fold::report::{FoldReport, SquareOrigin};
 use engine_fold::{Fold, fold};
@@ -29,6 +29,7 @@ pub struct Store {
 }
 
 pub(crate) struct Setting {
+    pub fold_version: i16,
     pub received_at_millis: i64,
     pub device_id: Uuid,
     pub user_id: Option<Uuid>,
@@ -45,6 +46,7 @@ pub(crate) struct Setting {
 impl Setting {
     fn inputs(&self) -> FoldInputs<'_> {
         FoldInputs {
+            fold_version: self.fold_version,
             received_at_millis: self.received_at_millis,
             device_id: self.device_id.hyphenated().to_string(),
             user_id: self.user_id.map(|user_id| user_id.hyphenated().to_string()),
@@ -93,6 +95,7 @@ impl Added {
     ) -> FoldRecord<'a> {
         FoldRecord {
             upload_id,
+            fold_version: self.setting.fold_version,
             batch,
             report: &self.report,
             dropped_values,
@@ -159,6 +162,7 @@ impl Store {
         )?;
         let in_first_week = fold_inputs::is_in_first_week(phone.contributor_since, upload.received_at);
         let setting = Setting {
+            fold_version: FOLD_VERSION,
             received_at_millis: upload.received_at.epoch_millis(),
             device_id: upload.device_id,
             user_id: phone.user_id,
@@ -175,11 +179,12 @@ impl Store {
     }
 
     pub(crate) async fn recorded_setting(&self, client: &impl GenericClient, upload: &UploadRow, recorded: &Recorded) -> Result<Setting, StoreError> {
-        if recorded.fold_version != FOLD_VERSION {
+        if !FOLD_VERSIONS.contains(&recorded.fold_version) {
             return Err(StoreError::data(format!("fold version {} is not in this engine", recorded.fold_version)));
         }
         let phone = fold_inputs::phone(client, upload.device_id).await?;
         Ok(Setting {
+            fold_version: recorded.fold_version,
             received_at_millis: upload.received_at.epoch_millis(),
             device_id: upload.device_id,
             user_id: phone.user_id,

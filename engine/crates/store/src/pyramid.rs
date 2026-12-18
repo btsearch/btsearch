@@ -7,7 +7,7 @@ use crate::StoreError;
 use crate::pipeline::Store;
 
 const PYRAMID_LOCK: i64 = 0x0b75_c0de_0002;
-const PARENT_ZOOMS: [i32; 4] = [18, 16, 14, 12];
+const PARENT_ZOOMS: [i32; 8] = [19, 18, 17, 16, 15, 14, 13, 12];
 const TILES_PER_TRANSACTION: usize = 64;
 
 const CLAIM_DIRTY_TILES: &str = "
@@ -23,22 +23,22 @@ const FORGET_LEVEL: &str = "
 
 const BUILD_SQUARES_FROM_CHILDREN: &str = "
     INSERT INTO observations.trail_squares (plmn, rat, channel, zoom, bin, held, contributor_bits, last_seen_on)
-    SELECT s.plmn, s.rat, s.channel, $2::int::smallint, s.bin >> 4, s.held, bit_or(s.contributor_bits), max(s.last_seen_on)
+    SELECT s.plmn, s.rat, s.channel, $2::int::smallint, s.bin >> 2, s.held, bit_or(s.contributor_bits), max(s.last_seen_on)
     FROM unnest($1::bigint[]) AS dirty (tile)
     JOIN observations.trail_squares s
-      ON s.zoom = $2::int + 2
-     AND s.bin BETWEEN dirty.tile << (2 * ($2::int - 10)) AND ((dirty.tile + 1) << (2 * ($2::int - 10))) - 1
-    GROUP BY s.plmn, s.rat, s.channel, s.bin >> 4, s.held
+      ON s.zoom = $2::int + 1
+     AND s.bin BETWEEN dirty.tile << (2 * ($2::int - 11)) AND ((dirty.tile + 1) << (2 * ($2::int - 11))) - 1
+    GROUP BY s.plmn, s.rat, s.channel, s.bin >> 2, s.held
     ORDER BY 1, 5, 2, 3, 6";
 
 const BUILD_LEVELS_FROM_CHILDREN: &str = "
     INSERT INTO observations.trail_levels (plmn, rat, channel, zoom, bin, held, level_bucket, sample_count)
-    SELECT l.plmn, l.rat, l.channel, $2::int::smallint, l.bin >> 4, l.held, l.level_bucket, sum(l.sample_count)::int
+    SELECT l.plmn, l.rat, l.channel, $2::int::smallint, l.bin >> 2, l.held, l.level_bucket, sum(l.sample_count)::int
     FROM unnest($1::bigint[]) AS dirty (tile)
     JOIN observations.trail_levels l
-      ON l.zoom = $2::int + 2
-     AND l.bin BETWEEN dirty.tile << (2 * ($2::int - 10)) AND ((dirty.tile + 1) << (2 * ($2::int - 10))) - 1
-    GROUP BY l.plmn, l.rat, l.channel, l.bin >> 4, l.held, l.level_bucket
+      ON l.zoom = $2::int + 1
+     AND l.bin BETWEEN dirty.tile << (2 * ($2::int - 11)) AND ((dirty.tile + 1) << (2 * ($2::int - 11))) - 1
+    GROUP BY l.plmn, l.rat, l.channel, l.bin >> 2, l.held, l.level_bucket
     ORDER BY 1, 5, 2, 3, 6, 7";
 
 pub fn tiles_covering(west: f64, south: f64, east: f64, north: f64) -> Vec<i64> {

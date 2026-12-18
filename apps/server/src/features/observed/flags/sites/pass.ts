@@ -158,7 +158,7 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
     return [
       raiseUnmatchedSiteFlag(site, { seenSince, publicRadiusMaxM, ownEstimates, suggestion: suggestionFor(site) }),
       raiseSuggestedSiteFlag(site, suggestedCells, suggestedPlace?.point ?? null),
-      raisePositionDiffersFlag(site, matchedPlace?.point ?? null),
+      raisePositionDiffersFlag(site, matchedPlace),
     ];
   };
 

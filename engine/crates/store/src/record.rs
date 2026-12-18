@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use engine_batch::DroppedValues;
 use engine_batch::document::{Batch, ReaderSource};
-use engine_fold::inputs::{FOLD_VERSION, ReaderVersion};
+use engine_fold::inputs::ReaderVersion;
 use engine_fold::report::{FoldReport, SquareOrigin};
 use tokio_postgres::{GenericClient, Transaction};
 use uuid::Uuid;
@@ -13,6 +13,7 @@ use crate::sql_types::{Date, Timestamp, int, smallint};
 
 pub struct FoldRecord<'a> {
     pub upload_id: Uuid,
+    pub fold_version: i16,
     pub batch: &'a Batch,
     pub report: &'a FoldReport,
     pub dropped_values: &'a DroppedValues,
@@ -131,7 +132,7 @@ pub async fn write(transaction: &Transaction<'_>, record: &FoldRecord<'_>) -> Re
              ) VALUES ($1, $2, $3, $4, $5, $6::text::date, $7, $8, $9::text::modem_family, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)",
             &[
                 upload_id,
-                &FOLD_VERSION,
+                &record.fold_version,
                 &i16::try_from(record.weight_milli).map_err(|_| StoreError::data("a weight above 32.767"))?,
                 &smallint(record.batch.format_version)?,
                 &smallint(record.batch.os.sdk_int)?,

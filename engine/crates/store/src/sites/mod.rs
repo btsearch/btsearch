@@ -99,8 +99,14 @@ pub struct SiteInput {
     pub cell_ids: Vec<Vec<i32>>,
     pub cell_pcis: Vec<Option<i32>>,
     pub cell_area_codes: Vec<Option<i32>>,
-    station_at: Option<Point>,
+    station: Option<StationPlace>,
     is_node: bool,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct StationPlace {
+    point: Point,
+    is_on_register: bool,
 }
 
 pub(crate) struct Worked {
@@ -224,8 +230,11 @@ impl Store {
 fn work_on(input: &SiteInput, context: &Context) -> Option<Worked> {
     let estimate = estimate(&input.site, context)?;
     let leave_out_shift_m = firmness::leave_out_shift_m(&input.site, &estimate, context);
-    let grid = editors_look_at(&estimate, input.station_at).then(|| evidence_grid(&input.site, &estimate, context)).flatten();
-    let shapes = input.site.cells.iter().map(|cell| shape_of(cell, &estimate).map(|shape| CellShape { shape, edges: Vec::new() })).collect();
+    let station = input.station.filter(|station| station.is_on_register || !lies_off(&estimate, station.point)).map(|station| station.point);
+    let grid = station.is_none().then(|| evidence_grid(&input.site, &estimate, context)).flatten();
+    let origin = station.unwrap_or(estimate.point);
+    let shapes =
+        input.site.cells.iter().map(|cell| shape_of(cell, &estimate, station).map(|shape| CellShape { shape, origin, edges: Vec::new() })).collect();
     let split = input.is_node.then(|| find_split(&input.site, &estimate, &input.cell_pcis, &input.cell_area_codes, context)).flatten();
     Some(Worked { estimate, leave_out_shift_m, grid, shapes, split })
 }
@@ -234,12 +243,11 @@ pub(crate) fn own_estimate(input: &SiteInput, context: &Context) -> Option<Estim
     estimate(&input.site, context)
 }
 
-fn editors_look_at(estimate: &Estimate, station_at: Option<Point>) -> bool {
-    let Some(station_at) = station_at else {
-        return true;
-    };
-    let radius = f64::from(estimate.uncertainty_m);
-    estimate.uncertainty_m < CLEAR_RADIUS_M && distance_meters(estimate.point, station_at) > (DIFFERS_BY_RADII * radius).max(DIFFERS_BY_M)
+fn lies_off(estimate: &Estimate, station: Point) -> bool {
+    if !estimate.is_consistent() || estimate.uncertainty_m >= CLEAR_RADIUS_M {
+        return false;
+    }
+    distance_meters(estimate.point, station) > (DIFFERS_BY_RADII * f64::from(estimate.uncertainty_m)).max(DIFFERS_BY_M)
 }
 
 fn has_changed(previous: Option<&Previous>, estimate: Option<&Estimate>, is_confirmed: bool) -> bool {

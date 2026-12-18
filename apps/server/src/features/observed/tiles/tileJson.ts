@@ -18,7 +18,8 @@ const TRAIL_FIELDS = {
   operatorId: "Number: the operator whose network served",
   rat: RAT_FIELD,
   bandId: "Number: the band of the country's band plan that holds the channel. Missing when no single band of the plan holds it",
-  level: "Number: 0 to 7, the 10-dB bucket that 90 % of the samples reach or beat. 0 is below -120 dBm and 7 is -60 dBm and above",
+  level:
+    "Number: 0 to 7, the 10-dB bucket that 90 % of the samples reach or beat. For GSM and UMTS, 0 is below -120 dBm and 7 is -60 dBm and above. For LTE and NR, 0 is below -125 dBm and 7 is -65 dBm and above",
   samples: SAMPLES_FIELD,
   lastSeenOn: LAST_SEEN_FIELD,
 };

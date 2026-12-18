@@ -401,7 +401,7 @@ export type ObservedSiteNotPublicReason = (typeof OBSERVED_SITE_NOT_PUBLIC_REASO
 const STAFF_ONLY_NOTE = "Only returned to editors and administrators";
 
 const observedSiteShape = {
-  plmns: z.array(z.string()).describe("The network it was observed under, then the other networks its cells broadcast, as two people read them"),
+  plmns: z.array(z.string()).describe("The network it was observed under, then the other networks its cells broadcast"),
   operatorId: z.number().int().nullable().describe("The operator of the first network"),
   guestOperatorIds: z.array(z.number().int()).describe("The operators of the other networks"),
   copyOfObservedSiteId: nullableIdentitySchema.describe(
@@ -458,7 +458,7 @@ const observedSiteShape = {
     .boolean()
     .describe(
       "Whether everyone may see the site. It is public when it matches a station, or when it is confirmed: by two people on different days, " +
-        "by one person whose phone in the strongest attestation tier saw one of its cells on two separate trips, " +
+        "by one person whose phone in the `strong` tier saw one of its cells on two separate trips, " +
         "or by a person an administrator lets confirm alone. " +
         "It also needs one likely point, readings that agree with each other, a snap with a probability of at least 0.5 or a radius of at most `publicRadiusMaxMeters` in `GET /observed/estimator`, " +
         "no editor's ignore, readings at least 300 m away while it matches no station, and a country and a network whose measurements are published",
@@ -535,7 +535,7 @@ export type ObservedCellInclude = (typeof OBSERVED_CELL_INCLUDES)[number];
 
 export const OBSERVED_CELL_EDGE_KINDS = ["handedOver", "faded", "otherLayer", "unmeasured"] as const;
 
-export const BEARING_DIFFERS_BY_DEGREES = 45;
+export const BEAM_HALF_WIDTH_DEGREES = 45;
 export const NARROW_SPREAD_DEGREES = 120;
 
 const coordinatesSchema = z.tuple([z.number(), z.number()]).describe("Longitude and latitude");
@@ -708,7 +708,7 @@ export const observedSiteListQuerySchema = z
     operatorIds: csvIdsSchema
       .optional()
       .describe(
-        "Sites observed under one of the operators' networks, or with a cell that broadcasts one, as two people read it. " +
+        "Sites observed under one of the operators' networks, or with a cell that broadcasts one. " +
           "For a shared network, its members' networks count too",
       ),
     keepOtherCountries: booleanQuerySchema
@@ -912,7 +912,7 @@ const observedCarrierShape = {
     .nullable()
     .describe("The cell the phones named for the carrier, or the cell it copies. `null` when they named no known cell, or you may not see it"),
   observedSiteId: z.number().int().nullable().describe("The site of that cell. It can differ from the primary cell's site"),
-  bandwidthKhz: z.number().int().nullable().describe("The downlink bandwidth of that cell, once two people reported it"),
+  bandwidthKhz: z.number().int().nullable().describe("The downlink bandwidth of that cell, as `GET /observed/cells` gives it"),
 };
 
 export const lteObservedCarrierSchema = z.object({
@@ -1216,7 +1216,9 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
     z.object({
       places: z
         .array(z.object({ latitude: z.number(), longitude: z.number(), observedCellIds: z.array(z.number().int()) }))
-        .describe("Where the site's cells served, grouped by place. One place means their timing advances disagree with it"),
+        .describe(
+          "Where the site's cells served, grouped by place. A single place means the cells' timing advances disagree with the site's position",
+        ),
     }),
     z.null(),
   ),

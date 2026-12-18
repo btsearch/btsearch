@@ -30,7 +30,7 @@ export function tileOf(params: TileParams): Tile {
 
 export function squareZoom(zoom: number, minZoom: number, finestZoom = TRAIL_ZOOM): number | null {
   if (zoom < minZoom) return null;
-  return Math.min(finestZoom, zoom - (zoom % 2) + SQUARE_DEPTH);
+  return Math.min(finestZoom, zoom + SQUARE_DEPTH);
 }
 
 export function tileSquares(tile: Tile, zoom: number, storedZoom: number): TileSquares {
@@ -43,9 +43,9 @@ export function tileSquares(tile: Tile, zoom: number, storedZoom: number): TileS
   return { tile, zoom, first: ancestor, last: ancestor, shift };
 }
 
-function interleavedBits(offset: SQL, firstBit: number): SQL {
+function interleavedBits(offset: SQL, firstBit: number, depth: number): SQL {
   const bits = Array.from(
-    { length: SQUARE_DEPTH },
+    { length: depth },
     (_, level) => sql`((${offset} >> ${sql.raw(String(level + firstBit))}) & ${sql.raw(String(2 ** level))})`,
   );
   return sql`(${sql.join(bits, sql` | `)})`;
@@ -60,8 +60,8 @@ export function squareOutline({ tile, zoom }: TileSquares, square: SQLWrapper): 
   }
   const [firstSquare] = childRange(tile, zoom);
   const offset = sql`(${square} - ${sql.raw(String(firstSquare))})::int`;
-  const x = sql`${sql.raw(String(tile.x * 2 ** depth))} + ${interleavedBits(offset, 0)}`;
-  const y = sql`${sql.raw(String(tile.y * 2 ** depth))} + ${interleavedBits(offset, 1)}`;
+  const x = sql`${sql.raw(String(tile.x * 2 ** depth))} + ${interleavedBits(offset, 0, depth)}`;
+  const y = sql`${sql.raw(String(tile.y * 2 ** depth))} + ${interleavedBits(offset, 1, depth)}`;
   const outline = sql`ST_TileEnvelope(${sql.raw(String(zoom))}, ${x}, ${y})`;
   return sql`ST_AsMVTGeom(${outline}, ${bounds}, ${sql.raw(String(TILE_EXTENT))}, 0, false)`;
 }

@@ -159,7 +159,7 @@ fn three_sectors_give_three_shapes_whose_edges_meet() {
     let fit = known_estimate();
     let network = NetworkWithin { site: SITE, metres: 1_000.0 };
 
-    let shapes: Vec<_> = site.cells.iter().map(|cell| shape_of(cell, &fit).expect("a shape")).collect();
+    let shapes: Vec<_> = site.cells.iter().map(|cell| shape_of(cell, &fit, None).expect("a shape")).collect();
     let mut borders = Vec::new();
     for ((shape, cell), sector) in shapes.iter().zip(&site.cells).zip(&sectors) {
         assert!(angle_between_deg(shape.bearing_deg, sector.azimuth_deg) < 15.0, "{} for {}", shape.bearing_deg, sector.azimuth_deg);
@@ -179,12 +179,25 @@ fn three_sectors_give_three_shapes_whose_edges_meet() {
 }
 
 #[test]
+fn a_known_station_is_where_the_shape_is_measured_from_even_when_the_estimate_is_off() {
+    let sectors = three_sectors();
+    let site = densely_measured_site(&sectors);
+    let off = Estimate { point: plane().to_point(600.0, 0.0), alternative_point: Some(SITE), ..known_estimate() };
+
+    for (cell, sector) in site.cells.iter().zip(&sectors) {
+        assert!(shape_of(cell, &off, None).is_none(), "an estimate with a second likely point gives no origin");
+        let shape = shape_of(cell, &off, Some(SITE)).expect("a shape measured from the station");
+        assert!(angle_between_deg(shape.bearing_deg, sector.azimuth_deg) < 15.0, "{} for {}", shape.bearing_deg, sector.azimuth_deg);
+    }
+}
+
+#[test]
 fn a_cell_measured_mostly_standing_still_gets_no_shape() {
     let mut site = densely_measured_site(&three_sectors());
     let cell = &mut site.cells[0];
-    assert!(shape_of(cell, &known_estimate()).is_some());
+    assert!(shape_of(cell, &known_estimate(), None).is_some());
     for bin in &mut cell.bins {
         bin.stationary_count = (bin.sample_count + 1) / 2;
     }
-    assert!(shape_of(cell, &known_estimate()).is_none(), "a square where at least half the samples stood still is never shown");
+    assert!(shape_of(cell, &known_estimate(), None).is_none(), "a square where at least half the samples stood still is never shown");
 }

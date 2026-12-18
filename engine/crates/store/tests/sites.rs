@@ -18,7 +18,8 @@ const AROUND_THE_SITES: [&str; 8] = [
     "SELECT concat_ws(' ', observed_site_id, location_id, official_site_id, other_site_id, candidate_id, difference, probability, is_snap)
      FROM observations.snap_tests ORDER BY 1",
     "SELECT concat_ws(' ', observed_site_id, ST_AsText(origin), cell_m, columns, rows, md5(cost)) FROM observations.site_evidence_grids ORDER BY 1",
-    "SELECT concat_ws(' ', observed_cell_id, bearing_deg, spread_deg, reach_m, reach_ta_m, mean_quality_centi_db, mean_sinr_centi_db, ST_AsText(footprint))
+    "SELECT concat_ws(' ', observed_cell_id, bearing_deg, spread_deg, reach_m, reach_ta_m, mean_quality_centi_db, mean_sinr_centi_db, ST_AsText(footprint),
+       ST_AsText(origin))
      FROM observations.cell_shapes ORDER BY 1",
     "SELECT concat_ws(' ', observed_cell_id, distance_band, mean_level_centi_db, mean_sinr_centi_db, sample_count) FROM observations.cell_level_profiles ORDER BY 1",
     "SELECT concat_ws(' ', observed_cell_id, kind, length_m, ST_AsText(edge)) FROM observations.cell_edges ORDER BY 1",

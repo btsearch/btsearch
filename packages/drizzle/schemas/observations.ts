@@ -795,7 +795,7 @@ export const trailSquares = ObservationsSchema.table(
   },
   (t) => [
     primaryKey({ columns: [t.plmn, t.zoom, t.bin, t.rat, t.channel, t.held] }),
-    check("trail_squares_pyramid_zoom", sql`${t.zoom} IN (12, 14, 16, 18, 20)`),
+    check("trail_squares_pyramid_zoom", sql`${t.zoom} BETWEEN 12 AND 20`),
   ],
 );
 
@@ -1585,6 +1585,7 @@ export const cellShapes = ObservationsSchema.table(
     meanQualityCentiDb: integer("mean_quality_centi_db"),
     meanSinrCentiDb: integer("mean_sinr_centi_db"),
     footprint: polygon("footprint").notNull(),
+    origin: geometry("origin", { type: "point", mode: "xy", srid: 4326 }),
   },
   (t) => [primaryKey({ columns: [t.observedCellId, t.shapeVersion] }), index("cell_shapes_footprint_idx").using("gist", t.footprint)],
 );

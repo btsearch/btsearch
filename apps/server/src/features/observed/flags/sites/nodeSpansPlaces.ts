@@ -32,12 +32,15 @@ function clusterPlaces(cells: readonly PlacedCell[]): { latitude: number; longit
 }
 
 export function raiseNodeSpansPlacesFlag(site: ObservedSiteRecord, cells: readonly PlacedCell[]): RaisedFlag<"nodeSpansPlaces"> | null {
-  if (!isFlagSubject(site) || !site.isConfirmed || site.estimate === null || site.estimate.isConsistent || cells.length === 0) return null;
+  if (!isFlagSubject(site) || !site.isConfirmed || site.estimate === null || site.estimate.isConsistent) return null;
+
+  const places = clusterPlaces(cells);
+  if (places.length < 2) return null;
   return {
     kind: "nodeSpansPlaces",
     subjectKey: observedSiteSubject(site),
     refs: whereShown(site),
-    evidence: { places: clusterPlaces(cells) },
+    evidence: { places },
     suggestion: null,
     measure: siteMeasureOf(site, site.estimate),
   };

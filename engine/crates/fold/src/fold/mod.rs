@@ -67,7 +67,7 @@ pub fn fold(batch: &Batch, inputs: &FoldInputs) -> Fold {
 
     let marks = TripMarks { starts_mid_trip: batch.starts_mid_trip == Some(true), ends_mid_trip: batch.ends_mid_trip == Some(true) };
     let Output { mut deltas, mut report, trail_readings, cell_moments, .. } = output;
-    fold_trips(trail_readings, &cell_moments, &marks, context.contributor_bit, &mut deltas, &mut report);
+    fold_trips(trail_readings, &cell_moments, &marks, inputs.fold_version, context.contributor_bit, &mut deltas, &mut report);
     Fold { deltas, report }
 }
 

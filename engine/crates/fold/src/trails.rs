@@ -11,6 +11,8 @@ use crate::report::{FoldReport, SquareOrigin};
 const TRIP_GAP_MILLIS: i64 = 5 * 60 * 1000;
 const TRIP_END_METERS: f64 = 100.0;
 const LOWEST_BUCKET_CENTI_DB: i64 = -12_000;
+const LOWEST_RSRP_BUCKET_CENTI_DB: i64 = -12_500;
+const RSRP_BUCKETS_SINCE_FOLD_VERSION: i16 = 2;
 const BUCKET_CENTI_DB: i64 = 1_000;
 const HIGHEST_BUCKET: i64 = 7;
 
@@ -37,6 +39,7 @@ pub fn fold_trips(
     mut readings: Vec<TrailReading>,
     cell_moments: &BTreeMap<CellIdentity, Vec<i64>>,
     marks: &TripMarks,
+    fold_version: i16,
     contributor_bit: u64,
     deltas: &mut Deltas,
     report: &mut FoldReport,
@@ -48,7 +51,7 @@ pub fn fold_trips(
         let keeps_start = trip.began_in_an_earlier_upload(marks);
         let keeps_end = trip.goes_on_in_a_later_upload(marks);
         for reading in kept_part(&readings[trip.first..=trip.last], keeps_start, keeps_end) {
-            add_to_trail(reading, contributor_bit, deltas, report);
+            add_to_trail(reading, fold_version, contributor_bit, deltas, report);
         }
     }
 }
@@ -134,7 +137,7 @@ fn kept_part(trip: &[TrailReading], keeps_start: bool, keeps_end: bool) -> impl 
         .map(|(reading, _)| reading)
 }
 
-fn add_to_trail(reading: &TrailReading, contributor_bit: u64, deltas: &mut Deltas, report: &mut FoldReport) {
+fn add_to_trail(reading: &TrailReading, fold_version: i16, contributor_bit: u64, deltas: &mut Deltas, report: &mut FoldReport) {
     let Some(channel) = reading.channel else {
         return;
     };
@@ -148,14 +151,37 @@ fn add_to_trail(reading: &TrailReading, contributor_bit: u64, deltas: &mut Delta
             .entry(square.clone())
             .or_insert_with(|| SquareOrigin { country_code: country_code.clone(), month: reading.day.first_of_month() });
     }
-    let level_bucket = level_bucket(reading.level_centi_db);
+    let level_bucket = level_bucket(reading.rat, fold_version, reading.level_centi_db);
     absorb_into(&mut deltas.trail_squares, square.clone(), TrailSquare { contributor_bits: contributor_bit, last_seen_on: reading.day });
     absorb_into(&mut deltas.trail_levels, TrailLevelKey { square, level_bucket }, Count { sample_count: 1 });
 }
 
-fn level_bucket(level_centi_db: i64) -> u8 {
-    if level_centi_db < LOWEST_BUCKET_CENTI_DB {
+fn level_bucket(rat: Rat, fold_version: i16, level_centi_db: i64) -> u8 {
+    let lowest = match rat {
+        Rat::Lte | Rat::Nr if fold_version >= RSRP_BUCKETS_SINCE_FOLD_VERSION => LOWEST_RSRP_BUCKET_CENTI_DB,
+        _ => LOWEST_BUCKET_CENTI_DB,
+    };
+    if level_centi_db < lowest {
         return 0;
     }
-    ((level_centi_db - LOWEST_BUCKET_CENTI_DB) / BUCKET_CENTI_DB + 1).min(HIGHEST_BUCKET) as u8
+    ((level_centi_db - lowest) / BUCKET_CENTI_DB + 1).min(HIGHEST_BUCKET) as u8
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn version_two_starts_the_lte_and_nr_buckets_five_db_lower() {
+        assert_eq!(level_bucket(Rat::Lte, 1, -9_200), 3);
+        assert_eq!(level_bucket(Rat::Lte, 2, -9_200), 4);
+        assert_eq!(level_bucket(Rat::Nr, 2, -12_200), 1);
+        assert_eq!(level_bucket(Rat::Nr, 2, -12_600), 0);
+        assert_eq!(level_bucket(Rat::Umts, 2, -9_200), 3);
+    }
+
+    #[test]
+    fn levels_above_the_top_bucket_stay_in_it() {
+        assert_eq!(level_bucket(Rat::Gsm, 2, -5_000), 7);
+    }
 }

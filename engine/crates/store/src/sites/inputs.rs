@@ -9,9 +9,9 @@ use uuid::Uuid;
 
 use crate::StoreError;
 use crate::calibrated::{Calibrated, area_classes, technology_of};
-use crate::sites::SiteInput;
 use crate::sites::confirmations::Sighting;
 use crate::sites::copies::{CopyOf, Member, find_copies, load_members};
+use crate::sites::{SiteInput, StationPlace};
 use crate::sql_types::Date;
 
 #[derive(Debug, Clone)]
@@ -110,7 +110,7 @@ pub(crate) async fn prepare(client: &impl GenericClient, site_ids: &[i32], calib
         .map(|(site_id, groups)| {
             let area_class = areas.get(&site_id).copied().unwrap_or(AreaClass::Country);
             let input = build_site_input(site_id, &primary_cells[&site_id], groups, &rows, calibrated, area_class);
-            SiteInput { station_at: stations.get(&site_id).copied(), is_node: node_sites.contains(&site_id), ..input }
+            SiteInput { station: stations.get(&site_id).copied(), is_node: node_sites.contains(&site_id), ..input }
         })
         .collect();
     Ok(Prepared { inputs, members, copies, copy_sites, site_of, rows })
@@ -127,16 +127,17 @@ async fn load_node_sites(client: &impl GenericClient, site_ids: &[i32]) -> Resul
     Ok(rows.iter().map(|row| row.get(0)).collect())
 }
 
-async fn load_station_places(client: &impl GenericClient, site_ids: &[i32]) -> Result<BTreeMap<i32, Point>, StoreError> {
+async fn load_station_places(client: &impl GenericClient, site_ids: &[i32]) -> Result<BTreeMap<i32, StationPlace>, StoreError> {
     let rows = client
         .query(
-            "SELECT k.observed_site_id, l.latitude, l.longitude FROM observations.site_links k
+            "SELECT k.observed_site_id, l.latitude, l.longitude, official.is_on_register(l.point)
+             FROM observations.site_links k
              JOIN public.stations s ON s.id = k.station_id JOIN public.locations l ON l.id = s.location_id
              WHERE k.observed_site_id = ANY($1) AND k.kind = 'matched'",
             &[&site_ids],
         )
         .await?;
-    Ok(rows.iter().map(|row| (row.get(0), Point::new(row.get(1), row.get(2)))).collect())
+    Ok(rows.iter().map(|row| (row.get(0), StationPlace { point: Point::new(row.get(1), row.get(2)), is_on_register: row.get(3) })).collect())
 }
 
 pub(crate) async fn load_inputs(client: &impl GenericClient, site_ids: &[i32], calibrated: &Calibrated) -> Result<Vec<SiteInput>, StoreError> {
@@ -439,7 +440,7 @@ fn build_site_input(
         cell_pcis: groups.iter().map(|ids| ids.iter().find_map(|id| rows.codes.get(id)?.pci)).collect(),
         cell_area_codes: cells.iter().map(|cell| rows.codes.get(&cell.id)?.area_code).collect(),
         cell_ids: groups,
-        station_at: None,
+        station: None,
         is_node: false,
     }
 }

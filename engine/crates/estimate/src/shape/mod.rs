@@ -21,6 +21,7 @@ const LEAST_SAMPLES: i64 = 200;
 const SPREAD_SHARE: f64 = 0.8;
 const REACH_SHARE: f64 = 0.95;
 const PROFILE_BAND_M: f64 = 250.0;
+const STATION_UNCERTAINTY_M: f64 = 30.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct LevelBand {
@@ -57,12 +58,17 @@ struct BandSums {
     sample_count: i64,
 }
 
-pub fn shape_of(cell: &Cell, estimate: &Estimate) -> Option<Shape> {
+pub fn shape_of(cell: &Cell, estimate: &Estimate, station: Option<Point>) -> Option<Shape> {
     let sample_count: i64 = cell.bins.iter().map(|bin| bin.sample_count).sum();
-    if estimate.alternative_point.is_some() || sample_count < LEAST_SAMPLES {
+    if sample_count < LEAST_SAMPLES {
         return None;
     }
-    let plane = LocalPlane::around(estimate.point);
+    let (origin, uncertainty) = match station {
+        Some(station) => (station, STATION_UNCERTAINTY_M),
+        None if estimate.alternative_point.is_none() => (estimate.point, f64::from(estimate.uncertainty_m.max(1))),
+        None => return None,
+    };
+    let plane = LocalPlane::around(origin);
     let place_of = |square: u64| plane.to_plane(square_centre(square));
     let served: Vec<ServedSquare> = cell
         .bins
@@ -77,7 +83,6 @@ pub fn shape_of(cell: &Cell, estimate: &Estimate) -> Option<Shape> {
             }
         })
         .collect();
-    let uncertainty = f64::from(estimate.uncertainty_m.max(1));
     let certainty = |served: &ServedSquare| served.distance_m.powi(2) / (served.distance_m.powi(2) + uncertainty.powi(2));
     let bearings: Vec<(f64, f64)> = served.iter().map(|square| (square.bearing_deg, square.weight * certainty(square))).collect();
     let bearing = circular_mean_deg(bearings.iter().copied())?;

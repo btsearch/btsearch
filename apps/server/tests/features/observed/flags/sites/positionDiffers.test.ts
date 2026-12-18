@@ -6,8 +6,8 @@ import { BIALYSTOK, shownEstimate, siteRecord } from "../../../../helpers/siteRe
 const STATION_ID = 40122;
 const METERS_PER_DEGREE = 111_195;
 
-function north(meters: number) {
-  return { latitude: BIALYSTOK.latitude + meters / METERS_PER_DEGREE, longitude: BIALYSTOK.longitude };
+function north(meters: number, isOnRegister = false) {
+  return { point: { latitude: BIALYSTOK.latitude + meters / METERS_PER_DEGREE, longitude: BIALYSTOK.longitude }, isOnRegister };
 }
 
 describe("positionDiffers", () => {
@@ -24,7 +24,8 @@ describe("positionDiffers", () => {
   it.each([
     ["at 250 m", matched(), north(250)],
     ["with a radius of 400 m", matched(400), north(900)],
-    ["for a station without a location", matched(), null],
+    ["when the official register has a site at the station's location", matched(), north(900, true)],
+    ["for a station without a location", matched(), { point: null, isOnRegister: false }],
   ])("does not open %s", (_case, site, station) => {
     expect(raisePositionDiffersFlag(site, station)).toBeNull();
   });

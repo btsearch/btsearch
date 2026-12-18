@@ -6,7 +6,7 @@ import { alias } from "drizzle-orm/pg-core";
 import db from "../../database/psql.js";
 import { unique } from "../../lib/collections.js";
 import { operatedBy } from "../operators/sharing.js";
-import { namedByTwoPeople } from "./cells/confirmation.js";
+import { isConfirmedValue } from "./cells/confirmation.js";
 
 export type Network = { operatorId: number; countryCode: string };
 
@@ -58,7 +58,9 @@ export async function loadConfirmedNetworks(observedCellIds: readonly number[]):
   const rows = await db
     .select({ observedCellId: cellNetworks.observedCellId, plmn: cellNetworks.plmn })
     .from(cellNetworks)
-    .where(and(inArray(cellNetworks.observedCellId, [...observedCellIds]), namedByTwoPeople(cellNetworks.contributorBits)))
+    .where(
+      and(inArray(cellNetworks.observedCellId, [...observedCellIds]), isConfirmedValue(cellNetworks.observedCellId, cellNetworks.contributorBits)),
+    )
     .orderBy(cellNetworks.observedCellId, cellNetworks.plmn);
   return new Map(
     [...Map.groupBy(rows, (row) => row.observedCellId)].map(([observedCellId, named]) => [observedCellId, named.map((row) => row.plmn)]),

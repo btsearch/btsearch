@@ -13,7 +13,7 @@ use engine_estimate::estimate;
 use engine_estimate::firmness::leave_out_shift_m;
 use engine_estimate::objective::Problem;
 use engine_fold::fold;
-use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FoldInputs, ReadingBlock};
+use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FOLD_VERSION, FoldInputs, ReadingBlock};
 use engine_geo::outlines::CountryOutlines;
 use engine_store::Database;
 use engine_store::calibrated::Calibrated;
@@ -100,6 +100,7 @@ fn launch_block() -> ReadingBlock {
 
 fn standalone_inputs<'a>(outlines: &'a CountryOutlines, received_at_millis: i64, device_id: &str, with_launch_block: bool) -> FoldInputs<'a> {
     FoldInputs {
+        fold_version: FOLD_VERSION,
         received_at_millis,
         device_id: device_id.to_owned(),
         user_id: None,
