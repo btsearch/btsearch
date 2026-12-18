@@ -13,9 +13,10 @@ import {
   getColumnKey,
   getExtraPlmns,
 } from "../../utils/cells";
-import { getCellDownlinkFrequency } from "../../utils/frequencies";
+import { getChannelFrequencyKhz } from "../../utils/frequencies";
 import { type SectorInfo, formatSectorAzimuth } from "../../utils/sectors";
 import { BandCell } from "./bandCell";
+import { ChannelValue } from "./channelValue";
 import { NotesCell } from "./notesCell";
 import { EmptyValue } from "@/components/ui/emptyValue";
 import { OperatorMarks, listNetworkMarks } from "@/features/shared/operatorMarks";
@@ -30,6 +31,7 @@ type CellTableRowProps = {
   sector: SectorInfo | null;
   networks: CellNetworks;
   measurements: StationMeasurements;
+  showsCellType: boolean;
 };
 
 type RowCellProps = {
@@ -39,6 +41,7 @@ type RowCellProps = {
   freshness: CellFreshness | null;
   networks: CellNetworks;
   measurements: StationMeasurements;
+  showsCellType: boolean;
 };
 
 type NetworksCellProps = {
@@ -54,7 +57,7 @@ type ChannelCellProps = {
   cell: StationCell;
 };
 
-export function CellTableRow({ cell, columns, sector, networks, measurements }: CellTableRowProps) {
+export function CellTableRow({ cell, columns, sector, networks, measurements, showsCellType }: CellTableRowProps) {
   const freshness = getCellFreshness(cell);
 
   return (
@@ -74,14 +77,15 @@ export function CellTableRow({ cell, columns, sector, networks, measurements }: 
           freshness={freshness}
           networks={networks}
           measurements={measurements}
+          showsCellType={showsCellType}
         />
       ))}
     </tr>
   );
 }
 
-function RowCell({ column, cell, sector, freshness, networks, measurements }: RowCellProps) {
-  if (column.kind === "band") return <BandCell cell={cell} sector={sector} measurements={measurements} />;
+function RowCell({ column, cell, sector, freshness, networks, measurements, showsCellType }: RowCellProps) {
+  if (column.kind === "band") return <BandCell cell={cell} sector={sector} measurements={measurements} showsCellType={showsCellType} />;
   if (column.kind === "networks") return <NetworksCell cell={cell} networks={networks} />;
   if (column.kind === "sector") return <SectorCell sector={sector} />;
   if (column.kind === "channel") return <ChannelCell cell={cell} />;
@@ -129,18 +133,7 @@ function SectorCell({ sector }: SectorCellProps) {
 
 function ChannelCell({ cell }: ChannelCellProps) {
   const channel = getCellChannel(cell);
-  const frequency = getCellDownlinkFrequency(cell);
+  const frequencyKhz = getChannelFrequencyKhz(cell.rat, cell.band, channel);
 
-  return (
-    <td className={MONO_CELL_CLASS}>
-      {channel === null ? (
-        <EmptyValue />
-      ) : (
-        <div className={CELL_CONTENT_CLASS}>
-          <span>{channel}</span>
-          {frequency !== null ? <span className="font-sans text-xs tabular-nums text-muted-foreground">{frequency}</span> : null}
-        </div>
-      )}
-    </td>
-  );
+  return <td className={MONO_CELL_CLASS}>{channel === null ? <EmptyValue /> : <ChannelValue channel={channel} frequencyKhz={frequencyKhz} />}</td>;
 }

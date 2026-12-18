@@ -13,7 +13,11 @@ export const CELL_RATS = ["gsm", "umts", "lte", "nr"] as const;
 export type CellRat = (typeof CELL_RATS)[number];
 
 export const LEVEL_BUCKET_DB = 10;
+export const HIGHEST_LEVEL_BUCKET = 7;
 export const LOWEST_LEVEL_BUCKET_DBM = { gsm: -120, umts: -120, lte: -125, nr: -125 } as const satisfies Record<CellRat, number>;
+export const SINR_BUCKET_DB = 5;
+export const HIGHEST_SINR_BUCKET = 5;
+export const LOWEST_SINR_BUCKET_DB = 0;
 
 export const IOT_RATS = ["lte", "nr"] as const;
 export type IotRat = (typeof IOT_RATS)[number];

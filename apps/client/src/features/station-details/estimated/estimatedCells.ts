@@ -1,8 +1,7 @@
 import { BAND_CATALOG } from "@openbts/shared/bandCatalog";
 import { type Band, CID_RANGE, type ObservedCellRecord } from "@openbts/shared/contract";
-import { calcExactFrequency } from "@openbts/shared/frequency";
 
-import { DUPLEX_MARKS, UNLABELLED_BAND_MHZ, getBandSortValue, toRatType } from "../station/utils/bands";
+import { getBandSortValue, toRatType } from "../station/utils/bands";
 import {
   CELL_IDENTIFIER_FIELDS,
   type CellIdentifierField,
@@ -49,13 +48,6 @@ export function getObservedCellChannel(record: ObservedCellRecord): number | nul
   if (record.rat === "umts") return record.uarfcn;
   if (record.rat === "lte") return record.earfcn;
   return record.arfcn;
-}
-
-export function getObservedCellFrequency(record: ObservedCellRecord, band: Band | undefined): string | null {
-  if (band === undefined) return null;
-
-  const duplex = band.duplex === null ? null : DUPLEX_MARKS[band.duplex];
-  return calcExactFrequency(toRatType(record.rat), band.labelMhz ?? UNLABELLED_BAND_MHZ, getObservedCellChannel(record), duplex);
 }
 
 function formatReportedBand(rat: ObservedCellRecord["rat"], band: number): string {

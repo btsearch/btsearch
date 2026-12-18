@@ -1,5 +1,13 @@
 import { cellBins, cellCopies, observedCells } from "@openbts/drizzle";
-import { CELL_RATS, LEVEL_BUCKET_DB, LOWEST_LEVEL_BUCKET_DBM } from "@openbts/shared/contract";
+import {
+  CELL_RATS,
+  HIGHEST_LEVEL_BUCKET,
+  HIGHEST_SINR_BUCKET,
+  LEVEL_BUCKET_DB,
+  LOWEST_LEVEL_BUCKET_DBM,
+  LOWEST_SINR_BUCKET_DB,
+  SINR_BUCKET_DB,
+} from "@openbts/shared/contract";
 import { type SQL, and, between, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import { DATABASE_RATS } from "../../stations/serialize.js";
@@ -13,6 +21,12 @@ const LOWEST_LEVEL_DBM_WHENS = CELL_RATS.map((rat) => `WHEN '${DATABASE_RATS[rat
 function tenthPercentileDb(wsum: string, wsq: string, weight: string): SQL {
   const mean = `(${wsum}::float8 / nullif(${weight}, 0))`;
   return sql.raw(`((${mean} - ${TENTH_PERCENTILE_Z} * sqrt(greatest(${wsq}::float8 / nullif(${weight}, 0) - ${mean} * ${mean}, 0))) / 100)`);
+}
+
+function bucketOf(valueDb: string, lowest: string | number, step: number, highest: number): SQL {
+  return sql.raw(
+    `CASE WHEN ${valueDb} IS NULL THEN NULL WHEN ${valueDb} < ${lowest} THEN 0 ELSE least(${highest}, floor((${valueDb} - ${lowest}) / ${step})::int + 1) END`,
+  );
 }
 
 function coverageFeatures(squares: TileSquares, observedCellIds: readonly number[], shownCells: SQL | undefined): SQL {
@@ -61,9 +75,8 @@ function coverageFeatures(squares: TileSquares, observedCellIds: readonly number
       FROM square
     )
     SELECT ranked.observed_cell_id AS "featureId", ranked.observed_cell_id AS "observedCellId", requested.rat AS "rat",
-      CASE WHEN ranked.level_db < requested.lowest_dbm THEN 0
-        WHEN ranked.level_db >= requested.lowest_dbm THEN least(7, floor((ranked.level_db - requested.lowest_dbm) / ${sql.raw(String(LEVEL_BUCKET_DB))})::int + 1) END AS "level",
-      CASE WHEN ranked.sinr_db < 0 THEN 0 WHEN ranked.sinr_db >= 0 THEN least(5, floor(ranked.sinr_db / 5)::int + 1) END AS "sinr",
+      ${bucketOf("ranked.level_db", "requested.lowest_dbm", LEVEL_BUCKET_DB, HIGHEST_LEVEL_BUCKET)} AS "level",
+      ${bucketOf("ranked.sinr_db", LOWEST_SINR_BUCKET_DB, SINR_BUCKET_DB, HIGHEST_SINR_BUCKET)} AS "sinr",
       CASE WHEN ranked.square_serving > 0 THEN round(ranked.serving / ranked.square_serving, 2)::float8 ELSE 0::float8 END AS "servingShare",
       least(ranked.samples, ${sql.raw(String(SAMPLE_CAP))})::int AS "samples", ranked.cell_count::int AS "cellCount",
       to_char(ranked.last_seen_on, 'YYYY-MM-DD') AS "lastSeenOn", ${squareOutline(squares, sql`ranked.square`)} AS geom

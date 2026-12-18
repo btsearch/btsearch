@@ -13,6 +13,11 @@ type SharedValueChipProps = {
   value: number;
 };
 
+type SharedNameChipProps = {
+  label: string;
+  name: string;
+};
+
 type SharedNetworksChipProps = {
   label: string;
   rat: string;
@@ -25,6 +30,15 @@ export function SharedValueChip({ label, value }: SharedValueChipProps) {
       <span className="text-[11px] font-medium leading-4 text-muted-foreground">{label}</span>
       <span className="font-mono text-sm tabular-nums">{value}</span>
       <CopyButton text={String(value)} fieldLabel={label} compact />
+    </span>
+  );
+}
+
+export function SharedNameChip({ label, name }: SharedNameChipProps) {
+  return (
+    <span className={cn(CHIP_CLASS, "pr-2")}>
+      <span className="text-[11px] font-medium leading-4 text-muted-foreground">{label}</span>
+      <span className="text-sm">{name}</span>
     </span>
   );
 }

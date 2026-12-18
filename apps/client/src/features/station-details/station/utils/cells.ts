@@ -35,6 +35,7 @@ export type CellTable = {
   cells: StationCell[];
   sharedValues: SharedCellValue[];
   sharedExtraPlmns: string[];
+  sharedCellType: CellType | null;
   columns: CellColumn[];
 };
 
@@ -177,12 +178,16 @@ function compareCells(left: StationCell, right: StationCell, sectorsById: Sector
   );
 }
 
-export function findSharedValue(cells: readonly CellIdentifiers[], field: CellIdentifierField): number | null {
-  const values = new Set(cells.map((cell) => getCellIdentifier(cell, field)));
-  if (values.size !== 1) return null;
+function findOnlyValue<T>(values: readonly T[]): T | null {
+  const distinct = new Set(values);
+  if (distinct.size !== 1) return null;
 
-  const [value] = values;
+  const [value] = distinct;
   return value;
+}
+
+export function findSharedValue(cells: readonly CellIdentifiers[], field: CellIdentifierField): number | null {
+  return findOnlyValue(cells.map((cell) => getCellIdentifier(cell, field)));
 }
 
 function listSharedValues(rat: RatType, cells: readonly StationCell[]): SharedCellValue[] {
@@ -244,11 +249,12 @@ function buildCellTable(rat: RatType, cells: readonly StationCell[], sectorsById
   const sortedCells = [...cells].sort((left, right) => compareCells(left, right, sectorsById));
   const sharedValues = listSharedValues(rat, sortedCells);
   const sharedExtraPlmns = findSharedExtraPlmns(sortedCells, ownerPlmn);
+  const sharedCellType = findOnlyValue(sortedCells.map((cell) => cell.cellType));
   const columns = listColumns(rat, sharedValues, sharedExtraPlmns.length > 0).filter((column) =>
     hasColumnContent(column, sortedCells, sectorsById, ownerPlmn),
   );
 
-  return { rat, cells: sortedCells, sharedValues, sharedExtraPlmns, columns };
+  return { rat, cells: sortedCells, sharedValues, sharedExtraPlmns, sharedCellType, columns };
 }
 
 export function listCellTables(cells: readonly StationCell[], sectorsById: SectorIndex, ownerPlmn: string | null): CellTable[] {

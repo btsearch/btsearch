@@ -1,4 +1,5 @@
 import {
+  cellConfirmations,
   cellCopies,
   cellMatches,
   cells,
@@ -183,9 +184,15 @@ export async function loadNewSiteCells(tx: DbTx, siteIds: readonly number[]): Pr
   if (siteIds.length === 0) return new Map();
 
   const own = await tx
-    .select({ id: observedCells.id, cellKey: observedCells.cellKey, observedSiteId: observedCells.observedSiteId })
+    .select({
+      id: observedCells.id,
+      cellKey: observedCells.cellKey,
+      observedSiteId: observedCells.observedSiteId,
+      confirmedAt: cellConfirmations.confirmedAt,
+    })
     .from(observedCells)
     .leftJoin(cellCopies, eq(cellCopies.observedCellId, observedCells.id))
+    .leftJoin(cellConfirmations, eq(cellConfirmations.observedCellId, observedCells.id))
     .where(and(inArray(observedCells.observedSiteId, [...siteIds]), isNull(cellCopies.observedCellId)));
   if (own.length === 0) return new Map();
 
@@ -194,8 +201,11 @@ export async function loadNewSiteCells(tx: DbTx, siteIds: readonly number[]): Pr
     own.map((cell) => cell.id),
   );
   const valuesByCell = Map.groupBy(values, (value) => value.observedCellId);
-  const confirmed = (cellId: number, field: "channel" | "pci") =>
-    latestConfirmedValue((valuesByCell.get(cellId) ?? []).filter((value) => value.field === field));
+  const confirmedCellIds = new Set(own.flatMap((cell) => (cell.confirmedAt === null ? [] : [cell.id])));
+  const confirmed = (cellId: number, field: "channel" | "pci") => {
+    const seen = (valuesByCell.get(cellId) ?? []).filter((value) => value.field === field);
+    return latestConfirmedValue(seen, (value) => confirmedCellIds.has(value.observedCellId));
+  };
   const newCells = own.flatMap(({ id, cellKey, observedSiteId }) =>
     observedSiteId === null ? [] : [{ observedSiteId, observedCellId: id, cellKey, channel: confirmed(id, "channel"), pci: confirmed(id, "pci") }],
   );

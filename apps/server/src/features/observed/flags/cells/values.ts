@@ -8,7 +8,13 @@ import type { FlagFindings } from "../kinds.js";
 import { type FlagKey, cellFieldSubject } from "../subjects.js";
 import { type Sighting, confirmedValues, mostRecent } from "./sightings.js";
 
-export type ObservedValueRow = Sighting & { cellId: number; networkMatch: CellNetworkMatch; field: MatchedField; value: number };
+export type ObservedValueRow = Sighting & {
+  cellId: number;
+  networkMatch: CellNetworkMatch;
+  field: MatchedField;
+  value: number;
+  isCellConfirmed: boolean;
+};
 
 type ValueFlagInput = {
   cells: readonly CellRows[];
@@ -46,10 +52,8 @@ function judgeField(row: CellRows, field: MatchedField, seen: readonly ObservedV
   if (storedValue === undefined || isSwitchedOff(storedValue.field, features)) return null;
 
   const { field: cellField, stored } = storedValue;
-  const confirmed = confirmedValues(
-    seen.filter((value) => value.field === field && countsFor(value.networkMatch, cellField)),
-    seenSince,
-  );
+  const counted = seen.filter((value) => value.field === field && countsFor(value.networkMatch, cellField));
+  const confirmed = confirmedValues(counted, seenSince, (value) => value.isCellConfirmed);
   const best = mostRecent(confirmed);
   if (best === undefined) return null;
   return { cellField, stored, best, agrees: confirmed.some(({ value }) => value === stored) };

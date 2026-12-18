@@ -22,6 +22,7 @@ import { withCodeVariants } from "../../networks.js";
 import type { RaisedFlag } from "../kinds.js";
 import { observedCellSubject } from "../subjects.js";
 import { type FlagSyncCounts, NOTHING_SYNCED, flagsIn, syncFlags } from "../sync.js";
+import { knownCode } from "./networks.js";
 import {
   type NewCellContext,
   type NewCellSource,
@@ -41,13 +42,14 @@ export type SiteCell = {
   countryCode: string | null;
   isConfirmed: boolean;
   isCopy: boolean;
+  isHandLinked: boolean;
   matchedCellId: number | null;
   networkMatch: CellNetworkMatch | null;
   samples: number | null;
   people: number | null;
   lastSeenOn: string | null;
 };
-export type MissingCell = SiteCell & { stationId: number; samples: number; people: number; lastSeenOn: string };
+export type MissingCell = SiteCell & { stationId: number; samples: number; people: number; lastSeenOn: string; isConfirmed: true };
 export type MissingCellInput = {
   cells: readonly MissingCell[];
   values: NewCellSource["values"];
@@ -67,8 +69,8 @@ export function findMissingCells(siteCells: readonly SiteCell[], ownMatchedSites
 
     const isLteOrNr = cell.rat === "LTE" || cell.rat === "NR";
     const isUnmatchedPrimary = cell.isConfirmed && !cell.isCopy && cell.matchedCellId === null && cell.networkMatch !== "partner";
-    const isOnOwnSite = ownMatchedSites.has(siteStationKey(cell.observedSiteId, stationId));
-    return isLteOrNr && isUnmatchedPrimary && isOnOwnSite ? [{ ...cell, stationId, samples, people, lastSeenOn }] : [];
+    const isOnOwnSite = cell.isHandLinked || ownMatchedSites.has(siteStationKey(cell.observedSiteId, stationId));
+    return isLteOrNr && isUnmatchedPrimary && isOnOwnSite ? [{ ...cell, stationId, samples, people, lastSeenOn, isConfirmed: true as const }] : [];
   });
 }
 
@@ -77,8 +79,9 @@ export function raiseMissingCellFlags({ cells: missing, values, listedNetworks, 
   const listedByCell = Map.groupBy(listedNetworks, (row) => row.observedCellId);
   return missing.flatMap((cell): RaisedFlag<"cellMissing">[] => {
     const station = stations.get(cell.stationId);
+    if (station === undefined || (cell.isHandLinked && knownCode(cell.plmn, context.known) !== station.ownerCode)) return [];
     const source = { ...cell, values: valuesByCell.get(cell.id) ?? [], listedNetworks: listedByCell.get(cell.id) ?? [] };
-    const newCell = station === undefined ? null : buildNewCell(source, station, context);
+    const newCell = buildNewCell(source, station, context);
     if (newCell === null) return [];
     return [
       {
@@ -102,6 +105,7 @@ async function loadSiteCells(tx: DbTx, observedSiteIds: readonly number[]): Prom
       cellKey: observedCells.cellKey,
       observedSiteId: observedCells.observedSiteId,
       stationId: siteLinks.stationId,
+      linkedById: siteLinks.linkedById,
       countryCode: stationCountries.countryCode,
       confirmedAt: cellConfirmations.confirmedAt,
       primaryCellId: cellCopies.primaryCellId,
@@ -119,7 +123,12 @@ async function loadSiteCells(tx: DbTx, observedSiteIds: readonly number[]): Prom
     .leftJoin(cellMatches, eq(cellMatches.observedCellId, observedCells.id))
     .leftJoin(observedCellSummaries, eq(observedCellSummaries.observedCellId, observedCells.id))
     .where(and(inArray(observedCells.observedSiteId, [...observedSiteIds]), inArray(observedCells.rat, ["LTE", "NR"])));
-  return rows.map(({ confirmedAt, primaryCellId, ...row }) => ({ ...row, isConfirmed: confirmedAt !== null, isCopy: primaryCellId !== null }));
+  return rows.map(({ confirmedAt, primaryCellId, linkedById, ...row }) => ({
+    ...row,
+    isConfirmed: confirmedAt !== null,
+    isCopy: primaryCellId !== null,
+    isHandLinked: linkedById !== null,
+  }));
 }
 
 async function loadOwnMatchedSites(tx: DbTx, observedSiteIds: readonly number[]): Promise<Set<string>> {

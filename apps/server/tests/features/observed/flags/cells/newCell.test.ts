@@ -18,7 +18,7 @@ function seen(field: "areaCode" | "pci" | "channel", value: number) {
 }
 
 function source(rat: "GSM" | "UMTS", cellKey: number, values: NewCellSource["values"]): NewCellSource {
-  return { rat, plmn: PLUS, cellKey, values, listedNetworks: [] };
+  return { rat, plmn: PLUS, cellKey, isConfirmed: true, values, listedNetworks: [] };
 }
 
 describe("a new GSM or UMTS cell from an observed one", () => {

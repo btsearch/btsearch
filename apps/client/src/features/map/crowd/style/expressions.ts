@@ -1,4 +1,4 @@
-import { CELL_RATS, type CellRat, LEVEL_BUCKET_DB, LOWEST_LEVEL_BUCKET_DBM } from "@openbts/shared/contract/constants";
+import { CELL_RATS, type CellRat, HIGHEST_LEVEL_BUCKET, LEVEL_BUCKET_DB, LOWEST_LEVEL_BUCKET_DBM } from "@openbts/shared/contract/constants";
 import type { ExpressionSpecification } from "maplibre-gl";
 
 import {
@@ -18,7 +18,6 @@ type ColorOutput = string | ExpressionSpecification;
 export const SHOWN_SQUARE_OPACITY = 0.85;
 const LOWEST_LEVEL_ALPHA = 0.18;
 const LEVEL_ALPHA_STEP = 0.1;
-const HIGHEST_LEVEL = 7;
 const RAT_OF_TILES_CACHED_WITHOUT_RAT: CellRat = "umts";
 
 export function matchNumber(property: string, cases: readonly (readonly [number, ColorOutput])[], fallback: string): ExpressionSpecification {
@@ -72,7 +71,7 @@ export function cellLevelColor(color: string): ExpressionSpecification {
     ["get", "level"],
     0,
     toRgba(color, LOWEST_LEVEL_ALPHA),
-    HIGHEST_LEVEL,
-    toRgba(color, LOWEST_LEVEL_ALPHA + HIGHEST_LEVEL * LEVEL_ALPHA_STEP),
+    HIGHEST_LEVEL_BUCKET,
+    toRgba(color, LOWEST_LEVEL_ALPHA + HIGHEST_LEVEL_BUCKET * LEVEL_ALPHA_STEP),
   ];
 }

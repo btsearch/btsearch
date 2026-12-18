@@ -19,6 +19,7 @@ export type NewCellSource = {
   rat: BandRow["rat"];
   plmn: string;
   cellKey: number;
+  isConfirmed: true;
   values: readonly (Sighting & { field: MatchedField; value: number })[];
   listedNetworks: readonly (Sighting & { plmn: string })[];
 };
@@ -63,11 +64,12 @@ export async function loadListedNetworksByObservedCellId(tx: DbTx, observedCellI
 }
 
 function latestOf(source: NewCellSource, field: MatchedField): number | null {
-  return latestConfirmedValue(source.values.filter((value) => value.field === field));
+  const seen = source.values.filter((value) => value.field === field);
+  return latestConfirmedValue(seen, () => source.isConfirmed);
 }
 
 function networksOf(source: NewCellSource, station: NewCellStation, known: KnownPlmns): string[] {
-  const listed = confirmedListings(source.listedNetworks, "").toSorted((a, b) => b.seen.samples - a.seen.samples);
+  const listed = confirmedListings(source.listedNetworks, "", () => source.isConfirmed).toSorted((a, b) => b.seen.samples - a.seen.samples);
   const byEvidence = [source.plmn, ...listed.map(({ code }) => code)];
   const guests = unique(
     byEvidence.map((code) => {

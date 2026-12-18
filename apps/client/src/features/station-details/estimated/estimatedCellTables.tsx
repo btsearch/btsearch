@@ -3,18 +3,19 @@ import { useTranslation } from "react-i18next";
 
 import { DUPLEX_NAMES, TextMark } from "../station/components/cells/bandCell";
 import { CellTableFrame, CellTableHeaderCell } from "../station/components/cells/cellTableFrame";
+import { ChannelValue } from "../station/components/cells/channelValue";
 import { SharedValueChip } from "../station/components/cells/sharedValueChip";
 import { CellMeasurementsPopover, type CellMeasurementsStatus } from "../station/measurements/cellMeasurementsPopover";
 import { formatDayMonth } from "../station/measurements/measurementFormat";
 import { getBandCode, getBandDuplexMark, getBandLabel } from "../station/utils/bands";
 import { getCellIdentifier, getColumnKey } from "../station/utils/cells";
+import { getChannelFrequencyKhz } from "../station/utils/frequencies";
 import {
   type EstimatedCellColumn,
   type EstimatedCellTable,
   findObservedCellBand,
   formatReportedBands,
   getObservedCellChannel,
-  getObservedCellFrequency,
   listEstimatedCellTables,
   listObservedCellFlags,
 } from "./estimatedCells";
@@ -191,20 +192,9 @@ function DirectionCell({ record, measured }: Pick<RowCellProps, "record" | "meas
 
 function ChannelCell({ record, band }: Pick<RowCellProps, "record" | "band">) {
   const channel = getObservedCellChannel(record);
-  const frequency = getObservedCellFrequency(record, band);
+  const frequencyKhz = getChannelFrequencyKhz(record.rat, band, channel);
 
-  return (
-    <td className={MONO_CELL_CLASS}>
-      {channel === null ? (
-        <EmptyValue />
-      ) : (
-        <div className={CELL_CONTENT_CLASS}>
-          <span>{channel}</span>
-          {frequency !== null ? <span className="font-sans text-xs text-muted-foreground tabular-nums">{frequency}</span> : null}
-        </div>
-      )}
-    </td>
-  );
+  return <td className={MONO_CELL_CLASS}>{channel === null ? <EmptyValue /> : <ChannelValue channel={channel} frequencyKhz={frequencyKhz} />}</td>;
 }
 
 function NotesCell({ record }: Pick<RowCellProps, "record">) {

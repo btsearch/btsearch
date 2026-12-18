@@ -38,6 +38,7 @@ function siteCell(id: number, overrides: Partial<SiteCellSource> = {}): SiteCell
     plmn: PLAY,
     rat: "LTE",
     cellKey: 24494 * 256 + 1,
+    isConfirmed: true,
     values: [seen(id, "areaCode", 51010), seen(id, "pci", 101), seen(id, "channel", 1850)],
     listedNetworks: [],
     bearingDeg: null,

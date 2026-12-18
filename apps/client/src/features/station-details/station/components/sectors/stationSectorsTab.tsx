@@ -45,7 +45,7 @@ export function StationSectorsTab({ station }: StationSectorsTabProps) {
   const { data: brands } = useQuery(brandsQueryOptions());
   const measurements = useStationMeasurements(station);
   const { rows, hasLinkedCells, unlinkedCellCount } = summarizeSectorBands(station.sectors, station.cells, i18n.language);
-  const bearings = listSectorBearings(station.sectors, station.cells, measurements.cellsById, station.location);
+  const bearings = listSectorBearings(station.sectors, station.cells, measurements.cellsById, measurements.target);
   const color = getBrandColor(getOperatorBrand(station.operator, brands));
 
   if (!hasLinkedCells) {

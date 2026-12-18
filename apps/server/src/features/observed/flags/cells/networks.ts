@@ -6,7 +6,7 @@ import { type KnownPlmns, extraCodeLimit } from "../../../cells/networkWrites.js
 import { CONFIRMING_PEOPLE } from "../../cells/confirmation.js";
 import type { RaisedFlag } from "../kinds.js";
 import { cellNetworkSubject } from "../subjects.js";
-import { type Sighting, type SightingSum, isConfirmedSince, sumSightings } from "./sightings.js";
+import { type Sighting, type SightingSum, confirmedSum, namedByTwoPeopleSince, sumSightings } from "./sightings.js";
 
 export type NetworkedCell = {
   id: number;
@@ -25,6 +25,7 @@ export type MatchedObservedCell = {
   samples: number;
   people: number;
   lastSeenOn: string | null;
+  isConfirmed: boolean;
 };
 export type ListedNetworkRow = Sighting & { cellId: number; plmn: string; ownPlmn: string; networkMatch: CellNetworkMatch };
 export type NetworkFlagInput = {
@@ -36,7 +37,8 @@ export type NetworkFlagInput = {
 };
 
 type NetworkFlag = RaisedFlag<"networkMissing" | "networkNotSeen">;
-type NetworkSighting = { code: string; seenAs: "list" | "missingCode"; seen: SightingSum };
+type Listing = { code: string; seen: SightingSum };
+type NetworkSighting = Listing & { seenAs: "list" | "missingCode" };
 
 function isCode(observedCode: string, code: string): boolean {
   return plmnCandidates(observedCode).includes(code);
@@ -51,16 +53,21 @@ export function isSameCountry(code: string, countryCode: string | null, known: K
 }
 
 function missingCodeSightings(observed: readonly MatchedObservedCell[], seenSince: string): NetworkSighting[] {
-  return observed.flatMap(({ plmn, networkMatch, samples, people, lastSeenOn, observedCellId, observedSiteId }) => {
-    if (networkMatch !== "missingCode" || people < CONFIRMING_PEOPLE || lastSeenOn === null || lastSeenOn < seenSince) return [];
+  return observed.flatMap(({ plmn, networkMatch, samples, people, lastSeenOn, isConfirmed, observedCellId, observedSiteId }) => {
+    const isConfirmedSighting = people >= CONFIRMING_PEOPLE || isConfirmed;
+    if (networkMatch !== "missingCode" || !isConfirmedSighting || lastSeenOn === null || lastSeenOn < seenSince) return [];
     return [{ code: plmn, seenAs: "missingCode" as const, seen: { samples, people, lastSeenOn, observedCellId, observedSiteId } }];
   });
 }
 
-export function confirmedListings(listed: readonly (Sighting & { plmn: string })[], seenSince: string): NetworkSighting[] {
+export function confirmedListings<T extends Sighting & { plmn: string }>(
+  listed: readonly T[],
+  seenSince: string,
+  isOnConfirmedCell: (row: T) => boolean,
+): Listing[] {
   return [...Map.groupBy(listed, (row) => row.plmn)].flatMap(([code, rows]) => {
-    const seen = sumSightings(rows);
-    return isConfirmedSince(seen, seenSince) ? [{ code, seenAs: "list" as const, seen }] : [];
+    const seen = confirmedSum(rows, seenSince, isOnConfirmedCell);
+    return seen === null ? [] : [{ code, seen }];
   });
 }
 
@@ -71,8 +78,11 @@ function missingNetworks(
   input: NetworkFlagInput,
 ): NetworkSighting[] {
   const broadcast = new Set(cellNetworkCodes(cell.ownerCode, cell.extraCodes));
+  const confirmedCellIds = new Set(observed.flatMap(({ isConfirmed, observedCellId }) => (isConfirmed ? [observedCellId] : [])));
+  const listings = confirmedListings(listed, input.seenSince, (row) => confirmedCellIds.has(row.observedCellId));
+  const sightings = [...listings.map((listing) => ({ ...listing, seenAs: "list" as const })), ...missingCodeSightings(observed, input.seenSince)];
   const byNetwork = new Map<string, NetworkSighting>();
-  for (const { code, seenAs, seen } of [...confirmedListings(listed, input.seenSince), ...missingCodeSightings(observed, input.seenSince)]) {
+  for (const { code, seenAs, seen } of sightings) {
     const network = knownCode(code, input.known);
     if (network === undefined || broadcast.has(network) || !isSameCountry(network, cell.countryCode, input.known)) continue;
     const kept = byNetwork.get(network);
@@ -85,7 +95,7 @@ function unseenNetworks(cell: NetworkedCell, observed: readonly MatchedObservedC
   const ownLists = listed.filter((row) => row.plmn === row.ownPlmn);
   if (ownLists.length === 0) return [];
   const lists = sumSightings(ownLists);
-  if (!isConfirmedSince(lists, seenSince)) return [];
+  if (!namedByTwoPeopleSince(lists, seenSince)) return [];
 
   return cell.extraCodes.flatMap((network) => {
     if (network === cell.ownerCode) return [];

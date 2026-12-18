@@ -1,27 +1,16 @@
 import { bandsForChannel, channelKhz, isChannelValidForBand, nrChannelKhz, resolveCatalogBand } from "./bandCatalog.ts";
 
-function formatMhz(frequencyKhz: number): string {
-  const freq = frequencyKhz / 1000;
-  const formatted = freq % 1 === 0 ? `${freq}.0` : freq.toFixed(2).replace(/0+$/, "");
-  return `${formatted} MHz`;
-}
-
-export function calcExactFrequency(rat: string, bandValue: number, arfcn: number | null | undefined, duplex?: string | null): string | null {
-  if (arfcn === null || arfcn === undefined || bandValue === 0) return null;
-  if (rat !== "UMTS" && rat !== "LTE" && rat !== "NR") return null;
-
-  if (rat === "NR") {
-    const frequencyKhz = nrChannelKhz(arfcn);
-    return frequencyKhz === null ? null : formatMhz(frequencyKhz);
-  }
+export function calcChannelFrequencyKhz(rat: string, bandValue: number, arfcn: number | null | undefined, duplex?: string | null): number | null {
+  if (arfcn === null || arfcn === undefined) return null;
+  if (rat === "NR") return nrChannelKhz(arfcn);
+  if (bandValue === 0 || (rat !== "UMTS" && rat !== "LTE")) return null;
 
   const labelled = resolveCatalogBand({ rat, value: bandValue, duplex });
   const candidates = bandsForChannel(rat, arfcn);
   const band = candidates.find((candidate) => candidate.code === labelled?.code) ?? candidates[0];
   if (!band) return null;
 
-  const frequencyKhz = channelKhz(band, arfcn);
-  return frequencyKhz === null ? null : formatMhz(frequencyKhz);
+  return channelKhz(band, arfcn);
 }
 
 /**

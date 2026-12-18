@@ -194,7 +194,7 @@ export const evaluationScoreSchema = z.object({
   errorMeters: z
     .object({ p50: countSchema, p80: countSchema, p95: countSchema })
     .describe("Percentiles of the distance from the fit, before any snapping, to the station's location"),
-  insideRadius: countSchema.nullable().describe("Sites whose station lies inside the 95 % radius. `null` for the baseline, which has no radius"),
+  insideRadius: countSchema.nullable().describe("Sites whose station lies inside the 95% radius. `null` for the baseline, which has no radius"),
   ambiguous: countSchema.nullable().describe("Sites whose fit had a second likely point. `null` for the baseline"),
 });
 export type EvaluationScore = z.infer<typeof evaluationScoreSchema>;
@@ -276,7 +276,7 @@ export const observationEvaluationDetailSchema = observationEvaluationSchema.ext
           .boolean()
           .describe(
             "Whether it is the length the test suggests for the network: the shortest whose pairs together minus pairs apart " +
-              "come within 95 % of the best length's. No length is suggested when none has more pairs together than apart",
+              "come within 95% of the best length's. No length is suggested when none has more pairs together than apart",
           ),
         cells: countSchema,
         together: countSchema.describe("Pairs of cells with the same gNBID at this length that phones saw close together"),
@@ -348,7 +348,7 @@ export const observedEstimatorSchema = z.object({
   ellipseScales: z
     .array(ellipseScaleSchema)
     .describe(
-      "The factor an estimate's ellipse half axes are multiplied by so that 95 % of sites lie inside it, " +
+      "The factor an estimate's ellipse half axes are multiplied by so that 95% of sites lie inside it, " +
         "per evidence class and whether the readings surround the site, an `angularCoverageDegrees` of 180 or more. A pair that is not listed keeps 1.5",
     ),
   levelModels: z
@@ -560,17 +560,17 @@ const observedCellGeometrySchema = z.object({
     .nullable()
     .describe(
       "The point the bearing, spread and reach are measured from: the matched station, or the site's estimate when the readings put the site away from it. " +
-        "`null` on shapes worked out before this point was kept",
+        "`null` when the shape does not record it. Then it is measured from the site's estimate",
     ),
-  bearingDegrees: z.number().describe("From the site towards where the cell served, clockwise from north"),
-  spreadDegrees: z.number().describe("The narrowest arc around the bearing that holds 80 % of where it served"),
-  reachMeters: z.number().int().describe("The distance from the site that 95 % of where it served lies within"),
+  bearingDegrees: z.number().describe("From `origin` towards where the cell served, clockwise from north"),
+  spreadDegrees: z.number().describe("The narrowest arc around the bearing that holds 80% of where it served"),
+  reachMeters: z.number().int().describe("The distance from `origin` that 95% of where it served lies within"),
   reachByTimingAdvanceMeters: z.number().int().nullable().describe("The same distance read from timing advance: how far the cell answered phones"),
   meanRsrqDb: z.number().nullable().describe("RSRQ, or SS-RSRQ on NR"),
   meanSinrDb: z.number().nullable().describe("RS-SNR, or SS-SINR on NR"),
   levelByDistance: z
     .array(z.object({ fromMeters: z.number().int(), toMeters: z.number().int(), meanDbm: z.number(), meanSinrDb: z.number().nullable() }))
-    .describe("The mean level in rings of 250 m around the site, nearest first"),
+    .describe("The mean level in rings of 250 m around `origin`, nearest first"),
 });
 
 const nullableValueSchema = z.number().int().nullable();

@@ -1,4 +1,5 @@
 import { countries, operators, personTrailBins, trailLevels, trailSquares } from "@openbts/drizzle";
+import { HIGHEST_LEVEL_BUCKET } from "@openbts/shared/contract";
 import type { MyTrailTileQuery, TrailTileQuery } from "@openbts/shared/contract";
 import { type SQL, and, between, eq, inArray, or, sql } from "drizzle-orm";
 
@@ -16,7 +17,7 @@ import { EMPTY_TILE, PERSON_TRAIL_ZOOM, TRAIL_MIN_ZOOM, type TileSquares, buildT
 type TrailView = "public" | "staff";
 type TrailNetwork = { plmn: string; operatorId: number; countryCode: string; isPublic: boolean };
 
-const LEVEL_BUCKETS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+const LEVEL_BUCKETS = Array.from({ length: HIGHEST_LEVEL_BUCKET + 1 }, (_, bucket) => bucket);
 const SAMPLE_CAP = 100;
 
 function loadTrailNetworks(operatorIds: readonly number[]): Promise<TrailNetwork[]> {

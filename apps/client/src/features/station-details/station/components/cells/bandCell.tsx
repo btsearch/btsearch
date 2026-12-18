@@ -27,6 +27,7 @@ type BandCellProps = {
   cell: StationCell;
   sector: SectorInfo | null;
   measurements: StationMeasurements;
+  showsCellType: boolean;
 };
 
 type TextMarkProps = {
@@ -41,12 +42,13 @@ function describeCellPlace(cell: StationCell, sector: SectorInfo | null, t: TFun
   return `CID ${cell.cid ?? "-"}`;
 }
 
-export function BandCell({ cell, sector, measurements }: BandCellProps) {
+export function BandCell({ cell, sector, measurements, showsCellType }: BandCellProps) {
   const { t, i18n } = useTranslation("stations");
   const sightings = cell.sightings ?? null;
   const code = getBandCode(cell.band);
   const duplex = getBandDuplexMark(cell.band);
   const mode = getNrMode(cell);
+  const cellType = showsCellType ? cell.cellType : null;
   const hasMarkBeforeSize = duplex !== null || mode !== null;
 
   return (
@@ -56,8 +58,8 @@ export function BandCell({ cell, sector, measurements }: BandCellProps) {
         {code !== null ? <span className="text-[11px] leading-5 text-muted-foreground">{code}</span> : null}
         {duplex !== null ? <TextMark label={duplex} name={DUPLEX_NAMES[duplex]} /> : null}
         {mode !== null ? <TextMark label={mode.toUpperCase()} name={NR_MODE_NAMES[mode]} isHighlighted={mode === "sa"} /> : null}
-        {hasMarkBeforeSize && cell.cellType !== null ? <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" /> : null}
-        {cell.cellType !== null ? <TextMark label={cell.cellType} name={t(getCellTypeNameKey(cell.cellType))} /> : null}
+        {hasMarkBeforeSize && cellType !== null ? <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" /> : null}
+        {cellType !== null ? <TextMark label={cellType} name={t(getCellTypeNameKey(cellType))} /> : null}
         {isEGsmCell(cell) ? (
           <Tooltip>
             <TooltipTrigger aria-label="E-GSM">

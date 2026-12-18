@@ -3,10 +3,16 @@ import { and, count, eq, inArray, max, min } from "drizzle-orm";
 
 import type { DbTx } from "../../../types/global.js";
 import { latestConfirmedValue } from "../flags/cells/sightings.js";
+import { isConfirmedCell } from "./confirmation.js";
 
 async function findConfirmedBandwidths(tx: DbTx, cellIds: readonly number[]): Promise<Map<number, number>> {
   const matched = await tx
-    .select({ cellId: cellMatches.cellId, observedCellId: cellMatches.observedCellId, observedSiteId: observedCells.observedSiteId })
+    .select({
+      cellId: cellMatches.cellId,
+      observedCellId: cellMatches.observedCellId,
+      observedSiteId: observedCells.observedSiteId,
+      isConfirmed: isConfirmedCell(cellMatches.observedCellId),
+    })
     .from(cellMatches)
     .innerJoin(observedCells, eq(observedCells.id, cellMatches.observedCellId))
     .where(inArray(cellMatches.cellId, [...cellIds]));
@@ -27,11 +33,11 @@ async function findConfirmedBandwidths(tx: DbTx, cellIds: readonly number[]): Pr
   const sightings = values.flatMap((row) => {
     const match = matchOf.get(row.observedCellId);
     if (match === undefined || match.cellId === null) return [];
-    return [{ ...row, cellId: match.cellId, observedSiteId: match.observedSiteId }];
+    return [{ ...row, cellId: match.cellId, observedSiteId: match.observedSiteId, isCellConfirmed: match.isConfirmed }];
   });
   return new Map(
     [...Map.groupBy(sightings, (sighting) => sighting.cellId)].flatMap(([cellId, seen]) => {
-      const bandwidthKhz = latestConfirmedValue(seen);
+      const bandwidthKhz = latestConfirmedValue(seen, (sighting) => sighting.isCellConfirmed);
       return bandwidthKhz === null ? [] : [[cellId, bandwidthKhz] as const];
     }),
   );

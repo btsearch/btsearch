@@ -19,13 +19,13 @@ export function namedByTwoPeople(contributorBits: SQLWrapper): SQL {
   return sql`bit_count(${contributorBits}::bit(64)) >= ${CONFIRMING_PEOPLE}`;
 }
 
-function isConfirmedCell(observedCellId: AnyPgColumn): SQL {
+export function isConfirmedCell(observedCellId: AnyPgColumn): SQL<boolean> {
   const primaryCell = db.select({ id: cellCopies.primaryCellId }).from(cellCopies).where(eq(cellCopies.observedCellId, observedCellId));
   const confirmation = db
     .select({ id: cellConfirmations.observedCellId })
     .from(cellConfirmations)
     .where(eq(cellConfirmations.observedCellId, sql`coalesce((${primaryCell}), ${observedCellId})`));
-  return exists(confirmation);
+  return exists(confirmation).mapWith(Boolean);
 }
 
 export function isConfirmedValue(observedCellId: AnyPgColumn, contributorBits: SQLWrapper): SQL | undefined {

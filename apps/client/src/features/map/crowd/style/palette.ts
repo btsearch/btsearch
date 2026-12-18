@@ -1,13 +1,17 @@
-import type { CellRat } from "@openbts/shared/contract/constants";
+import { type CellRat, HIGHEST_SINR_BUCKET, LOWEST_SINR_BUCKET_DB, SINR_BUCKET_DB } from "@openbts/shared/contract/constants";
 
 export type CrowdTheme = "light" | "dark";
+
+type ColorsPerBucket<Highest extends number, Colors extends string[] = [string]> = Colors["length"] extends Highest
+  ? readonly [...Colors, string]
+  : ColorsPerBucket<Highest, [...Colors, string]>;
 
 export const LEVEL_COLORS: Record<CrowdTheme, readonly string[]> = {
   light: ["#d13f45", "#c95d00", "#a87f00", "#2e9a45", "#0d6b3e"],
   dark: ["#e5484d", "#f2890d", "#f7be1d", "#6ee07e", "#1e9e55"],
 };
 
-export const SINR_COLORS: Record<CrowdTheme, readonly string[]> = {
+export const SINR_COLORS: Record<CrowdTheme, ColorsPerBucket<typeof HIGHEST_SINR_BUCKET>> = {
   light: ["#fe8c2c", "#e87802", "#cc6904", "#b25b00", "#984d01", "#7e3f02"],
   dark: ["#874300", "#a65402", "#c76600", "#e87802", "#fe933f", "#ffb98a"],
 };
@@ -33,7 +37,10 @@ export const LEVEL_CUTS_DBM_BY_RAT: Record<CellRat, readonly number[]> = {
   nr: [-115, -105, -95, -85],
 };
 
-export const SINR_TICKS_DB = [0, 5, 10, 15, 20] as const;
+export const SINR_TICKS_DB: readonly number[] = Array.from(
+  { length: HIGHEST_SINR_BUCKET },
+  (_, index) => LOWEST_SINR_BUCKET_DB + index * SINR_BUCKET_DB,
+);
 
 export const MY_TRAIL_BUCKETS = [
   { minSamples: 1, label: "1-9", alpha: 0.35 },

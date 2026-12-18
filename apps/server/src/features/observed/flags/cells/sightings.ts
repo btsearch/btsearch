@@ -15,14 +15,27 @@ export function sumSightings(seen: readonly Sighting[]): SightingSum {
   };
 }
 
-export function isConfirmedSince(sum: SightingSum, seenSince: string): boolean {
+export function namedByTwoPeopleSince(sum: SightingSum, seenSince: string): boolean {
   return sum.people >= CONFIRMING_PEOPLE && sum.lastSeenOn >= seenSince;
 }
 
-export function confirmedValues(rows: readonly (Sighting & { value: number })[], seenSince: string): ConfirmedValue[] {
+export function confirmedSum<T extends Sighting>(seen: readonly T[], seenSince: string, isOnConfirmedCell: (row: T) => boolean): SightingSum | null {
+  const sum = sumSightings(seen);
+  if (sum.people >= CONFIRMING_PEOPLE) return sum.lastSeenOn >= seenSince ? sum : null;
+  const onConfirmedCells = seen.filter(isOnConfirmedCell);
+  if (onConfirmedCells.length === 0) return null;
+  const confirmed = sumSightings(onConfirmedCells);
+  return confirmed.lastSeenOn >= seenSince ? confirmed : null;
+}
+
+export function confirmedValues<T extends Sighting & { value: number }>(
+  rows: readonly T[],
+  seenSince: string,
+  isOnConfirmedCell: (row: T) => boolean,
+): ConfirmedValue[] {
   return [...Map.groupBy(rows, (row) => row.value)].flatMap(([value, seen]) => {
-    const sum = sumSightings(seen);
-    return isConfirmedSince(sum, seenSince) ? [{ ...sum, value }] : [];
+    const sum = confirmedSum(seen, seenSince, isOnConfirmedCell);
+    return sum === null ? [] : [{ ...sum, value }];
   });
 }
 
@@ -30,6 +43,9 @@ export function mostRecent(values: readonly ConfirmedValue[]): ConfirmedValue | 
   return values.toSorted((a, b) => b.lastSeenOn.localeCompare(a.lastSeenOn) || b.samples - a.samples || a.value - b.value)[0];
 }
 
-export function latestConfirmedValue(rows: readonly (Sighting & { value: number })[]): number | null {
-  return mostRecent(confirmedValues(rows, ""))?.value ?? null;
+export function latestConfirmedValue<T extends Sighting & { value: number }>(
+  rows: readonly T[],
+  isOnConfirmedCell: (row: T) => boolean,
+): number | null {
+  return mostRecent(confirmedValues(rows, "", isOnConfirmedCell))?.value ?? null;
 }

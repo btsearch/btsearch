@@ -121,7 +121,7 @@ export async function loadSiteCellInputs(tx: DbTx, siteIds: readonly number[]): 
     .leftJoin(cellCopies, eq(cellCopies.observedCellId, observedCells.id))
     .where(inArray(observedCells.observedSiteId, [...siteIds]));
   const confirmed = rows.flatMap(({ observedSiteId, confirmedAt, primaryCellId, ...cell }) =>
-    observedSiteId === null || confirmedAt === null || primaryCellId !== null ? [] : [{ ...cell, observedSiteId }],
+    observedSiteId === null || confirmedAt === null || primaryCellId !== null ? [] : [{ ...cell, observedSiteId, isConfirmed: true as const }],
   );
   if (confirmed.length === 0) return empty;
 

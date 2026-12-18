@@ -97,13 +97,18 @@ async fn a_second_person_reading_only_the_networks_of_a_cell_queues_it() {
     let mut first = fixture_upload("appendix-a.json", 710);
     first.document["cells"][0]["additionalPlmns"] = json!(["26003"]);
     harness.store_and_fold(std::slice::from_ref(&first), "qualcomm").await;
-    assert_eq!(harness.count("SELECT count(*) FROM observations.cell_networks").await, 2, "its own network and the one it lists");
+    assert_eq!(harness.count("SELECT count(*) FROM observations.cell_networks").await, 1, "its own network, the list carries no reserved flags");
     harness.execute("DELETE FROM observations.match_queue").await;
 
     let mut other = fixture_upload("appendix-a.json", 712);
     other.document["cells"][0] = json!({ "rat": "lte", "plmn": "26006", "eci": 31_604_747, "additionalPlmns": ["26003"] });
     harness.store_and_fold(std::slice::from_ref(&other), "qualcomm").await;
     assert_eq!(harness.count("SELECT count(*) FROM observations.cell_values WHERE sample_count > 1").await, 0, "the second reading had no values");
+    assert_eq!(
+        harness.count("SELECT count(*) FROM observations.cell_networks WHERE sample_count > 1").await,
+        1,
+        "the second person grows its own network"
+    );
     assert_eq!(harness.count(QUEUED_SERVING_CELL).await, 1);
 }
 

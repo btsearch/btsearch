@@ -22,6 +22,7 @@ import { cellNetworkCodes, loadOwnerCodes } from "../../../cells/networks.js";
 import { loadExtraCodes, loadKnownPlmns } from "../../../cells/networkWrites.js";
 import { stationCountries } from "../../../stations/country.js";
 import { getStationCountryFeatures } from "../../../stations/countryFeatures.js";
+import { isConfirmedCell } from "../../cells/confirmation.js";
 import { MATCHED_FIELDS, isMatchedField } from "../../cells/identity.js";
 import { withCodeVariants } from "../../networks.js";
 import { daysAgo } from "../dates.js";
@@ -80,7 +81,16 @@ async function loadObservedValues(tx: DbTx, matched: readonly MatchedObservedCel
   return rows.flatMap(({ field, ...row }) => {
     const match = matchOf.get(row.observedCellId);
     if (match === undefined || !isMatchedField(field)) return [];
-    return [{ ...row, field, cellId: match.cellId, observedSiteId: match.observedSiteId, networkMatch: match.networkMatch }];
+    return [
+      {
+        ...row,
+        field,
+        cellId: match.cellId,
+        observedSiteId: match.observedSiteId,
+        networkMatch: match.networkMatch,
+        isCellConfirmed: match.isConfirmed,
+      },
+    ];
   });
 }
 
@@ -95,6 +105,7 @@ async function loadMatchedObservedCells(tx: DbTx, cellIds: readonly number[]): P
       samples: observedCellSummaries.sampleCount,
       people: observedCellSummaries.personCount,
       lastSeenOn: observedCellSummaries.lastSeenOn,
+      isConfirmed: isConfirmedCell(cellMatches.observedCellId),
     })
     .from(cellMatches)
     .innerJoin(observedCells, eq(observedCells.id, cellMatches.observedCellId))

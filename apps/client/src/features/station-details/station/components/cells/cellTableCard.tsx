@@ -3,11 +3,11 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslation } from "react-i18next";
 
 import type { StationMeasurements } from "../../measurements/useStationMeasurements";
-import { type CellColumn, type CellNetworks, type CellTable, getColumnKey } from "../../utils/cells";
+import { type CellColumn, type CellNetworks, type CellTable, getCellTypeNameKey, getColumnKey } from "../../utils/cells";
 import { type SectorIndex, findCellSector } from "../../utils/sectors";
 import { CellTableFrame, CellTableHeaderCell } from "./cellTableFrame";
 import { CellTableRow } from "./cellTableRow";
-import { SharedNetworksChip, SharedValueChip } from "./sharedValueChip";
+import { SharedNameChip, SharedNetworksChip, SharedValueChip } from "./sharedValueChip";
 import { listNetworkMarks } from "@/features/shared/operatorMarks";
 
 type CellTableCardProps = {
@@ -24,7 +24,7 @@ type ColumnHeaderProps = {
 export function CellTableCard({ table, sectorsById, networks, measurements }: CellTableCardProps) {
   const { t } = useTranslation(["common", "stations", "stationDetails"]);
   const seenCellCount = table.cells.filter((cell) => cell.sightings !== null && cell.sightings !== undefined).length;
-  const hasChips = table.sharedValues.length > 0 || table.sharedExtraPlmns.length > 0;
+  const hasChips = table.sharedValues.length > 0 || table.sharedCellType !== null || table.sharedExtraPlmns.length > 0;
 
   return (
     <CellTableFrame
@@ -36,6 +36,9 @@ export function CellTableCard({ table, sectorsById, networks, measurements }: Ce
             {table.sharedValues.map((shared) => (
               <SharedValueChip key={shared.field} label={shared.label} value={shared.value} />
             ))}
+            {table.sharedCellType !== null ? (
+              <SharedNameChip label={t("labels.cellType")} name={t(getCellTypeNameKey(table.sharedCellType))} />
+            ) : null}
             {table.sharedExtraPlmns.length > 0 ? (
               <SharedNetworksChip
                 label={t("stations:edit.cells.networks.alsoFor")}
@@ -66,6 +69,7 @@ export function CellTableCard({ table, sectorsById, networks, measurements }: Ce
           sector={findCellSector(cell, sectorsById)}
           networks={networks}
           measurements={measurements}
+          showsCellType={table.sharedCellType === null}
         />
       ))}
     </CellTableFrame>

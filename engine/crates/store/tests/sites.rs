@@ -87,6 +87,9 @@ async fn a_vouched_person_alone_makes_a_cell_on_two_networks_one_cell() {
         .find(|(name, _)| name == "appendix-a.json")
         .expect("the fixture exists");
     let mut uploads = generate(&[document], &Options { uploads: 2, devices: 1, seed: 730 });
+    for upload in &mut uploads {
+        upload.document["cells"][0]["reservedForOperatorUsePlmns"] = json!([]);
+    }
     uploads[0].document["cells"][0]["additionalPlmns"] = json!(["26003"]);
     uploads[1].document["cells"][0]["plmn"] = json!("26003");
     uploads[1].document["cells"][0]["additionalPlmns"] = json!(["26006"]);

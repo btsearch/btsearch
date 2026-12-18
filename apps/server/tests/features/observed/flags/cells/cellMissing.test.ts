@@ -47,6 +47,7 @@ function siteCell(overrides: Partial<SiteCell> = {}): SiteCell {
     countryCode: "PL",
     isConfirmed: true,
     isCopy: false,
+    isHandLinked: false,
     matchedCellId: null,
     networkMatch: null,
     samples: 64,
@@ -60,8 +61,8 @@ function listing(plmn: string, contributorBits: bigint) {
   return { observedCellId: 50411, observedSiteId: SITE_ID, plmn, sampleCount: 20, contributorBits, lastSeenOn: "2026-10-20" };
 }
 
-function seen(field: "areaCode" | "pci" | "channel", value: number, observedCellId = 50411) {
-  return { observedCellId, observedSiteId: SITE_ID, field, value, sampleCount: 20, contributorBits: BOTH, lastSeenOn: "2026-10-20" };
+function seen(field: "areaCode" | "pci" | "channel", value: number, observedCellId = 50411, contributorBits = BOTH) {
+  return { observedCellId, observedSiteId: SITE_ID, field, value, sampleCount: 20, contributorBits, lastSeenOn: "2026-10-20" };
 }
 
 type RaiseOptions = { ownerCode?: string; countryCode?: string; planBands?: BandRow[]; listedNetworks?: MissingCellInput["listedNetworks"] };
@@ -123,11 +124,11 @@ describe("cellMissing", () => {
     expect(cellApplySchema.safeParse({ stationId: STATION_ID, cells: flag?.suggestion.cells, observationFlagIds: [4101] }).success).toBe(true);
   });
 
-  it("lists the owner's main code first, then the known networks two people read in the cell's list", () => {
+  it("lists the owner's main code first, then the known networks read in the confirmed cell's list, by one person too", () => {
     const listedNetworks = [listing(O2, BOTH), listing(EE, ANIA), listing(ORANGE, BOTH), listing("23499", BOTH)];
     const [flag] = raise([siteCell({ plmn: VODAFONE, countryCode: "GB" })], lteValues, { ownerCode: VODAFONE, countryCode: "GB", listedNetworks });
 
-    expect(flag?.suggestion.cells).toMatchObject([{ plmns: [VODAFONE, O2] }]);
+    expect(flag?.suggestion.cells).toMatchObject([{ plmns: [VODAFONE, O2, EE] }]);
   });
 
   it("lists only the owner's main code in a country whose pack switches cell networks off", () => {
@@ -145,6 +146,29 @@ describe("cellMissing", () => {
     ];
     expect(raise(left, lteValues)).toEqual([]);
     expect(findMissingCells([siteCell()], new Set(), SEEN_SINCE)).toEqual([]);
+  });
+
+  it("opens for a confirmed cell on a site an editor linked to a station with no cells yet, but not for a partner's cell there", () => {
+    const linked = [siteCell({ isHandLinked: true }), siteCell({ id: 50412, isHandLinked: true, networkMatch: "partner" })];
+
+    expect(findMissingCells(linked, new Set(), SEEN_SINCE)).toMatchObject([{ id: 50411, stationId: STATION_ID }]);
+  });
+
+  it("opens through an editor's link only for a cell of the station owner's own network, not for a partner's network sharing the site", () => {
+    const linkedSite = { observedSiteId: SITE_ID + 1, isHandLinked: true };
+    const linked = [siteCell(linkedSite), siteCell({ ...linkedSite, id: 50412, plmn: ORANGE })];
+    const values = [...lteValues, seen("areaCode", 52011, 50412), seen("pci", 215, 50412), seen("channel", 6300, 50412)];
+
+    expect(raise(linked, values)).toMatchObject([{ refs: { observedCellId: 50411, stationId: STATION_ID } }]);
+  });
+
+  it("fills in a confirmed cell from values only one person read", () => {
+    const values = [seen("areaCode", 52010, 50411, ANIA), seen("pci", 214, 50411, ANIA), seen("channel", 6300, 50411, ANIA)];
+    const [flag] = raise([siteCell({ people: 1 })], values);
+
+    expect(flag?.suggestion.cells).toEqual([
+      { action: "create", rat: "lte", bandId: B20.id, tac: 52010, enbid: 123456, clid: 3, pci: 214, earfcn: 6300, plmns: [PLUS] },
+    ]);
   });
 
   it("opens nothing for a cell phones last saw more than 90 days ago, so its open flag resolves", () => {

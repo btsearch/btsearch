@@ -28,7 +28,14 @@ function sighting(observedCellId: number) {
 
 function valueFlags(): RaisedFlag<AppliedKind>[] {
   const lte = storedCellRows({ rat: "lte", bandId: 3, enbid: 123456, clid: 11, tac: null, pci: 214, earfcn: 1300 }, CELL_ID, STATION_ID);
-  const seen = (field: "areaCode" | "pci", value: number) => ({ ...sighting(50411), cellId: CELL_ID, networkMatch: "own" as const, field, value });
+  const seen = (field: "areaCode" | "pci", value: number) => ({
+    ...sighting(50411),
+    cellId: CELL_ID,
+    networkMatch: "own" as const,
+    field,
+    value,
+    isCellConfirmed: false,
+  });
   return raiseValueFlags({
     cells: [lte],
     values: [seen("pci", 301), seen("areaCode", 52010)],
@@ -72,6 +79,7 @@ function cellMissingFlags(): RaisedFlag<AppliedKind>[] {
     countryCode: "PL",
     isConfirmed: true,
     isCopy: false,
+    isHandLinked: false,
     matchedCellId: null,
     networkMatch: null,
     samples: 64,

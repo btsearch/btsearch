@@ -90,7 +90,7 @@ pub struct CellEntry {
     pub ul_bandwidth_khz: Option<i64>,
     pub endc_available: Option<bool>,
     pub barred: Option<bool>,
-    pub reserved: Option<bool>,
+    pub reserved_plmns: Option<Vec<String>>,
     pub applied_rules: Vec<String>,
     pub derived_count: i64,
 }
@@ -149,8 +149,7 @@ impl CellEntry {
         let additional_plmns = provenance.reported("additionalPlmns", common.additional_plmns.clone());
         let reported_bands = provenance.reported("bands", common.bands.clone()).unwrap_or_default();
         let barred = provenance.reported("isBarred", common.is_barred);
-        let reserved =
-            provenance.reported("reservedForOperatorUsePlmns", common.reserved_for_operator_use_plmns.as_ref().map(|plmns| !plmns.is_empty()));
+        let reserved_plmns = provenance.reported("reservedForOperatorUsePlmns", common.reserved_for_operator_use_plmns.clone());
 
         let rat = Rat::from(cell.technology());
         let radio = match cell {
@@ -209,7 +208,7 @@ impl CellEntry {
             ul_bandwidth_khz: radio.ul_bandwidth_khz,
             endc_available: radio.endc_available,
             barred,
-            reserved,
+            reserved_plmns,
             applied_rules: provenance.applied_rules,
             derived_count,
         }

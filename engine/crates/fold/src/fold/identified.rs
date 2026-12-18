@@ -18,6 +18,7 @@ use super::signal::Signal;
 use super::{Context, Output, Reading, ReadingUse, ServingReading};
 
 const HANDOVER_MILLIS: i64 = 5_000;
+const SIB1_LISTS_ONLY_SINCE_FOLD_VERSION: i16 = 3;
 
 pub(super) fn fold_identified(
     context: &Context,
@@ -105,7 +106,7 @@ fn add_cell_values(context: &Context, output: &mut Output, reading: &Reading, id
     add(ValueKind::UlBandwidth, entry.ul_bandwidth_khz, false);
     add(ValueKind::EndcAvailable, entry.endc_available.map(i64::from), false);
     add(ValueKind::Barred, entry.barred.map(i64::from), false);
-    add(ValueKind::Reserved, entry.reserved.map(i64::from), false);
+    add(ValueKind::Reserved, entry.reserved_plmns.as_ref().map(|plmns| i64::from(!plmns.is_empty())), false);
     add(ValueKind::AccessClosed, access_closed.map(i64::from), false);
     for &band in &entry.reported_bands {
         add(ValueKind::ReportedBand, Some(band), false);
@@ -116,7 +117,9 @@ fn add_cell_networks(context: &Context, output: &mut Output, reading: &Reading, 
     let Some(additional) = &reading.entry.additional_plmns else {
         return;
     };
-    let named: BTreeSet<&String> = std::iter::once(&identity.plmn).chain(additional).collect();
+    let reserved = reading.entry.reserved_plmns.as_deref();
+    let others = additional.iter().filter(|plmn| counts_listed_network(context.inputs.fold_version, reserved, plmn));
+    let named: BTreeSet<&String> = std::iter::once(&identity.plmn).chain(others).collect();
     for plmn in named {
         let key = CellNetworkKey { cell: identity.clone(), plmn: plmn.clone() };
         absorb_into(
@@ -125,6 +128,10 @@ fn add_cell_networks(context: &Context, output: &mut Output, reading: &Reading, 
             Sighting { sample_count: 1, contributor_bits: context.contributor_bit, seen: Seen::on(day) },
         );
     }
+}
+
+fn counts_listed_network(fold_version: i16, reserved: Option<&[String]>, plmn: &str) -> bool {
+    fold_version < SIB1_LISTS_ONLY_SINCE_FOLD_VERSION || reserved.is_some_and(|reserved| !reserved.iter().any(|listed| listed == plmn))
 }
 
 fn note_handover(output: &mut Output, reading: &Reading, identity: &CellIdentity, checked: &Checked) {

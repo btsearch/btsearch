@@ -41,6 +41,7 @@ function observed(overrides: Partial<MatchedObservedCell> = {}): MatchedObserved
     samples: 40,
     people: 2,
     lastSeenOn: "2026-10-20",
+    isConfirmed: false,
     ...overrides,
   };
 }
@@ -90,6 +91,18 @@ describe("networkMissing", () => {
     });
   });
 
+  it("opens for a network one person read in the list of a confirmed observed cell", () => {
+    const [flag] = raise(cellWith(), [observed({ isConfirmed: true })], [listed(VODAFONE), listed(EE, { contributorBits: ANIA })]);
+
+    expect(flag).toMatchObject({ kind: "networkMissing", evidence: { network: EE, seenAs: "list", samples: 12, people: 1 } });
+  });
+
+  it("opens for a confirmed observed cell one person saw under a code our cell does not broadcast", () => {
+    const [flag] = raise(cellWith(), [observed({ observedCellId: 50412, plmn: O2, networkMatch: "missingCode", people: 1, isConfirmed: true })]);
+
+    expect(flag).toMatchObject({ kind: "networkMissing", evidence: { network: O2, seenAs: "missingCode", people: 1 } });
+  });
+
   it("opens nothing for a partner's cell, an unknown code, another country's code, one reader, or a list already at its limit", () => {
     const partner = observed({ plmn: O2, networkMatch: "partner" });
     expect(raise(cellWith(), [partner], [listed(O2, { networkMatch: "partner" })])).toEqual([]);
@@ -124,8 +137,9 @@ describe("networkNotSeen", () => {
     ]);
   });
 
-  it("opens nothing while only one person read the lists", () => {
+  it("opens nothing while only one person read the lists, even on a confirmed observed cell", () => {
     expect(raise(sharedCell, [observed()], [listed(VODAFONE, { contributorBits: ANIA })])).toEqual([]);
+    expect(raise(sharedCell, [observed({ isConfirmed: true })], [listed(VODAFONE, { contributorBits: ANIA })])).toEqual([]);
   });
 
   it("never suggests dropping the owner's main code", () => {

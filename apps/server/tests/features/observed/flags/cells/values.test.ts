@@ -24,6 +24,7 @@ function seen(field: ObservedValueRow["field"], value: number, overrides: Partia
     sampleCount: 23,
     contributorBits: ANIA | BARTEK,
     lastSeenOn: "2026-10-30",
+    isCellConfirmed: false,
     ...overrides,
   };
 }
@@ -68,6 +69,12 @@ describe("valueDiffers and valueMissing", () => {
 
   it("raise nothing for a value only one person reported, however often", () => {
     expect(raise([seen("pci", 301, { contributorBits: ANIA, sampleCount: 900 })])).toEqual([]);
+  });
+
+  it("take a value one person reported on a confirmed observed cell", () => {
+    expect(raise([seen("pci", 301, { contributorBits: ANIA, isCellConfirmed: true })])).toMatchObject([
+      { kind: "valueDiffers", evidence: { observed: 301, stored: 214, people: 1 } },
+    ]);
   });
 
   it("count the people of every observed cell matched to the cell, copies included, and name the one with most samples", () => {
