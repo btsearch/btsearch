@@ -7,6 +7,7 @@ import { scriptNetwork, writes, written } from "../../../helpers/observedFixture
 
 const STATION_A = 20;
 const STATION_B = 21;
+const REGISTERED_STATION = 31;
 const TELEKOM = "26201";
 
 describe("matched site links", () => {
@@ -48,11 +49,54 @@ describe("suggested sites", () => {
       { siteId: 5, stationId: 21, operatorId: 9, distanceM: 50 },
       { siteId: 5, stationId: 20, operatorId: 1, distanceM: 120 },
     ]);
+    dbMock.enqueueFor("select", "site_official_links", []);
     dbMock.enqueueFor("insert", "site_links", []);
 
     await suggestStations(dbMock as unknown as DbTx, [cell]);
 
     expect(written("insert", "site_links")).toEqual([[{ observedSiteId: 5, stationId: 20, kind: "suggested" }]]);
     expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  describe("when the site is linked to a register site", () => {
+    const cell = { id: 1, plmn: TELEKOM, rat: "LTE" as const, cellKey: 140_914 * 256 + 3, observedSiteId: 5 };
+    const registerLink = { observedSiteId: 5, officialSiteId: 28757, operatorId: 1, siteId: "40914", latitude: 54.3006, longitude: 16.5017 };
+
+    function scriptSiteNearStationA(stationId: number | null, links: unknown[] = []) {
+      dbMock.enqueueFor("select", "site_links", links);
+      scriptNetwork(TELEKOM, { countryCode: "DE", countryTools: [] });
+      dbMock.enqueueFor("select", "site_estimates", [{ siteId: 5, stationId: STATION_A, operatorId: 1, distanceM: 120 }]);
+      dbMock.enqueueFor("select", "site_official_links", [{ ...registerLink, stationId }]);
+    }
+
+    it("suggests the register's station even when another station is nearer", async () => {
+      scriptSiteNearStationA(REGISTERED_STATION);
+      dbMock.enqueueFor("insert", "site_links", []);
+
+      await suggestStations(dbMock as unknown as DbTx, [cell]);
+
+      expect(written("insert", "site_links")).toEqual([[{ observedSiteId: 5, stationId: REGISTERED_STATION, kind: "suggested" }]]);
+      expect(dbMock.pendingResults()).toBe(0);
+    });
+
+    it("suggests no station while none has the register's number yet", async () => {
+      scriptSiteNearStationA(null);
+
+      await suggestStations(dbMock as unknown as DbTx, [cell]);
+
+      expect(writes()).toEqual([]);
+      expect(dbMock.pendingResults()).toBe(0);
+    });
+
+    it("withdraws the nearest station it suggested before, once the register's number has no station", async () => {
+      scriptSiteNearStationA(null, [{ observedSiteId: 5, stationId: STATION_A, kind: "suggested", linkedById: null }]);
+      dbMock.enqueueFor("delete", "site_links", []);
+
+      await suggestStations(dbMock as unknown as DbTx, [cell]);
+
+      expect(written("delete", "site_links")).toHaveLength(1);
+      expect(writes()).toHaveLength(1);
+      expect(dbMock.pendingResults()).toBe(0);
+    });
   });
 });

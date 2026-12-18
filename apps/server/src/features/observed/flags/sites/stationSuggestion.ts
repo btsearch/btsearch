@@ -10,6 +10,8 @@ import { loadKnownPlmns } from "../../../cells/networkWrites.js";
 import { toTenths } from "../../cells/serialize.js";
 import { withCodeVariants } from "../../networks.js";
 import type { ObservedSiteRecord } from "../../sites/read.js";
+import type { RegisteredSite } from "../../sites/registerNumbers.js";
+import type { Point } from "../../tiles/squares.js";
 import {
   type NewCellContext,
   type NewCellSource,
@@ -72,14 +74,22 @@ function withMeasuredSectors(cells: readonly MeasuredCell[]): Pick<StationCreate
 function locationOf({ snap, estimate }: ObservedSiteRecord): StationCreate["location"] {
   if (snap?.target.kind === "location") return { latitude: snap.latitude, longitude: snap.longitude };
   const point = snap ?? estimate;
-  return point === null ? undefined : { latitude: toMillionths(point.latitude), longitude: toMillionths(point.longitude) };
+  return point === null ? undefined : millionthsOf(point);
 }
 
-export function suggestStation(site: ObservedSiteRecord, cells: readonly MeasuredCell[], registerSiteId: string | null): StationCreate | null {
-  const location = locationOf(site);
-  if (site.operatorId === null || location === undefined || (cells.length === 0 && registerSiteId === null)) return null;
+function millionthsOf({ latitude, longitude }: Point): StationCreate["location"] {
+  return { latitude: toMillionths(latitude), longitude: toMillionths(longitude) };
+}
 
-  const station = registerSiteId === null ? { operatorId: site.operatorId } : { operatorId: site.operatorId, siteId: registerSiteId };
+export function suggestStation(
+  site: ObservedSiteRecord,
+  cells: readonly MeasuredCell[],
+  registered: Pick<RegisteredSite, "siteId" | "point"> | null,
+): StationCreate | null {
+  const location = registered !== null && site.snap?.target.kind !== "location" ? millionthsOf(registered.point) : locationOf(site);
+  if (site.operatorId === null || location === undefined || (cells.length === 0 && registered === null)) return null;
+
+  const station = registered === null ? { operatorId: site.operatorId } : { operatorId: site.operatorId, siteId: registered.siteId };
   return cells.length === 0 ? { station, location } : { station, location, ...withMeasuredSectors(cells) };
 }
 

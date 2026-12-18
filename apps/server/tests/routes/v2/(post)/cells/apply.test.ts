@@ -501,7 +501,7 @@ describe("POST /cells/apply", () => {
         siteRecord({ id: 7310, nodeId: 24494, firstSeenOn: "2026-10-03" }),
         [{ observedCellId: 51001, cellKey: 24494 * 256 + 2, channel: 1850, pci: 101 }],
         [{ previous, stationId: 1, station: BIALYSTOK, cells: [{ cellId: 11, clid: 1, channel: 1850, pci: 101 }] }],
-        { quietBefore: "2026-10-11" },
+        { quietBefore: "2026-10-11", registered: null },
       );
       const old = prepareCellUpdate({ oldTac: 20, countryCode: "DE", tools: ["measurements"] });
       const next = storedCell({ ...cellInputs.lte, rat: "lte", enbid: 24494, clid: 2, tac: 20, isConfirmed: true }, 11);

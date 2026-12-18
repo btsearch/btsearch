@@ -91,6 +91,8 @@ function selectShapes(observedCellIds: readonly number[], withFootprint: boolean
       reachTaM: cellShapes.reachTaM,
       meanQualityCentiDb: cellShapes.meanQualityCentiDb,
       meanSinrCentiDb: cellShapes.meanSinrCentiDb,
+      originLatitude: sql<number | null>`ST_Y(${cellShapes.origin})`,
+      originLongitude: sql<number | null>`ST_X(${cellShapes.origin})`,
       footprint: withFootprint ? sql<string | null>`ST_AsGeoJSON(${cellShapes.footprint}, 6)` : sql<string | null>`NULL`,
     })
     .from(cellShapes)

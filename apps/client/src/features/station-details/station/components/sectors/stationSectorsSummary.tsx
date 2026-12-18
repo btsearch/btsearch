@@ -17,7 +17,7 @@ type StationSectorsSummaryProps = {
 export function StationSectorsSummary({ station, color }: StationSectorsSummaryProps) {
   const { t } = useTranslation("stationDetails");
   const measurements = useStationMeasurements(station);
-  const bearings = listSectorBearings(station.sectors, station.cells, measurements.cellsById);
+  const bearings = listSectorBearings(station.sectors, station.cells, measurements.cellsById, station.location);
   const sectors = listSectorInfo(station.sectors);
   const measuredSectors = sectors.flatMap((sector) => {
     const bearing = bearings.get(sector.id);

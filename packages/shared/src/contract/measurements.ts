@@ -74,7 +74,7 @@ export const MEASUREMENT_UPLOAD_QUOTAS = {
 
 export const MEASUREMENT_DEVICE_LIMITS = { activeDevices: 5, registrationsPerDay: 3 } as const;
 
-export const MEASUREMENT_COLLECTION = { snapshotSecondsMin: 1, snapshotSecondsMax: 5, batchMinutes: 45, batchSnapshots: 5_000 } as const;
+export const MEASUREMENT_COLLECTION = { snapshotSecondsMin: 1, snapshotSecondsMax: 5, batchMinutes: 60, batchSnapshots: 5_000 } as const;
 
 export const MEASUREMENT_SESSION_MODES = ["passive", "active", "survey"] as const;
 export type MeasurementSessionMode = (typeof MEASUREMENT_SESSION_MODES)[number];

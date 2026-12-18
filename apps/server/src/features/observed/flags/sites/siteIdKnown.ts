@@ -5,11 +5,11 @@ import { unique } from "../../../../lib/collections.js";
 import type { DbTx } from "../../../../types/global.js";
 import { isPlaceholderSiteId } from "../../../stations/siteIds.js";
 import { type ObservedSiteRecord, loadObservedSites } from "../../sites/read.js";
+import { type RegisterLink, loadRegisterLinks, registerNumberOf } from "../../sites/registerNumbers.js";
 import type { RaisedFlag } from "../kinds.js";
 import { stationSubject } from "../subjects.js";
 import { type FlagSyncCounts, NOTHING_SYNCED, flagsIn, syncFlags } from "../sync.js";
 import { isFlagSubject } from "./flaggedSite.js";
-import { type RegisterLink, loadRegisterLinks, registerNumberOf } from "./registerNumbers.js";
 import { loadStationPlaces } from "./stationPlaces.js";
 
 type PlaceholderStation = { id: number; operatorId: number | null; hasPlaceholder: boolean };

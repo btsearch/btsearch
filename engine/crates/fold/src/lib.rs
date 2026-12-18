@@ -11,4 +11,4 @@ mod track;
 mod trails;
 mod weights;
 
-pub use fold::{Fold, fold};
+pub use fold::{Fold, contributor_bit, fold};

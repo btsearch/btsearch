@@ -4,6 +4,10 @@ use uuid::Uuid;
 
 const TRIPS_THAT_CONFIRM: i32 = 2;
 
+pub(super) const VOUCH_CONFIRMS_ALONE: &str = "confirms_alone AND (until IS NULL OR until > now())";
+pub(super) const JOIN_REVOCATIONS_AND_BLOCKS: &str = "LEFT JOIN observations.device_revocations r ON r.device_id = k.device_id
+             LEFT JOIN observations.contributor_blocks b ON b.user_id = d.user_id AND (b.until IS NULL OR b.until > now())";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Confirmation {
     TwoPeople,

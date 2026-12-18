@@ -33,6 +33,7 @@ function scriptBatch(locked: unknown[], estimates: unknown[]): void {
   dbMock.enqueueFor("delete", "match_queue", []);
   dbMock.enqueueFor("select", "observed_cell_values", []);
   dbMock.enqueueFor("select", "site_estimates", estimates, []);
+  dbMock.enqueueFor("select", "site_official_links", []);
   dbMock.enqueueFor("select", "cell_matches", [], []);
   dbMock.enqueueFor("select", "site_links", [], []);
 }

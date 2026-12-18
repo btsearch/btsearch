@@ -3,11 +3,6 @@ import type { CellRat } from "@openbts/shared/contract/constants";
 export type CrowdTheme = "light" | "dark";
 
 export const LEVEL_COLORS: Record<CrowdTheme, readonly string[]> = {
-  light: ["#67aaff", "#4f96ee", "#3c83da", "#2870c5", "#105db1", "#004c98", "#003c7a", "#002c5e"],
-  dark: ["#004b96", "#0f5db0", "#2870c5", "#3d84db", "#5198f0", "#6cadfe", "#92c1fe", "#b6d5fe"],
-};
-
-export const TRAIL_LEVEL_COLORS: Record<CrowdTheme, readonly string[]> = {
   light: ["#d13f45", "#c95d00", "#a87f00", "#2e9a45", "#0d6b3e"],
   dark: ["#e5484d", "#f2890d", "#f7be1d", "#6ee07e", "#1e9e55"],
 };
@@ -31,16 +26,12 @@ const SECTOR_COLORS: Record<CrowdTheme, readonly string[]> = {
   dark: ["#3987e5", "#d95926", "#199e70", "#8f9597"],
 };
 
-export const LEVEL_TICKS_DBM = [-120, -110, -100, -90, -80, -70, -60] as const;
-
-export const TRAIL_LEVEL_CUTS_DBM: Record<CellRat, readonly number[]> = {
+export const LEVEL_CUTS_DBM_BY_RAT: Record<CellRat, readonly number[]> = {
   gsm: [-100, -90, -80, -70],
   umts: [-120, -100, -80, -60],
   lte: [-115, -105, -95, -85],
   nr: [-115, -105, -95, -85],
 };
-
-export const TRAIL_LOWEST_BUCKET_DBM: Record<CellRat, number> = { gsm: -120, umts: -120, lte: -125, nr: -125 };
 
 export const SINR_TICKS_DB = [0, 5, 10, 15, 20] as const;
 

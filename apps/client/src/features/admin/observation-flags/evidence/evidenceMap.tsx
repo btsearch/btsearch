@@ -27,7 +27,7 @@ import { COVERAGE_SOURCE_LAYER, getCoverageTileJsonUrl, transformCrowdTileReques
 import { LAYER_FADE } from "@/features/map/crowd/layers/layerFade";
 import { useGeoJsonLayers } from "@/features/map/crowd/layers/useGeoJsonLayers";
 import { useVectorFillLayer } from "@/features/map/crowd/layers/useVectorFillLayer";
-import { SHOWN_SQUARE_OPACITY, levelColor } from "@/features/map/crowd/style/expressions";
+import { SHOWN_SQUARE_OPACITY, levelColorByRat } from "@/features/map/crowd/style/expressions";
 import { useMapLookups } from "@/features/map/data/mapLookups";
 import { formatDistance } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -285,7 +285,7 @@ function EvidenceMapContent({ evidence, choices, chosenKey, isStaff, isAdmin, on
     sourceLayer: COVERAGE_SOURCE_LAYER,
     order: LAYER_ORDER,
     tileJsonUrl: toggles.readings && cellIds.length > 0 ? getCoverageTileJsonUrl(cellIds, isStaff ? "staff" : "public") : null,
-    fillColor: levelColor(theme),
+    fillColor: levelColorByRat(theme),
     opacity: SHOWN_SQUARE_OPACITY,
     sortKey: ["get", "level"],
   });

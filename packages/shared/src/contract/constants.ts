@@ -12,6 +12,9 @@ export const GSM_BAND_MHZ: ReadonlySet<number> = new Set([380, 410, 450, 480, 71
 export const CELL_RATS = ["gsm", "umts", "lte", "nr"] as const;
 export type CellRat = (typeof CELL_RATS)[number];
 
+export const LEVEL_BUCKET_DB = 10;
+export const LOWEST_LEVEL_BUCKET_DBM = { gsm: -120, umts: -120, lte: -125, nr: -125 } as const satisfies Record<CellRat, number>;
+
 export const IOT_RATS = ["lte", "nr"] as const;
 export type IotRat = (typeof IOT_RATS)[number];
 

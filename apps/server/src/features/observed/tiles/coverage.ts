@@ -1,11 +1,14 @@
 import { cellBins, cellCopies, observedCells } from "@openbts/drizzle";
+import { CELL_RATS, LEVEL_BUCKET_DB, LOWEST_LEVEL_BUCKET_DBM } from "@openbts/shared/contract";
 import { type SQL, and, between, eq, inArray, notInArray, sql } from "drizzle-orm";
 
+import { DATABASE_RATS } from "../../stations/serialize.js";
 import type { Tile } from "./squares.js";
 import { COVERAGE_MIN_ZOOM, EMPTY_TILE, TRAIL_ZOOM, type TileSquares, buildTile, squareOutline, squareZoom, tileSquares } from "./vectorTiles.js";
 
 const TENTH_PERCENTILE_Z = 1.2815516;
 const SAMPLE_CAP = 100;
+const LOWEST_LEVEL_DBM_WHENS = CELL_RATS.map((rat) => `WHEN '${DATABASE_RATS[rat]}' THEN ${LOWEST_LEVEL_BUCKET_DBM[rat]}`).join(" ");
 
 function tenthPercentileDb(wsum: string, wsq: string, weight: string): SQL {
   const mean = `(${wsum}::float8 / nullif(${weight}, 0))`;
@@ -24,7 +27,12 @@ function coverageFeatures(squares: TileSquares, observedCellIds: readonly number
   `;
 
   return sql`
-    WITH requested AS (SELECT ${observedCells.id} AS id FROM ${observedCells} WHERE ${and(inArray(observedCells.id, ids), shownCells)}),
+    WITH requested AS (
+      SELECT ${observedCells.id} AS id, lower(${observedCells.rat}::text) AS rat,
+        CASE ${observedCells.rat} ${sql.raw(LOWEST_LEVEL_DBM_WHENS)} END AS lowest_dbm
+      FROM ${observedCells}
+      WHERE ${and(inArray(observedCells.id, ids), shownCells)}
+    ),
     member AS (${members}),
     shown AS (
       SELECT member.observed_cell_id, ${cellBins.bin} AS bin, sum(${cellBins.sampleCount}) AS samples, sum(${cellBins.weightMilli}) AS weight,
@@ -52,13 +60,15 @@ function coverageFeatures(squares: TileSquares, observedCellIds: readonly number
         sum(square.serving) OVER (PARTITION BY square.square) AS square_serving
       FROM square
     )
-    SELECT ranked.observed_cell_id AS "featureId", ranked.observed_cell_id AS "observedCellId",
-      CASE WHEN ranked.level_db < -120 THEN 0 WHEN ranked.level_db >= -120 THEN least(7, floor((ranked.level_db + 120) / 10)::int + 1) END AS "level",
+    SELECT ranked.observed_cell_id AS "featureId", ranked.observed_cell_id AS "observedCellId", requested.rat AS "rat",
+      CASE WHEN ranked.level_db < requested.lowest_dbm THEN 0
+        WHEN ranked.level_db >= requested.lowest_dbm THEN least(7, floor((ranked.level_db - requested.lowest_dbm) / ${sql.raw(String(LEVEL_BUCKET_DB))})::int + 1) END AS "level",
       CASE WHEN ranked.sinr_db < 0 THEN 0 WHEN ranked.sinr_db >= 0 THEN least(5, floor(ranked.sinr_db / 5)::int + 1) END AS "sinr",
       CASE WHEN ranked.square_serving > 0 THEN round(ranked.serving / ranked.square_serving, 2)::float8 ELSE 0::float8 END AS "servingShare",
       least(ranked.samples, ${sql.raw(String(SAMPLE_CAP))})::int AS "samples", ranked.cell_count::int AS "cellCount",
       to_char(ranked.last_seen_on, 'YYYY-MM-DD') AS "lastSeenOn", ${squareOutline(squares, sql`ranked.square`)} AS geom
     FROM ranked
+    JOIN requested ON requested.id = ranked.observed_cell_id
     WHERE ranked.rank = 1
   `;
 }

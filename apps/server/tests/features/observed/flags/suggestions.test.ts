@@ -96,7 +96,7 @@ function siteFlags(): RaisedFlag<AppliedKind>[] {
     siteRecord({ id: 7310, nodeId: 24494, firstSeenOn: "2026-10-03" }),
     [{ observedCellId: 51001, cellKey: 24494 * 256 + 2, channel: 1850, pci: 101 }],
     [{ previous, stationId: STATION_ID, station: BIALYSTOK, cells: [{ cellId: CELL_ID, clid: 1, channel: 1850, pci: 101 }] }],
-    { quietBefore: "2026-10-11" },
+    { quietBefore: "2026-10-11", registered: null },
   );
   return [suggested, renumbered].flatMap((flag) => flag ?? []);
 }

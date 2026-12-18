@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Reveal } from "../../components/search-overlay/mapFilterMotion";
 import { type MapLookups, getOperatorLook, toBrandLook } from "../../data/mapLookups";
 import { CARD_NOTE_CLASS, CARD_SECTION_TITLE_CLASS, CollapseButton, SwitchRow } from "../card/cardParts";
-import { EdgesLegend, LegendTitle, LevelLegend, SinrLegend } from "../card/crowdLegend";
+import { EdgesLegend, LegendTitle, LevelByRatLegend, SinrLegend } from "../card/crowdLegend";
 import { type CrowdTheme, getSectorColor } from "../style/palette";
 import {
   type MeasuredCoverage,
@@ -180,7 +180,11 @@ function OneCellView({ cell, coverage, theme }: OneCellViewProps) {
         />
       </div>
       <div className="mt-1.5">
-        {coverage.colorBySinr ? <SinrLegend theme={theme} /> : <LevelLegend theme={theme} caption={t("crowd.coverage.oneCellCaption")} />}
+        {coverage.colorBySinr ? (
+          <SinrLegend theme={theme} />
+        ) : (
+          <LevelByRatLegend theme={theme} rats={[cell.record.rat]} caption={t("crowd.coverage.oneCellCaption")} />
+        )}
       </div>
     </div>
   );

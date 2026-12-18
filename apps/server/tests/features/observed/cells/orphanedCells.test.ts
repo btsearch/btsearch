@@ -23,6 +23,7 @@ describe("GSM and UMTS cells without a site", () => {
     dbMock.enqueueFor("select", "site_links", [], []);
     scriptNetwork(PLUS);
     dbMock.enqueueFor("select", "site_estimates", []);
+    dbMock.enqueueFor("select", "site_official_links", []);
     dbMock.enqueueFor("insert", "dirty_sites", []);
     dbMock.enqueueFor("select", "match_queue", []);
     dbMock.enqueueFor("select", "cells", []);

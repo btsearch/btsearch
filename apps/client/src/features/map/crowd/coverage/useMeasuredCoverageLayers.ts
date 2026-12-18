@@ -5,7 +5,7 @@ import { COVERAGE_LAYER_ID, COVERAGE_SHAPES_SOURCE_ID, COVERAGE_SOURCE_ID } from
 import { COVERAGE_MIN_ZOOM, COVERAGE_SOURCE_LAYER, type TileAccess, getCoverageTileJsonUrl } from "../api/tiles";
 import { useGeoJsonLayers } from "../layers/useGeoJsonLayers";
 import { useVectorFillLayer } from "../layers/useVectorFillLayer";
-import { SHOWN_SQUARE_OPACITY, cellLevelColor, levelColor, matchNumber, sinrColor } from "../style/expressions";
+import { SHOWN_SQUARE_OPACITY, cellLevelColor, levelColorByRat, matchNumber, sinrColor } from "../style/expressions";
 import { type CrowdTheme, getSectorColor } from "../style/palette";
 import { COVERAGE_SHAPE_LAYERS, buildCoverageShapes } from "./coverageShapes";
 import type { MeasuredCoverage, MeasuredCoverageTarget } from "./coverageStore";
@@ -38,7 +38,7 @@ function readTileAccess(target: MeasuredCoverageTarget, isStaff: boolean): TileA
 }
 
 function buildSquareColor(coverage: MeasuredCoverage | null, view: MeasuredCoverageView | null, theme: CrowdTheme): ExpressionSpecification {
-  if (view?.chosenCell) return coverage?.colorBySinr ? sinrColor(theme) : levelColor(theme);
+  if (view?.chosenCell) return coverage?.colorBySinr ? sinrColor(theme) : levelColorByRat(theme);
   const cells = view?.band?.cells ?? [];
   return matchNumber(
     "observedCellId",

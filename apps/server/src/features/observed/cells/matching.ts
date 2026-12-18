@@ -126,8 +126,8 @@ async function matchBatch(observedCellIds: readonly number[], { isFullPass }: { 
     const matches = await matchLockedCells(tx, locked);
     const saved = await saveCellMatches(tx, locked, matches);
     await linkSites(tx, isFullPass ? unique(locked.map((cell) => cell.observedSiteId)) : saved.changedSiteIds);
-    await suggestStations(tx, locked);
     await linkOfficialSites(tx, locked, matches);
+    await suggestStations(tx, locked);
     await summarizeCuratedCells(tx, saved.curatedCellIds);
     await markSitesDirty(tx, saved.changedSiteIds);
 

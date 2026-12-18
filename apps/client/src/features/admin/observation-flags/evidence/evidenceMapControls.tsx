@@ -6,7 +6,7 @@ import { TA_BUCKET_METERS } from "../map/geometry";
 import { type EvidenceOverlay, TA_COLORS, listZoneColors } from "../map/palette";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { LevelLegend } from "@/features/map/crowd/card/crowdLegend";
+import { LevelByRatLegend } from "@/features/map/crowd/card/crowdLegend";
 import type { TileStatus } from "@/features/map/crowd/layers/useVectorFillLayer";
 import type { CrowdTheme } from "@/features/map/crowd/style/palette";
 import { formatDistance } from "@/lib/format";
@@ -196,7 +196,11 @@ export function EvidenceLegend({ toggles, evidence, overlay, theme, readings, is
       ) : null}
       {showsReadings ? (
         <LegendSection title={t("observationFlags.evidence.legend.readings")}>
-          <LevelLegend theme={theme} caption={t("observationFlags.evidence.legend.readingsCaption")} />
+          <LevelByRatLegend
+            theme={theme}
+            rats={evidence.cells.map((cell) => cell.rat)}
+            caption={t("observationFlags.evidence.legend.readingsCaption")}
+          />
           <ReadingsNote readings={readings} />
         </LegendSection>
       ) : null}

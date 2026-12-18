@@ -9,7 +9,7 @@ import {
   stationSectors,
   stations,
 } from "@openbts/drizzle";
-import { BEAM_HALF_WIDTH_DEGREES, NARROW_SPREAD_DEGREES } from "@openbts/shared/contract";
+import { MEASURED_NEAR_STATION_M, NARROW_SPREAD_DEGREES, SECTOR_HALF_WIDTH_DEGREES } from "@openbts/shared/contract";
 import { type SQL, and, desc, eq, exists, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 import db from "../../../../database/psql.js";
@@ -35,8 +35,6 @@ export type SectorCell = {
   originOffStationM: number | null;
 };
 
-const MEASURED_NEAR_STATION_M = 300;
-
 function aroundTheCircle(a: number, b: number): number {
   const difference = Math.abs(a - b) % 360;
   return Math.min(difference, 360 - difference);
@@ -47,7 +45,7 @@ export function raiseBearingFlags(cells: readonly SectorCell[]): RaisedFlag<"bea
     const [decides] = sectorCells.toSorted((a, b) => b.samples - a.samples || a.observedCellId - b.observedCellId);
     const azimuth = decides === undefined ? null : toAzimuth(decides.azimuth);
     if (decides === undefined || azimuth === null || decides.spreadDeg >= NARROW_SPREAD_DEGREES) return [];
-    if (aroundTheCircle(decides.bearingDeg, azimuth) - decides.spreadDeg / 2 <= BEAM_HALF_WIDTH_DEGREES) return [];
+    if (aroundTheCircle(decides.bearingDeg, azimuth) - decides.spreadDeg / 2 <= SECTOR_HALF_WIDTH_DEGREES) return [];
     if (decides.originOffStationM !== null && decides.originOffStationM > MEASURED_NEAR_STATION_M) return [];
 
     const { stationId, cellId, observedCellId, observedSiteId } = decides;

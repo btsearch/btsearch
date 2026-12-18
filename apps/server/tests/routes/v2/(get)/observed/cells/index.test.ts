@@ -124,6 +124,8 @@ describe("GET /observed/cells/:id", () => {
           reachTaM: 7400,
           meanQualityCentiDb: -1040,
           meanSinrCentiDb: 1120,
+          originLatitude: 50.0612,
+          originLongitude: 19.9384,
           footprint: JSON.stringify(footprint),
         },
       ],
@@ -160,6 +162,7 @@ describe("GET /observed/cells/:id", () => {
       matchedCellId: 880345,
       matchedStationId: 40077,
       geometry: {
+        origin: { latitude: 50.0612, longitude: 19.9384 },
         bearingDegrees: 128.4,
         spreadDegrees: 74,
         reachMeters: 6100,
@@ -181,6 +184,33 @@ describe("GET /observed/cells/:id", () => {
       earfcn: 1300,
       ulEarfcn: null,
     });
+  });
+
+  it("answers no origin for a shape that has none", async () => {
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
+    scriptRecords(
+      [{ row: cellRow(50411) }],
+      [
+        {
+          observedCellId: 50411,
+          shapeVersion: 1,
+          bearingDeg: 128,
+          spreadDeg: 74,
+          reachM: 6100,
+          reachTaM: null,
+          meanQualityCentiDb: null,
+          meanSinrCentiDb: null,
+          originLatitude: null,
+          originLongitude: null,
+          footprint: null,
+        },
+      ],
+    );
+
+    const response = await injectMutation(getObservedCell, { method: "GET", url: "/observed/cells/50411" }, signInAs("admin"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.geometry).toMatchObject({ origin: null, bearingDegrees: 128, spreadDegrees: 74 });
   });
 });
 

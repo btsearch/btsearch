@@ -96,8 +96,18 @@ describeOnCrowdDatabase("GET /observed/coverage/:z/:x/:y", () => {
 
       expect(response.headers["cache-control"]).toBe("public, max-age=3600, stale-while-revalidate=86400");
       expect(squares).toEqual({
-        "4,4": { id: first, observedCellId: first, level: 4, sinr: 3, servingShare: 0.7, samples: 10, cellCount: 2, lastSeenOn: "2026-10-30" },
-        "8,4": { id: second, observedCellId: second, level: 2, servingShare: 0, samples: 9, cellCount: 2, lastSeenOn: "2026-10-28" },
+        "4,4": {
+          id: first,
+          observedCellId: first,
+          rat: "lte",
+          level: 5,
+          sinr: 3,
+          servingShare: 0.7,
+          samples: 10,
+          cellCount: 2,
+          lastSeenOn: "2026-10-30",
+        },
+        "8,4": { id: second, observedCellId: second, rat: "lte", level: 2, servingShare: 0, samples: 9, cellCount: 2, lastSeenOn: "2026-10-28" },
       });
     }));
 
@@ -110,6 +120,29 @@ describeOnCrowdDatabase("GET /observed/coverage/:z/:x/:y", () => {
       expect((await coverage([first])).squares).toEqual({ "4,0": expect.objectContaining({ samples: 4, level: 4 }) });
       expect((await coverage([first], { z: 12, x: TILE.x >> 2, y: TILE.y >> 2 })).squares).toEqual({
         "0,0": expect.objectContaining({ samples: 4, level: 4, cellCount: 1 }),
+      });
+    }));
+
+  it("starts the LTE and NR buckets 5 dB below the GSM and UMTS ones, as trails do", () =>
+    rolledBack(async (tx) => {
+      await addCountry(tx, COUNTRY);
+      await addRegion(tx, COUNTRY, [20.9, 52.1, 21.2, 52.4]);
+      await addOperator(tx, COUNTRY, Number(PLMN));
+      const site = await addObservedSite(tx, PLMN, ENBID + 3);
+      await estimateSite(tx, site, [21.01, 52.23]);
+      await tx.insert(siteConfirmations).values({ observedSiteId: site, basis: "twoPeople" });
+      const lte = await addObservedCell(tx, { plmn: PLMN, cellKey: (ENBID + 3) * 256 + 1, observedSiteId: site });
+      const gsm = await addObservedCell(tx, { plmn: PLMN, cellKey: 4321, observedSiteId: site, rat: "GSM" });
+      await addCellBin(tx, { observedCellId: lte, bin: squareAt(1, 1), samples: 6, levelDbm: -122 });
+      await addCellBin(tx, { observedCellId: gsm, bin: squareAt(2, 2), samples: 6, levelDbm: -122 });
+      await addCellBin(tx, { observedCellId: lte, bin: squareAt(3, 3), samples: 6, levelDbm: -65 });
+      await addCellBin(tx, { observedCellId: gsm, bin: squareAt(4, 4), samples: 6, levelDbm: -65 });
+
+      expect((await coverage([lte, gsm])).squares).toEqual({
+        "4,4": expect.objectContaining({ id: lte, rat: "lte", level: 1 }),
+        "8,8": expect.objectContaining({ id: gsm, rat: "gsm", level: 0 }),
+        "12,12": expect.objectContaining({ id: lte, rat: "lte", level: 7 }),
+        "16,16": expect.objectContaining({ id: gsm, rat: "gsm", level: 6 }),
       });
     }));
 

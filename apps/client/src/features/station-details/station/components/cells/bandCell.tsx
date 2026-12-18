@@ -89,6 +89,7 @@ export function BandCell({ cell, sector, measurements }: BandCellProps) {
                 band: cell.band,
                 place: describeCellPlace(cell, sector, t),
                 sectorAzimuth: sector?.azimuth ?? null,
+                stationLocation: measurements.target,
                 sightings,
                 measured: measurements.cellsById.get(cell.id),
               }}

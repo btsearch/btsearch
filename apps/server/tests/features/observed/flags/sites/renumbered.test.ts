@@ -26,7 +26,7 @@ describe("renumbered", () => {
   it("opens on the new site when an eNB that went quiet has a new one beside it on its channels and PCIs, with the new ids", () => {
     const cells = [newCell(51001, 1, 1850, 101), newCell(51002, 12, 3150, 101)];
 
-    expect(raiseRenumberedFlag(renumberedSite, cells, [candidate()], { quietBefore })).toMatchObject({
+    expect(raiseRenumberedFlag(renumberedSite, cells, [candidate()], { quietBefore, registered: null })).toMatchObject({
       kind: "renumbered",
       refs: { observedSiteId: 7310, stationId: STATION_ID },
       evidence: { previousObservedSiteId: 6120, alikeCellCount: 2 },
@@ -42,14 +42,41 @@ describe("renumbered", () => {
   it("does not open when only one of three cells is alike", () => {
     const three = [...ours, { cellId: 880347, clid: 21, channel: 6300, pci: 214 }];
 
-    expect(raiseRenumberedFlag(renumberedSite, [newCell(51001, 1, 1850, 101)], [candidate(three)], { quietBefore })).toBeNull();
+    expect(raiseRenumberedFlag(renumberedSite, [newCell(51001, 1, 1850, 101)], [candidate(three)], { quietBefore, registered: null })).toBeNull();
   });
 
   it("does not open while the old site is still seen, nor for a new site seen long before it went quiet", () => {
     const cells = [newCell(51001, 1, 1850, 101), newCell(51002, 11, 3150, 101)];
     const stillSeen = { ...candidate(), previous: { ...previous, lastSeenOn: "2026-10-20" } };
 
-    expect(raiseRenumberedFlag(renumberedSite, cells, [stillSeen], { quietBefore })).toBeNull();
-    expect(raiseRenumberedFlag({ ...renumberedSite, firstSeenOn: "2026-08-01" }, cells, [candidate()], { quietBefore })).toBeNull();
+    expect(raiseRenumberedFlag(renumberedSite, cells, [stillSeen], { quietBefore, registered: null })).toBeNull();
+    expect(raiseRenumberedFlag({ ...renumberedSite, firstSeenOn: "2026-08-01" }, cells, [candidate()], { quietBefore, registered: null })).toBeNull();
+  });
+
+  it("opens for the station the register names by the new eNBID, with no site of ours ever seen there, but not when only one of two cells pairs", () => {
+    const registered = { stationId: STATION_ID, officialSiteId: 28757, cells: [...ours, { cellId: 880347, clid: 21, channel: 6300, pci: 214 }] };
+    const cells = [newCell(51001, 1, 1850, 101), newCell(51002, 11, 3150, 101)];
+
+    expect(raiseRenumberedFlag(renumberedSite, cells, [], { quietBefore, registered })).toMatchObject({
+      refs: { observedSiteId: 7310, stationId: STATION_ID },
+      evidence: { previousObservedSiteId: null, officialSiteId: 28757, alikeCellCount: 2 },
+      suggestion: {
+        cells: [
+          { action: "update", id: 880345, enbid: 24494 },
+          { action: "update", id: 880346, enbid: 24494 },
+        ],
+      },
+    });
+    expect(
+      raiseRenumberedFlag(renumberedSite, [newCell(51001, 1, 1850, 101), newCell(51002, 2, 6300, 300)], [], { quietBefore, registered }),
+    ).toBeNull();
+  });
+
+  it("opens through the register for a site of one cell that pairs, however many cells the station has", () => {
+    const registered = { stationId: STATION_ID, officialSiteId: 28757, cells: [...ours, { cellId: 880347, clid: 21, channel: 6300, pci: 214 }] };
+
+    expect(raiseRenumberedFlag(renumberedSite, [newCell(51001, 1, 1850, 101)], [], { quietBefore, registered })?.suggestion).toEqual({
+      cells: [{ action: "update", id: 880345, enbid: 24494 }],
+    });
   });
 });

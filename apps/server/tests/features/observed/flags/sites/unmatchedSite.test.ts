@@ -58,7 +58,6 @@ describe("unmatchedSite", () => {
 
     expect(raiseUnmatchedSiteFlag(snapped, rules({ suggestion }))?.evidence.radiusMeters).toBeNull();
     expect(suggestion?.location).toEqual({ latitude: 53.1325123456, longitude: 23.1688456789 });
-    expect(suggestStation(siteRecord({ estimate: shownEstimate({ latitude: 53.1325123456 }) }), [], "BT33362")?.location?.latitude).toBe(53.132512);
   });
 
   it("holds a snapped site to the probability of its snap, whatever its fit's radius", () => {

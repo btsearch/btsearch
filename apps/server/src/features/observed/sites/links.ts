@@ -19,7 +19,10 @@ import { unique } from "../../../lib/collections.js";
 import type { DbTx } from "../../../types/global.js";
 import { findNetworkOperators } from "../../analyzer/match.js";
 import type { LockedCell } from "../cells/locks.js";
+import { decisiveRegisteredSite, loadRegisterLinks } from "./registerNumbers.js";
 import { SETTINGS_ROW_ID } from "./select.js";
+
+const MAX_SUGGESTION_RADIUS_M = 2000;
 
 const siteLinkSelectSchema = createSelectSchema(siteLinks).pick({ observedSiteId: true, stationId: true, kind: true });
 
@@ -102,6 +105,7 @@ async function upsertSiteLinks(tx: DbTx, links: SiteLinkRow[]): Promise<void> {
 }
 
 function findNearbyStations(tx: DbTx, siteIds: readonly number[]) {
+  const radiusM = sql`LEAST(${siteEstimates.uncertaintyM}, ${MAX_SUGGESTION_RADIUS_M})`;
   return tx
     .select({
       siteId: siteEstimates.observedSiteId,
@@ -114,8 +118,8 @@ function findNearbyStations(tx: DbTx, siteIds: readonly number[]) {
     .innerJoin(
       locations,
       and(
-        sql`${locations.point} && ST_Expand(${siteEstimates.point}, ${siteEstimates.uncertaintyM} / (111320.0 * cos(radians(ST_Y(${siteEstimates.point})))))`,
-        sql`ST_DWithin(${locations.point}::geography, ${siteEstimates.point}::geography, ${siteEstimates.uncertaintyM})`,
+        sql`${locations.point} && ST_Expand(${siteEstimates.point}, ${radiusM} / (111320.0 * cos(radians(ST_Y(${siteEstimates.point})))))`,
+        sql`ST_DWithin(${locations.point}::geography, ${siteEstimates.point}::geography, ${radiusM})`,
       ),
     )
     .innerJoin(stations, eq(stations.location_id, locations.id))
@@ -146,14 +150,28 @@ export async function suggestStations(tx: DbTx, locked: readonly LockedCell[]): 
   if (open.length === 0) return;
 
   const codes = unique([...plmnOfSite.values()]);
-  const [operatorsOf, nearby] = await Promise.all([findNetworkOperators(codes), findNearbyStations(tx, open)]);
-  const broadcasts = await findBroadcasts(tx, unique(nearby.map((candidate) => candidate.stationId)), codes);
-  const onTheNetwork = nearby.filter(({ siteId, stationId, operatorId }) => {
+  const [operatorsOf, nearby, registerLinks] = await Promise.all([
+    findNetworkOperators(codes),
+    findNearbyStations(tx, open),
+    loadRegisterLinks(tx, open),
+  ]);
+  const registerLinksBySite = Map.groupBy(registerLinks, (link) => link.observedSiteId);
+  const registeredStationBySite = new Map(
+    open.flatMap((siteId) => {
+      const found = decisiveRegisteredSite(registerLinksBySite.get(siteId) ?? [], operatorsOf.get(plmnOfSite.get(siteId) ?? "") ?? []);
+      return found === null ? [] : [[siteId, found.stationId] as const];
+    }),
+  );
+  const unregisteredNearby = nearby.filter((candidate) => !registeredStationBySite.has(candidate.siteId));
+  const broadcasts = await findBroadcasts(tx, unique(unregisteredNearby.map((candidate) => candidate.stationId)), codes);
+  const onTheNetwork = unregisteredNearby.filter(({ siteId, stationId, operatorId }) => {
     const plmn = plmnOfSite.get(siteId) ?? "";
     const isOperatorsStation = operatorId !== null && (operatorsOf.get(plmn) ?? []).includes(operatorId);
     return isOperatorsStation || broadcasts.has(`${stationId}:${plmn}`);
   });
-  const suggested = new Map<number, number>();
+  const suggested = new Map<number, number>(
+    [...registeredStationBySite].flatMap(([siteId, stationId]) => (stationId === null ? [] : [[siteId, stationId] as const])),
+  );
   for (const { siteId, stationId } of onTheNetwork.toSorted((a, b) => a.distanceM - b.distanceM || a.stationId - b.stationId)) {
     if (!suggested.has(siteId)) suggested.set(siteId, stationId);
   }

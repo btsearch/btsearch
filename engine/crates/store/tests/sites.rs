@@ -1,6 +1,8 @@
 mod common;
 
-use common::{Harness, corpus};
+use common::{Harness, corpus, fixtures_directory};
+use engine_corpus::{Options, generate, read_fixtures};
+use serde_json::json;
 
 const DIRTY_LONG_ENOUGH: &str = "UPDATE observations.dirty_sites SET dirty_since = now() - interval '3 minutes'";
 
@@ -72,6 +74,36 @@ async fn fold_corpus(harness: &Harness) {
         harness.store_upload(upload).await;
     }
     harness.fold_all(&uploads).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_vouched_person_alone_makes_a_cell_on_two_networks_one_cell() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    let (_, document) = read_fixtures(&fixtures_directory())
+        .expect("the fixtures are readable")
+        .into_iter()
+        .find(|(name, _)| name == "appendix-a.json")
+        .expect("the fixture exists");
+    let mut uploads = generate(&[document], &Options { uploads: 2, devices: 1, seed: 730 });
+    uploads[0].document["cells"][0]["additionalPlmns"] = json!(["26003"]);
+    uploads[1].document["cells"][0]["plmn"] = json!("26003");
+    uploads[1].document["cells"][0]["additionalPlmns"] = json!(["26006"]);
+    harness.store_and_fold(&uploads, "qualcomm").await;
+    let copies = "SELECT count(*) FROM observations.cell_copies k JOIN observations.observed_cells c ON c.id = k.observed_cell_id
+                  WHERE k.basis = 'broadcastList' AND c.plmn = '26006'";
+    settle(&harness).await;
+    assert_eq!(harness.count(copies).await, 0, "one person's list is not enough");
+
+    harness
+        .execute(
+            "INSERT INTO observations.vouches (user_id, weight, reason, confirms_alone) SELECT user_id, 1.5, 'engine test', true FROM observations.contributors;
+             INSERT INTO observations.dirty_sites (observed_site_id, dirty_since) SELECT id, now() FROM observations.observed_sites",
+        )
+        .await;
+    settle(&harness).await;
+    assert_eq!(harness.count(copies).await, 1, "the vouched person's list joins the cell to the lower network code");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

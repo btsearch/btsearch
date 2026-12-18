@@ -1,9 +1,11 @@
 import {
   cellCopies,
   cellMatches,
+  cells,
   locations,
   lteCells,
   nrCells,
+  observationFlags,
   observedCellSummaries,
   observedCells,
   observedSites,
@@ -33,6 +35,8 @@ export const RENUMBERED_WITHIN_M = 300;
 
 export type MatchedCellOfOurs = { cellId: number; clid: number | null; channel: number | null; pci: number | null };
 export type RenumberCandidate = { previous: ObservedSiteRecord; stationId: number; station: Point; cells: readonly MatchedCellOfOurs[] };
+export type RegisteredStation = { stationId: number; officialSiteId: number; cells: readonly MatchedCellOfOurs[] };
+type RenumberedEvidence = Omit<RaisedFlag<"renumbered">["evidence"], "alikeCellCount">;
 export type NewSiteCell = { observedCellId: number; cellKey: number; channel: number | null; pci: number | null };
 
 function isSameOperator(previous: ObservedSiteRecord, site: ObservedSiteRecord): boolean {
@@ -62,11 +66,28 @@ function newIdsOf(site: ObservedSiteRecord, ours: MatchedCellOfOurs, { cellKey }
   return { ...update, enbid: Math.floor(cellKey / CELLS_PER_ENB), ...clidOf(cellKey % CELLS_PER_ENB) };
 }
 
+function renumberedFlagOf(
+  site: ObservedSiteRecord,
+  estimate: NonNullable<ObservedSiteRecord["estimate"]>,
+  stationId: number,
+  evidence: RenumberedEvidence,
+  pairs: ReturnType<typeof pairAlike>,
+): RaisedFlag<"renumbered"> {
+  return {
+    kind: "renumbered",
+    subjectKey: observedSiteSubject(site),
+    refs: { observedSiteId: site.id, stationId },
+    evidence: { ...evidence, alikeCellCount: pairs.length },
+    suggestion: { cells: pairs.map(({ ours, observed }) => newIdsOf(site, ours, observed)) },
+    measure: siteMeasureOf(site, estimate),
+  };
+}
+
 export function raiseRenumberedFlag(
   site: ObservedSiteRecord,
   cells: readonly NewSiteCell[],
   candidates: readonly RenumberCandidate[],
-  { quietBefore }: { quietBefore: string },
+  { quietBefore, registered }: { quietBefore: string; registered: RegisteredStation | null },
 ): RaisedFlag<"renumbered"> | null {
   const point = shownPoint(site);
   const isNewSite = site.status === "unmatched" || site.status === "suggested";
@@ -84,20 +105,20 @@ export function raiseRenumberedFlag(
 
     const pairs = pairAlike(candidate.cells, cells);
     const known = candidate.cells.filter((cell) => cell.channel !== null && cell.pci !== null).length;
-    const isOnlyCell = candidate.cells.length === 1 && pairs.length === 1;
-    return (pairs.length >= 2 || isOnlyCell) && 2 * pairs.length >= known ? [{ candidate, pairs }] : [];
+    const isStationsOnlyCell = candidate.cells.length === 1 && pairs.length === 1;
+    return (pairs.length >= 2 || isStationsOnlyCell) && 2 * pairs.length >= known ? [{ candidate, pairs }] : [];
   });
   const [best] = found.toSorted((a, b) => b.pairs.length - a.pairs.length || a.candidate.previous.id - b.candidate.previous.id);
-  if (best === undefined) return null;
+  if (best !== undefined) {
+    const evidence = { previousObservedSiteId: best.candidate.previous.id, officialSiteId: null };
+    return renumberedFlagOf(site, estimate, best.candidate.stationId, evidence, best.pairs);
+  }
+  if (registered === null || site.rat !== "LTE") return null;
 
-  return {
-    kind: "renumbered",
-    subjectKey: observedSiteSubject(site),
-    refs: { observedSiteId: site.id, stationId: best.candidate.stationId },
-    evidence: { previousObservedSiteId: best.candidate.previous.id, alikeCellCount: best.pairs.length },
-    suggestion: { cells: best.pairs.map(({ ours, observed }) => newIdsOf(site, ours, observed)) },
-    measure: siteMeasureOf(site, estimate),
-  };
+  const pairs = pairAlike(registered.cells, cells);
+  const isSitesOnlyCell = cells.length === 1 && pairs.length === 1;
+  if (pairs.length < 2 && !isSitesOnlyCell) return null;
+  return renumberedFlagOf(site, estimate, registered.stationId, { previousObservedSiteId: null, officialSiteId: registered.officialSiteId }, pairs);
 }
 
 function boxAround({ latitude, longitude }: Point, reachM: number): SQL {
@@ -130,6 +151,32 @@ async function loadOurMatchedCells(tx: DbTx, siteIds: readonly number[]): Promis
     return [{ observedSiteId, cell: { cellId, clid: lteClid ?? nrClid, channel: earfcn ?? arfcn, pci: ltePci ?? nrPci } }];
   });
   return new Map([...Map.groupBy(ours, (row) => row.observedSiteId)].map(([siteId, matched]) => [siteId, matched.map(({ cell }) => cell)]));
+}
+
+export async function loadStationLteCells(tx: DbTx, stationIds: readonly number[]): Promise<Map<number, MatchedCellOfOurs[]>> {
+  if (stationIds.length === 0) return new Map();
+
+  const rows = await tx
+    .select({ stationId: cells.station_id, cell: { cellId: lteCells.cell_id, clid: lteCells.clid, channel: lteCells.earfcn, pci: lteCells.pci } })
+    .from(lteCells)
+    .innerJoin(cells, eq(cells.id, lteCells.cell_id))
+    .where(inArray(cells.station_id, [...stationIds]));
+  return new Map([...Map.groupBy(rows, (row) => row.stationId)].map(([stationId, matched]) => [stationId, matched.map(({ cell }) => cell)]));
+}
+
+export async function loadDismissedRenumberings(tx: DbTx, siteIds: readonly number[]): Promise<Set<number>> {
+  if (siteIds.length === 0) return new Set();
+
+  const rows = await tx
+    .select({ observedSiteId: observationFlags.observedSiteId, closedReason: observationFlags.closedReason })
+    .from(observationFlags)
+    .where(and(eq(observationFlags.kind, "renumbered"), inArray(observationFlags.observedSiteId, [...siteIds])));
+  const open = new Set(rows.flatMap((row) => (row.closedReason === null ? (row.observedSiteId ?? []) : [])));
+  return new Set(
+    rows.flatMap((row) =>
+      row.closedReason === "dismissed" && row.observedSiteId !== null && !open.has(row.observedSiteId) ? row.observedSiteId : [],
+    ),
+  );
 }
 
 export async function loadNewSiteCells(tx: DbTx, siteIds: readonly number[]): Promise<Map<number, NewSiteCell[]>> {

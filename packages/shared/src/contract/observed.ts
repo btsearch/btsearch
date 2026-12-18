@@ -535,8 +535,9 @@ export type ObservedCellInclude = (typeof OBSERVED_CELL_INCLUDES)[number];
 
 export const OBSERVED_CELL_EDGE_KINDS = ["handedOver", "faded", "otherLayer", "unmeasured"] as const;
 
-export const BEAM_HALF_WIDTH_DEGREES = 45;
+export const SECTOR_HALF_WIDTH_DEGREES = 60;
 export const NARROW_SPREAD_DEGREES = 120;
+export const MEASURED_NEAR_STATION_M = 300;
 
 const coordinatesSchema = z.tuple([z.number(), z.number()]).describe("Longitude and latitude");
 
@@ -555,6 +556,12 @@ const observedCellEdgeSchema = z.object({
 });
 
 const observedCellGeometrySchema = z.object({
+  origin: pointSchema
+    .nullable()
+    .describe(
+      "The point the bearing, spread and reach are measured from: the matched station, or the site's estimate when the readings put the site away from it. " +
+        "`null` on shapes worked out before this point was kept",
+    ),
   bearingDegrees: z.number().describe("From the site towards where the cell served, clockwise from north"),
   spreadDegrees: z.number().describe("The narrowest arc around the bearing that holds 80 % of where it served"),
   reachMeters: z.number().int().describe("The distance from the site that 95 % of where it served lies within"),
@@ -1185,7 +1192,16 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
   flagOf(
     "renumbered",
     z.object({
-      previousObservedSiteId: z.number().int().describe("The site that went quiet, whose cells are the station's"),
+      previousObservedSiteId: z
+        .number()
+        .int()
+        .nullable()
+        .describe("The site that went quiet, whose cells are the station's. `null` when the register ties the new eNBID to the station instead"),
+      officialSiteId: z
+        .number()
+        .int()
+        .nullable()
+        .describe("The register site that lists the new site's eNBID under the station's `siteId`. `null` when `previousObservedSiteId` is set"),
       alikeCellCount: z.number().int().describe("The station's cells whose channel and PCI a cell of the new site has"),
     }),
     flagCellChangesSchema("An `update` for each of those cells with its new `enbid` or `gnbid`, and its `clid` where that changed too"),

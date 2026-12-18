@@ -132,7 +132,7 @@ fn upload_span(batch: &Batch) -> (u64, u64) {
     times.fold((u64::MAX, 0), |(earliest, latest), t| (earliest.min(t), latest.max(t)))
 }
 
-fn contributor_bit(user_id: Option<&str>) -> u64 {
+pub fn contributor_bit(user_id: Option<&str>) -> u64 {
     let Some(user_id) = user_id else {
         return 0;
     };

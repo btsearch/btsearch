@@ -1,4 +1,5 @@
-import { BEAM_HALF_WIDTH_DEGREES, NARROW_SPREAD_DEGREES, type ObservedCellRecord } from "@openbts/shared/contract";
+import { MEASURED_NEAR_STATION_M, NARROW_SPREAD_DEGREES, type ObservedCellRecord, SECTOR_HALF_WIDTH_DEGREES } from "@openbts/shared/contract";
+import { calculateDistance } from "@openbts/shared/geo";
 
 import type { Sector, StationCell, StationRecord } from "../types";
 import { type SectorIndex, findCellSector } from "../utils/sectors";
@@ -14,10 +15,12 @@ export type MeasuredBearing = {
   differs: boolean;
 };
 
-type BearingShape = {
-  bearingDegrees: number;
-  spreadDegrees: number;
+export type StationPoint = {
+  latitude: number;
+  longitude: number;
 };
+
+type BearingShape = Pick<NonNullable<ObservedCellRecord["geometry"]>, "bearingDegrees" | "spreadDegrees" | "origin">;
 
 const FULL_TURN_DEGREES = 360;
 
@@ -74,16 +77,22 @@ export function waitsForSecondPerson(record: ObservedCellRecord): boolean {
   return record.personCount < 2 && listConfirmedValues(record).every((value) => value === null);
 }
 
-export function doesBearingDiffer(shape: BearingShape, azimuth: number | null): boolean {
-  if (azimuth === null || shape.spreadDegrees >= NARROW_SPREAD_DEGREES) return false;
+function isMeasuredOffStation(origin: BearingShape["origin"], station: StationPoint | null): boolean {
+  if (origin === null || station === null) return false;
+  return calculateDistance(origin.latitude, origin.longitude, station.latitude, station.longitude) > MEASURED_NEAR_STATION_M;
+}
+
+export function doesBearingDiffer(shape: BearingShape, azimuth: number | null, station: StationPoint | null): boolean {
+  if (azimuth === null || shape.spreadDegrees >= NARROW_SPREAD_DEGREES || isMeasuredOffStation(shape.origin, station)) return false;
   const difference = Math.abs(shape.bearingDegrees - azimuth) % FULL_TURN_DEGREES;
-  return Math.min(difference, FULL_TURN_DEGREES - difference) - shape.spreadDegrees / 2 > BEAM_HALF_WIDTH_DEGREES;
+  return Math.min(difference, FULL_TURN_DEGREES - difference) - shape.spreadDegrees / 2 > SECTOR_HALF_WIDTH_DEGREES;
 }
 
 export function listSectorBearings(
   sectors: readonly Sector[],
   cells: readonly StationCell[],
   measuredCells: ReadonlyMap<number, MeasuredCoverageCell>,
+  station: StationPoint | null,
 ): Map<number, MeasuredBearing> {
   const azimuths = new Map(sectors.map((sector) => [sector.id, sector.azimuth]));
   const busiest = new Map<number, MeasuredCoverageCell>();
@@ -102,7 +111,7 @@ export function listSectorBearings(
       bearingDegrees: Math.round(geometry.bearingDegrees),
       spreadDegrees: Math.round(geometry.spreadDegrees),
       people: measured.record.personCount,
-      differs: doesBearingDiffer(geometry, azimuths.get(sectorId) ?? null),
+      differs: doesBearingDiffer(geometry, azimuths.get(sectorId) ?? null, station),
     });
   }
   return bearings;

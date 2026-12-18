@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use crate::StoreError;
 use crate::calibrated::{Calibrated, area_classes, technology_of};
-use crate::sites::confirmations::Sighting;
+use crate::sites::confirmations::{JOIN_REVOCATIONS_AND_BLOCKS, Sighting, VOUCH_CONFIRMS_ALONE};
 use crate::sites::copies::{CopyOf, Member, find_copies, load_members};
 use crate::sites::{SiteInput, StationPlace};
 use crate::sql_types::Date;
@@ -297,14 +297,15 @@ async fn load_sightings(client: &impl GenericClient, cell_ids: &[i32]) -> Result
     let mut sightings: BTreeMap<i32, Vec<(Uuid, Sighting)>> = BTreeMap::new();
     for row in client
         .query(
-            "SELECT k.observed_cell_id, k.device_id, d.user_id, k.first_seen_on, k.last_seen_on, k.trip_count, t.tier = 'strong',
+            &format!(
+                "SELECT k.observed_cell_id, k.device_id, d.user_id, k.first_seen_on, k.last_seen_on, k.trip_count, t.tier = 'strong',
                r.device_id IS NOT NULL OR b.user_id IS NOT NULL
              FROM observations.cell_contributors k
              JOIN observations.devices d ON d.id = k.device_id
              JOIN observations.device_tiers t ON t.device_id = k.device_id
-             LEFT JOIN observations.device_revocations r ON r.device_id = k.device_id
-             LEFT JOIN observations.contributor_blocks b ON b.user_id = d.user_id AND (b.until IS NULL OR b.until > now())
-             WHERE k.observed_cell_id = ANY($1) ORDER BY 1, 2",
+             {JOIN_REVOCATIONS_AND_BLOCKS}
+             WHERE k.observed_cell_id = ANY($1) ORDER BY 1, 2"
+            ),
             &[&cell_ids],
         )
         .await?
@@ -328,9 +329,8 @@ async fn load_ta_group_sources(client: &impl GenericClient, group_ids: &[i16]) -
 }
 
 async fn load_confirming_alone(client: &impl GenericClient, users: &[Uuid]) -> Result<BTreeSet<Uuid>, StoreError> {
-    let rows = client
-        .query("SELECT user_id FROM observations.vouches WHERE user_id = ANY($1) AND confirms_alone AND (until IS NULL OR until > now())", &[&users])
-        .await?;
+    let rows =
+        client.query(&format!("SELECT user_id FROM observations.vouches WHERE user_id = ANY($1) AND {VOUCH_CONFIRMS_ALONE}"), &[&users]).await?;
     Ok(rows.iter().map(|row| row.get(0)).collect())
 }
 

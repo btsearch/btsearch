@@ -14,7 +14,12 @@ describe("GET /observed/coverage/tilejson", () => {
       tiles: ["http://localhost:3030/api/v2/observed/coverage/{z}/{x}/{y}?observedCellIds=50411,50412"],
       minzoom: 12,
       maxzoom: 14,
-      vector_layers: [{ id: "coverage", fields: expect.objectContaining({ observedCellId: expect.any(String), sinr: expect.any(String) }) }],
+      vector_layers: [
+        {
+          id: "coverage",
+          fields: expect.objectContaining({ observedCellId: expect.any(String), rat: expect.any(String), sinr: expect.any(String) }),
+        },
+      ],
     });
   });
 

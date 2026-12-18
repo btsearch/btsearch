@@ -157,6 +157,7 @@ function ObservedBandCell({ record, band, measured, status }: Omit<RowCellProps,
             band,
             place: describeObservedCellNumber(record),
             sectorAzimuth: null,
+            stationLocation: null,
             sightings: { firstSeenOn: record.firstSeenOn, lastSeenOn: record.lastSeenOn, bandwidthKhz: record.bandwidthKhz },
             measured,
           }}

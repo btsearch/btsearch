@@ -1,5 +1,5 @@
-import { CELL_RATS, UNKNOWN_BAND } from "@openbts/shared/contract";
-import type { CoverageTileQuery, MyTrailTileQuery, TileJson, TrailTileQuery } from "@openbts/shared/contract";
+import { CELL_RATS, LEVEL_BUCKET_DB, LOWEST_LEVEL_BUCKET_DBM, UNKNOWN_BAND } from "@openbts/shared/contract";
+import type { CellRat, CoverageTileQuery, MyTrailTileQuery, TileJson, TrailTileQuery } from "@openbts/shared/contract";
 
 import { baseUrl } from "../../../config.js";
 import { APP_NAME } from "../../../constants.js";
@@ -13,13 +13,14 @@ const ATTRIBUTION = `© ${APP_NAME} contributors, ODbL`;
 const RAT_FIELD = "String: gsm, umts, lte or nr";
 const SAMPLES_FIELD = "Number: capped at 100";
 const LAST_SEEN_FIELD = "String: the last day it was measured, as YYYY-MM-DD";
+const HIGHEST_LEVEL = 7;
+const LEVEL_RANGES_TEXT = `${levelRangeText("GSM RSSI and UMTS RSCP", "gsm")}. ${levelRangeText("LTE and NR RSRP", "lte")}`;
 
 const TRAIL_FIELDS = {
   operatorId: "Number: the operator whose network served",
   rat: RAT_FIELD,
   bandId: "Number: the band of the country's band plan that holds the channel. Missing when no single band of the plan holds it",
-  level:
-    "Number: 0 to 7, the 10-dB bucket that 90 % of the samples reach or beat. For GSM and UMTS, 0 is below -120 dBm and 7 is -60 dBm and above. For LTE and NR, 0 is below -125 dBm and 7 is -65 dBm and above",
+  level: `Number: 0 to 7, the 10-dB bucket that 90 % of the samples reach or beat. ${LEVEL_RANGES_TEXT}`,
   samples: SAMPLES_FIELD,
   lastSeenOn: LAST_SEEN_FIELD,
 };
@@ -34,7 +35,8 @@ const MY_TRAIL_FIELDS = {
 
 const COVERAGE_FIELDS = {
   observedCellId: "Number: the cell that served most here, or with the most samples where none served. Also the feature id",
-  level: "Number: 0 to 7, the 10-dB bucket that 90 % of that cell's samples reach or beat, from their mean and spread",
+  rat: RAT_FIELD,
+  level: `Number: 0 to 7, the 10-dB bucket that 90 % of that cell's samples reach or beat, from their mean and spread. ${LEVEL_RANGES_TEXT}`,
   sinr: "Number: 0 to 5, that cell's SINR in 5-dB buckets worked out the same way, from below 0 dB to 20 dB and above. Missing where no reading had one",
   servingShare: "Number: 0 to 1, that cell's share of the requested cells' serving weight here",
   samples: "Number: that cell's samples here, capped at 100",
@@ -47,6 +49,11 @@ const COVERAGE_TILES = {
   staff: { name: "Coverage for editors", path: "observed/coverage/staff" },
   mine: { name: "Coverage with your sites", path: "observed/coverage/mine" },
 };
+
+function levelRangeText(measures: string, rat: CellRat): string {
+  const lowestDbm = LOWEST_LEVEL_BUCKET_DBM[rat];
+  return `For ${measures}, 0 is below ${lowestDbm} dBm and ${HIGHEST_LEVEL} is ${lowestDbm + (HIGHEST_LEVEL - 1) * LEVEL_BUCKET_DB} dBm and above`;
+}
 
 function sortedIds(ids: readonly number[]): number[] {
   return [...new Set(ids)].toSorted((a, b) => a - b);

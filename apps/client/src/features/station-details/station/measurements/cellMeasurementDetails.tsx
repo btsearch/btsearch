@@ -5,7 +5,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { CellRat } from "../types";
-import { doesBearingDiffer, waitsForSecondPerson } from "./measuredCells";
+import { type StationPoint, doesBearingDiffer, waitsForSecondPerson } from "./measuredCells";
 import { formatBandwidth, formatDecibels } from "./measurementFormat";
 import { type DistanceRing, LEVEL_CHART_SCALE, SINR_CHART_SCALE, SignalDistanceChart } from "./signalDistanceChart";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -24,6 +24,7 @@ type DetailItem = {
 type RecordDetailsProps = {
   record: ObservedCellRecord;
   sectorAzimuth: number | null;
+  stationLocation: StationPoint | null;
   isOutsideDatabase: boolean;
 };
 
@@ -83,7 +84,13 @@ export function DetailGrid({ items }: { items: readonly DetailItem[] }) {
   );
 }
 
-function listRecordItems(record: ObservedCellRecord, sectorAzimuth: number | null, language: string, t: TFunction): DetailItem[] {
+function listRecordItems(
+  record: ObservedCellRecord,
+  sectorAzimuth: number | null,
+  stationLocation: StationPoint | null,
+  language: string,
+  t: TFunction,
+): DetailItem[] {
   const items: DetailItem[] = [
     {
       key: "people",
@@ -114,7 +121,7 @@ function listRecordItems(record: ObservedCellRecord, sectorAzimuth: number | nul
     label: t("measurements.popover.bearing"),
     value: `${Math.round(geometry.bearingDegrees)}°`,
     sub: sectorAzimuth === null ? spread : `${spread} · ${t("measurements.popover.azimuth", { degrees: sectorAzimuth })}`,
-    note: doesBearingDiffer(geometry, sectorAzimuth) ? t("measurements.bearingDiffers") : undefined,
+    note: doesBearingDiffer(geometry, sectorAzimuth, stationLocation) ? t("measurements.bearingDiffers") : undefined,
   });
   items.push({
     key: "reach",
@@ -148,7 +155,7 @@ function listRecordItems(record: ObservedCellRecord, sectorAzimuth: number | nul
   return items;
 }
 
-export function RecordDetails({ record, sectorAzimuth, isOutsideDatabase }: RecordDetailsProps) {
+export function RecordDetails({ record, sectorAzimuth, stationLocation, isOutsideDatabase }: RecordDetailsProps) {
   const { t, i18n } = useTranslation("stationDetails");
   const language = i18n.language;
   const { geometry } = record;
@@ -170,7 +177,7 @@ export function RecordDetails({ record, sectorAzimuth, isOutsideDatabase }: Reco
           }
         />
       ) : null}
-      <DetailGrid items={listRecordItems(record, sectorAzimuth, language, t)} />
+      <DetailGrid items={listRecordItems(record, sectorAzimuth, stationLocation, language, t)} />
       {geometry === null || geometry.levelByDistance.length === 0 ? null : (
         <DistanceCharts rat={record.rat} rings={geometry.levelByDistance} language={language} />
       )}

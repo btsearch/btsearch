@@ -7,7 +7,7 @@ import { UNKNOWN_BAND_LABEL } from "../../data/mapFilters";
 import { listBandIdsByLabels } from "../../data/mapLookups";
 import { TRAILS_SOURCE_LAYER, type TrailTiles, getTrailTileJsonUrl } from "../api/tiles";
 import { useVectorFillLayer } from "../layers/useVectorFillLayer";
-import { SHOWN_SQUARE_OPACITY, myTrailColor, trailLevelColor } from "../style/expressions";
+import { SHOWN_SQUARE_OPACITY, levelColorByRat, myTrailColor } from "../style/expressions";
 import type { CrowdTheme } from "../style/palette";
 
 type UseTrailsLayersArgs = {
@@ -58,7 +58,7 @@ export function useTrailsLayers({ map, isLoaded, theme, tiles, bandLabels, bands
     sourceLayer: TRAILS_SOURCE_LAYER,
     level: "squares",
     tileJsonUrl: tiles !== null && !isMine ? getTrailTileJsonUrl(tiles) : null,
-    fillColor: trailLevelColor(theme),
+    fillColor: levelColorByRat(theme),
     opacity: SHOWN_SQUARE_OPACITY,
     filter: combineFilters([byRat, bandFilter(bandLabels, bands)]),
     sortKey: ["get", "level"],

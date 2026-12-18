@@ -129,6 +129,24 @@ describe("the suggested station", () => {
     expect(unplaced?.map((cell) => (cell.rat === "lte" ? cell.clid : null))).toEqual([14, 15]);
   });
 
+  it("places a station named by a free register number at the register's location, unless the site snapped onto one of ours", () => {
+    const registered = { siteId: "BT33362", point: { latitude: 53.1408123456, longitude: 23.1702987654 } };
+    const snap = {
+      target: { kind: "location" as const, locationId: 30551 },
+      probability: 0.82,
+      latitude: 53.1325123456,
+      longitude: 23.1688456789,
+      city: null,
+      address: null,
+    };
+
+    expect(suggestStation(siteRecord(), [], registered)).toEqual({
+      station: { operatorId: siteRecord().operatorId, siteId: "BT33362" },
+      location: { latitude: 53.140812, longitude: 23.170299 },
+    });
+    expect(suggestStation(siteRecord({ snap }), [], registered)?.location).toEqual({ latitude: 53.1325123456, longitude: 23.1688456789 });
+  });
+
   it("is not made for a network without an operator, nor without cells or a number", () => {
     expect(suggestStation(siteRecord({ operatorId: null }), MEASURED_CELLS, null)).toBeNull();
     expect(suggestStation(siteRecord(), [], null)).toBeNull();

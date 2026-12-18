@@ -80,6 +80,8 @@ function cutNci(nci: number, siteGnbid: number | null, networkLength: number | n
 function toGeometry({ shape, levels }: ObservedCellRecordRows): ObservedCellRecord["geometry"] {
   if (shape === null) return null;
   return {
+    origin:
+      shape.originLatitude === null || shape.originLongitude === null ? null : { latitude: shape.originLatitude, longitude: shape.originLongitude },
     bearingDegrees: toTenths(shape.bearingDeg),
     spreadDegrees: toTenths(shape.spreadDeg),
     reachMeters: shape.reachM,

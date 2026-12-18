@@ -1,9 +1,12 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
+use engine_fold::contributor_bit;
 use tokio_postgres::GenericClient;
+use uuid::Uuid;
 
 use crate::StoreError;
+use crate::sites::confirmations::{JOIN_REVOCATIONS_AND_BLOCKS, VOUCH_CONFIRMS_ALONE};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CopyBasis {
@@ -42,6 +45,20 @@ pub struct Member {
 pub struct CopyOf {
     pub primary_cell_id: i32,
     pub basis: CopyBasis,
+}
+
+fn bits_of(people: &[Uuid]) -> u64 {
+    people.iter().fold(0, |bits, person| bits | contributor_bit(Some(&person.hyphenated().to_string())))
+}
+
+fn counted_listed_plmns(plmns: Vec<String>, contributor_bits: Vec<i64>, vouched_people: &[Uuid], other_people: &[Uuid]) -> BTreeSet<String> {
+    let vouched_only_bits = bits_of(vouched_people) & !bits_of(other_people);
+    plmns
+        .into_iter()
+        .zip(contributor_bits)
+        .filter(|(_, bits)| bits.count_ones() >= 2 || bits.cast_unsigned() & vouched_only_bits != 0)
+        .map(|(plmn, _)| plmn)
+        .collect()
 }
 
 fn network_code(plmn: &str) -> u32 {
@@ -116,7 +133,8 @@ pub fn find_copies(members: &[Member], same_readings: &[(i32, i32)]) -> BTreeMap
 pub async fn load_members(client: &impl GenericClient, cell_ids: &[i32]) -> Result<(Vec<Member>, Vec<(i32, i32)>), StoreError> {
     let rows = client
         .query(
-            "WITH site_cells AS (SELECT unnest($1::int[]) AS id),
+            &format!(
+                "WITH site_cells AS (SELECT unnest($1::int[]) AS id),
              related AS (
                SELECT id FROM site_cells
                UNION SELECT b.id FROM observations.observed_cells a
@@ -131,12 +149,29 @@ pub async fn load_members(client: &impl GenericClient, cell_ids: &[i32]) -> Resu
                  WHERE a.observed_cell_id IN (SELECT id FROM site_cells)
              )
              SELECT c.id, c.plmn, c.rat::text, c.cell_key, c.observed_site_id, m.cell_id, coalesce(m.network_match = 'own', false),
-               ARRAY(SELECT n.plmn::text FROM observations.cell_networks n
-                     WHERE n.observed_cell_id = c.id AND n.plmn <> c.plmn AND bit_count(n.contributor_bits::bit(64)) >= 2 ORDER BY n.plmn)
+               n.plmns, n.bits, p.vouched, p.others
              FROM observations.observed_cells c
              JOIN related r ON r.id = c.id
              LEFT JOIN observations.cell_matches m ON m.observed_cell_id = c.id
-             ORDER BY c.plmn, c.rat, c.cell_key",
+             LEFT JOIN LATERAL (
+               SELECT coalesce(array_agg(plmn::text ORDER BY plmn), '{{}}') AS plmns, coalesce(array_agg(contributor_bits ORDER BY plmn), '{{}}') AS bits,
+                 bool_or(bit_count(contributor_bits::bit(64)) = 1) AS heard_by_one
+               FROM observations.cell_networks WHERE observed_cell_id = c.id AND plmn <> c.plmn
+             ) n ON true
+             LEFT JOIN LATERAL (
+               SELECT coalesce(array_agg(user_id) FILTER (WHERE vouched), '{{}}') AS vouched, coalesce(array_agg(user_id) FILTER (WHERE NOT vouched), '{{}}') AS others
+               FROM (
+                 SELECT d.user_id, bool_or(r.device_id IS NULL AND b.user_id IS NULL
+                   AND d.user_id IN (SELECT user_id FROM observations.vouches WHERE {VOUCH_CONFIRMS_ALONE})) AS vouched
+                 FROM observations.cell_contributors k
+                 JOIN observations.devices d ON d.id = k.device_id
+                 {JOIN_REVOCATIONS_AND_BLOCKS}
+                 WHERE k.observed_cell_id = c.id AND n.heard_by_one AND d.user_id IS NOT NULL
+                 GROUP BY d.user_id
+               ) people
+             ) p ON true
+             ORDER BY c.plmn, c.rat, c.cell_key"
+            ),
             &[&cell_ids],
         )
         .await?;
@@ -150,7 +185,7 @@ pub async fn load_members(client: &impl GenericClient, cell_ids: &[i32]) -> Resu
             site_id: row.get(4),
             matched_cell_id: row.get(5),
             is_own_match: row.get(6),
-            listed_plmns: row.get::<_, Vec<String>>(7).into_iter().collect(),
+            listed_plmns: counted_listed_plmns(row.get(7), row.get(8), &row.get::<_, Vec<Uuid>>(9), &row.get::<_, Vec<Uuid>>(10)),
         })
         .collect();
     let ids: Vec<i32> = members.iter().map(|member| member.id).collect();
@@ -180,6 +215,27 @@ mod tests {
             is_own_match: false,
             listed_plmns: listed.iter().map(|plmn| plmn.to_string()).collect(),
         }
+    }
+
+    #[test]
+    fn a_list_counts_when_two_people_or_a_vouched_person_heard_it() {
+        let (vouched, other, third) = (Uuid::from_u128(7), Uuid::from_u128(8), Uuid::from_u128(9));
+        assert!(bits_of(&[vouched]) != bits_of(&[other]) && bits_of(&[other]) != bits_of(&[third]), "the people fall on different bits");
+        let lists = |heard_by: &[Uuid], vouched_people: &[Uuid], other_people: &[Uuid]| {
+            counted_listed_plmns(vec!["26003".to_string()], vec![bits_of(heard_by).cast_signed()], vouched_people, other_people)
+        };
+        assert!(lists(&[other], &[], &[other]).is_empty(), "one person");
+        assert!(lists(&[other], &[vouched], &[other]).is_empty(), "one person on a cell a vouched person also saw");
+        assert_eq!(lists(&[other, third], &[], &[other, third]), BTreeSet::from(["26003".to_string()]));
+        assert_eq!(lists(&[vouched], &[vouched], &[other]), BTreeSet::from(["26003".to_string()]));
+    }
+
+    #[test]
+    fn a_list_on_the_bit_a_vouched_person_shares_with_another_does_not_count() {
+        let vouched = Uuid::from_u128(7);
+        let twin = (8..).map(Uuid::from_u128).find(|person| bits_of(&[*person]) == bits_of(&[vouched])).expect("two people share a bit");
+        let lists = counted_listed_plmns(vec!["26003".to_string()], vec![bits_of(&[twin]).cast_signed()], &[vouched], &[twin]);
+        assert!(lists.is_empty(), "the list may be only the other person's");
     }
 
     #[test]

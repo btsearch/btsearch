@@ -21,6 +21,7 @@ import { getCountryFeaturesByCode } from "../../../stations/countryFeatures.js";
 import { loadBandPlans } from "../../bandPlans.js";
 import { liftStaleIgnores } from "../../review/ignores.js";
 import { type ObservedSiteRecord, loadObservedSites } from "../../sites/read.js";
+import { type RegisterLink, loadRegisterLinks, registerNumberOf, registeredSiteOf } from "../../sites/registerNumbers.js";
 import type { NewCellStation } from "../cells/newCell.js";
 import { daysAgo } from "../dates.js";
 import { type RaisedFlag, SITE_FLAG_KINDS } from "../kinds.js";
@@ -31,8 +32,15 @@ import { fixedSiteFlags, isFlagSubject, membersOf } from "./flaggedSite.js";
 import { moveFlags } from "./flagMoves.js";
 import { loadPlacedCells, raiseNodeSpansPlacesFlag } from "./nodeSpansPlaces.js";
 import { raisePositionDiffersFlag, stationMovedSinceFlag } from "./positionDiffers.js";
-import { loadRegisterLinks, registerNumberOf } from "./registerNumbers.js";
-import { RENUMBERED_WITHIN_M, loadNewSiteCells, loadRenumberCandidates, raiseRenumberedFlag } from "./renumbered.js";
+import {
+  RENUMBERED_WITHIN_M,
+  type RegisteredStation,
+  loadDismissedRenumberings,
+  loadNewSiteCells,
+  loadRenumberCandidates,
+  loadStationLteCells,
+  raiseRenumberedFlag,
+} from "./renumbered.js";
 import { syncSiteIdFlags } from "./siteIdKnown.js";
 import { loadStationPlaces } from "./stationPlaces.js";
 import { type MeasuredCell, buildSiteCells, loadMainCodes, loadSiteCellInputs, suggestStation } from "./stationSuggestion.js";
@@ -109,7 +117,7 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
   );
   const inconsistent = sites.filter((site) => isFlagSubject(site) && site.isConfirmed && site.estimate !== null && !site.estimate.isConsistent);
 
-  const [ownEstimates, places, cellInputs, placedCells, newSiteCells, renumberCandidates, registerLinks] = await Promise.all([
+  const [ownEstimates, places, cellInputs, placedCells, newSiteCells, renumberCandidates, registerLinks, dismissedRenumberings] = await Promise.all([
     loadOwnEstimates(tx, unmatched.flatMap(membersOf), settings.version),
     loadStationPlaces(tx, unique(sites.flatMap((site) => [site.suggestedStationId, site.matchedStationId]))),
     loadSiteCellInputs(tx, unique([...unmatched, ...suggested].flatMap(membersOf))),
@@ -122,15 +130,34 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
       renumberable.map((site) => site.id),
     ),
     loadRenumberCandidates(tx, renumberable, Math.max(RENUMBERED_WITHIN_M, publicRadiusMaxM), quietBefore),
-    loadRegisterLinks(tx, unmatched.flatMap(membersOf)),
+    loadRegisterLinks(tx, unique([...unmatched, ...renumberable].flatMap(membersOf))),
+    loadDismissedRenumberings(
+      tx,
+      renumberable.map((site) => site.id),
+    ),
   ]);
+  const registerLinksBySite = Map.groupBy(registerLinks, (link) => link.observedSiteId);
+  const registerLinksOf = (site: ObservedSiteRecord): RegisterLink[] => membersOf(site).flatMap((siteId) => registerLinksBySite.get(siteId) ?? []);
+  const registeredStations = new Map(
+    renumberable.flatMap((site) => {
+      if (site.rat !== "LTE" || site.operatorId === null) return [];
+      const registered = registeredSiteOf(registerLinksOf(site), [site.operatorId]);
+      if (registered === null || registered.stationId === null) return [];
+      return [[site.id, { stationId: registered.stationId, officialSiteId: registered.officialSiteId }] as const];
+    }),
+  );
   const operatorIds = unique([...unmatched.map((site) => site.operatorId), ...[...places.values()].map((place) => place.operatorId)]);
   const countryCodes = unique([...unmatched.map((site) => site.countryCode), ...[...places.values()].map((place) => place.countryCode)]);
-  const [mainCodes, plans, features] = await Promise.all([
+  const [mainCodes, plans, features, registeredCells] = await Promise.all([
     loadMainCodes(tx, operatorIds),
     loadBandPlans(countryCodes),
     getCountryFeaturesByCode(countryCodes, tx),
+    loadStationLteCells(tx, unique([...registeredStations.values()].map((registered) => registered.stationId))),
   ]);
+  const registeredStationOf = (site: ObservedSiteRecord): RegisteredStation | null => {
+    const registered = registeredStations.get(site.id);
+    return registered === undefined ? null : { ...registered, cells: registeredCells.get(registered.stationId) ?? [] };
+  };
   const cellsFor = (site: ObservedSiteRecord, operatorId: number | null, countryCode: string | null): MeasuredCell[] => {
     const station: NewCellStation = {
       ownerCode: operatorId === null ? undefined : mainCodes.get(operatorId),
@@ -143,12 +170,8 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
   const unmatchedIds = new Set(unmatched.map((site) => site.id));
   const suggestionFor = (site: ObservedSiteRecord) => {
     if (!unmatchedIds.has(site.id) || site.operatorId === null || shiftOf(site, ownEstimates) !== null) return null;
-    const memberIds = new Set(membersOf(site));
-    const registered = registerNumberOf(
-      registerLinks.filter((link) => memberIds.has(link.observedSiteId)),
-      site.operatorId,
-    );
-    return suggestStation(site, cellsFor(site, site.operatorId, site.countryCode), registered?.siteId ?? null);
+    const registered = registerNumberOf(registerLinksOf(site), site.operatorId);
+    return suggestStation(site, cellsFor(site, site.operatorId, site.countryCode), registered);
   };
   const matchFlagsOf = (site: ObservedSiteRecord) => {
     const suggestedPlace = site.suggestedStationId === null ? undefined : places.get(site.suggestedStationId);
@@ -163,8 +186,11 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
   };
 
   return sites.flatMap((site): RaisedFlag[] => {
-    const renumbered = raiseRenumberedFlag(site, newSiteCells.get(site.id) ?? [], renumberCandidates, { quietBefore });
-    const flags = renumbered === null ? matchFlagsOf(site) : [renumbered];
+    const renumbered = raiseRenumberedFlag(site, newSiteCells.get(site.id) ?? [], renumberCandidates, {
+      quietBefore,
+      registered: registeredStationOf(site),
+    });
+    const flags = renumbered === null || dismissedRenumberings.has(site.id) ? [renumbered, ...matchFlagsOf(site)] : [renumbered];
     return [...flags, raiseNodeSpansPlacesFlag(site, placedCells.get(site.id) ?? [])].flatMap((flag) => flag ?? []);
   });
 }

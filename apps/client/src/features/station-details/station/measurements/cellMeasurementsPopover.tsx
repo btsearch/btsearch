@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { Band, CellRat } from "../types";
 import { getBandCode, getBandLabel, toRatType } from "../utils/bands";
 import { DetailGrid, MeasurementNote, RecordDetails } from "./cellMeasurementDetails";
+import type { StationPoint } from "./measuredCells";
 import { SECTOR_COLOR_CLASS, formatBandwidth, formatDayRange, getSectorColorStyle } from "./measurementFormat";
 import type { MeasuredCellsStatus } from "./useMeasuredCells";
 import { InlineError } from "@/components/ui/error-state";
@@ -22,6 +23,7 @@ type CellMeasurementSubject = {
   band: Band | undefined;
   place: string;
   sectorAzimuth: number | null;
+  stationLocation: StationPoint | null;
   sightings: CellSightings | null;
   measured: MeasuredCoverageCell | undefined;
 };
@@ -107,6 +109,7 @@ export function ObservedCellMeasurementsPopover({ cell, band, status, className 
     band,
     place: describeObservedCellNumber(cell.record),
     sectorAzimuth: cell.sector?.azimuth ?? null,
+    stationLocation: null,
     sightings: null,
     measured: cell,
   };
@@ -146,7 +149,12 @@ function CellMeasurementsContent({ title, subject, status }: CellMeasurementsCon
       {status.state === "unavailable" && status.isSwitchedOff ? <MeasurementNote text={t("main:crowd.layers.switchedOff")} /> : null}
       {status.state === "ready" && record === null && status.isCountryPrivate ? <MeasurementNote text={t("main:crowd.coverage.notPublic")} /> : null}
       {record !== null ? (
-        <RecordDetails record={record} sectorAzimuth={subject.sectorAzimuth} isOutsideDatabase={subject.measured?.isOutsideDatabase === true} />
+        <RecordDetails
+          record={record}
+          sectorAzimuth={subject.sectorAzimuth}
+          stationLocation={subject.stationLocation}
+          isOutsideDatabase={subject.measured?.isOutsideDatabase === true}
+        />
       ) : null}
       {record === null && bandwidthKhz !== null ? (
         <DetailGrid items={[{ key: "bandwidth", label: t("measurements.popover.bandwidth"), value: formatBandwidth(bandwidthKhz, i18n.language) }]} />
