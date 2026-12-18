@@ -26,8 +26,8 @@ describe("a new GSM or UMTS cell from an observed one", () => {
   const umts = source("UMTS", 41_302 * 65_536 + 27_811, [seen("areaCode", 58_120), seen("pci", 211), seen("channel", 10_737)]);
 
   it("takes the GSM cell's LAC and CID from its identity, and its BSIC only where the country's switch is on", () => {
-    const off = buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [E_GSM900] }, context);
-    const on = buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [E_GSM900], features: switchedOn }, context);
+    const off = buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [E_GSM900], cellTypes: [] }, context);
+    const on = buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [E_GSM900], features: switchedOn, cellTypes: [] }, context);
 
     expect(off).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, plmns: [PLUS] });
     expect(on).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, bsic: 37, plmns: [PLUS] });
@@ -35,8 +35,8 @@ describe("a new GSM or UMTS cell from an observed one", () => {
   });
 
   it("takes the UMTS cell's RNC and CID from its identity and its LAC and UARFCN from the readings, and its PSC only where the switch is on", () => {
-    const off = buildNewCell(umts, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100] }, context);
-    const on = buildNewCell(umts, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100], features: switchedOn }, context);
+    const off = buildNewCell(umts, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100], cellTypes: [] }, context);
+    const on = buildNewCell(umts, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100], features: switchedOn, cellTypes: [] }, context);
 
     expect(off).toEqual({ rat: "umts", bandId: 11, lac: 58_120, rnc: 41_302, cid: 27_811, uarfcn: 10_737, plmns: [PLUS] });
     expect(on).toMatchObject({ psc: 211 });
@@ -44,6 +44,6 @@ describe("a new GSM or UMTS cell from an observed one", () => {
   });
 
   it("leaves out a cell whose channel is in no band of the plan", () => {
-    expect(buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100] }, context)).toBeNull();
+    expect(buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100], cellTypes: [] }, context)).toBeNull();
   });
 });

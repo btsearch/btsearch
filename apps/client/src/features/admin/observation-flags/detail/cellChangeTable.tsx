@@ -87,7 +87,7 @@ function NumberCell({ field, rowIndex, rowNumber, isNew, isReadOnly, onEdit }: N
 }
 
 function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, onEdit }: ChangeRowProps) {
-  const { t, i18n } = useTranslation(["admin", "stations"]);
+  const { t, i18n } = useTranslation("admin");
   const { lookups } = useMapLookups();
   const band = findBand(row.bandId, lookups);
   const bandLabel = getBandLabel(band, i18n.language);
@@ -133,9 +133,7 @@ function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, on
           )}
         </span>
       ) : null}
-      <span className={cn(BOX_CLASS, "text-muted-foreground")}>
-        {row.cellType === null ? "-" : t(`stations:cells.cellTypes.${row.cellType}cell`)}
-      </span>
+      <span className={cn(BOX_CLASS, row.cellType === null ? "text-muted-foreground" : null)}>{row.cellType ?? "-"}</span>
       <Tooltip>
         <TooltipTrigger render={<span className="flex h-7 items-center justify-center" />}>
           <span className="flex size-4 items-center justify-center rounded-sm border border-primary bg-primary text-primary-foreground">

@@ -30,6 +30,7 @@ import {
   buildNewCell,
   loadListedNetworksByObservedCellId,
   loadObservedCellValues,
+  loadStationCellTypes,
 } from "./newCell.js";
 
 export type SiteCell = {
@@ -150,10 +151,11 @@ async function loadMissingCellInput(tx: DbTx, missing: readonly MissingCell[]): 
   const observedCellIds = missing.map((cell) => cell.id);
   const stationIds = unique(missing.map((cell) => cell.stationId));
   const nrCodes = unique(missing.filter((cell) => cell.rat === "NR").map((cell) => cell.plmn));
-  const [values, listedNetworks, ownerCodes, plans, gnbidLengths] = await Promise.all([
+  const [values, listedNetworks, ownerCodes, cellTypes, plans, gnbidLengths] = await Promise.all([
     loadObservedCellValues(tx, observedCellIds),
     loadListedNetworksByObservedCellId(tx, observedCellIds),
     loadOwnerCodes(stationIds),
+    loadStationCellTypes(tx, stationIds),
     loadBandPlans(unique(missing.map((cell) => cell.countryCode))),
     nrCodes.length > 0 ? findGnbidLengths(nrCodes) : new Map<string, number>(),
   ]);
@@ -162,7 +164,12 @@ async function loadMissingCellInput(tx: DbTx, missing: readonly MissingCell[]): 
   const stations = new Map(
     missing.map(({ stationId, countryCode }): [number, NewCellStation] => [
       stationId,
-      { ownerCode: ownerCodes.get(stationId), countryCode, planBands: countryCode === null ? [] : (plans.get(countryCode) ?? []) },
+      {
+        ownerCode: ownerCodes.get(stationId),
+        countryCode,
+        planBands: countryCode === null ? [] : (plans.get(countryCode) ?? []),
+        cellTypes: cellTypes.get(stationId) ?? [],
+      },
     ]),
   );
   return { cells: missing, values, listedNetworks, stations, context: { known, gnbidLengths } };

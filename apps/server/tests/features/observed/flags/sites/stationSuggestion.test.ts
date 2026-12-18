@@ -24,7 +24,7 @@ const known: KnownPlmns = new Map([
 ]);
 const SUGGESTED_CELL: CellApplyNewCell = { rat: "lte", bandId: 3, tac: 51010, enbid: 24494, clid: 1, pci: 101, earfcn: 1850, plmns: [PLAY] };
 const MEASURED_CELLS: MeasuredCell[] = [{ cell: SUGGESTED_CELL, bearingDeg: null }];
-const newCellStation = { ownerCode: PLAY, countryCode: "PL", planBands: [B3] };
+const newCellStation = { ownerCode: PLAY, countryCode: "PL", planBands: [B3], cellTypes: [] };
 const context = { known, gnbidLengths: new Map<string, number>() };
 
 function seen(observedCellId: number, field: "areaCode" | "pci" | "channel", value: number) {

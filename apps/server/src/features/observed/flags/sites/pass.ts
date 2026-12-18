@@ -22,7 +22,7 @@ import { loadBandPlans } from "../../bandPlans.js";
 import { liftStaleIgnores } from "../../review/ignores.js";
 import { type ObservedSiteRecord, loadObservedSites } from "../../sites/read.js";
 import { type RegisterLink, loadRegisterLinks, registerNumberOf, registeredSiteOf } from "../../sites/registerNumbers.js";
-import type { NewCellStation } from "../cells/newCell.js";
+import { type NewCellStation, loadStationCellTypes } from "../cells/newCell.js";
 import { daysAgo } from "../dates.js";
 import { type RaisedFlag, SITE_FLAG_KINDS } from "../kinds.js";
 import { observedSiteSubject } from "../subjects.js";
@@ -148,22 +148,24 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
   );
   const operatorIds = unique([...unmatched.map((site) => site.operatorId), ...[...places.values()].map((place) => place.operatorId)]);
   const countryCodes = unique([...unmatched.map((site) => site.countryCode), ...[...places.values()].map((place) => place.countryCode)]);
-  const [mainCodes, plans, features, registeredCells] = await Promise.all([
+  const [mainCodes, plans, features, registeredCells, suggestedCellTypes] = await Promise.all([
     loadMainCodes(tx, operatorIds),
     loadBandPlans(countryCodes),
     getCountryFeaturesByCode(countryCodes, tx),
     loadStationLteCells(tx, unique([...registeredStations.values()].map((registered) => registered.stationId))),
+    loadStationCellTypes(tx, unique(suggested.flatMap((site) => site.suggestedStationId ?? []))),
   ]);
   const registeredStationOf = (site: ObservedSiteRecord): RegisteredStation | null => {
     const registered = registeredStations.get(site.id);
     return registered === undefined ? null : { ...registered, cells: registeredCells.get(registered.stationId) ?? [] };
   };
-  const cellsFor = (site: ObservedSiteRecord, operatorId: number | null, countryCode: string | null): MeasuredCell[] => {
+  const cellsFor = (site: ObservedSiteRecord, operatorId: number | null, countryCode: string | null, stationId: number | null): MeasuredCell[] => {
     const station: NewCellStation = {
       ownerCode: operatorId === null ? undefined : mainCodes.get(operatorId),
       countryCode,
       planBands: countryCode === null ? [] : (plans.get(countryCode) ?? []),
       features: countryCode === null ? undefined : features.get(countryCode),
+      cellTypes: stationId === null ? [] : (suggestedCellTypes.get(stationId) ?? []),
     };
     return buildSiteCells(cellInputs.cells, membersOf(site), station, cellInputs.context);
   };
@@ -171,13 +173,15 @@ async function raiseSiteKindFlags(tx: DbTx, sites: readonly ObservedSiteRecord[]
   const suggestionFor = (site: ObservedSiteRecord) => {
     if (!unmatchedIds.has(site.id) || site.operatorId === null || shiftOf(site, ownEstimates) !== null) return null;
     const registered = registerNumberOf(registerLinksOf(site), site.operatorId);
-    return suggestStation(site, cellsFor(site, site.operatorId, site.countryCode), registered);
+    return suggestStation(site, cellsFor(site, site.operatorId, site.countryCode, null), registered);
   };
   const matchFlagsOf = (site: ObservedSiteRecord) => {
     const suggestedPlace = site.suggestedStationId === null ? undefined : places.get(site.suggestedStationId);
     const matchedPlace = site.matchedStationId === null ? undefined : places.get(site.matchedStationId);
     const suggestedCells =
-      suggestedPlace === undefined ? [] : cellsFor(site, suggestedPlace.operatorId, suggestedPlace.countryCode).map((measured) => measured.cell);
+      suggestedPlace === undefined
+        ? []
+        : cellsFor(site, suggestedPlace.operatorId, suggestedPlace.countryCode, site.suggestedStationId).map((measured) => measured.cell);
     return [
       raiseUnmatchedSiteFlag(site, { seenSince, publicRadiusMaxM, ownEstimates, suggestion: suggestionFor(site) }),
       raiseSuggestedSiteFlag(site, suggestedCells, suggestedPlace?.point ?? null),

@@ -11,6 +11,7 @@ import {
   raiseMissingCellFlags,
   siteStationKey,
 } from "../../../../../src/features/observed/flags/cells/cellMissing.js";
+import type { StationCellType } from "../../../../../src/features/observed/flags/cells/newCell.js";
 
 const STATION_ID = 40077;
 const SITE_ID = 9205;
@@ -65,18 +66,24 @@ function seen(field: "areaCode" | "pci" | "channel", value: number, observedCell
   return { observedCellId, observedSiteId: SITE_ID, field, value, sampleCount: 20, contributorBits, lastSeenOn: "2026-10-20" };
 }
 
-type RaiseOptions = { ownerCode?: string; countryCode?: string; planBands?: BandRow[]; listedNetworks?: MissingCellInput["listedNetworks"] };
+type RaiseOptions = {
+  ownerCode?: string;
+  countryCode?: string;
+  planBands?: BandRow[];
+  listedNetworks?: MissingCellInput["listedNetworks"];
+  cellTypes?: StationCellType[];
+};
 
 function raise(
   cells: SiteCell[],
   values: MissingCellInput["values"],
-  { ownerCode = PLUS, countryCode = "PL", planBands = [B20], listedNetworks = [] }: RaiseOptions = {},
+  { ownerCode = PLUS, countryCode = "PL", planBands = [B20], listedNetworks = [], cellTypes = [] }: RaiseOptions = {},
 ) {
   return raiseMissingCellFlags({
     cells: findMissingCells(cells, OWN_SITE, SEEN_SINCE),
     values,
     listedNetworks,
-    stations: new Map([[STATION_ID, { ownerCode, countryCode, planBands }]]),
+    stations: new Map([[STATION_ID, { ownerCode, countryCode, planBands, cellTypes }]]),
     context: { known, gnbidLengths: new Map([[PLAY, knownGnbidLength("260", "06") ?? 0]]) },
   });
 }
@@ -169,6 +176,50 @@ describe("cellMissing", () => {
     expect(flag?.suggestion.cells).toEqual([
       { action: "create", rat: "lte", bandId: B20.id, tac: 52010, enbid: 123456, clid: 3, pci: 214, earfcn: 6300, plmns: [PLUS] },
     ]);
+  });
+
+  it("gives the new cell the type the station's cells of its technology share", () => {
+    const cellTypes: StationCellType[] = [
+      { rat: "LTE", cellType: "micro" },
+      { rat: "NR", cellType: "macro" },
+    ];
+    const [flag] = raise([siteCell()], lteValues, { cellTypes });
+
+    expect(flag?.suggestion.cells).toMatchObject([{ rat: "lte", cellType: "micro" }]);
+    expect(cellApplySchema.safeParse({ stationId: STATION_ID, cells: flag?.suggestion.cells, observationFlagIds: [4101] }).success).toBe(true);
+  });
+
+  it("gives it the type all the station's cells share when the station has no cells of its technology", () => {
+    const cellTypes: StationCellType[] = [
+      { rat: "GSM", cellType: "macro" },
+      { rat: "UMTS", cellType: "macro" },
+    ];
+    const [flag] = raise([siteCell()], lteValues, { cellTypes });
+
+    expect(flag?.suggestion.cells).toMatchObject([{ cellType: "macro" }]);
+  });
+
+  it.each<{ name: string; cellTypes: StationCellType[] }>([
+    {
+      name: "mixed types",
+      cellTypes: [
+        { rat: "LTE", cellType: "macro" },
+        { rat: "LTE", cellType: "pico" },
+        { rat: "GSM", cellType: "macro" },
+      ],
+    },
+    {
+      name: "untyped cell",
+      cellTypes: [
+        { rat: "LTE", cellType: null },
+        { rat: "NR", cellType: "macro" },
+      ],
+    },
+    { name: "no cells", cellTypes: [] },
+  ])("leaves the type out when the station's cells of its technology differ or have none: $name", ({ cellTypes }) => {
+    const [flag] = raise([siteCell()], lteValues, { cellTypes });
+
+    expect(flag?.suggestion.cells[0]).not.toHaveProperty("cellType");
   });
 
   it("opens nothing for a cell phones last saw more than 90 days ago, so its open flag resolves", () => {

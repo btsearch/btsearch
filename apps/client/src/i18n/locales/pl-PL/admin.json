@@ -2915,10 +2915,10 @@
       "siteIdSaved": "Zapisano ID stacji",
       "bandAdded": "Dodano pasmo {{band}} do planu",
       "blockAdded": "Dodano blokadę odczytów",
-      "dismissed": "Flaga odrzucona",
-      "ignored": "Szacowana stacja pominięta",
+      "dismissed": "Odrzucono flagę",
+      "ignored": "Pominięto szacowaną stację",
       "linked": "Powiązano ze stacją {{station}}",
-      "reopened": "Flaga otwarta ponownie"
+      "reopened": "Ponownie otwarto flagę"
     }
   },
   "reference": {
