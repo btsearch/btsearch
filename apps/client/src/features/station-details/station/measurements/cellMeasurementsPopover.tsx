@@ -93,7 +93,7 @@ export function CellMeasurementsPopover({ subject, status = LOADED_STATUS, shows
         collisionPadding={8}
         style={getSectorColorStyle(subject.measured?.colorIndex ?? 0)}
         className={cn(
-          "w-80 max-h-[min(30rem,var(--available-height))] overflow-y-auto overscroll-contain max-md:max-h-[min(27.5rem,var(--available-height))]",
+          "custom-scrollbar w-80 max-h-[min(30rem,var(--available-height))] overflow-y-auto overscroll-contain max-md:max-h-[min(27.5rem,var(--available-height))]",
           SECTOR_COLOR_CLASS,
         )}
       >
