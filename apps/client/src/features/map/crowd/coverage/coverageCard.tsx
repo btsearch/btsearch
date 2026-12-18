@@ -107,7 +107,12 @@ function BandTabs({ bands, chosen }: BandTabsProps) {
         {bands.map((band) => {
           const code = getBandCode(band.band);
           return (
-            <TabsTrigger key={getBandTabValue(band)} value={getBandTabValue(band)} className="cursor-pointer text-xs tabular-nums">
+            <TabsTrigger
+              key={getBandTabValue(band)}
+              value={getBandTabValue(band)}
+              onMouseDown={(event) => event.preventDefault()}
+              className="cursor-pointer text-xs tabular-nums"
+            >
               <span>{getBandLabel(band.band, language) ?? t("crowd.unknownBand")}</span>
               {code === null ? null : <span className="text-[11px] font-medium text-muted-foreground">{code}</span>}
             </TabsTrigger>

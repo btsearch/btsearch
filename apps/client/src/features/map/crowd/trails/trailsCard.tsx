@@ -66,7 +66,12 @@ export function TrailsCard({
         <Tabs value={operatorId === null ? null : String(operatorId)} onValueChange={(value) => onOperatorChange(Number(value))}>
           <TabsList aria-label={t("crowd.trails.network")} className="w-full">
             {operators.map(({ operator, brand, color }) => (
-              <TabsTrigger key={operator.id} value={String(operator.id)} className="cursor-pointer text-xs">
+              <TabsTrigger
+                key={operator.id}
+                value={String(operator.id)}
+                onMouseDown={(event) => event.preventDefault()}
+                className="cursor-pointer text-xs"
+              >
                 <BrandMark brand={toBrandLook({ color, brand })} size={14} />
                 {operator.name}
               </TabsTrigger>

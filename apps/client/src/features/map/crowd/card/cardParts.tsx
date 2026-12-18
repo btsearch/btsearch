@@ -41,6 +41,12 @@ export function CollapseButton({ isCollapsed, onToggle }: CollapseButtonProps) {
 export function SwitchRow({ label, checked, onCheckedChange, className }: SwitchRowProps) {
   return (
     <label
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={(event) => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        onCheckedChange(!checked);
+      }}
       className={cn("flex cursor-pointer items-center gap-1.5 rounded-md text-xs leading-4 font-medium transition-colors hover:bg-muted", className)}
     >
       <span>{label}</span>
