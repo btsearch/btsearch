@@ -79,6 +79,13 @@ pub async fn queue_nightly_runs(client: &impl GenericClient, with_gnb_lengths: b
                SELECT 1 FROM observations.engine_runs r
                WHERE r.kind = 'recalibrate' AND r.requested_by_id IS NULL AND r.created_at >= date_trunc('day', now(), 'UTC')
              )
+             AND EXISTS (
+               SELECT 1 FROM observations.upload_folds f
+               WHERE greatest(f.folded_at, f.unfolded_at) > coalesce(
+                 (SELECT max(r.created_at) FROM observations.engine_runs r WHERE r.kind = 'recalibrate' AND r.requested_by_id IS NULL),
+                 '-infinity'
+               )
+             )
              ORDER BY position",
             &[&with_gnb_lengths],
         )

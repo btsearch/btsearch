@@ -51,6 +51,16 @@ describe("measurementBatchSchema", () => {
     expect(measurementBatchSchema.safeParse(document).error?.issues.map((issue) => issue.message)).toEqual([message]),
   );
 
+  it("accepts one identity described twice", () => {
+    const document = changed((batch) => {
+      const copy = structuredClone(batch.cells[0]!);
+      Object.assign(copy, { bandwidthKhz: 10_000 });
+      batch.cells.push(copy);
+      Object.assign(batch.snapshots[0]!.measurements[0]!, { cell: batch.cells.length - 1 });
+    });
+    expect(measurementBatchSchema.safeParse(document).error?.issues).toBeUndefined();
+  });
+
   it("leaves values out of range to the engine", () => {
     const document = changed((batch) =>
       batch.snapshots.forEach((snapshot) => snapshot.measurements.forEach((measurement) => Object.assign(measurement, { rsrpDbm: 2_147_483_647 }))),

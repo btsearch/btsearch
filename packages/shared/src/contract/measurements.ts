@@ -74,7 +74,7 @@ export const MEASUREMENT_UPLOAD_QUOTAS = {
 
 export const MEASUREMENT_DEVICE_LIMITS = { activeDevices: 5, registrationsPerDay: 3 } as const;
 
-export const MEASUREMENT_COLLECTION = { snapshotSecondsMin: 1, snapshotSecondsMax: 5, batchMinutes: 15, batchSnapshots: 5_000 } as const;
+export const MEASUREMENT_COLLECTION = { snapshotSecondsMin: 1, snapshotSecondsMax: 5, batchMinutes: 45, batchSnapshots: 5_000 } as const;
 
 export const MEASUREMENT_SESSION_MODES = ["passive", "active", "survey"] as const;
 export type MeasurementSessionMode = (typeof MEASUREMENT_SESSION_MODES)[number];
@@ -251,7 +251,9 @@ const nrCellSchema = z.object({
 
 export const measurementCellSchema = z
   .discriminatedUnion("rat", [gsmCellSchema, umtsCellSchema, lteCellSchema, nrCellSchema])
-  .describe("One cell of the upload, each identity once. A cell known only by its channel and code is allowed");
+  .describe(
+    "One description of a cell in the upload. One identity can appear several times when its readings differ in a field such as `bandwidthKhz`, `bands`, `additionalPlmns`, `derived`, `corrected` or `dropped`. A cell known only by its channel and code is allowed",
+  );
 export type MeasurementCell = z.infer<typeof measurementCellSchema>;
 
 export const measurementFixSchema = z.object({

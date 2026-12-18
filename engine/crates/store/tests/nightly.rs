@@ -3,6 +3,7 @@ mod common;
 use common::{Harness, NOT_SUBTRACTED, corpus, fixture_upload};
 use engine_store::nightly::calibrate::recalibrate;
 use engine_store::nightly::evaluate::evaluate;
+use engine_store::nightly::queue_nightly_runs;
 use engine_store::pipeline::Outcome;
 use engine_store::runs::Done;
 
@@ -13,6 +14,32 @@ async fn fold_corpus(harness: &Harness, seed: u64) {
         harness.store_upload(upload).await;
     }
     harness.fold_all(&uploads).await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_nightly_runs_are_queued_only_after_a_fold_or_unfold_since_the_last_ones() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    let queue = async || {
+        let client = harness.store.database.pool.get().await.expect("a connection");
+        queue_nightly_runs(&**client, false).await.expect("the nightly runs can be queued")
+    };
+    assert!(!queue().await, "nothing was ever folded");
+
+    let upload = fixture_upload("appendix-a.json", 600);
+    harness.store_and_fold(std::slice::from_ref(&upload), "qualcomm").await;
+    harness.execute("UPDATE observations.upload_folds SET folded_at = now() - interval '2 days'").await;
+    assert!(queue().await, "a fold with no nightly runs before it");
+    let nightly = "SELECT count(*) FROM observations.engine_runs WHERE kind IN ('recalibrate', 'evaluate')";
+    assert_eq!(harness.count(nightly).await, 2);
+
+    harness.execute("UPDATE observations.engine_runs SET created_at = now() - interval '1 day'").await;
+    assert!(!queue().await, "nothing was folded since the last nightly runs");
+
+    harness.execute("UPDATE observations.upload_folds SET unfolded_at = now()").await;
+    assert!(queue().await, "an unfold since the last nightly runs");
+    assert_eq!(harness.count(nightly).await, 4);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

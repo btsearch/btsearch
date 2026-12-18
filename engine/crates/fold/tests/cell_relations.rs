@@ -1,6 +1,7 @@
 mod common;
 
 use common::{Leg, drive_document, inputs, no_outlines, read_batch};
+use engine_fold::deltas::ValueKind;
 use engine_fold::fold;
 use engine_fold::identity::{CellIdentity, Rat};
 use serde_json::json;
@@ -46,4 +47,25 @@ fn an_nr_cell_reported_once_per_network_group_gives_one_same_reading_pair() {
     let pairs: Vec<(&str, &str)> = deltas.same_reading_pairs.keys().map(|key| (key.first.plmn.as_str(), key.second.plmn.as_str())).collect();
     assert_eq!(pairs, [("26002", "26003")]);
     assert_eq!(deltas.same_reading_pairs.values().map(|count| count.sample_count).sum::<i64>(), 1);
+}
+
+#[test]
+fn two_entries_for_one_identity_fold_per_reading_into_one_cell() {
+    let mut document = drive_document("01a12096-8da0-7c1d-9b2e-5f6a7b8c9e04", &[Leg { seconds: 2, meters_per_second: 10.0 }], None, (None, None));
+    document["cells"] = json!([
+        { "rat": "lte", "plmn": "26006", "eci": 31_604_747, "earfcn": 1_300, "pci": 301, "bandwidthKhz": 20_000 },
+        { "rat": "lte", "plmn": "26006", "eci": 31_604_747, "earfcn": 1_300, "pci": 301, "bandwidthKhz": 10_000 }
+    ]);
+    for (snapshot, cell) in [0, 1].into_iter().enumerate() {
+        document["snapshots"][snapshot]["measurements"][0]["cell"] = cell.into();
+    }
+    let outlines = no_outlines();
+    let deltas = fold(&read_batch(&document), &inputs(&outlines)).deltas;
+
+    assert_eq!(deltas.cells().into_iter().collect::<Vec<_>>(), [lte(31_604_747)]);
+    let sightings = |field: ValueKind| -> Vec<(i64, i64)> {
+        deltas.cell_values.iter().filter(|(key, _)| key.field == field).map(|(key, sighting)| (key.value, sighting.sample_count)).collect()
+    };
+    assert_eq!(sightings(ValueKind::Bandwidth), [(10_000, 1), (20_000, 1)]);
+    assert_eq!(sightings(ValueKind::Pci), [(301, 2)]);
 }
