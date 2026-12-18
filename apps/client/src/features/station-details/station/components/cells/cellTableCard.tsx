@@ -7,7 +7,7 @@ import { type CellColumn, type CellNetworks, type CellTable, getCellTypeNameKey,
 import { type SectorIndex, findCellSector } from "../../utils/sectors";
 import { CellTableFrame, CellTableHeaderCell } from "./cellTableFrame";
 import { CellTableRow } from "./cellTableRow";
-import { SharedNameChip, SharedNetworksChip, SharedValueChip } from "./sharedValueChip";
+import { SharedMarkChip, SharedNetworksChip, SharedValueChip } from "./sharedValueChip";
 import { listNetworkMarks } from "@/features/shared/operatorMarks";
 
 type CellTableCardProps = {
@@ -37,7 +37,7 @@ export function CellTableCard({ table, sectorsById, networks, measurements }: Ce
               <SharedValueChip key={shared.field} label={shared.label} value={shared.value} />
             ))}
             {table.sharedCellType !== null ? (
-              <SharedNameChip label={t("labels.cellType")} name={t(getCellTypeNameKey(table.sharedCellType))} />
+              <SharedMarkChip label={t("labels.cellType")} mark={table.sharedCellType} name={t(getCellTypeNameKey(table.sharedCellType))} />
             ) : null}
             {table.sharedExtraPlmns.length > 0 ? (
               <SharedNetworksChip

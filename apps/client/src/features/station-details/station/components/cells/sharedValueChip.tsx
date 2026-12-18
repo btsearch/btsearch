@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { CopyButton } from "../../../components/copyButton";
 import { MocnLink } from "../../../components/sharingLinks";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { type OperatorMark, OperatorMarks } from "@/features/shared/operatorMarks";
 import { cn } from "@/lib/utils";
 
@@ -13,8 +14,9 @@ type SharedValueChipProps = {
   value: number;
 };
 
-type SharedNameChipProps = {
+type SharedMarkChipProps = {
   label: string;
+  mark: string;
   name: string;
 };
 
@@ -34,11 +36,14 @@ export function SharedValueChip({ label, value }: SharedValueChipProps) {
   );
 }
 
-export function SharedNameChip({ label, name }: SharedNameChipProps) {
+export function SharedMarkChip({ label, mark, name }: SharedMarkChipProps) {
   return (
     <span className={cn(CHIP_CLASS, "pr-2")}>
       <span className="text-[11px] font-medium leading-4 text-muted-foreground">{label}</span>
-      <span className="text-sm">{name}</span>
+      <Tooltip>
+        <TooltipTrigger className="cursor-help font-mono text-xs">{mark}</TooltipTrigger>
+        <TooltipContent side="top">{name}</TooltipContent>
+      </Tooltip>
     </span>
   );
 }
