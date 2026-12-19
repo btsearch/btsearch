@@ -1,6 +1,8 @@
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { MEASURED_NEAR_STATION_M } from "@openbts/shared/contract";
 import type { CellRat } from "@openbts/shared/contract/constants";
+import { calculateDistance } from "@openbts/shared/geo";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -62,8 +64,16 @@ const ROW_BUTTON_CLASS =
   "flex min-h-7 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50";
 const CELL_NODE_NAMES: Record<CellRat, string | null> = { lte: "eNBID", nr: "gNBID", umts: null, gsm: null };
 
-function getEdgesCaptionKey(kind: MeasuredCoverageTarget["kind"], isShort: boolean): string {
-  if (kind === "estimatedSite") return isShort ? "crowd.coverage.edgesCaptionEstimatedShort" : "crowd.coverage.edgesCaptionEstimatedCell";
+function isMeasuredFromStation(target: MeasuredCoverageTarget, cell: MeasuredCoverageCell): boolean {
+  const origin = cell.record.geometry?.origin ?? null;
+  if (origin === null || (target.kind === "estimatedSite" && !target.isAtStation)) return false;
+  return calculateDistance(origin.latitude, origin.longitude, target.latitude, target.longitude) <= MEASURED_NEAR_STATION_M;
+}
+
+function getEdgesCaptionKey(isFromStation: boolean, isShort: boolean): string {
+  if (!isFromStation) {
+    return isShort ? "crowd.coverage.edgesCaptionEstimatedShort" : "crowd.coverage.edgesCaptionEstimatedCell";
+  }
   return isShort ? "crowd.coverage.edgesCaptionShort" : "crowd.coverage.edgesCaptionCell";
 }
 
@@ -252,7 +262,11 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
           <>
             <OneCellView cell={chosenCell} coverage={coverage} theme={theme} />
             <div className="mt-3">
-              <EdgesLegend theme={theme} caption={t(getEdgesCaptionKey(target.kind, isMobile))} showsTitle={!isMobile} />
+              <EdgesLegend
+                theme={theme}
+                caption={t(getEdgesCaptionKey(isMeasuredFromStation(target, chosenCell), isMobile))}
+                showsTitle={!isMobile}
+              />
             </div>
           </>
         ) : null}

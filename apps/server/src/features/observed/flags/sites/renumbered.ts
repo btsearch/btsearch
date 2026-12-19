@@ -27,7 +27,7 @@ import { latestConfirmedValue } from "../cells/sightings.js";
 import { daysBefore } from "../dates.js";
 import type { RaisedFlag } from "../kinds.js";
 import { observedSiteSubject } from "../subjects.js";
-import { isFlagSubject, metersBetween, shownPoint, siteMeasureOf } from "./flaggedSite.js";
+import { estimatedPoint, isFlagSubject, metersBetween, siteMeasureOf } from "./flaggedSite.js";
 
 const RENUMBERED_FIRST_SEEN_DAYS = 7;
 const METERS_PER_DEGREE = 111_320;
@@ -90,7 +90,7 @@ export function raiseRenumberedFlag(
   candidates: readonly RenumberCandidate[],
   { quietBefore, registered }: { quietBefore: string; registered: RegisteredStation | null },
 ): RaisedFlag<"renumbered"> | null {
-  const point = shownPoint(site);
+  const point = estimatedPoint(site);
   const isNewSite = site.status === "unmatched" || site.status === "suggested";
   if (!isFlagSubject(site) || site.stationId !== null || (site.rat !== "LTE" && site.rat !== "NR") || !isNewSite) return null;
   if (!site.isConfirmed || point === null || site.firstSeenOn === null || site.estimate === null) return null;
@@ -218,7 +218,7 @@ export async function loadRenumberCandidates(
   reachM: number,
   quietBefore: string,
 ): Promise<RenumberCandidate[]> {
-  const points = newSites.flatMap((site) => shownPoint(site) ?? []);
+  const points = newSites.flatMap((site) => estimatedPoint(site) ?? []);
   if (points.length === 0) return [];
 
   const seenLately = tx

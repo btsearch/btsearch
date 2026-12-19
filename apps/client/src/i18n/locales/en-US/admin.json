@@ -2399,9 +2399,9 @@
         "snappedLocation": "At location {{id}}",
         "snappedSub": "{{share}} probability · {{distance}} from the estimate",
         "snappedNote": {
-          "location": "The measurements fit this location almost as well as the estimate itself, so the station is shown here",
-          "officialSite": "The measurements fit this register site almost as well as the estimate itself, so the station is shown here",
-          "observedSite": "The measurements fit this estimated site almost as well as the estimate itself, so the station is shown here"
+          "location": "The measurements fit this location almost as well as the estimate itself",
+          "officialSite": "The measurements fit this register site almost as well as the estimate itself",
+          "observedSite": "The measurements fit this estimated site almost as well as the estimate itself"
         },
         "stationsThere": "It already holds {{operators}} stations",
         "ambiguousSub": "{{distance}} apart · {{radius}} radius",

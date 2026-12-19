@@ -8,7 +8,7 @@ import db from "../../../database/psql.js";
 import { DetailedErrorResponse, ErrorResponse, ValidationError } from "../../../errors.js";
 import type { DbTx } from "../../../types/global.js";
 import { logger } from "../../../utils/logger.js";
-import { actorIdFromRequest } from "../../access/access.js";
+import { accessFromRequest, actorIdFromRequest } from "../../access/access.js";
 import { defineScope } from "../../access/scope.js";
 import { findNetworkOperators } from "../../analyzer/match.js";
 import { type AuditRecorder, runAuditedOperation, standaloneAuditContext } from "../../audit/index.js";
@@ -177,7 +177,7 @@ export async function updateObservedSite(req: FastifyRequest<SiteChangeRequest>)
     logger.error("observations.site_update.flags", { siteId: site.id, error }),
   );
 
-  const [updated] = await loadObservedSites([site.id]);
+  const [updated] = await loadObservedSites([site.id], await accessFromRequest(req));
   if (updated === undefined) throw new ErrorResponse("NOT_FOUND");
   return toObservedSite(updated);
 }

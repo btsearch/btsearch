@@ -18,9 +18,11 @@ import {
   MICROWAVE_LINKS_HITBOX_LAYER_ID,
   MICROWAVE_LINKS_LINE_LAYER_ID,
   MICROWAVE_LINKS_SOURCE_ID,
+  PLANNED_PEM_LAYER_ID,
   POINT_LAYER_ID,
-  POINT_SYMBOL_LAYER_ID,
+  STATION_LAYER_IDS,
 } from "../constants";
+import { hasFeatureUnder } from "../layerHits";
 import type { DuplexMicrowaveLink, MicrowaveLinkLookups } from "../utils";
 import { onBeforeStyleChange } from "@/components/ui/map";
 import { hasReliableHoverPointer } from "@/lib/dom/pointer";
@@ -80,6 +82,7 @@ function createEndpointLayerConfig(minzoom: number): LayerSpecification {
 }
 
 const HITBOX_LAYER_IDS = [MICROWAVE_LINKS_HITBOX_LAYER_ID, MICROWAVE_LINKS_ENDPOINT_LAYER_ID];
+const FRAME_LAYER_IDS = [PLANNED_PEM_LAYER_ID];
 const ALL_LAYERS = [MICROWAVE_LINKS_LINE_LAYER_ID, MICROWAVE_LINKS_HITBOX_LAYER_ID, MICROWAVE_LINKS_ENDPOINT_LAYER_ID] as const;
 
 type ActiveTooltip = {
@@ -169,7 +172,7 @@ export function useMicrowaveLinksLayer({
     };
 
     const isNearStation = (point: Point): boolean => {
-      const layers = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID].filter((id) => map.getLayer(id));
+      const layers = STATION_LAYER_IDS.filter((id) => map.getLayer(id));
       if (!layers.length) return false;
       const t = 12;
       const bbox: [PointLike, PointLike] = [
@@ -181,7 +184,7 @@ export function useMicrowaveLinksLayer({
 
     const handleClick = (e: MapLayerMouseEvent) => {
       if (stableRefs.current.isPickingReceiver) return;
-      if (isNearStation(e.point)) return;
+      if (isNearStation(e.point) || hasFeatureUnder(map, e, FRAME_LAYER_IDS)) return;
 
       const links = getFeatureLinks(e.features, stableRefs.current.linkByMicrowaveLinkId);
       if (!links.length) return;
@@ -195,7 +198,7 @@ export function useMicrowaveLinksLayer({
     };
 
     const handleMouseMove = (e: MapLayerMouseEvent) => {
-      if (stableRefs.current.isPickingReceiver || isNearStation(e.point)) {
+      if (stableRefs.current.isPickingReceiver || isNearStation(e.point) || hasFeatureUnder(map, e, FRAME_LAYER_IDS)) {
         tooltipRef.current = destroyTooltip(tooltipRef.current);
         return;
       }

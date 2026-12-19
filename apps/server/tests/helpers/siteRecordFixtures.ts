@@ -39,6 +39,7 @@ export function siteRecord(overrides: Partial<ObservedSiteRecord> = {}): Observe
     group: null,
     estimate: shownEstimate(),
     snap: null,
+    stationPlace: null,
     status: "unmatched",
     matchedStationId: null,
     suggestedStationId: null,

@@ -26,6 +26,7 @@ import {
   siteLinks,
   siteReplacements,
   snapTests,
+  stations,
   users,
   vouches,
 } from "@openbts/drizzle";
@@ -62,6 +63,7 @@ const ADMIN: ActorAccess = { userId: "admin", role: "admin", grants: [] };
 const STAFF: SiteAudience = { kind: "staff", access: ADMIN };
 const PUBLIC: SiteAudience = { kind: "public" };
 const SHUT_COUNTRY_CODE = "QW";
+const HIDDEN_COUNTRY_CODE = "QV";
 const SHUT_PLMN = "99876";
 const APP_PACKAGE = "pl.btsearch.sites.test";
 
@@ -340,7 +342,8 @@ describeOnCrowdDatabase("the estimated site read", () => {
       expect(toObservedSite(memberRecord)).toMatchObject({
         enbid: 201,
         groupId: lead,
-        latitude: 41.15,
+        latitude: 41.151,
+        placement: { kind: "station", stationId: station, fit: { latitude: 41.15 }, snap: null },
         evidence: { people: 7 },
         status: "matched",
         matchedStationId: station,
@@ -348,7 +351,65 @@ describeOnCrowdDatabase("the estimated site read", () => {
         firstSeenOn: "2099-01-03",
         lastSeenOn: "2099-01-09",
       });
-      expect(toObservedSite(await site(matched))).toMatchObject({ enbid: 202, groupId: null, latitude: 41.2, status: "matched" });
+      expect(toObservedSite(await site(matched))).toMatchObject({ enbid: 202, groupId: null, latitude: 41.151, status: "matched" });
+    }));
+
+  it("places a matched site at its station over a snap, and a suggested one, an ignored one and one whose station has no location at their fit", () =>
+    withWorld(async (world) => {
+      const linked = async (nodeId: number, stationId: number, kind: "matched" | "suggested") => {
+        const id = await addSite(world, nodeId);
+        await estimate(world, id);
+        await world.tx.insert(siteLinks).values({ observedSiteId: id, stationId, kind });
+        return id;
+      };
+      const stationId = await addPlacedStation(world, [-31.07, 41.17]);
+      const unplacedStationId = await addPlacedStation(world, [-31.08, 41.17]);
+      await world.tx.update(stations).set({ location_id: null }).where(eq(stations.id, unplacedStationId));
+      const matched = await linked(210, stationId, "matched");
+      const locationId = await addLocation(world, [-31.12, 41.22]);
+      await world.tx
+        .insert(snapTests)
+        .values({ observedSiteId: matched, algorithmVersion: 1, locationId, difference: 0.2, probability: 0.9, isSnap: true });
+      const suggested = await linked(211, stationId, "suggested");
+      const unplaced = await linked(212, unplacedStationId, "matched");
+      const ignored = await linked(213, stationId, "matched");
+      await world.tx.insert(siteIgnores).values({ observedSiteId: ignored, reason: "A test mast", observedCellIds: [await addCell(world, ignored)] });
+
+      expect(toObservedSite(await site(matched))).toMatchObject({
+        latitude: 41.17,
+        longitude: -31.07,
+        placement: { kind: "station", stationId, fit: { latitude: 41.2, longitude: -31.1 }, snap: { kind: "location", locationId, latitude: 41.22 } },
+      });
+      for (const id of [suggested, unplaced, ignored]) {
+        expect(toObservedSite(await site(id))).toMatchObject({ latitude: 41.2, longitude: -31.1, placement: { kind: "fit" } });
+      }
+    }));
+
+  it("places a site at a station of a hidden country only for an administrator and an editor of that country", () =>
+    withWorld(async (world) => {
+      await addCountry(world.tx, HIDDEN_COUNTRY_CODE, { isVisible: false });
+      const stationId = await addStation(world.tx, {
+        operatorId: world.operatorId,
+        regionId: await addRegion(world.tx, HIDDEN_COUNTRY_CODE),
+        at: ELSEWHERE,
+      });
+      const matched = await addSite(world, 220);
+      await estimate(world, matched);
+      await world.tx.insert(siteLinks).values({ observedSiteId: matched, stationId, kind: "matched" });
+      const hiddenGrant = { countryCode: HIDDEN_COUNTRY_CODE, isCountryWide: true, isMaintainer: false, regionIds: [] };
+      const hiddenCountryEditor: ActorAccess = { userId: "editor", role: "editor", grants: [hiddenGrant] };
+      const longitudeFor = async (access: ActorAccess | null) => {
+        const [found] = await loadObservedSites([matched], access);
+        return found === undefined ? null : toObservedSite(found).longitude;
+      };
+
+      expect(await Promise.all([null, countryEditor(), hiddenCountryEditor, ADMIN].map(longitudeFor))).toEqual([-31.1, -31.1, -35, -35]);
+      expect((await listed({ bbox: BOX }, PUBLIC)).ids).toEqual([matched]);
+      expect((await listed({ bbox: BOX_ELSEWHERE }, PUBLIC)).ids).toEqual([]);
+      expect((await listed({ bbox: BOX_ELSEWHERE })).ids).toEqual([matched]);
+
+      await world.tx.update(siteEstimates).set({ uncertaintyM: 2500 }).where(eq(siteEstimates.observedSiteId, matched));
+      expect((await loadObservedSites([matched], ADMIN))[0]?.notPublicReasons).toEqual(["looseFit"]);
     }));
 
   it("confirms a group whose members two people saw on two days, not one that one person saw for weeks, and one that a vouched person saw alone", () =>
@@ -516,7 +577,7 @@ describeOnCrowdDatabase("the estimated site read", () => {
       expect(await site(onOutside)).toMatchObject({ regionId: null });
     }));
 
-  it("makes a site public when it is confirmed or matched, not ignored, one point, consistent and placed closely enough", () =>
+  it("makes a site public when it is confirmed or matched, not ignored, one point, consistent and placed closely enough or at its station", () =>
     withWorld(async (world) => {
       const confirmed = async (nodeId: number, options: EstimateOptions = {}) => {
         const id = await addSite(world, nodeId);
@@ -540,6 +601,11 @@ describeOnCrowdDatabase("the estimated site read", () => {
       await world.tx.insert(siteIgnores).values({ observedSiteId: ignored, reason: "A test mast", observedCellIds: [await addCell(world, ignored)] });
       const unconfirmed = await addSite(world, 600);
       await estimate(world, unconfirmed);
+      const unplacedStationId = await addPlacedStation(world, INSIDE);
+      await world.tx.update(stations).set({ location_id: null }).where(eq(stations.id, unplacedStationId));
+      const looseAndUnplaced = await addSite(world, 612);
+      await estimate(world, looseAndUnplaced, { uncertaintyM: 2500 });
+      await world.tx.insert(siteLinks).values({ observedSiteId: looseAndUnplaced, stationId: unplacedStationId, kind: "matched" });
       const cases = {
         confirmed: await confirmed(602),
         matched: await matchedAt(601),
@@ -552,6 +618,8 @@ describeOnCrowdDatabase("the estimated site read", () => {
         snappedUnsure: await snapped(608, 0.42),
         measuredClose: await confirmed(609, { maxDistanceM: 250 }),
         measuredCloseAndMatched: await matchedAt(610, { maxDistanceM: 250 }),
+        looseAndMatched: await matchedAt(611, { alternative: [-31.15, 41.25], isConsistent: false, uncertaintyM: 2500 }),
+        looseAndUnplaced,
       };
 
       const answers = await loadObservedSites(Object.values(cases));
@@ -570,6 +638,8 @@ describeOnCrowdDatabase("the estimated site read", () => {
         snappedUnsure: false,
         measuredClose: false,
         measuredCloseAndMatched: true,
+        looseAndMatched: true,
+        looseAndUnplaced: false,
       });
       expect(reasons).toEqual({
         confirmed: [],
@@ -583,6 +653,8 @@ describeOnCrowdDatabase("the estimated site read", () => {
         snappedUnsure: ["looseFit"],
         measuredClose: ["possibleSmallCell"],
         measuredCloseAndMatched: [],
+        looseAndMatched: [],
+        looseAndUnplaced: ["looseFit"],
       });
     }));
 
@@ -646,6 +718,48 @@ describeOnCrowdDatabase("the estimated site read", () => {
       expect((await listed({ bbox: BOX })).ids).toEqual(byId([lead, member, lone]));
       expect((await listed({ bbox: BOX_ELSEWHERE })).ids).toEqual([]);
       expect((await listed({ bbox: BOX, includeCopies: "true" })).ids).toEqual(byId([lead, member, lone, copy]));
+    }));
+
+  it("finds a matched site in the box its station stands in and not in the box of its fit, with its group and its copy", () =>
+    withWorld(async (world) => {
+      const matched = await addSite(world, 810);
+      await estimate(world, matched);
+      const [lead, linkedMember] = [await addSite(world, 811), await addSite(world, 812)];
+      await estimate(world, lead);
+      await estimate(world, linkedMember);
+      await group(world, [lead, linkedMember]);
+      const stationId = await addPlacedStation(world, ELSEWHERE);
+      await world.tx
+        .insert(siteLinks)
+        .values([matched, linkedMember].map((observedSiteId) => ({ observedSiteId, stationId, kind: "matched" as const })));
+      const copy = await addSite(world, 810, GUEST_PLMN);
+      await world.tx.insert(cellCopies).values({
+        observedCellId: await addCell(world, copy, undefined, GUEST_PLMN),
+        primaryCellId: await addCell(world, matched),
+        basis: "broadcastList",
+      });
+
+      expect((await listed({ bbox: BOX, includeCopies: "true" })).ids).toEqual([]);
+      expect((await listed({ bbox: BOX_ELSEWHERE })).ids).toEqual(byId([matched, lead, linkedMember]));
+      expect((await listed({ bbox: BOX_ELSEWHERE, includeCopies: "true" })).ids).toEqual(byId([matched, lead, linkedMember, copy]));
+    }));
+
+  it("counts and pages the matched sites in the box of their stations once each, beside the sites fitted there", () =>
+    withWorld(async (world) => {
+      const matched = [await addSite(world, 820), await addSite(world, 821), await addSite(world, 822)];
+      for (const id of matched) await estimate(world, id);
+      const stationId = await addPlacedStation(world, ELSEWHERE);
+      await world.tx.insert(siteLinks).values(matched.map((observedSiteId) => ({ observedSiteId, stationId, kind: "matched" as const })));
+      const fitted = await addSite(world, 823);
+      await estimate(world, fitted, { at: ELSEWHERE });
+
+      const first = await listed({ bbox: BOX_ELSEWHERE, limit: "3", includeTotal: "true" });
+      if (first.nextCursor === null) throw new Error("The first page has no cursor");
+      const second = await listed({ bbox: BOX_ELSEWHERE, limit: "3", includeTotal: "true", cursor: first.nextCursor });
+
+      expect([first.total, second.total]).toEqual([4, 4]);
+      expect([...first.ids, ...second.ids]).toEqual(byId([...matched, fitted]));
+      expect(second.nextCursor).toBeNull();
     }));
 
   it("finds an operator's sites, the sites whose cells broadcast its network as two people read it, and a shared network's members' sites", () =>

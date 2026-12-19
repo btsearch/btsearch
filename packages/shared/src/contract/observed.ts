@@ -369,19 +369,46 @@ const snapProbabilitySchema = z.number().describe("How likely the site stands at
 
 const placeShape = { city: z.string().nullable(), address: z.string().nullable() };
 
+const COVERING_STAFF_NOTE = "Only returned to administrators and to editors whose grant covers the site";
+
+const fitShape = {
+  radiusMeters: z.number().int().describe("The circle around the point that holds the site with the probability `confidence`"),
+  confidence: z.literal(OBSERVED_SITE_CONFIDENCE),
+  ellipse: z
+    .object({ majorMeters: z.number().int(), minorMeters: z.number().int(), azimuthDegrees: z.number().int() })
+    .describe("The half axes of the ellipse that holds the site with the same probability, the long one's azimuth clockwise from north"),
+  alternative: pointSchema.nullable().describe("A second likely point, when the readings fit two places"),
+};
+const fittedPointSchema = pointSchema.extend(fitShape);
+
+const locationSnapSchema = locationSnapTargetSchema.extend({ probability: snapProbabilitySchema, ...placeShape });
+const officialSiteSnapSchema = officialSiteSnapTargetSchema.extend({ probability: snapProbabilitySchema, ...placeShape });
+const observedSiteSnapSchema = observedSiteSnapTargetSchema.extend({ probability: snapProbabilitySchema });
+
 export const observedSitePlacementSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("fit"), ...fitShape }),
+  locationSnapSchema,
+  officialSiteSnapSchema,
+  observedSiteSnapSchema,
   z.object({
-    kind: z.literal("fit"),
-    radiusMeters: z.number().int().describe("The circle around the point that holds the site with the probability `confidence`"),
-    confidence: z.literal(OBSERVED_SITE_CONFIDENCE),
-    ellipse: z
-      .object({ majorMeters: z.number().int(), minorMeters: z.number().int(), azimuthDegrees: z.number().int() })
-      .describe("The half axes of the ellipse that holds the site with the same probability, the long one's azimuth clockwise from north"),
-    alternative: pointSchema.nullable().describe("A second likely point, when the readings fit two places"),
+    kind: z.literal("station"),
+    stationId: z.number().int(),
+    ...placeShape,
+    fit: fittedPointSchema
+      .optional()
+      .describe(
+        `Where the measurements alone put the site. Only returned to editors and administrators, and never by \`GET /observed/sites\` or \`GET /observed/sites/mine\``,
+      ),
+    snap: z
+      .discriminatedUnion("kind", [
+        locationSnapSchema.extend(pointSchema.shape),
+        officialSiteSnapSchema.extend(pointSchema.shape),
+        observedSiteSnapSchema.extend(pointSchema.shape),
+      ])
+      .nullable()
+      .optional()
+      .describe("The place the fit snapped to, `null` when it snapped to none. Returned with `fit`"),
   }),
-  locationSnapTargetSchema.extend({ probability: snapProbabilitySchema, ...placeShape }),
-  officialSiteSnapTargetSchema.extend({ probability: snapProbabilitySchema, ...placeShape }),
-  observedSiteSnapTargetSchema.extend({ probability: snapProbabilitySchema }),
 ]);
 export type ObservedSitePlacement = z.infer<typeof observedSitePlacementSchema>;
 
@@ -398,8 +425,6 @@ export const OBSERVED_SITE_NOT_PUBLIC_REASONS = [
 ] as const;
 export type ObservedSiteNotPublicReason = (typeof OBSERVED_SITE_NOT_PUBLIC_REASONS)[number];
 
-const STAFF_ONLY_NOTE = "Only returned to editors and administrators";
-
 const observedSiteShape = {
   plmns: z.array(z.string()).describe("The network it was observed under, then the other networks its cells broadcast"),
   operatorId: z.number().int().nullable().describe("The operator of the first network"),
@@ -414,14 +439,21 @@ const observedSiteShape = {
   countryCode: z
     .string()
     .nullable()
-    .describe("The country of the point shown, or of its network's operator when the point lies outside every region"),
-  regionId: nullableIdentitySchema.describe("The region of the point shown"),
-  latitude: z.number().nullable().describe("Where the site is shown: the fit, or the place it snapped to. `null` until it has an estimate"),
+    .describe(
+      "The country of the fit or the place it snapped to, also when the site is shown at its station. " +
+        "The country of its network's operator when that point lies outside every region",
+    ),
+  regionId: nullableIdentitySchema.describe("The region of the fit or the place it snapped to, also when the site is shown at its station"),
+  latitude: z
+    .number()
+    .nullable()
+    .describe("Where the site is shown: its matched station's location, the place it snapped to, or the fit. `null` until it has an estimate"),
   longitude: z.number().nullable(),
   placement: observedSitePlacementSchema
     .nullable()
     .describe(
-      "How sure the position is: a fit with its radius, or the place the site snapped to with a probability. `null` until it has an estimate",
+      "Where the position comes from: the station the site is matched to, the place it snapped to with a probability, or a fit with its radius. " +
+        "A matched site is placed by its snap or fit while its station has no location you can see. `null` until it has an estimate",
     ),
   evidence: z
     .object({
@@ -430,12 +462,12 @@ const observedSiteShape = {
       people: countSchema,
       squares: countSchema,
       timingAdvanceShare: z.number().describe("The share of samples with a timing advance"),
-      angularCoverageDegrees: countSchema.describe("How much of the circle around the site the readings come from"),
+      angularCoverageDegrees: countSchema.describe("How much of the circle around the fit the readings come from"),
       distinctDays: countSchema,
-      maxDistanceMeters: countSchema.describe("The farthest reading from the site"),
+      maxDistanceMeters: countSchema.describe("How far the farthest reading is from the fit"),
     })
     .nullable()
-    .describe("What the estimate rests on, a snapped site's included. `null` until it has an estimate"),
+    .describe("What the fit rests on, also when the site is shown at its station or at the place it snapped to. `null` until it has an estimate"),
   status: z
     .enum(OBSERVED_SITE_STATUSES)
     .describe(
@@ -448,9 +480,9 @@ const observedSiteShape = {
     .object({ reason: z.string(), by: userRefSchema.nullable().describe("`null` once the account is deleted"), ignoredAt: z.iso.datetime() })
     .nullable()
     .optional()
-    .describe(`Why an editor ignored the site, who and when. \`null\` unless \`status\` is \`ignored\`. ${STAFF_ONLY_NOTE}`),
+    .describe(`Why an editor ignored the site, who and when. \`null\` unless \`status\` is \`ignored\`. ${COVERING_STAFF_NOTE}`),
   handLink: z
-    .object({ stationId: z.number().int(), by: userRefSchema.optional().describe(STAFF_ONLY_NOTE), linkedAt: z.iso.datetime() })
+    .object({ stationId: z.number().int(), by: userRefSchema.optional().describe(COVERING_STAFF_NOTE), linkedAt: z.iso.datetime() })
     .nullable()
     .describe("A link an editor made by hand, which the matcher never changes. `null` for the matcher's own link, and when there is no link"),
   replacedByObservedSiteIds: z.array(z.number().int()).describe("The sites its cells moved to. Empty unless `status` is `replaced`"),
@@ -460,15 +492,17 @@ const observedSiteShape = {
       "Whether everyone may see the site. It is public when it matches a station, or when it is confirmed: by two people on different days, " +
         "by one person whose phone in the `strong` tier saw one of its cells on two separate trips, " +
         "or by a person an administrator lets confirm alone. " +
-        "It also needs one likely point, readings that agree with each other, a snap with a probability of at least 0.5 or a radius of at most `publicRadiusMaxMeters` in `GET /observed/estimator`, " +
-        "no editor's ignore, readings at least 300 m away while it matches no station, and a country and a network whose measurements are published",
+        "Unless everyone can see it at its station, it also needs one likely point, readings that agree with each other, " +
+        "and a snap with a probability of at least 0.5 or a radius of at most `publicRadiusMaxMeters` in `GET /observed/estimator`. " +
+        "Every public site needs an estimate, no editor's ignore, readings at least 300 m away while it matches no station, and a country and a network whose measurements are published",
     ),
   notPublicReasons: z
     .array(z.enum(OBSERVED_SITE_NOT_PUBLIC_REASONS))
     .describe(
       "Why `isPublic` is `false`, empty when it is `true`. `replaced` and `ignored` follow `status`, and `notEstimated` means no estimate yet. " +
         "`unconfirmed` means it matches no station and is not confirmed. " +
-        "`looseFit` covers two likely points, readings that disagree, and a snap below 0.5 or a radius above `publicRadiusMaxMeters`. " +
+        "`looseFit` covers two likely points, readings that disagree, and a snap below 0.5 or a radius above `publicRadiusMaxMeters`, " +
+        "for a site that everyone would see at its snap or fit. " +
         "`possibleSmallCell` means it matches no station and every reading lies within 300 m, as with a small cell indoors. " +
         "`privateCountry` means its country or its network's country does not publish measurements",
     ),
@@ -706,11 +740,15 @@ export const observedSiteListQuerySchema = z
   .object({
     ids: csvIdsSchema.optional(),
     ...areaFilterShape,
+    countryCodes: areaFilterShape.countryCodes.describe(
+      "By the site's `countryCode`, also when the site is shown at its station. Comma-separated two-letter country codes",
+    ),
+    regionIds: areaFilterShape.regionIds.describe("By the site's `regionId`, also when the site is shown at its station. Comma-separated ids"),
     bbox: bboxSchema
       .optional()
       .describe(
-        "Sites whose fit lies in the box, as `west,south,east,north` in degrees: a group's fit for its members, the primary's for a copy. " +
-          "A snapped site is found by its fit too",
+        "Sites in the box, as `west,south,east,north` in degrees. A site shown at its station is found by the station's location. " +
+          "Any other site is found by its fit, even when it snapped. The members of a group share the group's fit, and a copy has its primary's",
       ),
     operatorIds: csvIdsSchema
       .optional()
@@ -750,16 +788,7 @@ const testedPlaceShape = {
 
 export const observedSiteEvidenceSchema = z.object({
   observedSiteId: z.number().int().describe("The site the evidence is of: for a copy, its primary"),
-  fit: z
-    .object({
-      ...pointSchema.shape,
-      radiusMeters: z.number().int(),
-      confidence: z.literal(OBSERVED_SITE_CONFIDENCE),
-      ellipse: z.object({ majorMeters: z.number().int(), minorMeters: z.number().int(), azimuthDegrees: z.number().int() }),
-      alternative: pointSchema.nullable().describe("A second likely point, when the readings fit two places"),
-    })
-    .nullable()
-    .describe("The estimate before any snap: for a member of a group, the group's. `null` while the site has none"),
+  fit: fittedPointSchema.nullable().describe("The estimate before any snap: for a member of a group, the group's. `null` while the site has none"),
   grid: z
     .object({
       origin: pointSchema.describe("The south-west corner"),
@@ -1038,7 +1067,7 @@ const observationFlagBaseShape = {
   deviceId: z.uuid().nullable().describe("The device a `deviceRevoked` flag is about"),
   userId: z.uuid().nullable().describe("The person an `untrustedContributor` flag is about, whose profile its `evidence.user` carries"),
   countryCode: z.string().nullable().describe(FLAG_COUNTRY_NOTE),
-  regionId: z.number().int().nullable().describe("The region of the flag's station, or where its site is shown"),
+  regionId: z.number().int().nullable().describe("The region of the flag's station, or the `regionId` of its site"),
   note: z
     .string()
     .nullable()
@@ -1181,7 +1210,10 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
   ),
   flagOf(
     "suggestedSite",
-    z.object({ distanceMeters: z.number().int().describe("From where the site is shown to the station"), people: estimatePeopleSchema }),
+    z.object({
+      distanceMeters: z.number().int().describe("From the site's fit, or the place it snapped to, to the station"),
+      people: estimatePeopleSchema,
+    }),
     flagCellChangesSchema("A `create` for each confirmed cell of the site"),
   ),
   flagOf(

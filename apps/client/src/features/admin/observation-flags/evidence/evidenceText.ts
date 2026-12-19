@@ -6,6 +6,7 @@ import type { EvidenceFit } from "../map/geometry";
 import { describeSiteFit } from "../model/flagText";
 import { formatDegrees, formatShare, getOperatorName, joinParts } from "../model/format";
 import { type LocationCandidate, getCandidateTitle, listStationOperatorIds } from "./placeChoices";
+import { readEstimatePlace } from "@/features/map/crowd/sites/estimatedSites";
 import type { MapLookups } from "@/features/map/data/mapLookups";
 import type { GpsFormat } from "@/hooks/usePreferences";
 import { formatDistance } from "@/lib/format";
@@ -129,7 +130,7 @@ export function listEvidenceFacts(site: ObservedSite, ctx: EvidenceTextContext):
 
 export function describeSiteForDialog(site: ObservedSite, groupNames: readonly string[], cellCount: number, ctx: EvidenceTextContext): string {
   const { t } = ctx;
-  const { placement } = site;
+  const { placement } = readEstimatePlace(site);
   return joinParts([
     groupNames.length === 0 ? null : t("observationFlags.evidence.withGroup", { names: groupNames.join(", ") }),
     cellCount === 0 ? null : t("common:labels.cells", { count: cellCount }),

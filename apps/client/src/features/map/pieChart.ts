@@ -49,6 +49,8 @@ const PIN_H = 34;
 const PIN_CX = PIN_W / 2;
 const PIN_CY = 10;
 const PIN_R = 9;
+export const PIN_ICON_SIZE = 0.85;
+export const PIN_HEAD_OFFSET = (PIN_H - PIN_CY) * PIN_ICON_SIZE;
 
 function tracePinPath(ctx: CanvasRenderingContext2D) {
   const cx = PIN_CX,

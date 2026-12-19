@@ -7,8 +7,10 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { type MapLookups, getOperatorLook } from "../data/mapLookups";
 import type { MapPlace, MapPointStation } from "../data/mapPoints";
+import type { PlannedMeasurementEntry } from "../data/plannedMeasurements";
 import { getLocationMapHash } from "../mapLinks";
 import { getCellTechnologyBands, getOfficialPermitBands, isOfficialSiteExpired } from "../utils";
+import { PlannedMeasurementRows } from "./plannedMeasurementRows";
 import {
   PopupAddToListButton,
   PopupBrandMark,
@@ -410,6 +412,7 @@ type PopupContentProps = {
   stations: readonly PopupStationEntry[] | null;
   locationStations: readonly MapPointStation[] | null;
   officialSites: readonly OfficialSite[] | null;
+  plannedMeasurements: readonly PlannedMeasurementEntry[];
   lookups: MapLookups | undefined;
   source: StationSource;
   showAddToList?: boolean;
@@ -426,6 +429,7 @@ export function PopupContent({
   stations,
   locationStations,
   officialSites,
+  plannedMeasurements,
   lookups,
   source,
   showAddToList = false,
@@ -487,6 +491,12 @@ export function PopupContent({
           onOpenStationDetails={onOpenStationDetails}
           onOpenOfficialSiteDetails={onOpenOfficialSiteDetails}
         />
+        {plannedMeasurements.length > 0 ? (
+          <section>
+            <h4 className="px-3 pt-2 text-[11px] leading-4 font-medium text-muted-foreground">{t("filters.showPlannedPem")}</h4>
+            <PlannedMeasurementRows entries={plannedMeasurements} />
+          </section>
+        ) : null}
       </div>
 
       <PopupCoordinatesFooter latitude={location.latitude} longitude={location.longitude} />

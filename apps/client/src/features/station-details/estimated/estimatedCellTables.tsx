@@ -1,9 +1,10 @@
 import type { Band, ObservedCellRecord } from "@openbts/shared/contract";
 import { useTranslation } from "react-i18next";
 
-import { DUPLEX_NAMES, TextMark } from "../station/components/cells/bandCell";
+import { DUPLEX_NAMES, EndcMark, TextMark } from "../station/components/cells/bandCell";
 import { CellTableFrame, CellTableHeaderCell } from "../station/components/cells/cellTableFrame";
 import { ChannelValue } from "../station/components/cells/channelValue";
+import { IdentifierValue } from "../station/components/cells/identifierValue";
 import { SharedValueChip } from "../station/components/cells/sharedValueChip";
 import { CellMeasurementsPopover, type CellMeasurementsStatus } from "../station/measurements/cellMeasurementsPopover";
 import { formatDayMonth } from "../station/measurements/measurementFormat";
@@ -127,7 +128,11 @@ function RowCell({ column, record, band, measured, status }: RowCellProps) {
   if (column.kind === "direction") return <DirectionCell record={record} measured={measured} />;
   if (column.kind === "channel") return <ChannelCell record={record} band={band} />;
   if (column.kind === "notes") return <NotesCell record={record} />;
-  return <td className={MONO_CELL_CLASS}>{getCellIdentifier(record, column.field) ?? <EmptyValue />}</td>;
+  return (
+    <td className={MONO_CELL_CLASS}>
+      <IdentifierValue cell={record} field={column.field} />
+    </td>
+  );
 }
 
 function ObservedBandCell({ record, band, measured, status }: Omit<RowCellProps, "column">) {
@@ -150,13 +155,14 @@ function ObservedBandCell({ record, band, measured, status }: Omit<RowCellProps,
           <span className="font-sans text-[11px] leading-5 text-muted-foreground">{t("estimated.reportedBands", { bands: reportedBands })}</span>
         )}
         {duplex !== null ? <TextMark label={duplex} name={DUPLEX_NAMES[duplex]} /> : null}
-        {record.rat === "lte" && record.supportsEndc === true ? <TextMark label="EN-DC" name={t("estimated.endcHint")} isHighlighted /> : null}
+        {record.rat === "lte" && record.supportsEndc === true ? <EndcMark /> : null}
         <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />
         <CellMeasurementsPopover
           subject={{
             rat: record.rat,
             band,
             place: describeObservedCellNumber(record),
+            rowPci: getCellIdentifier(record, "pci"),
             sectorAzimuth: null,
             stationLocation: null,
             sightings: { firstSeenOn: record.firstSeenOn, lastSeenOn: record.lastSeenOn, bandwidthKhz: record.bandwidthKhz },

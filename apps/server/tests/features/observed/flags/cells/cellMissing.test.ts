@@ -101,7 +101,20 @@ describe("cellMissing", () => {
       refs: { observedCellId: 50411, observedSiteId: SITE_ID, stationId: STATION_ID },
       evidence: { samples: 64, people: 3, lastSeenOn: "2026-10-20" },
       suggestion: {
-        cells: [{ action: "create", rat: "lte", bandId: B20.id, tac: 52010, enbid: 123456, clid: 3, pci: 214, earfcn: 6300, plmns: [PLUS] }],
+        cells: [
+          {
+            action: "create",
+            rat: "lte",
+            bandId: B20.id,
+            tac: 52010,
+            enbid: 123456,
+            clid: 3,
+            pci: 214,
+            earfcn: 6300,
+            plmns: [PLUS],
+            cellType: "macro",
+          },
+        ],
       },
       measure: { people: 3 },
     });
@@ -126,6 +139,7 @@ describe("cellMissing", () => {
         pci: 400,
         arfcn: 640000,
         plmns: [PLAY],
+        cellType: "macro",
       },
     ]);
     expect(cellApplySchema.safeParse({ stationId: STATION_ID, cells: flag?.suggestion.cells, observationFlagIds: [4101] }).success).toBe(true);
@@ -174,7 +188,7 @@ describe("cellMissing", () => {
     const [flag] = raise([siteCell({ people: 1 })], values);
 
     expect(flag?.suggestion.cells).toEqual([
-      { action: "create", rat: "lte", bandId: B20.id, tac: 52010, enbid: 123456, clid: 3, pci: 214, earfcn: 6300, plmns: [PLUS] },
+      { action: "create", rat: "lte", bandId: B20.id, tac: 52010, enbid: 123456, clid: 3, pci: 214, earfcn: 6300, plmns: [PLUS], cellType: "macro" },
     ]);
   });
 
@@ -199,6 +213,12 @@ describe("cellMissing", () => {
     expect(flag?.suggestion.cells).toMatchObject([{ cellType: "macro" }]);
   });
 
+  it("makes it a macro cell when the station has no cells", () => {
+    const [flag] = raise([siteCell()], lteValues, { cellTypes: [] });
+
+    expect(flag?.suggestion.cells).toMatchObject([{ cellType: "macro" }]);
+  });
+
   it.each<{ name: string; cellTypes: StationCellType[] }>([
     {
       name: "mixed types",
@@ -215,7 +235,6 @@ describe("cellMissing", () => {
         { rat: "NR", cellType: "macro" },
       ],
     },
-    { name: "no cells", cellTypes: [] },
   ])("leaves the type out when the station's cells of its technology differ or have none: $name", ({ cellTypes }) => {
     const [flag] = raise([siteCell()], lteValues, { cellTypes });
 

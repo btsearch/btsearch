@@ -29,8 +29,8 @@ describe("a new GSM or UMTS cell from an observed one", () => {
     const off = buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [E_GSM900], cellTypes: [] }, context);
     const on = buildNewCell(gsm, { ownerCode: PLUS, countryCode: "PL", planBands: [E_GSM900], features: switchedOn, cellTypes: [] }, context);
 
-    expect(off).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, plmns: [PLUS] });
-    expect(on).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, bsic: 37, plmns: [PLUS] });
+    expect(off).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, plmns: [PLUS], cellType: "macro" });
+    expect(on).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, bsic: 37, plmns: [PLUS], cellType: "macro" });
     expect(cellApplyChangeSchema.safeParse({ action: "create", ...on }).success).toBe(true);
   });
 
@@ -38,7 +38,7 @@ describe("a new GSM or UMTS cell from an observed one", () => {
     const off = buildNewCell(umts, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100], cellTypes: [] }, context);
     const on = buildNewCell(umts, { ownerCode: PLUS, countryCode: "PL", planBands: [UMTS2100], features: switchedOn, cellTypes: [] }, context);
 
-    expect(off).toEqual({ rat: "umts", bandId: 11, lac: 58_120, rnc: 41_302, cid: 27_811, uarfcn: 10_737, plmns: [PLUS] });
+    expect(off).toEqual({ rat: "umts", bandId: 11, lac: 58_120, rnc: 41_302, cid: 27_811, uarfcn: 10_737, plmns: [PLUS], cellType: "macro" });
     expect(on).toMatchObject({ psc: 211 });
     expect(cellApplyChangeSchema.safeParse({ action: "create", ...on }).success).toBe(true);
   });

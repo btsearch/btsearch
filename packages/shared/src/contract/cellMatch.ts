@@ -230,7 +230,7 @@ export const cellMatchResultSchema = z.object({
     .nullable()
     .optional()
     .describe(
-      "Only returned with `include=observedSites`. Where uploads place the cell, as you may see the site in `GET /observed/sites/{id}`. " +
+      "Only returned with `include=observedSites`. The estimated site the cell is on, as you may see it in `GET /observed/sites/{id}`. " +
         "`null` when phones have not uploaded the cell, when it is on no site or on one you may not see, when observed data is switched off, " +
         "and when `measurements` is not among the `tools` of the network's country. " +
         "Also `null` for a cell sent without its own identity: a UMTS cell without `rnc`, or a non-standalone NR cell found by its `anchor`",

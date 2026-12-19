@@ -8,7 +8,7 @@ import { StationInfoItem } from "../components/stationInfoItem";
 import { CoordinatesItem, RegionItem } from "../station/components/overview/locationItems";
 import { OverviewLinks } from "../station/components/overview/stationOverviewCard";
 import { BrandMark } from "@/components/cellular/brandMark";
-import { findLinkedStation, readHighestPeople } from "@/features/map/crowd/sites/estimatedSites";
+import { findLinkedStation, isShownAtStation, readHighestPeople } from "@/features/map/crowd/sites/estimatedSites";
 import { LinkedStation } from "@/features/map/crowd/sites/linkedStation";
 import type { MapLookups } from "@/features/map/data/mapLookups";
 import { getObservedSiteMapHash } from "@/features/map/mapLinks";
@@ -72,7 +72,7 @@ export function EstimatedSiteOverview({ sites, primary, latitude, longitude, loo
     <section className="@container">
       <div className={CARD_CLASS}>
         <div className={GRID_CLASS}>
-          <CoordinatesItem latitude={latitude} longitude={longitude} note={t("estimated.position")} />
+          <CoordinatesItem latitude={latitude} longitude={longitude} note={isShownAtStation(primary) ? undefined : t("estimated.position")} />
           {primary.countryCode === null || regionName === undefined ? null : <RegionItem countryCode={primary.countryCode} regionName={regionName} />}
           {listNodeIds(sites).map((nodeIds) => {
             const text = nodeIds.values.join(", ");

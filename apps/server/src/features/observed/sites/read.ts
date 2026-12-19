@@ -59,6 +59,7 @@ export type ObservedSiteRecord = {
   group: { leadSiteId: number; memberSiteIds: number[] } | null;
   estimate: ShownEstimate | null;
   snap: { target: SnapTarget; probability: number; latitude: number; longitude: number; city: string | null; address: string | null } | null;
+  stationPlace: { stationId: number; latitude: number; longitude: number; city: string | null; address: string | null } | null;
   status: ObservedSiteStatus;
   matchedStationId: number | null;
   suggestedStationId: number | null;
@@ -111,6 +112,12 @@ function snapOf(row: ObservedSiteRow): ObservedSiteRecord["snap"] {
   const { snapProbability, snapLatitude, snapLongitude } = row;
   if (target === null || snapProbability === null || snapLatitude === null || snapLongitude === null) return null;
   return { target, probability: snapProbability, latitude: snapLatitude, longitude: snapLongitude, city: row.snapCity, address: row.snapAddress };
+}
+
+function stationPlaceOf(row: ObservedSiteRow): ObservedSiteRecord["stationPlace"] {
+  const { linkStationId, linkLatitude, linkLongitude } = row;
+  if (linkStationId === null || linkLatitude === null || linkLongitude === null) return null;
+  return { stationId: linkStationId, latitude: linkLatitude, longitude: linkLongitude, city: row.linkCity, address: row.linkAddress };
 }
 
 async function loadGroupMembers(rows: readonly ObservedSiteRow[]): Promise<Map<number, number[]>> {
@@ -220,6 +227,7 @@ export async function completeObservedSites(rows: readonly ObservedSiteRow[]): P
       group: row.leadSiteId === null ? null : { leadSiteId: row.leadSiteId, memberSiteIds: members.get(row.leadSiteId) ?? [] },
       estimate: estimateOf(row),
       snap: row.estimateOf === null ? null : snapOf(row),
+      stationPlace: row.estimateOf === null ? null : stationPlaceOf(row),
       status: row.status,
       matchedStationId: row.status === "matched" ? row.linkStationId : null,
       suggestedStationId: row.status === "suggested" ? row.linkStationId : null,
@@ -247,10 +255,10 @@ export async function completeObservedSites(rows: readonly ObservedSiteRow[]): P
   });
 }
 
-export async function loadObservedSites(siteIds: readonly number[]): Promise<ObservedSiteRecord[]> {
+export async function loadObservedSites(siteIds: readonly number[], access: ActorAccess | null = null): Promise<ObservedSiteRecord[]> {
   if (siteIds.length === 0) return [];
 
-  const { query } = selectObservedSites();
+  const { query } = selectObservedSites(access);
   return completeObservedSites(await query.where(inArray(observedSites.id, [...siteIds])));
 }
 
@@ -263,22 +271,24 @@ async function findViews(
   sites: readonly ObservedSiteRecord[],
   access: ActorAccess | null,
 ): Promise<Map<number, ObservedSiteView>> {
+  const viewOutsideGrants = access === null ? "public" : "staffElsewhere";
   const views = new Map<number, ObservedSiteView>();
   for (const site of sites) {
     if (access !== null && coversTarget(access, site)) views.set(site.id, "staff");
-    else if (site.isPublic) views.set(site.id, "public");
+    else if (site.isPublic) views.set(site.id, viewOutsideGrants);
   }
 
   const userId = ownDataUserId(req);
   const unseen = sites.filter((site) => !views.has(site.id) && site.isCountryShown);
-  if (userId !== null) for (const siteId of await findSitesMeasuredBy(userId, unseen)) views.set(siteId, "public");
+  if (userId !== null) for (const siteId of await findSitesMeasuredBy(userId, unseen)) views.set(siteId, viewOutsideGrants);
   return views;
 }
 
 export async function loadSitesSeenBy(req: FastifyRequest, siteIds: readonly number[]): Promise<Map<number, ObservedSite>> {
   if (siteIds.length === 0) return new Map();
 
-  const [sites, access] = await Promise.all([loadObservedSites(siteIds), staffAccessOf(req)]);
+  const access = await staffAccessOf(req);
+  const sites = await loadObservedSites(siteIds, access);
   const views = await findViews(req, sites, access);
   return new Map(
     sites.flatMap((site): [number, ObservedSite][] => {
@@ -300,7 +310,8 @@ export async function withObservedSites(req: FastifyRequest, records: readonly O
 export async function findSiteForCaller(req: FastifyRequest, siteId: number): Promise<{ site: ObservedSiteRecord; view: ObservedSiteView }> {
   await assertObservationsOn(req);
 
-  const [[site], access] = await Promise.all([loadObservedSites([siteId]), staffAccessOf(req)]);
+  const access = await staffAccessOf(req);
+  const [site] = await loadObservedSites([siteId], access);
   const view = site === undefined ? undefined : (await findViews(req, [site], access)).get(site.id);
   if (site === undefined || view === undefined) throw new ErrorResponse("NOT_FOUND");
   return { site, view };

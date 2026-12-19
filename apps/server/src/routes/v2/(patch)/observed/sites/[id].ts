@@ -13,6 +13,7 @@ const schemaRoute = {
     "Send `ignore` with a reason for a site that will not become a station in the database, such as a femtocell or a temporary mast. " +
     "It stays ignored until it gets new cells or its estimate moves beyond its radius. " +
     "Send `handLink` to link the site to a station by hand. The matcher never changes a link you made. " +
+    "A linked site is shown at the station's location, and its `regionId` stays that of the fit or the place it snapped to. " +
     "Each request carries one of the two. An ignore replaces a link made by hand, and a link replaces an ignore. " +
     "`null` takes either back, and the matcher then decides the site's status again. " +
     "The site's `ignore` and `handLink` show what was decided. The members of a group change together.",
@@ -32,7 +33,7 @@ const errorBodies = {
 const errorReasons = {
   400: "The operator of the station in `handLink` neither runs nor shares the site's network, and none of the station's cells broadcasts it.",
   403:
-    "Your editor access does not cover the region where the site is shown, or the station you link to. " +
+    "Your editor access does not cover the site's `regionId`, or the station you link to. " +
     "Also returned while observed data is switched off, unless you are an administrator.",
   404: "Also answered for a station in `handLink` you cannot see, with `handLink/stationId` in `details[0].field`.",
   409:

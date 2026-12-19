@@ -35,8 +35,9 @@ export function LinkedStation({ site, stationId, isMatched, lookups, onOpenStati
     location === null || location === undefined || site.latitude === null || site.longitude === null
       ? null
       : formatDistance(calculateDistance(site.latitude, site.longitude, location.latitude, location.longitude));
-  let lead = isMatched ? t("crowd.popup.matchedHere") : t("crowd.popup.suggestedHere");
-  if (distance !== null) lead = isMatched ? t("crowd.popup.matched", { distance }) : t("crowd.popup.suggested", { distance });
+  let lead = t("crowd.popup.suggestedHere");
+  if (isMatched) lead = t("crowd.popup.matchedHere");
+  else if (distance !== null) lead = t("crowd.popup.suggested", { distance });
 
   return (
     <div className={cn("min-w-0", className)}>

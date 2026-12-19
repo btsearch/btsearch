@@ -1,4 +1,4 @@
-import { CID_RANGE, type ObservedSite, type ObservedSiteNotPublicReason } from "@openbts/shared/contract";
+import { CID_RANGE, type ObservedSite, type ObservedSiteNotPublicReason, type ObservedSitePlacement } from "@openbts/shared/contract";
 import type { CellRat } from "@openbts/shared/contract/constants";
 import type { TFunction } from "i18next";
 
@@ -39,6 +39,8 @@ export type SiteVisibility = { isOwn: boolean; staffReasons: string | null };
 export type SuggestedStation = { site: ObservedSite; stationId: number };
 
 export type LinkedStationSite = SuggestedStation & { isMatched: boolean };
+
+type EstimatePlace = Pick<ObservedSite, "latitude" | "longitude"> & { placement: Exclude<ObservedSitePlacement, { kind: "station" }> | null };
 
 type SiteList = readonly [source: EstimatedSiteSource, sites: readonly ObservedSite[] | undefined];
 
@@ -103,6 +105,23 @@ export function listEstimatedSiteOperators(entries: readonly EstimatedSiteEntry[
     operators.set(operatorId, operator);
   }
   return [...operators.values()];
+}
+
+export function readEstimatePlace({ latitude, longitude, placement }: ObservedSite): EstimatePlace {
+  if (placement?.kind !== "station") return { latitude, longitude, placement };
+  const { fit, snap } = placement;
+  if (fit === undefined) return { latitude: null, longitude: null, placement: null };
+  if (snap) return { latitude: snap.latitude, longitude: snap.longitude, placement: snap };
+  return { latitude: fit.latitude, longitude: fit.longitude, placement: { kind: "fit", ...fit } };
+}
+
+export function readEstimatePoint(site: ObservedSite): { latitude: number; longitude: number } | null {
+  const { latitude, longitude } = readEstimatePlace(site);
+  return latitude === null || longitude === null ? null : { latitude, longitude };
+}
+
+export function isShownAtStation(site: ObservedSite): boolean {
+  return site.placement?.kind === "station";
 }
 
 export function readMatchedStationId(site: ObservedSite): number | null {

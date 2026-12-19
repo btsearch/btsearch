@@ -11,6 +11,7 @@ import { listGuests } from "../../data/mapPoints";
 import { getObservedSiteMapHash } from "../../mapLinks";
 import { getObservedCellTechnologyBands } from "../../utils";
 import { observedCellsQueryOptions } from "../api/observedQueries";
+import { SwitchRow } from "../card/cardParts";
 import { type MeasuredCoverageTarget, hideMeasuredCoverage, showMeasuredCoverage, useIsMeasuredCoverageShownFor } from "../coverage/coverageStore";
 import {
   type EstimatedSiteMarker,
@@ -22,6 +23,7 @@ import {
   findSuggestedStation,
   getEstimatedSiteName,
   getEstimatedSitesName,
+  isShownAtStation,
   listEstimatedSiteOperators,
   readSiteVisibility,
 } from "./estimatedSites";
@@ -29,7 +31,6 @@ import { LinkedStation } from "./linkedStation";
 import { SitePlacementLine } from "./sitePlacementLine";
 import { CloseButton } from "@/components/ui/close-button";
 import { InlineError } from "@/components/ui/error-state";
-import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/useMobile";
 import { APP_NAME } from "@/lib/api";
@@ -103,12 +104,14 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
   const cellsQuery = useQuery(observedCellsQueryOptions({ kind: "sites", observedSiteIds: placeSiteIds }));
   const cells = cellsQuery.data ?? (cellsQuery.isError ? NO_CELLS : null);
   const title = getEstimatedSiteName(site);
+  const isAtStation = isShownAtStation(site);
   const language = i18n.resolvedLanguage ?? i18n.language;
   const coverageTarget: MeasuredCoverageTarget = {
     kind: "estimatedSite",
     observedSiteIds: marker.entries.map((entry) => entry.site.id),
     placeSiteIds,
     hasOwnSites: marker.entries.some((entry) => entry.source === "mine"),
+    isAtStation,
     operatorId: site.operatorId,
     title,
     latitude: marker.latitude,
@@ -144,10 +147,10 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
             <TooltipTrigger render={<span className="ml-1.5 cursor-help text-[11px] font-semibold whitespace-nowrap text-muted-foreground" />}>
               {t("crowd.estimated")}
             </TooltipTrigger>
-            <TooltipContent>{t("crowd.estimatedHint", { appName: APP_NAME })}</TooltipContent>
+            <TooltipContent>{t(isAtStation ? "crowd.estimatedAtStationHint" : "crowd.estimatedHint", { appName: APP_NAME })}</TooltipContent>
           </Tooltip>
         </h3>
-        <SitePlacementLine placement={site.placement} countryCode={site.countryCode} lookups={lookups} />
+        <SitePlacementLine site={site} lookups={lookups} />
       </div>
 
       <div className="max-h-72 overflow-y-auto">
@@ -192,13 +195,19 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
             {visibility.staffReasons === "" ? t("crowd.popup.staffNote") : t("crowd.popup.staffNoteReasons", { reasons: visibility.staffReasons })}
           </VisibilityNote>
         )}
-        <label className="flex h-8 cursor-pointer items-center justify-between gap-2 px-3 transition-colors hover:bg-muted/50">
-          <span className="text-xs leading-4 font-medium">{t("crowd.coverage.title")}</span>
-          <Switch size="sm" checked={isCoverageShown} onCheckedChange={changeCoverage} />
-        </label>
+        <SwitchRow
+          label={t("crowd.coverage.title")}
+          checked={isCoverageShown}
+          onCheckedChange={changeCoverage}
+          className="h-8 justify-between gap-2 rounded-none px-3 hover:bg-muted/50"
+        />
       </div>
 
-      <PopupCoordinatesFooter latitude={marker.latitude} longitude={marker.longitude} detail={t("crowd.popup.approximate")} />
+      <PopupCoordinatesFooter
+        latitude={marker.latitude}
+        longitude={marker.longitude}
+        detail={isAtStation ? undefined : t("crowd.popup.approximate")}
+      />
     </div>
   );
 }

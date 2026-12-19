@@ -151,11 +151,13 @@ export function EstimatedSiteDialogPanel({
                 <TooltipTrigger render={<span className="cursor-help text-[11px] leading-4 font-semibold whitespace-nowrap text-muted-foreground" />}>
                   {t("main:crowd.estimated")}
                 </TooltipTrigger>
-                <TooltipContent>{t("main:crowd.estimatedHint", { appName: APP_NAME })}</TooltipContent>
+                <TooltipContent>
+                  {t(target.isAtStation ? "main:crowd.estimatedAtStationHint" : "main:crowd.estimatedHint", { appName: APP_NAME })}
+                </TooltipContent>
               </Tooltip>
             }
           />
-          <SitePlacementLine placement={primary.placement} countryCode={primary.countryCode} lookups={lookups} />
+          <SitePlacementLine site={primary} lookups={lookups} />
           {measuredLine === null ? null : <p className="text-[11px] leading-4 text-muted-foreground">{measuredLine}</p>}
         </div>
       }
@@ -164,7 +166,7 @@ export function EstimatedSiteDialogPanel({
           <ShareButton
             title={shareTitle}
             text={shareTitle}
-            url={`${window.location.origin}/#${getObservedSiteMapHash(primary.id, { latitude, longitude })}`}
+            url={`${window.location.origin}/#${getObservedSiteMapHash(primary.id, target)}`}
             size="md"
             className={stationDialogHeaderIconActionClassName}
           />
@@ -229,8 +231,8 @@ export function EstimatedSiteDialogPanel({
             <EstimatedSiteOverview
               sites={sites}
               primary={primary}
-              latitude={latitude}
-              longitude={longitude}
+              latitude={target.latitude}
+              longitude={target.longitude}
               lookups={lookups}
               onOpenStation={(stationId) => openStationDialog(stationId, "internal")}
               onClose={onClose}

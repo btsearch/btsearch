@@ -7,15 +7,12 @@ import { type MeasurementTabRow, isInactiveSite } from "../api";
 import { OperatorBrandCatalogContext } from "@/features/shared/operatorBrandCatalog";
 import { StationTitle } from "@/features/station-details/components/stationTitle";
 import { getOperatorBrand } from "@/features/station-details/station/utils/brands";
-import { formatShortUtcDate } from "@/lib/format";
+import { formatShortUtcDate, formatUtcDateRange } from "@/lib/format";
 
 export function getMeasurementDate(measurement: MeasurementTabRow, locale: string) {
   if (isInactiveSite(measurement)) return formatShortUtcDate(measurement.disabledOn, locale);
   if (measurement.startsOn === null || measurement.endsOn === null) return "-";
-
-  const from = formatShortUtcDate(measurement.startsOn, locale);
-  const to = formatShortUtcDate(measurement.endsOn, locale);
-  return from === to ? from : `${from}-${to}`;
+  return formatUtcDateRange(measurement.startsOn, measurement.endsOn, locale);
 }
 
 export function getLaboratoryName(measurement: MeasurementTabRow) {

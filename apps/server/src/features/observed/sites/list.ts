@@ -1,4 +1,15 @@
-import { cellCopies, crowdSettings, groupEstimates, observedCells, observedSites, siteEstimates, siteGroups } from "@openbts/drizzle";
+import {
+  cellCopies,
+  crowdSettings,
+  groupEstimates,
+  locations,
+  observedCells,
+  observedSites,
+  siteEstimates,
+  siteGroups,
+  siteLinks,
+  stations,
+} from "@openbts/drizzle";
 import type { Bbox, ObservedSiteList, ObservedSiteListQuery, Paging } from "@openbts/shared/contract";
 import { type SQL, type SQLWrapper, and, count, eq, exists, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -23,6 +34,8 @@ export type SiteAudience = { kind: "public" } | { kind: "mine"; userId: string }
 const boxSettings = alias(crowdSettings, "box_settings");
 const fittedMember = alias(siteGroups, "fitted_member");
 const jointFit = alias(groupEstimates, "joint_fit");
+const matchedMember = alias(siteGroups, "matched_member");
+const otherMember = alias(siteGroups, "other_member");
 const primaryCell = alias(observedCells, "primary_cell");
 const copyCell = alias(observedCells, "copy_cell");
 
@@ -41,16 +54,38 @@ function fittedIn(bbox: Bbox) {
   return ownFits.unionAll(groupFits);
 }
 
+function matchedIn(bbox: Bbox) {
+  return db
+    .select({ id: siteLinks.observedSiteId })
+    .from(locations)
+    .innerJoin(stations, eq(stations.location_id, locations.id))
+    .innerJoin(siteLinks, and(eq(siteLinks.stationId, stations.id), eq(siteLinks.kind, "matched")))
+    .where(bboxCondition(locations.point, bbox));
+}
+
+function placedIn(bbox: Bbox) {
+  const groupsOfMatched = db
+    .select({ id: otherMember.observedSiteId })
+    .from(matchedMember)
+    .innerJoin(boxSettings, and(eq(boxSettings.id, SETTINGS_ROW_ID), eq(boxSettings.publishedAlgorithmVersion, matchedMember.algorithmVersion)))
+    .innerJoin(
+      otherMember,
+      and(eq(otherMember.leadSiteId, matchedMember.leadSiteId), eq(otherMember.algorithmVersion, matchedMember.algorithmVersion)),
+    )
+    .where(inArray(matchedMember.observedSiteId, matchedIn(bbox)));
+  return fittedIn(bbox).unionAll(matchedIn(bbox)).unionAll(groupsOfMatched);
+}
+
 function sitesNear(bbox: Bbox, includesCopies: boolean) {
-  if (!includesCopies) return fittedIn(bbox);
+  if (!includesCopies) return placedIn(bbox);
 
   const copies = db
     .select({ id: sql<number>`${copyCell.observedSiteId}`.as("id") })
     .from(primaryCell)
     .innerJoin(cellCopies, eq(cellCopies.primaryCellId, primaryCell.id))
     .innerJoin(copyCell, eq(copyCell.id, cellCopies.observedCellId))
-    .where(inArray(primaryCell.observedSiteId, fittedIn(bbox)));
-  return fittedIn(bbox).unionAll(copies);
+    .where(inArray(primaryCell.observedSiteId, placedIn(bbox)));
+  return placedIn(bbox).unionAll(copies);
 }
 
 function withCell(conditions: readonly SQL[]): SQL {
@@ -73,7 +108,10 @@ function listConditions(query: ObservedSiteListQuery, filters: ObservedCellFilte
 
   if (!includesCopies) conditions.push(isNull(site.copyOfSiteId));
   if (query.ids) conditions.push(inArray(observedSites.id, query.ids));
-  if (query.bbox) conditions.push(inArray(observedSites.id, sitesNear(query.bbox, includesCopies)), bboxCondition(site.point, query.bbox));
+  if (query.bbox) {
+    const idsComputedOnce = sql`ARRAY(${sitesNear(query.bbox, includesCopies)})`;
+    conditions.push(sql`${observedSites.id} = ANY(${idsComputedOnce})`, bboxCondition(site.bboxPoint, query.bbox));
+  }
   if (query.countryCodes) conditions.push(inArray(site.countryCode, query.countryCodes));
   if (query.regionIds) conditions.push(inArray(site.regionId, query.regionIds));
   if (query.statuses) conditions.push(inArray(site.status, query.statuses));
@@ -97,7 +135,7 @@ function audienceCondition(audience: SiteAudience, site: ObservedSiteSelection):
 }
 
 export function selectListedSites(query: ObservedSiteListQuery, filters: ObservedCellFilters, audience: SiteAudience, after?: SQL) {
-  const site = selectObservedSites();
+  const site = selectObservedSites(audience.kind === "staff" ? audience.access : null);
   return site.query.where(and(...listConditions(query, filters, site), audienceCondition(audience, site), after));
 }
 

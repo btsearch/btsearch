@@ -4,14 +4,9 @@ import type { MapLayerMouseEvent, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useEffectEvent, useMemo } from "react";
 import { createPortal } from "react-dom";
 
-import {
-  ESTIMATED_SITES_LAYER_ID,
-  ESTIMATED_SITES_SOURCE_ID,
-  ESTIMATED_SITE_AREA_SOURCE_ID,
-  POINT_LAYER_ID,
-  POINT_SYMBOL_LAYER_ID,
-} from "../../constants";
+import { ESTIMATED_SITES_LAYER_ID, ESTIMATED_SITES_SOURCE_ID, ESTIMATED_SITE_AREA_SOURCE_ID, STATION_LAYER_IDS } from "../../constants";
 import type { MapLookups } from "../../data/mapLookups";
+import { hasFeatureUnder } from "../../layerHits";
 import type { CrowdAccess } from "../access/useCrowdAccess";
 import { observedCellsQueryOptions, observedSiteQueryOptions } from "../api/observedQueries";
 import { clearRequestedCoverage } from "../coverage/coverageStore";
@@ -40,14 +35,8 @@ type EstimatedSitesLayerProps = {
   onOpenStation: (stationId: number) => void;
 };
 
-const STATION_LAYER_IDS = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID];
 const SHARED_SITE_ZOOM = 15;
 const SHARED_SITE_FLIGHT_SPEED = 1.5;
-
-function hasStationUnder(map: MapLibreMap, event: MapLayerMouseEvent): boolean {
-  const layers = STATION_LAYER_IDS.filter((layerId) => map.getLayer(layerId) !== undefined);
-  return layers.length > 0 && map.queryRenderedFeatures(event.point, { layers }).length > 0;
-}
 
 function readMarkerKey(event: MapLayerMouseEvent): string | null {
   const key: unknown = event.features?.[0]?.properties.key;
@@ -110,7 +99,7 @@ export function EstimatedSitesLayer({
     return key === null ? undefined : markersByKey.get(key);
   };
   const openClickedSite = useEffectEvent((target: MapLibreMap, event: MapLayerMouseEvent) => {
-    if (isPickingReceiver || hasStationUnder(target, event)) return;
+    if (isPickingReceiver || hasFeatureUnder(target, event, STATION_LAYER_IDS)) return;
     const marker = findMarker(event);
     if (marker !== undefined) showPopup(marker);
   });

@@ -1,6 +1,6 @@
 import { Alert02Icon, Link04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { Band, ObservedSite, Station, StationCell } from "@openbts/shared/contract";
+import type { Band, ObservedSite, Operator, Station, StationCell } from "@openbts/shared/contract";
 import type { CellRat } from "@openbts/shared/contract/constants";
 import { calculateDistance } from "@openbts/shared/geo";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -18,9 +18,11 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { SearchField } from "@/features/admin/reference/components/shared/searchField";
+import { readEstimatePoint } from "@/features/map/crowd/sites/estimatedSites";
 import { getOperatorLook, useMapLookups } from "@/features/map/data/mapLookups";
 import { type StationSearchHit, stationSearchQueryOptions } from "@/features/map/searchApi";
 import { formatBandMhzLabel } from "@/features/station-details/station/utils/bands";
+import { listPartnerOperators } from "@/features/station-editing/data/partner";
 import { RAT_ORDER } from "@/features/station-editing/model/ratFields";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ApiResponseError } from "@/lib/api";
@@ -54,13 +56,15 @@ type LinkFormProps = Omit<LinkSiteDialogProps, "open" | "onOpenChange"> & {
 
 type ChoiceRowProps = {
   choice: StationChoice;
-  site: ObservedSite;
+  estimatePoint: { latitude: number; longitude: number } | null;
 };
 
 const SEARCH_DELAY_MS = 300;
+const SEARCH_LIMIT = 50;
 const VALIDATION_STATUS = 400;
 const NO_STATIONS: Station[] = [];
 const NO_HITS: StationSearchHit[] = [];
+const NO_OPERATORS: Operator[] = [];
 
 export function toStationChoice(station: Station | StationSearchHit): StationChoice {
   const { location } = station;
@@ -77,6 +81,12 @@ export function toStationChoice(station: Station | StationSearchHit): StationCho
   };
 }
 
+function carriesNetwork(hit: StationSearchHit, site: ObservedSite, networkOperatorIds: readonly number[]): boolean {
+  if (hit.operatorId !== null && networkOperatorIds.includes(hit.operatorId)) return true;
+  const [observedPlmn] = site.plmns;
+  return observedPlmn !== undefined && hit.cells.some((cell) => cell.plmns.includes(observedPlmn));
+}
+
 function listBandsByRat(cells: readonly ChoiceCell[], language: string): [CellRat, string][] {
   return RAT_ORDER.flatMap((rat): [CellRat, string][] => {
     const labels = [...new Set(cells.flatMap((cell) => (cell.rat === rat && cell.band?.labelMhz ? [cell.band.labelMhz] : [])))].sort(
@@ -86,15 +96,15 @@ function listBandsByRat(cells: readonly ChoiceCell[], language: string): [CellRa
   });
 }
 
-function ChoiceRow({ choice, site }: ChoiceRowProps) {
+function ChoiceRow({ choice, estimatePoint }: ChoiceRowProps) {
   const { t, i18n } = useTranslation("admin");
   const { lookups } = useMapLookups();
   const { operator, brand } = getOperatorLook(lookups, choice.operatorId);
   const { place } = choice;
   const distance =
-    place === null || site.latitude === null || site.longitude === null
+    place === null || estimatePoint === null
       ? null
-      : calculateDistance(site.latitude, site.longitude, place.latitude, place.longitude);
+      : calculateDistance(estimatePoint.latitude, estimatePoint.longitude, place.latitude, place.longitude);
   const placeText = joinParts([place?.city ?? null, place?.address ?? null]);
   const bands = listBandsByRat(choice.cells, i18n.language);
 
@@ -140,13 +150,19 @@ function LinkForm({ site, suggestedStation, onLinked, onConflict, onPendingChang
   const searchText = useDebouncedValue(query.trim(), SEARCH_DELAY_MS);
   const isSearching = searchText !== "";
   const operatorName = getOperatorName(site.operatorId, lookups) ?? "";
-  const point = site.latitude === null || site.longitude === null ? null : { latitude: site.latitude, longitude: site.longitude };
+  const estimatePoint = readEstimatePoint(site);
   const operatorIds = site.operatorId === null ? [] : [site.operatorId];
-  const nearestQuery = useQuery({ ...nearestStationsQueryOptions(point, operatorIds), enabled: suggestedStation === null && point !== null });
-  const searchQuery = useQuery(stationSearchQueryOptions(searchText));
+  const nearestQuery = useQuery({
+    ...nearestStationsQueryOptions(estimatePoint, operatorIds),
+    enabled: suggestedStation === null && estimatePoint !== null,
+  });
+  const { operator: siteOperator } = getOperatorLook(lookups, site.operatorId);
+  const partners = listPartnerOperators(siteOperator, lookups?.operators ?? NO_OPERATORS);
+  const networkOperatorIds = [...operatorIds, ...partners.map((partner) => partner.id)];
+  const searchQuery = useQuery(stationSearchQueryOptions(searchText, { limit: SEARCH_LIMIT, operatorIds: networkOperatorIds }));
 
   const nearest = suggestedStation === null ? (nearestQuery.data ?? NO_STATIONS).map(toStationChoice) : [suggestedStation];
-  const hits = (searchQuery.data?.hits ?? NO_HITS).map(toStationChoice);
+  const hits = (searchQuery.data?.hits ?? NO_HITS).filter((hit) => carriesNetwork(hit, site, networkOperatorIds)).map(toStationChoice);
   const choices = isSearching ? hits : nearest;
   const picked = [...nearest, ...hits].find((choice) => choice.id === pickedId) ?? null;
   const isLoadingChoices = isSearching ? searchQuery.isLoading : nearestQuery.isLoading;
@@ -214,10 +230,10 @@ function LinkForm({ site, suggestedStation, onLinked, onConflict, onPendingChang
               setRefusal(null);
             }}
             disabled={isPending}
-            className="gap-0 overflow-hidden rounded-lg border"
+            className="custom-scrollbar max-h-[min(26rem,45dvh)] gap-0 overflow-y-auto overscroll-contain rounded-lg border"
           >
             {choices.map((choice) => (
-              <ChoiceRow key={choice.id} choice={choice} site={site} />
+              <ChoiceRow key={choice.id} choice={choice} estimatePoint={estimatePoint} />
             ))}
           </RadioGroup>
         )}

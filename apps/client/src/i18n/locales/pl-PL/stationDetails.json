@@ -289,6 +289,7 @@
   "measurements": {
     "notInDatabase": "Brak w bazie",
     "seen": "Widziana {{days}}",
+    "endcHint": "Komórka obsługuje 5G NSA",
     "loading": "Wczytywanie pomiarów",
     "loadError": "Nie udało się wczytać pomiarów",
     "people_one": "{{count, number}} osoba",
@@ -313,6 +314,7 @@
       "squares_many": "zmierzona w {{count, number}} miejscach",
       "squares_other": "zmierzona w {{count, number}} miejsca",
       "bandwidth": "Szerokość pasma",
+      "pciDiffers": "W bazie jest {{pci}}",
       "bearing": "Kierunek",
       "azimuth": "azymut {{degrees}}°",
       "reach": "Zmierzony zasięg",
@@ -321,7 +323,7 @@
       "reachByTaHint": "Jak daleko komórka odpowiadała telefonom, niezależnie od tego, gdzie ludzie mierzyli",
       "meanRsrq": "Średnie {{metric}}",
       "meanSinr": "Średni {{metric}}",
-      "onePerson": "PCI, szerokość pasma i inne wartości komórki pojawią się, gdy zmierzy ją druga osoba",
+      "onePerson": "Więcej wartości komórki pojawi się, gdy zmierzy ją druga osoba",
       "noShape": "Za mało pomiarów, żeby wyznaczyć kierunek i zasięg",
       "outsideDatabase": "Tej komórki nie ma w bazie",
       "outsideDatabaseByNode": "Tej komórki nie ma w bazie. Ma {{node}} tej stacji ({{id}})"
@@ -353,7 +355,6 @@
     "directionHint": "Kierunek, w którym telefony korzystały z komórki. To nie jest azymut anteny",
     "bandsInDirection": "Pasma w tym kierunku",
     "directionsNote": "Kierunki pochodzą z pomiarów. Pokazują, gdzie telefony korzystały z komórek, a nie jak ustawiono anteny",
-    "endcHint": "Komórka obsługuje 5G NSA",
     "reportedBands": "podawane jako {{bands}}",
     "remarks": "Uwagi",
     "cellFlags": {

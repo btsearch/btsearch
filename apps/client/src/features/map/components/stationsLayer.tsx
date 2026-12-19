@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { PLANNED_PEM_LAYER_ID, POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID } from "../constants";
+import { POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID, STATION_LAYER_IDS } from "../constants";
 import { requestMeasuredCoverage } from "../crowd/coverage/coverageStore";
 import type { MapFilters } from "../data/mapFilters";
 import { useMapLookups } from "../data/mapLookups";
@@ -30,8 +30,6 @@ import { showApiError } from "@/lib/api";
 import type { StationSource } from "@/types/station";
 
 const EMPTY_GEOJSON = { type: "FeatureCollection" as const, features: [] };
-const EMPTY_BLOCKED_LAYERS: string[] = [];
-const PLANNED_PEM_BLOCKED_LAYERS = [PLANNED_PEM_LAYER_ID];
 const SHARED_STATION_COORDINATE_TOLERANCE = 0.00001;
 const SHARED_TARGET_ZOOM = 16;
 const LEGACY_SITE_INCLUDE: OfficialSiteInclude[] = ["location"];
@@ -310,7 +308,6 @@ export function StationsLayer({
     onFeatureMouseDown: handleFeatureMouseDown,
     renderHoverTooltip: preferences.showMapHoverTooltip ? renderHoverTooltip : undefined,
     pointStyle: preferences.mapPointStyle,
-    blockedByLayers: filters.showPlannedMeasurements ? PLANNED_PEM_BLOCKED_LAYERS : EMPTY_BLOCKED_LAYERS,
   });
 
   useHeatmapLayer({ map, isLoaded, enabled: filters.showHeatmap, showStations: filters.showStations });
@@ -341,7 +338,7 @@ export function StationsLayer({
     if (!map || onActiveMarkerChange === undefined) return;
 
     const handleContextMenu = (e: MapMouseEvent) => {
-      const features = map.queryRenderedFeatures(e.point, { layers: [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID] });
+      const features = map.queryRenderedFeatures(e.point, { layers: STATION_LAYER_IDS });
       if (features.length === 0) setContextMenuTarget({ latitude: e.lngLat.lat, longitude: e.lngLat.lng });
     };
 

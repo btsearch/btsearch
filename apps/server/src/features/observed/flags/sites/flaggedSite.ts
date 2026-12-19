@@ -27,7 +27,7 @@ export function isFlagSubject(site: ObservedSiteRecord): boolean {
   return site.retiredAt === null && site.copyOfObservedSiteId === null && (site.group === null || site.group.leadSiteId === site.id);
 }
 
-export function shownPoint({ snap, estimate }: ObservedSiteRecord): Point | null {
+export function estimatedPoint({ snap, estimate }: ObservedSiteRecord): Point | null {
   const point = snap ?? estimate;
   return point === null ? null : { latitude: point.latitude, longitude: point.longitude };
 }
@@ -41,7 +41,7 @@ export function membersOf(site: ObservedSiteRecord): number[] {
   return unique([site.id, ...(site.group?.memberSiteIds ?? [])]).toSorted((a, b) => a - b);
 }
 
-export function whereShown(site: ObservedSiteRecord) {
+export function siteRefs(site: ObservedSiteRecord) {
   return { observedSiteId: site.id, countryCode: site.countryCode, regionId: site.regionId };
 }
 

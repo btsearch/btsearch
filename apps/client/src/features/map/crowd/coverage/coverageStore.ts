@@ -15,6 +15,7 @@ export type MeasuredCoverageTarget =
       observedSiteIds: readonly number[];
       placeSiteIds: readonly number[];
       hasOwnSites: boolean;
+      isAtStation: boolean;
     })
   | (MeasuredCoveragePlace & {
       kind: "station";

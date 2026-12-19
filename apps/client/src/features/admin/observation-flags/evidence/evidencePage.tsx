@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { useCrowdAccess } from "@/features/map/crowd/access/useCrowdAccess";
 import { observedSiteQueryOptions } from "@/features/map/crowd/api/observedQueries";
+import { readEstimatePoint } from "@/features/map/crowd/sites/estimatedSites";
 import { useMapLookups } from "@/features/map/data/mapLookups";
 import { stationRecordQueryOptions } from "@/features/station-details/station/api";
 import { useNavMode, usePreferences } from "@/hooks/usePreferences";
@@ -203,7 +204,7 @@ function LoadedEvidence({ observedSiteId, flagId, access, site, evidence, onRefr
           evidence={evidence}
           choices={choices}
           chosenKey={shownKey}
-          fallbackPoint={site.latitude === null || site.longitude === null ? null : { latitude: site.latitude, longitude: site.longitude }}
+          fallbackPoint={readEstimatePoint(site)}
           isStaff={isStaff}
           isAdmin={access.isAdmin}
           onChoose={setChosenKey}

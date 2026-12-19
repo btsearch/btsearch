@@ -9,6 +9,7 @@ export type PlacedStation = {
 };
 type ListedStation = Pick<LocationStationRecord, "id" | "siteId" | "nodeName" | "operator">;
 export type NumberedStation = Pick<LocationStationRecord, "siteId" | "nodeName">;
+type OperatedStation = Pick<LocationStationRecord, "operator">;
 type HostedStation = { hostStationId: number | null };
 type IdentifiedStation = { id: number };
 type AddressedLocation = Pick<StationLocationRecord, "city" | "address">;
@@ -68,15 +69,21 @@ export function getStationNumber(station: NumberedStation): string {
   return station.siteId ?? station.nodeName ?? "";
 }
 
-function getOperatorRank(station: ListedStation): number {
+function getOperatorRank(station: OperatedStation): number {
   return station.operator?.sortPriority ?? UNRANKED_OPERATOR;
+}
+
+export function compareStationOperators(left: OperatedStation, right: OperatedStation): number {
+  return (
+    getOperatorRank(left) - getOperatorRank(right) ||
+    Number(left.operator === null) - Number(right.operator === null) ||
+    (left.operator?.name ?? "").localeCompare(right.operator?.name ?? "")
+  );
 }
 
 function compareLocationStations(left: ListedStation, right: ListedStation): number {
   return (
-    getOperatorRank(left) - getOperatorRank(right) ||
-    Number(left.operator === null) - Number(right.operator === null) ||
-    (left.operator?.name ?? "").localeCompare(right.operator?.name ?? "") ||
+    compareStationOperators(left, right) ||
     getStationNumber(left).localeCompare(getStationNumber(right), undefined, { numeric: true }) ||
     left.id - right.id
   );

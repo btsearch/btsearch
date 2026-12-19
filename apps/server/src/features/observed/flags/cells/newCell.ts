@@ -88,6 +88,7 @@ function sharedCellType(cellTypes: readonly (CellType | null)[]): CellType | nul
 }
 
 function cellTypeOf(rat: NewCellSource["rat"], cellTypes: readonly StationCellType[]): CellType | null {
+  if (cellTypes.length === 0) return "macro";
   const sameRat = cellTypes.filter((cell) => cell.rat === rat);
   return sharedCellType((sameRat.length > 0 ? sameRat : cellTypes).map((cell) => cell.cellType));
 }

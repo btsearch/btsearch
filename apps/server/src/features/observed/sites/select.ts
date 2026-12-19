@@ -22,14 +22,16 @@ import {
   siteIgnores,
   siteLinks,
   snapTests,
+  stations,
   users,
   vouches,
 } from "@openbts/drizzle";
 import type { ObservedSiteStatus } from "@openbts/shared/contract";
-import { type SQL, type SQLWrapper, and, asc, desc, eq, gte, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { type SQL, type SQLWrapper, and, asc, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import db from "../../../database/psql.js";
+import type { ActorAccess } from "../../access/access.js";
 import { inForce } from "../../measurements/contributors/eligibility.js";
 import { CONFIRMING_PEOPLE, CONFIRMING_TRIPS } from "../cells/confirmation.js";
 import { selectReportedCodes } from "../networks.js";
@@ -50,6 +52,10 @@ const confirmingCell = alias(observedCells, "confirming_cell");
 const ignorer = alias(users, "ignorer");
 const linker = alias(users, "linker");
 const networkCountry = alias(countries, "network_country");
+const linkedStation = alias(stations, "linked_station");
+const linkedLocation = alias(locations, "linked_location");
+const linkedRegion = alias(regions, "linked_region");
+const linkedCountry = alias(countries, "linked_country");
 
 const publishedVersion = crowdSettings.publishedAlgorithmVersion;
 
@@ -120,7 +126,13 @@ function selectCopyOf() {
     .as("copy_of");
 }
 
-export function selectObservedSites() {
+function linkedCountryShownTo(access: ActorAccess | null): SQL | undefined {
+  if (access?.role === "admin") return undefined;
+  const grantedCodes = access?.grants.map((grant) => grant.countryCode) ?? [];
+  return or(eq(linkedCountry.isVisible, true), inArray(linkedCountry.code, grantedCodes));
+}
+
+export function selectObservedSites(access: ActorAccess | null = null) {
   const copyOf = selectCopyOf();
   const groupLink = selectGroupLink();
   const groupConfirmation = selectGroupConfirmation();
@@ -135,7 +147,7 @@ export function selectObservedSites() {
   const maxDistanceM = groupOrOwnEstimate<number>(groupEstimates.maxDistanceM, ownEstimate.maxDistanceM);
   const snapLatitude = sql<number | null>`coalesce(${snapLocation.latitude}, ${snapOfficialLocation.latitude}, ST_Y(${otherEstimate.point}))`;
   const snapLongitude = sql<number | null>`coalesce(${snapLocation.longitude}, ${snapOfficialLocation.longitude}, ST_X(${otherEstimate.point}))`;
-  const shownRegionId = sql<number | null>`CASE
+  const estimatedRegionId = sql<number | null>`CASE
     WHEN ${snapLocation.id} IS NOT NULL THEN ${snapLocation.region_id}
     WHEN ${snapOfficialLocation.id} IS NOT NULL THEN ${snapOfficialLocation.region_id}
     WHEN ${otherEstimate.observedSiteId} IS NOT NULL THEN ${otherEstimate.regionId}
@@ -151,6 +163,7 @@ export function selectObservedSites() {
     WHEN ${siteIgnores.observedSiteId} IS NOT NULL THEN 'ignored'
     ELSE coalesce(${linkKind}::text, 'unmatched')
   END`;
+  const isAtStation = sql`${linkedCountry.code} IS NOT NULL`;
   const isConfirmed = sql<boolean>`CASE WHEN ${isGrouped} THEN ${groupConfirmation.isConfirmed} ELSE ${siteConfirmations.observedSiteId} IS NOT NULL END`;
   const countryCode = sql<string | null>`coalesce(${regions.countryCode}, ${operators.countryCode})`;
   const isCountryShown = sql<boolean>`(
@@ -165,6 +178,7 @@ export function selectObservedSites() {
     isConfirmed,
     isConsistent,
     isSnapped: sql`${snapTests.probability} IS NOT NULL AND ${snapLatitude} IS NOT NULL`,
+    isAtPublicStation: sql`coalesce(${linkedCountry.isVisible}, false)`,
     snapProbability: snapTests.probability,
     uncertaintyM,
     publicRadiusMaxM: crowdSettings.publicRadiusMaxM,
@@ -218,6 +232,10 @@ export function selectObservedSites() {
       snapAddress: sql<string | null>`coalesce(${snapLocation.address}, ${snapOfficialLocation.address})`,
       status,
       linkStationId,
+      linkLatitude: sql<number | null>`CASE WHEN ${isAtStation} THEN ${linkedLocation.latitude} END`,
+      linkLongitude: sql<number | null>`CASE WHEN ${isAtStation} THEN ${linkedLocation.longitude} END`,
+      linkCity: sql<string | null>`CASE WHEN ${isAtStation} THEN ${linkedLocation.city} END`,
+      linkAddress: sql<string | null>`CASE WHEN ${isAtStation} THEN ${linkedLocation.address} END`,
       linkedBy: { id: linker.id, username: linker.username, name: linker.name, image: linker.image },
       linkedAt,
       ignore: { reason: siteIgnores.reason, at: siteIgnores.ignoredAt },
@@ -265,16 +283,21 @@ export function selectObservedSites() {
     .leftJoin(linker, eq(linker.id, linkedById))
     .leftJoin(siteIgnores, eq(siteIgnores.observedSiteId, primarySiteId))
     .leftJoin(ignorer, eq(ignorer.id, siteIgnores.ignoredById))
+    .leftJoin(linkedStation, and(eq(linkedStation.id, linkStationId), sql`${status} = 'matched'`))
+    .leftJoin(linkedLocation, eq(linkedLocation.id, linkedStation.location_id))
+    .leftJoin(linkedRegion, eq(linkedRegion.id, linkedLocation.region_id))
+    .leftJoin(linkedCountry, and(eq(linkedCountry.code, linkedRegion.countryCode), linkedCountryShownTo(access)))
     .leftJoin(siteConfirmations, eq(siteConfirmations.observedSiteId, primarySiteId))
     .leftJoin(network, eq(network.reportedCode, observedSites.plmn))
     .leftJoin(operators, eq(operators.id, network.operatorId))
     .leftJoin(networkCountry, eq(networkCountry.code, operators.countryCode))
-    .leftJoin(regions, eq(regions.id, shownRegionId))
+    .leftJoin(regions, eq(regions.id, estimatedRegionId))
     .leftJoin(countries, eq(countries.code, countryCode));
 
   return {
     query,
     point,
+    bboxPoint: sql`CASE WHEN ${isAtStation} THEN ${linkedLocation.point} ELSE ${point} END`,
     primarySiteId,
     leadSiteId: siteGroups.leadSiteId,
     copyOfSiteId: copyOf.primarySiteId,

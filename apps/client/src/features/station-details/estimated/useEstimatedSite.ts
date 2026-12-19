@@ -4,7 +4,7 @@ import { useQueries } from "@tanstack/react-query";
 import type { EstimatedSiteDialogPayload } from "@/features/floating-dialogs/types";
 import { observedSiteQueryOptions } from "@/features/map/crowd/api/observedQueries";
 import type { EstimatedSiteCoverageTarget } from "@/features/map/crowd/coverage/coverageStore";
-import { type EstimatedSiteEntry, findPrimarySite, getEstimatedSitesName } from "@/features/map/crowd/sites/estimatedSites";
+import { type EstimatedSiteEntry, findPrimarySite, getEstimatedSitesName, isShownAtStation } from "@/features/map/crowd/sites/estimatedSites";
 
 export type EstimatedSite = {
   entries: EstimatedSiteEntry[];
@@ -43,10 +43,11 @@ export function useEstimatedSite({ latitude, longitude, operatorId, placeEntries
       observedSiteIds: [primary, ...sites.filter((site) => site !== primary)].map((site) => site.id),
       placeSiteIds: placeEntries.map((entry) => entry.site.id),
       hasOwnSites: entries.some((entry) => entry.source === "mine"),
+      isAtStation: isShownAtStation(primary),
       operatorId,
       title: name,
-      latitude,
-      longitude,
+      latitude: primary.latitude ?? latitude,
+      longitude: primary.longitude ?? longitude,
     },
   };
 }

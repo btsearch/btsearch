@@ -44,7 +44,10 @@ export const cellSightingsSchema = z.object({
     .number()
     .int()
     .nullable()
-    .describe("The downlink bandwidth phones measured: the latest value two people reported. `null` until then, and always for GSM and UMTS"),
+    .describe(
+      "The downlink bandwidth phones measured: the latest value that two people reported, or that comes from an observed cell confirmed " +
+        "as `GET /observed/cells` describes. `null` without one, and always for GSM and UMTS",
+    ),
 });
 export type CellSightings = z.infer<typeof cellSightingsSchema>;
 

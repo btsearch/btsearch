@@ -27,6 +27,7 @@ import { useMapKeybinds } from "@/features/map/hooks/useMapKeybinds";
 import type { MapPopupLocation } from "@/features/map/hooks/useMapPopup";
 import { useMapPositionPersistence } from "@/features/map/hooks/useMapPositionPersistence";
 import { useMapQueryHousekeeping } from "@/features/map/hooks/useMapQueryHousekeeping";
+import { usePlannedMeasurements } from "@/features/map/hooks/usePlannedMeasurements";
 import { usePlannedMeasurementsLayer } from "@/features/map/hooks/usePlannedMeasurementsLayer";
 import { useStationPopupActions } from "@/features/map/hooks/useStationPopupActions";
 import { type StationSearchHit, type StationSearchHitLocation, toSearchHitLocation, toSearchHitPlace } from "@/features/map/searchApi";
@@ -149,12 +150,19 @@ function ListMapInner({ uuid }: { uuid: string }): JSX.Element {
     [listStationIdSet],
   );
 
+  const plannedMeasurements = usePlannedMeasurements({
+    enabled: shownFilters.showPlannedMeasurements,
+    bbox,
+    isMoving,
+    operatorIds: shownFilters.operatorIds,
+  });
   const { showPopup, openLocations, popupContents, closePopups, popupActions, stationActions } = useStationPopupActions({
     map,
     showAddToList,
     allowMultipleMapPopups: preferences.allowMultipleMapPopups,
     closeMapPopupsOnMapClick: preferences.closeMapPopupsOnMapClick,
     statusFilter: shownFilters.status,
+    plannedMeasurements,
     filterStations: filterListStations,
     onClose: handlePopupClose,
   });
@@ -168,9 +176,9 @@ function ListMapInner({ uuid }: { uuid: string }): JSX.Element {
     map,
     isLoaded,
     enabled: shownFilters.showPlannedMeasurements,
-    bbox,
-    isMoving,
-    operatorIds: shownFilters.operatorIds,
+    measurements: plannedMeasurements,
+    stationPoints: shownFilters.showStations ? points : NO_POINTS,
+    onOpenLocation: showPopup,
     onOpenStation: (stationId) => openStationDetails(stationId, "internal"),
   });
 

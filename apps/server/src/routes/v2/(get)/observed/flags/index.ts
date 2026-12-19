@@ -28,7 +28,9 @@ const schemaRoute = {
     "- `POST /measurements/reading-blocks` for `readerQuirk`\n\n" +
     "`untrustedContributor` and `deviceRevoked` have no suggestion. You act on them with `PATCH /measurements/contributors/{userId}` " +
     "and `PATCH /measurements/devices/{id}`. " +
-    "Editors get the flags of stations their grant covers and of sites shown inside it, and maintainers also get `bandNotInPlan` in their countries. " +
+    "Editors get the flags of stations their grant covers. For a flag without a station, its site's `regionId` counts, " +
+    "or its `countryCode` when the grant covers the whole country. " +
+    "Maintainers also get `bandNotInPlan` in their countries. " +
     "`readerQuirk`, `deviceRevoked`, `untrustedContributor`, `nodeSpansPlaces` and `gnbLengthSuggestion` are for administrators only.",
   querystring: observationFlagListQuerySchema,
   response: {

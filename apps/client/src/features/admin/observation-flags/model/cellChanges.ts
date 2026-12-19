@@ -7,6 +7,7 @@ import { RAT_FIELDS, RAT_ORDER } from "@/features/station-editing/model/ratField
 import type { CellNumberField } from "@/features/station-editing/model/types";
 
 export type FieldEdits = Readonly<Record<string, string>>;
+export type CellTypeEdits = ReadonlyMap<number, CellType | null>;
 
 export type ChangeField = {
   field: CellNumberField;
@@ -118,6 +119,13 @@ export function listRatTables(items: readonly CellApplyChange[], record: Station
 
 export function hasInvalidEdit(tables: readonly RatTable[]): boolean {
   return tables.some((table) => table.rows.some((row) => row.fields.some((field) => field.isInvalid)));
+}
+
+export function applyCellTypes(items: readonly CellApplyChange[], cellTypes: CellTypeEdits): CellApplyChange[] {
+  return items.map((item, index) => {
+    const cellType = cellTypes.get(index);
+    return cellType === undefined ? item : { ...item, cellType };
+  });
 }
 
 export function applyEdits(items: readonly CellApplyChange[], edits: FieldEdits): CellApplyChange[] {

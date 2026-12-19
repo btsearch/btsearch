@@ -269,6 +269,7 @@
   "measurements": {
     "notInDatabase": "Not in the database",
     "seen": "Seen {{days}}",
+    "endcHint": "The cell offers 5G NSA",
     "loading": "Loading measurements",
     "loadError": "Couldn't load the measurements",
     "people_one": "{{count, number}} person",
@@ -289,6 +290,7 @@
       "squares_one": "measured in {{count, number}} square",
       "squares_other": "measured in {{count, number}} squares",
       "bandwidth": "Bandwidth",
+      "pciDiffers": "The database has {{pci}}",
       "bearing": "Direction",
       "azimuth": "azimuth {{degrees}}°",
       "reach": "Measured reach",
@@ -297,7 +299,7 @@
       "reachByTaHint": "How far the cell answered phones, wherever people measured",
       "meanRsrq": "Mean {{metric}}",
       "meanSinr": "Mean {{metric}}",
-      "onePerson": "The PCI, bandwidth and other values of this cell appear once a second person measures it",
+      "onePerson": "More values of this cell appear once a second person measures it",
       "noShape": "Not enough measurements to work out the direction and reach",
       "outsideDatabase": "This cell isn't in the database",
       "outsideDatabaseByNode": "This cell isn't in the database. It has this station's {{node}} ({{id}})"
@@ -325,7 +327,6 @@
     "directionHint": "The direction in which phones used the cell. It is not the antenna azimuth",
     "bandsInDirection": "Bands in this direction",
     "directionsNote": "The directions come from measurements. They show where phones used the cells, not how the antennas are set",
-    "endcHint": "The cell offers 5G NSA",
     "reportedBands": "announced as {{bands}}",
     "remarks": "Remarks",
     "cellFlags": {

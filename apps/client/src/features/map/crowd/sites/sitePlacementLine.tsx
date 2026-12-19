@@ -1,5 +1,5 @@
-import type { ObservedSitePlacement } from "@openbts/shared/contract";
-import { formatDistance } from "@openbts/shared/geo";
+import type { ObservedSite, ObservedSitePlacement } from "@openbts/shared/contract";
+import { calculateDistance, formatDistance } from "@openbts/shared/geo";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
@@ -11,9 +11,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useCountrySourceName } from "@/features/official/queries";
 
 type SitePlacementLineProps = {
-  placement: ObservedSitePlacement | null;
-  countryCode: string | null;
+  site: ObservedSite;
   lookups: MapLookups | undefined;
+};
+
+type StationPlacementProps = {
+  placement: Extract<ObservedSitePlacement, { kind: "station" }>;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 type PlacementHintProps = {
@@ -53,6 +58,23 @@ function PlacementHint({ text, hint }: PlacementHintProps) {
   );
 }
 
+function StationPlacement({ placement, latitude, longitude }: StationPlacementProps) {
+  const { t } = useTranslation("main");
+  const { fit } = placement;
+  const lead = t("crowd.popup.onMatchedStation");
+  const address = formatAddress(placement);
+  const distance =
+    fit === undefined || latitude === null || longitude === null
+      ? null
+      : formatDistance(calculateDistance(latitude, longitude, fit.latitude, fit.longitude));
+  return (
+    <>
+      <p className="text-[11px] text-muted-foreground">{address === "" ? lead : `${lead}: ${address}`}</p>
+      {distance === null ? null : <p className="text-[11px] text-muted-foreground">{t("crowd.popup.measurementsPoint", { distance })}</p>}
+    </>
+  );
+}
+
 function OfficialSitePlacement({ address, countryCode, probability }: OfficialSitePlacementProps) {
   const { t } = useTranslation("main");
   const registerName = useCountrySourceName(countryCode);
@@ -75,8 +97,9 @@ function EstimatedSitePlacement({ observedSiteId, probability, lookups }: Estima
   return <PlacementHint text={text} hint={t("crowd.popup.snapHint")} />;
 }
 
-export function SitePlacementLine({ placement, countryCode, lookups }: SitePlacementLineProps) {
+export function SitePlacementLine({ site, lookups }: SitePlacementLineProps) {
   const { t } = useTranslation("main");
+  const { placement, countryCode } = site;
   if (placement === null) return null;
 
   if (placement.kind === "fit") {
@@ -88,6 +111,8 @@ export function SitePlacementLine({ placement, countryCode, lookups }: SitePlace
       />
     );
   }
+
+  if (placement.kind === "station") return <StationPlacement placement={placement} latitude={site.latitude} longitude={site.longitude} />;
 
   const probability = toPercent(placement.probability);
   if (placement.kind === "location") {

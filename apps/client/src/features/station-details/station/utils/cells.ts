@@ -53,6 +53,8 @@ export const CELL_IDENTIFIER_FIELDS: Record<RatType, readonly CellIdentifierFiel
   NR: ["tac", "gnbid", "clid", "nci", "pci"],
 };
 
+const PCI_GROUP_SIZE = 3;
+
 const TABLE_LAYOUTS: Record<RatType, TableLayout> = {
   GSM: { channel: null, hoistable: ["lac"] },
   UMTS: { channel: "UARFCN", hoistable: ["rnc", "lac"] },
@@ -94,6 +96,10 @@ const NO_AZIMUTH_SORT_VALUE = Number.MAX_SAFE_INTEGER;
 
 export function getCellIdentifier(cell: CellIdentifiers, field: CellIdentifierField): number | null {
   return cell[field] ?? null;
+}
+
+export function formatPciMod3(pci: number): string {
+  return `mod 3: ${pci % PCI_GROUP_SIZE}`;
 }
 
 export function findCellIdentifierLabel(field: string): string | undefined {

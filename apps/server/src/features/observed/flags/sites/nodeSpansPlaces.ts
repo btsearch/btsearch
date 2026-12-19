@@ -6,7 +6,7 @@ import { type PlacedCell, loadServingCentres } from "../../cells/servingCentres.
 import type { ObservedSiteRecord } from "../../sites/read.js";
 import type { RaisedFlag } from "../kinds.js";
 import { observedSiteSubject } from "../subjects.js";
-import { isFlagSubject, metersBetween, siteMeasureOf, toMillionths, whereShown } from "./flaggedSite.js";
+import { isFlagSubject, metersBetween, siteMeasureOf, siteRefs, toMillionths } from "./flaggedSite.js";
 
 const PLACE_WITHIN_M = 3000;
 
@@ -39,7 +39,7 @@ export function raiseNodeSpansPlacesFlag(site: ObservedSiteRecord, cells: readon
   return {
     kind: "nodeSpansPlaces",
     subjectKey: observedSiteSubject(site),
-    refs: whereShown(site),
+    refs: siteRefs(site),
     evidence: { places },
     suggestion: null,
     measure: siteMeasureOf(site, site.estimate),

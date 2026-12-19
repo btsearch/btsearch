@@ -29,6 +29,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RAILWAY_GSM_LABEL } from "@/features/admin/reference/utils/bands";
+import { CELL_TYPES_BY_LEGACY, LEGACY_CELL_TYPES } from "@/features/shared/cellTypes";
 import { CellTypeSelect } from "@/features/shared/CellTypeSelect";
 import { getBandCode, getBandDuplexMark, getBandLabel } from "@/features/station-details/station/utils/bands";
 import { NO_AUTOFILL_PROPS } from "@/lib/autofill";
@@ -156,8 +157,6 @@ const BAND_WITHOUT_E_GSM_MHZ = 1800;
 const NR_MODES: readonly NrMode[] = ["nsa", "sa"];
 const GNBID_LENGTHS = Array.from({ length: GNBID_MAX_LENGTH - GNBID_MIN_LENGTH + 1 }, (_, index) => GNBID_MIN_LENGTH + index);
 const NR_MODE_NAMES: Record<NrMode, string> = { nsa: "NSA (Non-Standalone)", sa: "SA (Standalone)" };
-const LEGACY_CELL_TYPES: Record<CellType, LegacyCellType> = { macro: "MACROCELL", micro: "MICROCELL", pico: "PICOCELL", femto: "FEMTOCELL" };
-const CELL_TYPES_BY_LEGACY: Record<LegacyCellType, CellType> = { MACROCELL: "macro", MICROCELL: "micro", PICOCELL: "pico", FEMTOCELL: "femto" };
 
 export const LOCKED_CLASS = cn(
   "disabled:cursor-default disabled:bg-transparent disabled:opacity-100 dark:disabled:bg-transparent",

@@ -1,5 +1,6 @@
 import { Add01Icon, InformationCircleIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { CellType } from "@openbts/shared/contract";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +9,8 @@ import { findBand, formatDegrees, getRatGeneration, getRatName } from "../model/
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMapLookups } from "@/features/map/data/mapLookups";
+import { CELL_TYPES_BY_LEGACY, LEGACY_CELL_TYPES } from "@/features/shared/cellTypes";
+import { CellTypeSelect } from "@/features/shared/CellTypeSelect";
 import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
 import { getFieldClass } from "@/features/station-editing/components/frame/fieldLook";
 import { FieldMarks } from "@/features/station-editing/components/frame/wasLine";
@@ -23,6 +26,7 @@ type CellChangeTableProps = {
   isReadOnly: boolean;
   notes: readonly ChangeNote[];
   onEdit: (key: string, value: string) => void;
+  onCellTypeChange: (index: number, cellType: CellType | null) => void;
 };
 
 type NumberCellProps = {
@@ -41,9 +45,18 @@ type ChangeRowProps = {
   showsNetworks: boolean;
   isReadOnly: boolean;
   onEdit: (key: string, value: string) => void;
+  onCellTypeChange: (index: number, cellType: CellType | null) => void;
+};
+
+type TypeCellProps = {
+  row: ChangeRow;
+  rowNumber: number;
+  isReadOnly: boolean;
+  onCellTypeChange: (index: number, cellType: CellType | null) => void;
 };
 
 const BOX_CLASS = "flex h-7 items-center overflow-hidden rounded-md border border-input px-1.5 text-xs whitespace-nowrap";
+const TYPE_TRIGGER_CLASS = "data-[size=default]:h-7 w-full min-w-0 cursor-pointer gap-1 rounded-md pr-1 pl-1.5 text-xs [&>svg]:size-3";
 const NOTE_ICONS: Record<ChangeNote["tone"], IconSvgElement> = { added: Add01Icon, muted: InformationCircleIcon };
 const NOTE_CLASSES: Record<ChangeNote["tone"], string> = {
   added: "text-emerald-700 dark:text-emerald-400",
@@ -86,7 +99,23 @@ function NumberCell({ field, rowIndex, rowNumber, isNew, isReadOnly, onEdit }: N
   );
 }
 
-function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, onEdit }: ChangeRowProps) {
+function TypeCell({ row, rowNumber, isReadOnly, onCellTypeChange }: TypeCellProps) {
+  const { t } = useTranslation("admin");
+  if (!row.isNew || isReadOnly) {
+    return <span className={cn(BOX_CLASS, row.cellType === null ? "text-muted-foreground" : null)}>{row.cellType ?? "-"}</span>;
+  }
+
+  return (
+    <CellTypeSelect
+      value={row.cellType === null ? null : LEGACY_CELL_TYPES[row.cellType]}
+      onChange={(legacyType) => onCellTypeChange(row.index, legacyType === null ? null : CELL_TYPES_BY_LEGACY[legacyType])}
+      ariaLabel={t("observationFlags.table.fieldLabel", { field: t("observationFlags.table.cellType"), row: rowNumber })}
+      className={cn(TYPE_TRIGGER_CLASS, row.cellType === null ? "text-muted-foreground" : null)}
+    />
+  );
+}
+
+function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, onEdit, onCellTypeChange }: ChangeRowProps) {
   const { t, i18n } = useTranslation("admin");
   const { lookups } = useMapLookups();
   const band = findBand(row.bandId, lookups);
@@ -133,7 +162,7 @@ function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, on
           )}
         </span>
       ) : null}
-      <span className={cn(BOX_CLASS, row.cellType === null ? "text-muted-foreground" : null)}>{row.cellType ?? "-"}</span>
+      <TypeCell row={row} rowNumber={rowNumber} isReadOnly={isReadOnly} onCellTypeChange={onCellTypeChange} />
       <Tooltip>
         <TooltipTrigger render={<span className="flex h-7 items-center justify-center" />}>
           <span className="flex size-4 items-center justify-center rounded-sm border border-primary bg-primary text-primary-foreground">
@@ -147,7 +176,7 @@ function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, on
   );
 }
 
-export function CellChangeTable({ table, stationLabel, showsNetworks, isReadOnly, notes, onEdit }: CellChangeTableProps) {
+export function CellChangeTable({ table, stationLabel, showsNetworks, isReadOnly, notes, onEdit, onCellTypeChange }: CellChangeTableProps) {
   const { t } = useTranslation(["admin", "common"]);
   const [firstRow] = table.rows;
   const fieldLabels = firstRow?.fields.map((field) => field.label) ?? [];
@@ -199,6 +228,7 @@ export function CellChangeTable({ table, stationLabel, showsNetworks, isReadOnly
               showsNetworks={showsNetworks}
               isReadOnly={isReadOnly}
               onEdit={onEdit}
+              onCellTypeChange={onCellTypeChange}
             />
           ))}
         </div>

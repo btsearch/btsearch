@@ -10,9 +10,9 @@ import {
 import { type ReactNode, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
-import { POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID, SOURCE_ID } from "../constants";
+import { POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID, SOURCE_ID, STATION_LAYER_IDS } from "../constants";
 import { MAP_POINT_STATUS_STROKE_COLORS, MAP_POINT_STROKE_COLOR } from "../geojson";
-import { syncMarkerImages, syncPieImages } from "../pieChart";
+import { PIN_ICON_SIZE, syncMarkerImages, syncPieImages } from "../pieChart";
 import { onBeforeStyleChange } from "@/components/ui/map";
 import type { MapPointStyle } from "@/hooks/usePreferences";
 import { hasReliableHoverPointer } from "@/lib/dom/pointer";
@@ -41,7 +41,6 @@ type UseMapLayerArgs = {
   onFeatureMouseDown?: (locationId: number) => void;
   renderHoverTooltip?: (data: FeatureClickData) => ReactNode | null;
   pointStyle?: MapPointStyle;
-  blockedByLayers?: string[];
 };
 
 type ActiveTooltip = {
@@ -75,7 +74,6 @@ function buildTooltip(state: ActiveTooltip | null, locationId: number): ActiveTo
   return { popup, root, activeLocationId: locationId };
 }
 
-const LAYER_IDS = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID];
 const CLICK_AFTER_LONG_PRESS_MS = 500;
 
 const CIRCLE_LAYER_CONFIG: LayerSpecification = {
@@ -118,7 +116,7 @@ const MARKER_SINGLE_LAYER_CONFIG: LayerSpecification = {
   filter: ["!", ["get", "isMultiOperator"]],
   layout: {
     "icon-image": ["concat", "mpin-", ["get", "color"]],
-    "icon-size": 0.85,
+    "icon-size": PIN_ICON_SIZE,
     "icon-allow-overlap": true,
     "icon-anchor": "bottom",
   },
@@ -131,7 +129,7 @@ const MARKER_MULTI_LAYER_CONFIG: LayerSpecification = {
   filter: ["get", "isMultiOperator"],
   layout: {
     "icon-image": ["concat", "m", ["get", "pieImageId"]],
-    "icon-size": 0.85,
+    "icon-size": PIN_ICON_SIZE,
     "icon-allow-overlap": true,
     "icon-anchor": "bottom",
   },
@@ -166,11 +164,9 @@ export function useMapLayer({
   onFeatureMouseDown,
   renderHoverTooltip,
   pointStyle = "dots",
-  blockedByLayers = [],
 }: UseMapLayerArgs) {
   const callbackRefs = useRef({ onFeatureClick, onFeatureContextMenu, onFeatureMouseDown, renderHoverTooltip });
   const tooltipRef = useRef<ActiveTooltip | null>(null);
-  const blockedByLayersRef = useRef(blockedByLayers);
   const geoJSONRef = useRef(geoJSON);
   const lastAppliedDataRef = useRef<{ source: GeoJSONSource; data: MapFeatureCollection } | null>(null);
 
@@ -178,9 +174,8 @@ export function useMapLayer({
 
   useEffect(() => {
     callbackRefs.current = { onFeatureClick, onFeatureContextMenu, onFeatureMouseDown, renderHoverTooltip };
-    blockedByLayersRef.current = blockedByLayers;
     geoJSONRef.current = geoJSON;
-  }, [blockedByLayers, geoJSON, onFeatureClick, onFeatureContextMenu, onFeatureMouseDown, renderHoverTooltip]);
+  }, [geoJSON, onFeatureClick, onFeatureContextMenu, onFeatureMouseDown, renderHoverTooltip]);
 
   useEffect(() => {
     if (!map || !isLoaded) return;
@@ -241,8 +236,6 @@ export function useMapLayer({
         e.preventDefault();
         return;
       }
-      const blockedLayers = blockedByLayersRef.current;
-      if (blockedLayers.length > 0 && map.queryRenderedFeatures(e.point, { layers: blockedLayers }).length > 0) return;
       const data = getFeatureClickData(e);
       if (!data) return;
       callbackRefs.current.onFeatureClick(data);
@@ -326,13 +319,13 @@ export function useMapLayer({
     };
 
     const attachLayerListeners = () => {
-      map.on("mousedown", LAYER_IDS, handleMouseDown);
-      map.on("click", LAYER_IDS, handleClick);
-      map.on("contextmenu", LAYER_IDS, handleContextMenu);
+      map.on("mousedown", STATION_LAYER_IDS, handleMouseDown);
+      map.on("click", STATION_LAYER_IDS, handleClick);
+      map.on("contextmenu", STATION_LAYER_IDS, handleContextMenu);
       if (useHoverListeners) {
-        map.on("mouseenter", LAYER_IDS, handleMouseEnter);
-        map.on("mousemove", LAYER_IDS, handleMouseMove);
-        map.on("mouseleave", LAYER_IDS, handleMouseLeave);
+        map.on("mouseenter", STATION_LAYER_IDS, handleMouseEnter);
+        map.on("mousemove", STATION_LAYER_IDS, handleMouseMove);
+        map.on("mouseleave", STATION_LAYER_IDS, handleMouseLeave);
       }
       map.on("touchstart", handleTouchStart);
       map.on("touchend", handleTouchEnd);
@@ -340,13 +333,13 @@ export function useMapLayer({
     };
 
     const detachLayerListeners = () => {
-      map.off("mousedown", LAYER_IDS, handleMouseDown);
-      map.off("click", LAYER_IDS, handleClick);
-      map.off("contextmenu", LAYER_IDS, handleContextMenu);
+      map.off("mousedown", STATION_LAYER_IDS, handleMouseDown);
+      map.off("click", STATION_LAYER_IDS, handleClick);
+      map.off("contextmenu", STATION_LAYER_IDS, handleContextMenu);
       if (useHoverListeners) {
-        map.off("mouseenter", LAYER_IDS, handleMouseEnter);
-        map.off("mousemove", LAYER_IDS, handleMouseMove);
-        map.off("mouseleave", LAYER_IDS, handleMouseLeave);
+        map.off("mouseenter", STATION_LAYER_IDS, handleMouseEnter);
+        map.off("mousemove", STATION_LAYER_IDS, handleMouseMove);
+        map.off("mouseleave", STATION_LAYER_IDS, handleMouseLeave);
       }
       map.off("touchstart", handleTouchStart);
       map.off("touchend", handleTouchEnd);
@@ -370,7 +363,7 @@ export function useMapLayer({
 
       try {
         if (map.getStyle() !== undefined) {
-          for (const layerId of LAYER_IDS) {
+          for (const layerId of STATION_LAYER_IDS) {
             if (map.getLayer(layerId)) map.removeLayer(layerId);
           }
           if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);

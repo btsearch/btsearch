@@ -4,19 +4,12 @@ import { MocnLink } from "../../../components/sharingLinks";
 import type { StationMeasurements } from "../../measurements/useStationMeasurements";
 import type { StationCell } from "../../types";
 import { getCellChannel } from "../../utils/bands";
-import {
-  type CellColumn,
-  type CellFreshness,
-  type CellNetworks,
-  getCellFreshness,
-  getCellIdentifier,
-  getColumnKey,
-  getExtraPlmns,
-} from "../../utils/cells";
+import { type CellColumn, type CellFreshness, type CellNetworks, getCellFreshness, getColumnKey, getExtraPlmns } from "../../utils/cells";
 import { getChannelFrequencyKhz } from "../../utils/frequencies";
 import { type SectorInfo, formatSectorAzimuth } from "../../utils/sectors";
 import { BandCell } from "./bandCell";
 import { ChannelValue } from "./channelValue";
+import { IdentifierValue } from "./identifierValue";
 import { NotesCell } from "./notesCell";
 import { EmptyValue } from "@/components/ui/emptyValue";
 import { OperatorMarks, listNetworkMarks } from "@/features/shared/operatorMarks";
@@ -90,7 +83,11 @@ function RowCell({ column, cell, sector, freshness, networks, measurements, show
   if (column.kind === "sector") return <SectorCell sector={sector} />;
   if (column.kind === "channel") return <ChannelCell cell={cell} />;
   if (column.kind === "notes") return <NotesCell cell={cell} freshness={freshness} />;
-  return <td className={MONO_CELL_CLASS}>{getCellIdentifier(cell, column.field) ?? <EmptyValue />}</td>;
+  return (
+    <td className={MONO_CELL_CLASS}>
+      <IdentifierValue cell={cell} field={column.field} />
+    </td>
+  );
 }
 
 function NetworksCell({ cell, networks }: NetworksCellProps) {

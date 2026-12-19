@@ -68,6 +68,12 @@ export function formatShortUtcDate(dateString: string | null, locale: string): s
   return dateString === null ? "-" : new Date(dateString).toLocaleDateString(locale, SHORT_UTC_DATE_FORMAT);
 }
 
+const RANGE_DASH = /\s*–\s*/;
+
+export function formatUtcDateRange(firstDay: string, lastDay: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, SHORT_UTC_DATE_FORMAT).formatRange(new Date(firstDay), new Date(lastDay)).replace(RANGE_DASH, " - ");
+}
+
 const DATE_TIME_FORMAT: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
 const TIME_FORMAT: Intl.DateTimeFormatOptions = { timeStyle: "short" };
 

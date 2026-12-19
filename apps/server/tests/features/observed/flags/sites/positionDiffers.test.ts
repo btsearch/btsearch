@@ -21,6 +21,13 @@ describe("positionDiffers", () => {
     });
   });
 
+  it("measures from the fit when the site is shown at its station", () => {
+    const station = north(900);
+    const shownAtStation = { ...matched(), stationPlace: { stationId: STATION_ID, ...station.point, city: null, address: null } };
+
+    expect(raisePositionDiffersFlag(shownAtStation, station)).toEqual(raisePositionDiffersFlag(matched(), station));
+  });
+
   it.each([
     ["at 250 m", matched(), north(250)],
     ["with a radius of 400 m", matched(400), north(900)],

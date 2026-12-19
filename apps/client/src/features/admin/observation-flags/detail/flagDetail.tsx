@@ -1,6 +1,6 @@
 import { MapsLocation01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import type { CellApplyChange, ObservationFlag, ObservedSite } from "@openbts/shared/contract";
+import type { CellApplyChange, CellType, ObservationFlag, ObservedSite } from "@openbts/shared/contract";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -13,7 +13,7 @@ import { DismissFlagDialog } from "../components/dialogs/dismissFlagDialog";
 import { IgnoreSiteDialog } from "../components/dialogs/ignoreSiteDialog";
 import { LinkSiteDialog, type StationChoice, toStationChoice } from "../components/dialogs/linkSiteDialog";
 import { ReadingBlockDialog } from "../components/dialogs/readingBlockDialog";
-import { type FieldEdits, applyEdits, hasInvalidEdit, listRatTables, toCellApply } from "../model/cellChanges";
+import { type CellTypeEdits, type FieldEdits, applyCellTypes, applyEdits, hasInvalidEdit, listRatTables, toCellApply } from "../model/cellChanges";
 import type { QueueConflict } from "../model/conflicts";
 import { getFlagCompare, getFlagFacts } from "../model/flagFacts";
 import { getFlagLead } from "../model/flagLead";
@@ -70,6 +70,7 @@ export function FlagDetail({ flag, conflict, onConflict, onClose, onOutcome, onS
   const { t, i18n } = useTranslation(["admin", "common"]);
   const { lookups } = useMapLookups();
   const [edits, setEdits] = useState<FieldEdits>({});
+  const [cellTypeEdits, setCellTypeEdits] = useState<CellTypeEdits>(() => new Map());
   const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
   const isOpen = flag.status === "open";
   const needsStation = isCellChangeFlag(flag) && isOpen && flag.stationId !== null;
@@ -79,7 +80,7 @@ export function FlagDetail({ flag, conflict, onConflict, onClose, onOutcome, onS
   const actions = useFlagActions({ onOutcome: showOutcome, onConflict: showConflict });
 
   const ctx: FlagTextContext = { t, language: i18n.language, lookups };
-  const items = readSuggestedCells(flag);
+  const items = applyCellTypes(readSuggestedCells(flag), cellTypeEdits);
   const tables = listRatTables(items, recordQuery.data, edits);
   const editedItems = applyEdits(items, edits);
   const others = (siblingsQuery.data ?? NO_FLAGS).filter((other) => other.id !== flag.id && readSuggestedCells(other).length > 0);
@@ -109,6 +110,10 @@ export function FlagDetail({ flag, conflict, onConflict, onClose, onOutcome, onS
 
   function changeEdit(key: string, value: string) {
     setEdits((current) => ({ ...current, [key]: value }));
+  }
+
+  function changeCellType(index: number, cellType: CellType | null) {
+    setCellTypeEdits((current) => new Map(current).set(index, cellType));
   }
 
   function listCellsBatch(includesOthers: boolean): CellsBatch {
@@ -230,6 +235,7 @@ export function FlagDetail({ flag, conflict, onConflict, onClose, onOutcome, onS
                 isReadOnly={!isOpen || isBusy}
                 notes={position === lastTableIndex ? listCellNotes(flag, items, ctx) : []}
                 onEdit={changeEdit}
+                onCellTypeChange={changeCellType}
               />
             ))
           )}

@@ -77,6 +77,8 @@ function switchObservationsOff() {
 }
 
 const linkedByStaff = { status: "matched", linkedBy: staff, linkedAt: new Date("2026-10-22T09:00:00Z") };
+const atStation = { linkLatitude: 50.05402, linkLongitude: 19.93518, linkCity: "Kraków", linkAddress: "ul. Długa 5" };
+const snapped = { snapLocationId: 9021, snapProbability: 0.72, snapLatitude: 50.06412, snapLongitude: 19.94531 };
 const ignoredByStaff = {
   notPublicReasons: ["ignored"],
   status: "ignored",
@@ -188,6 +190,60 @@ describe("GET /observed/sites/:id", () => {
     expect(data.evidence).toMatchObject({ samples: 9420 });
   });
 
+  it("answers a matched site at its station, with the fit and the snap it would otherwise stand at", async () => {
+    scriptSite(observedSiteRow({ ...linkedByStaff, ...atStation, ...snapped }), "admin");
+    const response = await injectMutation(route, request, signInAs("admin"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data).toMatchObject({
+      latitude: 50.05402,
+      longitude: 19.93518,
+      placement: {
+        kind: "station",
+        stationId: 48870,
+        city: "Kraków",
+        address: "ul. Długa 5",
+        fit: { latitude: 50.05177, longitude: 19.92841, radiusMeters: 206, confidence: 0.95 },
+        snap: { kind: "location", locationId: 9021, probability: 0.72, latitude: 50.06412, longitude: 19.94531 },
+      },
+      evidence: { samples: 9420 },
+    });
+  });
+
+  it("answers a matched site at its station without the fit and the snap to everyone but staff", async () => {
+    const row = observedSiteRow({ ...linkedByStaff, ...atStation, ...snapped });
+    const shown = {
+      latitude: 50.05402,
+      longitude: 19.93518,
+      placement: { kind: "station", stationId: 48870, city: "Kraków", address: "ul. Długa 5" },
+    };
+
+    dbMock.enqueueFor("select", "observed_sites", [row]);
+    scriptSiteDetails([8124]);
+    const single = (await injectMutation(route, request, signInAsUser())).json().data;
+    expect(single).toMatchObject(shown);
+    expect(single.placement).toEqual(shown.placement);
+
+    dbMock.enqueueFor("select", "observed_sites", [row]);
+    scriptSiteDetails([8124]);
+    const [listed] = (await injectMutation(listRoute, { method: "GET", url: "/observed/sites" })).json().data;
+    expect(listed).toMatchObject(shown);
+    expect(listed.placement).toEqual(shown.placement);
+
+    dbMock.enqueueFor("select", "observed_sites", [row]);
+    scriptSiteDetails([8124]);
+    const mine = await injectMutation(mineRoute, { method: "GET", url: "/observed/sites/mine" }, { session: userSession() });
+    expect(mine.json().data[0]).toMatchObject(shown);
+    expect(mine.json().data[0].placement).toEqual(shown.placement);
+  });
+
+  it("answers a matched site at its fit while its station has no location the caller may see", async () => {
+    scriptSite(observedSiteRow(linkedByStaff), "admin");
+    const { data } = (await injectMutation(route, request, signInAs("admin"))).json();
+
+    expect(data).toMatchObject({ matchedStationId: 48870, latitude: 50.05177, longitude: 19.92841, placement: { kind: "fit", radiusMeters: 206 } });
+  });
+
   it("answers who ignored a site, why and when", async () => {
     const at = new Date("2026-10-21T08:30:00Z");
     scriptSite(observedSiteRow({ status: "ignored", linkStationId: null, ignore: { reason: "Femtocell", at }, ignoredBy: staff }), "admin");
@@ -234,12 +290,30 @@ describe("GET /observed/sites/:id", () => {
     expectError(await injectMutation(route, request, signInAs("editor")), 404, "NOT_FOUND");
   });
 
-  it("shows an editor a public site outside their grant as everyone sees it", async () => {
+  it("shows an editor who linked a public site only inside their grant", async () => {
     scriptSite(observedSiteRow(linkedByStaff), "editor", [regionGrant(7)]);
     const response = await injectMutation(route, request, signInAs("editor"));
 
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json().data.handLink).toEqual({ stationId: 48870, linkedAt: "2026-10-22T09:00:00.000Z" });
+  });
+
+  it("gives an editor the fit of a public site at its station outside their grant, without the ignore and who linked it", async () => {
+    scriptSite(observedSiteRow({ ...linkedByStaff, ...atStation, ...snapped }), "editor", [regionGrant(7)]);
+    const { data } = (await injectMutation(route, request, signInAs("editor"))).json();
+
+    expect(data.placement).toMatchObject({ kind: "station", fit: { latitude: 50.05177, longitude: 19.92841 }, snap: { locationId: 9021 } });
+    expect(data).not.toHaveProperty("ignore");
+    expect(data.handLink).not.toHaveProperty("by");
+  });
+
+  it("gives an editor the fit of a site they measured outside their grant that is not public", async () => {
+    scriptSite(observedSiteRow({ ...linkedByStaff, ...atStation, notPublicReasons: ["looseFit"] }), "editor", [regionGrant(7)]);
+    scriptMeasured([8124]);
+    const { data } = (await injectMutation(route, request, signInAs("editor"))).json();
+
+    expect(data).toMatchObject({ isPublic: false, placement: { kind: "station", fit: { latitude: 50.05177, longitude: 19.92841 }, snap: null } });
+    expect(data).not.toHaveProperty("ignore");
   });
 
   it("answers the site's own cells with include=cells", async () => {

@@ -3,6 +3,7 @@ import type { ObservationFlag, ObservedSite } from "@openbts/shared/contract";
 import { type FlagTextContext, type RenumberedNodes, countRenumberedCells, findFlagRat, getMeasuredFieldCode, getRenumberedNodes } from "./flagText";
 import { formatDegrees, formatNetwork, formatShare, getFieldCode, getNodeCode, getRatName } from "./format";
 import type { FlagOfKind } from "./kinds";
+import { readEstimatePlace } from "@/features/map/crowd/sites/estimatedSites";
 import { formatDistance, formatShortUtcDate } from "@/lib/format";
 
 export type FlagFact = { label: string; value: string; isMono: boolean };
@@ -16,7 +17,7 @@ function fact(label: string, value: string, isMono = false): FlagFact {
 }
 
 function formatSiteRadius(site: ObservedSite | null | undefined, ctx: FlagTextContext): string | null {
-  const placement = site?.placement ?? null;
+  const placement = site ? readEstimatePlace(site).placement : null;
   if (placement === null) return null;
   if (placement.kind === "fit") return formatDistance(placement.radiusMeters, ctx.language);
   return ctx.t("observationFlags.facts.snapped", { share: formatShare(placement.probability, ctx.language) });

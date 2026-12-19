@@ -3,7 +3,7 @@ import type { ObservedCellRecord, ObservedSite, ObservedSitePlacement, SnapTarge
 
 import type { ObservedSiteRecord, ShownEstimate } from "./read.js";
 
-export type ObservedSiteView = "staff" | "public";
+export type ObservedSiteView = "staff" | "staffElsewhere" | "public";
 
 type ObservedSiteIdentity =
   | { node: "enb"; enbid: number; nodeObservedSiteIds: number[] }
@@ -35,7 +35,7 @@ function toThousandths(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-export function fitOf(estimate: ShownEstimate): Omit<Extract<ObservedSitePlacement, { kind: "fit" }>, "kind"> {
+function fitOf(estimate: ShownEstimate): Omit<Extract<ObservedSitePlacement, { kind: "fit" }>, "kind"> {
   return {
     radiusMeters: estimate.uncertaintyM,
     confidence: OBSERVED_SITE_CONFIDENCE,
@@ -44,12 +44,29 @@ export function fitOf(estimate: ShownEstimate): Omit<Extract<ObservedSitePlaceme
   };
 }
 
-function placementOf({ estimate, snap }: ObservedSiteRecord): ObservedSitePlacement | null {
-  if (snap === null) return estimate === null ? null : { kind: "fit", ...fitOf(estimate) };
+export function fittedPointOf(estimate: ShownEstimate) {
+  return { latitude: estimate.latitude, longitude: estimate.longitude, ...fitOf(estimate) };
+}
 
+function snapPlacementOf(snap: NonNullable<ObservedSiteRecord["snap"]>) {
   const probability = toThousandths(snap.probability);
   if (snap.target.kind === "observedSite") return { ...snap.target, probability };
   return { ...snap.target, probability, city: snap.city, address: snap.address };
+}
+
+function placementOf({ estimate, snap, stationPlace }: ObservedSiteRecord, view: ObservedSiteView): ObservedSitePlacement | null {
+  if (estimate !== null && stationPlace !== null) {
+    const { stationId, city, address } = stationPlace;
+    const place = { kind: "station" as const, stationId, city, address };
+    if (view === "public") return place;
+    return {
+      ...place,
+      fit: fittedPointOf(estimate),
+      snap: snap === null ? null : { ...snapPlacementOf(snap), latitude: snap.latitude, longitude: snap.longitude },
+    };
+  }
+  if (snap !== null) return snapPlacementOf(snap);
+  return estimate === null ? null : { kind: "fit", ...fitOf(estimate) };
 }
 
 function evidenceOf(estimate: ShownEstimate): NonNullable<ObservedSite["evidence"]> {
@@ -77,8 +94,8 @@ function ignoreOf({ ignore }: ObservedSiteRecord): ObservedSite["ignore"] {
 }
 
 export function toObservedSite(site: ObservedSiteRecord, cells?: ObservedCellRecord[], view: ObservedSiteView = "staff"): ObservedSite {
-  const { estimate, snap } = site;
-  const point = snap ?? estimate;
+  const { estimate, snap, stationPlace } = site;
+  const point = stationPlace ?? snap ?? estimate;
   return {
     id: site.id,
     ...identityOf(site),
@@ -91,7 +108,7 @@ export function toObservedSite(site: ObservedSiteRecord, cells?: ObservedCellRec
     regionId: site.regionId,
     latitude: point?.latitude ?? null,
     longitude: point?.longitude ?? null,
-    placement: placementOf(site),
+    placement: placementOf(site, view),
     evidence: estimate === null ? null : evidenceOf(estimate),
     status: site.status,
     matchedStationId: site.matchedStationId,

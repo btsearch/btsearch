@@ -73,6 +73,7 @@ describe("PATCH /observed/sites/:id", () => {
       uncertaintyM: 140,
     };
     loader.loadObservedSites.mockResolvedValueOnce([siteRecord({ snap })]).mockResolvedValueOnce([siteRecord({ snap, status: "ignored" })]);
+    scriptAccess("editor");
     scriptAudit();
     scriptLocks();
     dbMock.enqueueFor("delete", "site_links", []);
@@ -93,6 +94,7 @@ describe("PATCH /observed/sites/:id", () => {
   it("still answers with the changed site when refreshing its flags fails", async () => {
     loader.loadObservedSites.mockResolvedValueOnce([siteRecord()]).mockResolvedValueOnce([siteRecord({ status: "ignored" })]);
     loader.refreshSiteFlags.mockRejectedValue(new Error("flag pass down"));
+    scriptAccess("editor");
     scriptAudit();
     scriptLocks();
     dbMock.enqueueFor("delete", "site_links", []);
@@ -108,6 +110,7 @@ describe("PATCH /observed/sites/:id", () => {
   it("ignores every member of a group, each with its own cells", async () => {
     const group = { leadSiteId: 7310, memberSiteIds: [7310, 7311] };
     loader.loadObservedSites.mockResolvedValue([siteRecord({ id: 7311, primarySiteId: 7311, group })]);
+    scriptAccess("editor");
     scriptAudit();
     scriptLocks({ cells: [lockedCell(1, 7310), lockedCell(2, 7311), lockedCell(3, 7311)] });
     dbMock.enqueueFor("delete", "site_links", []);
@@ -142,6 +145,7 @@ describe("PATCH /observed/sites/:id", () => {
       .mockResolvedValueOnce([siteRecord({ status: "matched", matchedStationId: STATION_ID })]);
     visibleStation(stationRow({ id: STATION_ID, operator_id: 3 }));
     dbMock.enqueueNetworks([{ cellId: 880345 }]);
+    scriptAccess("editor");
     scriptAudit();
     dbMock.enqueueFor("insert", "audit_logs", []);
     scriptLocks({ ignores: [ignore] });
@@ -154,6 +158,7 @@ describe("PATCH /observed/sites/:id", () => {
 
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json().data).toMatchObject({ status: "matched", matchedStationId: STATION_ID });
+    expect(loader.loadObservedSites).toHaveBeenLastCalledWith([SITE_ID], expect.objectContaining({ role: "editor" }));
     expect(written("insert", "site_links")).toEqual([[{ observedSiteId: SITE_ID, stationId: STATION_ID, kind: "matched", linkedById: STAFF_ID }]]);
     expect(written("insert", "dirty_sites")).toEqual([[{ observedSiteId: SITE_ID }]]);
     expect(operationKind()).toBe("observations.site_link");
@@ -195,6 +200,7 @@ describe("PATCH /observed/sites/:id", () => {
     loader.loadObservedSites
       .mockResolvedValueOnce([siteRecord({ status: "matched", matchedStationId: STATION_ID })])
       .mockResolvedValueOnce([siteRecord({ status: "matched", matchedStationId: 20 })]);
+    scriptAccess("editor");
     scriptAudit();
     scriptLocks({ links: [handLink] });
     dbMock.enqueueFor("delete", "site_links", [handLink]);
@@ -227,6 +233,7 @@ describe("PATCH /observed/sites/:id", () => {
       uncertaintyM: null,
     };
     loader.loadObservedSites.mockResolvedValueOnce([siteRecord({ status: "ignored" })]).mockResolvedValueOnce([siteRecord()]);
+    scriptAccess("editor");
     scriptAudit();
     scriptLocks({ ignores: [ignore] });
     dbMock.enqueueFor("delete", "site_ignores", [ignore]);

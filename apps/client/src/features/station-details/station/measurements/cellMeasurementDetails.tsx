@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { CellRat } from "../types";
+import { formatPciMod3 } from "../utils/cells";
 import { type StationPoint, doesBearingDiffer, waitsForSecondPerson } from "./measuredCells";
 import { formatBandwidth, formatDecibels } from "./measurementFormat";
 import { type DistanceRing, LEVEL_CHART_SCALE, SINR_CHART_SCALE, SignalDistanceChart } from "./signalDistanceChart";
@@ -21,12 +22,14 @@ type DetailItem = {
   note?: string;
 };
 
-type RecordDetailsProps = {
+type RecordItemsSource = {
   record: ObservedCellRecord;
+  rowPci: number | null;
   sectorAzimuth: number | null;
   stationLocation: StationPoint | null;
-  isOutsideDatabase: boolean;
 };
+
+type RecordDetailsProps = RecordItemsSource & { isOutsideDatabase: boolean };
 
 type DistanceChartsProps = {
   rat: CellRat;
@@ -44,7 +47,6 @@ const EDGE_DASHES: Record<Exclude<EdgeKind, "unmeasured">, { dash?: string; cap:
   otherLayer: { dash: "0.5 3.5", cap: "round" },
 };
 const UNMEASURED_SQUARE_OPACITIES = [0.6, 0.35, 0.15];
-const PCI_GROUP_SIZE = 3;
 
 export function MeasurementNote({ text }: { text: string }) {
   return (
@@ -84,13 +86,7 @@ export function DetailGrid({ items }: { items: readonly DetailItem[] }) {
   );
 }
 
-function listRecordItems(
-  record: ObservedCellRecord,
-  sectorAzimuth: number | null,
-  stationLocation: StationPoint | null,
-  language: string,
-  t: TFunction,
-): DetailItem[] {
+function listRecordItems({ record, rowPci, sectorAzimuth, stationLocation }: RecordItemsSource, language: string, t: TFunction): DetailItem[] {
   const items: DetailItem[] = [
     {
       key: "people",
@@ -103,12 +99,13 @@ function listRecordItems(
   if (isSignalled && record.bandwidthKhz !== null) {
     items.push({ key: "bandwidth", label: t("measurements.popover.bandwidth"), value: formatBandwidth(record.bandwidthKhz, language) });
   }
-  if (isSignalled && record.pci !== null) {
+  if (isSignalled && record.pci !== null && record.pci !== rowPci) {
     items.push({
       key: "pci",
       label: "PCI",
       value: String(record.pci),
-      sub: record.rat === "lte" ? `mod 3: ${record.pci % PCI_GROUP_SIZE}` : undefined,
+      sub: formatPciMod3(record.pci),
+      note: rowPci === null ? undefined : t("measurements.popover.pciDiffers", { pci: rowPci }),
     });
   }
 
@@ -155,9 +152,10 @@ function listRecordItems(
   return items;
 }
 
-export function RecordDetails({ record, sectorAzimuth, stationLocation, isOutsideDatabase }: RecordDetailsProps) {
+export function RecordDetails({ isOutsideDatabase, ...source }: RecordDetailsProps) {
   const { t, i18n } = useTranslation("stationDetails");
   const language = i18n.language;
+  const { record } = source;
   const { geometry } = record;
   const nodeName = record.rat === "lte" ? "eNBID" : "gNBID";
   let nodeId: number | null = null;
@@ -177,7 +175,7 @@ export function RecordDetails({ record, sectorAzimuth, stationLocation, isOutsid
           }
         />
       ) : null}
-      <DetailGrid items={listRecordItems(record, sectorAzimuth, stationLocation, language, t)} />
+      <DetailGrid items={listRecordItems(source, language, t)} />
       {geometry === null || geometry.levelByDistance.length === 0 ? null : (
         <DistanceCharts rat={record.rat} rings={geometry.levelByDistance} language={language} />
       )}

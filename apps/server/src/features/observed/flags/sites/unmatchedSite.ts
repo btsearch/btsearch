@@ -7,7 +7,7 @@ import { MIN_SNAP_PROBABILITY } from "../../sites/publicRule.js";
 import type { ObservedSiteRecord } from "../../sites/read.js";
 import type { RaisedFlag } from "../kinds.js";
 import { observedSiteSubject } from "../subjects.js";
-import { isFlagSubject, membersOf, siteMeasureOf, whereShown } from "./flaggedSite.js";
+import { isFlagSubject, membersOf, siteMeasureOf, siteRefs } from "./flaggedSite.js";
 
 export type OwnEstimate = { leaveOutShiftM: number | null; uncertaintyM: number };
 export type UnmatchedSiteRules = {
@@ -41,7 +41,7 @@ export function raiseUnmatchedSiteFlag(site: ObservedSiteRecord, rules: Unmatche
   if (!qualifiesAsUnmatched(site, rules) || site.estimate === null) return null;
 
   const people = site.estimate.personCount;
-  const flag = { subjectKey: observedSiteSubject(site), refs: whereShown(site), measure: siteMeasureOf(site, site.estimate) };
+  const flag = { subjectKey: observedSiteSubject(site), refs: siteRefs(site), measure: siteMeasureOf(site, site.estimate) };
   const shift = shiftOf(site, rules.ownEstimates);
   if (shift !== null) {
     const evidence = { observedSiteIds: membersOf(site), people, shiftMeters: shift.shiftM, radiusMeters: shift.radiusM };

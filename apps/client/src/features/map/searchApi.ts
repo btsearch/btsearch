@@ -39,6 +39,8 @@ export type StationSearchHitLocation = StationLocationRecord & {
   stations: Omit<StationSearchHit, "location">[];
 };
 
+type StationSearchScope = { limit: number; operatorIds: readonly number[] };
+
 type StationSearchPage = {
   data: StationSearchHit[];
   paging: Paging;
@@ -51,7 +53,7 @@ type OfficialSearchResults = {
 
 const GPS_REGEX = /([+-]?\d+\.\d+)[,\s]+\s*([+-]?\d+\.\d+)/;
 const FULL_TURN_DEGREES = 360;
-const STATION_SEARCH_LIMIT = 15;
+const EVERY_OPERATOR_SCOPE: StationSearchScope = { limit: 15, operatorIds: [] };
 const STATION_SEARCH_INCLUDE = "operator,location.region,cells.band";
 const STATION_SEARCH_STALE_TIME = 1000 * 60 * 5;
 const REJECTED_QUERY_STATUS = 400;
@@ -81,24 +83,25 @@ function toSearchText(query: string): string {
   return query.trim().slice(0, SEARCH_TEXT_MAX_LENGTH).trimEnd();
 }
 
-async function fetchStationSearch(text: string, signal?: AbortSignal): Promise<StationSearchResults> {
+async function fetchStationSearch(text: string, { limit, operatorIds }: StationSearchScope, signal?: AbortSignal): Promise<StationSearchResults> {
   const params = new URLSearchParams({
     q: text,
     statuses: EVERY_STATION_STATUS,
     include: STATION_SEARCH_INCLUDE,
-    limit: String(STATION_SEARCH_LIMIT),
+    limit: String(limit),
     includeTotal: "true",
   });
+  if (operatorIds.length > 0) params.set("operatorIds", operatorIds.join(","));
   const page = await fetchJson<StationSearchPage>(`${API_V2_BASE}/search?${params.toString()}`, { signal });
   return { hits: page.data, total: page.paging.total ?? page.data.length };
 }
 
-export function stationSearchQueryOptions(query: string) {
+export function stationSearchQueryOptions(query: string, scope: StationSearchScope = EVERY_OPERATOR_SCOPE) {
   const text = toSearchText(query);
 
   return queryOptions({
-    queryKey: ["station-search", text, "internal", "v2"] as const,
-    queryFn: text === "" ? skipToken : ({ signal }) => fetchStationSearch(text, signal),
+    queryKey: ["station-search", text, "internal", "v2", scope] as const,
+    queryFn: text === "" ? skipToken : ({ signal }) => fetchStationSearch(text, scope, signal),
     staleTime: STATION_SEARCH_STALE_TIME,
   });
 }

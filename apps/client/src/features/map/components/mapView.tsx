@@ -12,11 +12,12 @@ import { useMapCrowd } from "../crowd/useMapCrowd";
 import { getEffectiveMapFilters, isMapSourceUndecided, useCapabilitiesOnScreen, useMapCountries } from "../data/mapCountries";
 import { areMapRatFiltersReady } from "../data/mapFilters";
 import { useMapLookups, useMapMaxBounds } from "../data/mapLookups";
-import { toOfficialMapPlace, useMapPoints } from "../data/mapPoints";
+import { type MapPoint, toOfficialMapPlace, useMapPoints } from "../data/mapPoints";
 import { useSavedMapFilters } from "../data/useSavedMapFilters";
 import { useMapBounds } from "../hooks/useMapBounds";
 import { loadMapPosition, useMapPositionPersistence } from "../hooks/useMapPositionPersistence";
 import { useMapQueryHousekeeping } from "../hooks/useMapQueryHousekeeping";
+import { usePlannedMeasurements } from "../hooks/usePlannedMeasurements";
 import { usePlannedMeasurementsLayer } from "../hooks/usePlannedMeasurementsLayer";
 import { useStationPopupActions } from "../hooks/useStationPopupActions";
 import { useWakeLock } from "../hooks/useWakeLock";
@@ -37,6 +38,7 @@ const TerrainProfileSurface = lazy(() => import("@/features/terrain-profile/comp
 
 const MAP_QUERY_FAMILIES = new Set(["locations", "microwave-links"]);
 const NO_MICROWAVE_LINKS: MicrowaveLink[] = [];
+const NO_POINTS: MapPoint[] = [];
 const SELECTED_DOT_TOLERANCE = 0.0001;
 
 type SearchTextAnswer = {
@@ -88,12 +90,19 @@ function MapViewInner() {
   useMapMaxBounds(map);
 
   const shownFilters = getEffectiveMapFilters(savedFilters, capabilitiesOnScreen);
+  const plannedMeasurements = usePlannedMeasurements({
+    enabled: shownFilters.showPlannedMeasurements,
+    bbox,
+    isMoving,
+    operatorIds: shownFilters.operatorIds,
+  });
   const { showPopup, openLocations, popupContents, closePopups, popupActions, stationActions } = useStationPopupActions({
     map,
     showAddToList,
     allowMultipleMapPopups: preferences.allowMultipleMapPopups,
     closeMapPopupsOnMapClick: preferences.closeMapPopupsOnMapClick,
     statusFilter: shownFilters.status,
+    plannedMeasurements,
   });
 
   useEffect(() => {
@@ -129,6 +138,7 @@ function MapViewInner() {
   const totalCount = page?.total ?? 0;
   const crowd = useMapCrowd({ bbox, isMoving, filters: shownFilters, lookups, countryCodesOnScreen: mapCountries.onScreen });
   const focusedCoverageTarget = useFocusedCoverageTarget();
+  const drawnPoints = keepFocusedPoints(points, focusedCoverageTarget);
 
   const { data: microwaveLinksResponse, isFetching: isMicrowaveLinksFetching } = useQuery({
     ...mapMicrowaveLinksQueryOptions({ bounds, filters: shownFilters, limit: preferences.mapRadiolinesLimit }),
@@ -145,10 +155,10 @@ function MapViewInner() {
     map,
     isLoaded,
     enabled: shownFilters.showPlannedMeasurements,
-    bbox,
-    isMoving,
-    operatorIds: shownFilters.operatorIds,
+    measurements: plannedMeasurements,
+    stationPoints: shownFilters.showStations ? drawnPoints : NO_POINTS,
     isPickingReceiver: terrainProfile.isPickingReceiver,
+    onOpenLocation: showPopup,
     onOpenStation: (stationId) => openStationDetails(stationId, "internal"),
   });
 
@@ -271,7 +281,7 @@ function MapViewInner() {
         filters={shownFilters}
         savedFilters={savedFilters}
         onFiltersFromUrl={setFiltersFromUrl}
-        points={keepFocusedPoints(points, focusedCoverageTarget)}
+        points={drawnPoints}
         wantAzimuths={wantAzimuths}
         isPickingReceiver={terrainProfile.isPickingReceiver}
         onActiveMarkerChange={setActiveMarker}

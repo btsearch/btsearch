@@ -5,14 +5,25 @@ import { type ReactPortal, useCallback, useEffect, useRef, useState } from "reac
 import { createPortal } from "react-dom";
 
 import { PopupContent, type PopupStationEntry } from "../components/popupContent";
-import { POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID } from "../constants";
+import { ESTIMATED_SITES_LAYER_ID, PLANNED_PEM_LAYER_ID, STATION_LAYER_IDS } from "../constants";
 import type { MapFilters } from "../data/mapFilters";
 import { type MapLookups, useMapLookups } from "../data/mapLookups";
 import { type MapPlace, type MapPoint, type MapPointStation, type MapPopupStation, toMapPlace, toMapPopupStations } from "../data/mapPoints";
+import { listLocationMeasurements } from "../data/plannedMeasurements";
+import { hasFeatureUnder } from "../layerHits";
+import type { MapPlannedMeasurement } from "@/features/si2pem/api";
 import { locationRecordQueryOptions, seedStationRecord } from "@/features/station-details/station/api";
 import { toV1StationStatus } from "@/features/station-details/station/utils/stations";
 import { queryClient } from "@/lib/queryClient";
 import type { StationSource } from "@/types/station";
+
+const NO_PLANNED_MEASUREMENTS: readonly MapPlannedMeasurement[] = [];
+
+function isOnSnappedFrame(map: MaplibreMap, event: MapMouseEvent): boolean {
+  if (map.getLayer(PLANNED_PEM_LAYER_ID) === undefined || hasFeatureUnder(map, event, [ESTIMATED_SITES_LAYER_ID])) return false;
+  const topFrame = map.queryRenderedFeatures(event.point, { layers: [PLANNED_PEM_LAYER_ID] }).at(0);
+  return typeof topFrame?.properties.locationId === "number";
+}
 
 type UseMapPopupArgs = {
   map: MaplibreMap | null;
@@ -20,6 +31,7 @@ type UseMapPopupArgs = {
   allowMultipleMapPopups: boolean;
   closeMapPopupsOnMapClick: boolean;
   statusFilter: MapFilters["status"];
+  plannedMeasurements?: readonly MapPlannedMeasurement[];
   filterStations?: (stations: MapPopupStation[]) => MapPopupStation[];
   onOpenStationDetails: (id: number, source: StationSource, locationId?: number) => boolean | void;
   onOpenOfficialSiteDetails: (site: OfficialSite) => boolean | void;
@@ -107,6 +119,7 @@ type PopupLocationContentProps = {
   officialSites: readonly OfficialSite[] | null;
   source: StationSource;
   statusFilter: MapFilters["status"];
+  plannedMeasurements: readonly MapPlannedMeasurement[];
   lookups: MapLookups | undefined;
   hasLookupFailed: boolean;
   isRetryingLookups: boolean;
@@ -124,6 +137,7 @@ function PopupLocationContent({
   officialSites,
   source,
   statusFilter,
+  plannedMeasurements,
   lookups,
   hasLookupFailed,
   isRetryingLookups,
@@ -144,6 +158,7 @@ function PopupLocationContent({
   const areLookupsUnavailable = source !== "official" && lookups === undefined && hasLookupFailed;
   const locationStations = record === undefined || lookups === undefined ? null : toMapPopupStations(record, lookups);
   const shownStations = locationStations === null ? null : listShownStations(locationStations, markerStations, statusFilter);
+  const measuredStations = source === "official" ? null : (locationStations ?? markerStations);
   const loadedStations = shownStations === null ? null : (filterStations?.(shownStations) ?? shownStations);
 
   function retryFailedRequests() {
@@ -157,6 +172,9 @@ function PopupLocationContent({
       stations={loadedStations ?? listEntriesAwaitingCells(markerStations)}
       locationStations={locationStations}
       officialSites={officialSites}
+      plannedMeasurements={
+        measuredStations === null || lookups === undefined ? [] : listLocationMeasurements(plannedMeasurements, location, measuredStations, lookups)
+      }
       lookups={lookups}
       source={source}
       showAddToList={showAddToList}
@@ -185,6 +203,7 @@ export function useMapPopup({
   allowMultipleMapPopups,
   closeMapPopupsOnMapClick,
   statusFilter,
+  plannedMeasurements = NO_PLANNED_MEASUREMENTS,
   filterStations,
   onOpenStationDetails,
   onOpenOfficialSiteDetails,
@@ -290,8 +309,7 @@ export function useMapPopup({
         }
       }
 
-      const layers = [POINT_LAYER_ID, POINT_SYMBOL_LAYER_ID].filter((id) => map.getLayer(id));
-      if (layers.length > 0 && map.queryRenderedFeatures(event.point, { layers }).length > 0) return;
+      if (hasFeatureUnder(map, event, STATION_LAYER_IDS) || isOnSnappedFrame(map, event)) return;
       closePopups(() => true);
     };
 
@@ -317,6 +335,7 @@ export function useMapPopup({
         officialSites={officialSites}
         source={source}
         statusFilter={statusFilter}
+        plannedMeasurements={plannedMeasurements}
         lookups={lookups}
         hasLookupFailed={hasLookupFailed}
         isRetryingLookups={isRetryingLookups}

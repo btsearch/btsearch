@@ -27,7 +27,7 @@ import { type TimingAdvanceFit, loadTimingAdvanceFits, timingAdvanceRatOf } from
 import { locationColumns, serializeLocations, stationFilterConditions } from "../../stations/read.js";
 import { findObservedCellRecords } from "../cells/read.js";
 import { type ObservedSiteRecord, findVisibleSite, loadSitesSeenBy } from "../sites/read.js";
-import { fitOf, snapTargetOf } from "../sites/serialize.js";
+import { fittedPointOf, snapTargetOf } from "../sites/serialize.js";
 import { squareCenter } from "../tiles/squares.js";
 
 export const MOST_TIMING_ADVANCE_SQUARES = 5000;
@@ -300,6 +300,6 @@ export async function readSiteEvidence(req: FastifyRequest, id: number): Promise
     cellsBehind.then((primaryOf) => findObservedCellRecords(unique([...primaryOf.values()]).toSorted((a, b) => a - b))),
   ]);
   const { estimate } = site;
-  const fit = estimate === null ? null : { latitude: estimate.latitude, longitude: estimate.longitude, ...fitOf(estimate) };
+  const fit = estimate === null ? null : fittedPointOf(estimate);
   return { observedSiteId: sources.siteId, fit, grid, ...timingAdvance, cells, candidates };
 }

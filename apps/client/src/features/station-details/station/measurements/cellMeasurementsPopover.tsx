@@ -22,6 +22,7 @@ type CellMeasurementSubject = {
   rat: CellRat;
   band: Band | undefined;
   place: string;
+  rowPci: number | null;
   sectorAzimuth: number | null;
   stationLocation: StationPoint | null;
   sightings: CellSightings | null;
@@ -109,6 +110,7 @@ export function ObservedCellMeasurementsPopover({ cell, band, status, className 
     rat: cell.record.rat,
     band,
     place: describeObservedCellNumber(cell.record),
+    rowPci: null,
     sectorAzimuth: cell.sector?.azimuth ?? null,
     stationLocation: null,
     sightings: null,
@@ -152,6 +154,7 @@ function CellMeasurementsContent({ title, subject, status }: CellMeasurementsCon
       {record !== null ? (
         <RecordDetails
           record={record}
+          rowPci={subject.rowPci}
           sectorAzimuth={subject.sectorAzimuth}
           stationLocation={subject.stationLocation}
           isOutsideDatabase={subject.measured?.isOutsideDatabase === true}

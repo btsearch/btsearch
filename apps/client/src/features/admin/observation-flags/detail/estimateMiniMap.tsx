@@ -8,6 +8,7 @@ import { type FlagTextContext, getStationSubject } from "../model/flagText";
 import { Map as MapGL, MapMarker, MarkerContent, useMap, useResolvedTheme } from "@/components/ui/map";
 import { LAYER_FADE } from "@/features/map/crowd/layers/layerFade";
 import { type GeoJsonLayer, useGeoJsonLayers } from "@/features/map/crowd/layers/useGeoJsonLayers";
+import { readEstimatePlace } from "@/features/map/crowd/sites/estimatedSites";
 import { getOperatorLook } from "@/features/map/data/mapLookups";
 import { formatDistance } from "@/lib/format";
 
@@ -49,7 +50,7 @@ function findComparedStation(flag: ObservationFlag): ComparedStation | null {
 function getCaption(flag: ObservationFlag, ctx: FlagTextContext): string {
   const { t, language } = ctx;
   if (flag.kind === "positionDiffers") return t("observationFlags.map.estimateAndStation", { station: getStationSubject(flag).text });
-  const placement = flag.observedSite?.placement ?? null;
+  const placement = flag.observedSite ? readEstimatePlace(flag.observedSite).placement : null;
   const radius =
     placement?.kind === "fit"
       ? t("observationFlags.map.radius", { radius: formatDistance(placement.radiusMeters, language) })
@@ -62,9 +63,8 @@ function toFeature(geometry: Geometry, shape: string): Feature {
   return { type: "Feature", geometry, properties: { shape } };
 }
 
-function buildShapes(site: ObservedSite, center: EvidencePoint, station: EvidencePoint | null): FeatureCollection {
+function buildShapes(placement: ObservedSite["placement"], center: EvidencePoint, station: EvidencePoint | null): FeatureCollection {
   const features: Feature[] = [];
-  const { placement } = site;
   if (placement?.kind === "fit") {
     const { majorMeters, minorMeters, azimuthDegrees } = placement.ellipse;
     features.push(toFeature({ type: "Polygon", coordinates: [buildEllipseRing(center, majorMeters, minorMeters, azimuthDegrees)] }, "area"));
@@ -135,11 +135,12 @@ function EstimateShapes({ shapes, color }: EstimateShapesProps) {
 
 export function EstimateMiniMap({ flag, site, ctx, action }: EstimateMiniMapProps) {
   const theme = useResolvedTheme();
-  if (site.latitude === null || site.longitude === null) return null;
+  const { latitude, longitude, placement } = readEstimatePlace(site);
+  if (latitude === null || longitude === null) return null;
 
-  const center = { latitude: site.latitude, longitude: site.longitude };
+  const center = { latitude, longitude };
   const station = findComparedStation(flag);
-  const shapes = buildShapes(site, center, station);
+  const shapes = buildShapes(placement, center, station);
   const color = ESTIMATE_COLORS[theme];
   const caption = getCaption(flag, ctx);
   const midpoint =

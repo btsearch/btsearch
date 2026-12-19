@@ -2605,9 +2605,9 @@
         "snappedLocation": "W lokalizacji {{id}}",
         "snappedSub": "Prawdopodobieństwo {{share}} · {{distance}} od szacunku",
         "snappedNote": {
-          "location": "Pomiary pasują do tej lokalizacji prawie tak dobrze jak do samego szacunku, więc stacja jest pokazana tutaj",
-          "officialSite": "Pomiary pasują do tego miejsca z rejestru prawie tak dobrze jak do samego szacunku, więc stacja jest pokazana tutaj",
-          "observedSite": "Pomiary pasują do tej szacowanej stacji prawie tak dobrze jak do samego szacunku, więc stacja jest pokazana tutaj"
+          "location": "Pomiary pasują do tej lokalizacji prawie tak dobrze jak do samego szacunku",
+          "officialSite": "Pomiary pasują do tego miejsca z rejestru prawie tak dobrze jak do samego szacunku",
+          "observedSite": "Pomiary pasują do tej szacowanej stacji prawie tak dobrze jak do samego szacunku"
         },
         "stationsThere": "Stoją w niej już stacje {{operators}}",
         "ambiguousSub": "{{distance}} od siebie · promień {{radius}}",

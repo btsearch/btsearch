@@ -25,7 +25,7 @@ import { EDITOR_STATION_SEARCH } from "@/features/admin/stations/editorStationSe
 import { useSaveFeedback } from "@/features/admin/stations/hooks/useSaveFeedback";
 import { createConservativeStationImpact, invalidateStationUpdateQueries } from "@/features/admin/stations/queries";
 import { observedSiteQueryOptions } from "@/features/map/crowd/api/observedQueries";
-import { getEstimatedSiteName } from "@/features/map/crowd/sites/estimatedSites";
+import { getEstimatedSiteName, readEstimatePlace, readEstimatePoint } from "@/features/map/crowd/sites/estimatedSites";
 import { stationRecordQueryOptions } from "@/features/station-details/station/api";
 import type { StationRecord } from "@/features/station-details/station/types";
 import { EditPage, type EditPageCard } from "@/features/station-editing/components/frame/editPage";
@@ -147,7 +147,7 @@ function listGroupIds(site: ObservedSite, flag: ObservationFlag | null): number[
 }
 
 function buildPrefill(site: ObservedSite, suggestion: StationCreate | null, pickedPoint: PlacePoint | null, reference: EditReference) {
-  const sitePoint = site.latitude === null || site.longitude === null ? null : { latitude: site.latitude, longitude: site.longitude };
+  const sitePoint = readEstimatePoint(site);
   return toSuggestionSnapshot({ suggestion, operatorId: site.operatorId, sitePoint, pickedPoint }, reference);
 }
 
@@ -189,7 +189,8 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
   const names = new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(groupNames);
   const { draft } = edit.session;
   const nodeName = findNodeName(draft);
-  const radiusMeters = site.placement?.kind === "fit" ? site.placement.radiusMeters : null;
+  const { placement } = readEstimatePlace(site);
+  const radiusMeters = placement?.kind === "fit" ? placement.radiusMeters : null;
 
   useBeforeUnloadGuard(edit.changes.length > 0 && !createMutation.isSuccess);
 
@@ -253,7 +254,7 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
   const hasSuggestedCells = (suggestion?.cells?.length ?? 0) > 0;
   const azimuthsText =
     prefill.sectors.length > 0 ? t("observationFlags.createStation.azimuthsMeasured") : t("observationFlags.createStation.azimuthsNone");
-  const estimatePoint = site.latitude === null || site.longitude === null ? null : { latitude: site.latitude, longitude: site.longitude };
+  const estimatePoint = readEstimatePoint(site);
 
   const cards: EditPageCard[] = [
     {

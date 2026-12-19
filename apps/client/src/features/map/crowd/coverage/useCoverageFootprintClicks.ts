@@ -7,9 +7,9 @@ import {
   MICROWAVE_LINKS_ENDPOINT_LAYER_ID,
   MICROWAVE_LINKS_HITBOX_LAYER_ID,
   PLANNED_PEM_LAYER_ID,
-  POINT_LAYER_ID,
-  POINT_SYMBOL_LAYER_ID,
+  STATION_LAYER_IDS,
 } from "../../constants";
+import { hasFeatureUnder } from "../../layerHits";
 import { chooseMeasuredCoverageCell } from "./coverageStore";
 import { hasReliableHoverPointer } from "@/lib/dom/pointer";
 
@@ -20,18 +20,12 @@ type UseCoverageFootprintClicksArgs = {
 };
 
 const MARKER_LAYER_IDS = [
-  POINT_LAYER_ID,
-  POINT_SYMBOL_LAYER_ID,
+  ...STATION_LAYER_IDS,
   ESTIMATED_SITES_LAYER_ID,
   MICROWAVE_LINKS_HITBOX_LAYER_ID,
   MICROWAVE_LINKS_ENDPOINT_LAYER_ID,
   PLANNED_PEM_LAYER_ID,
 ];
-
-function hasMarkerUnder(map: MapLibreMap, event: MapLayerMouseEvent): boolean {
-  const layers = MARKER_LAYER_IDS.filter((layerId) => map.getLayer(layerId) !== undefined);
-  return layers.length > 0 && map.queryRenderedFeatures(event.point, { layers }).length > 0;
-}
 
 function findSmallestCellId(features: readonly MapGeoJSONFeature[]): number | null {
   let smallest: { cellId: number; area: number } | null = null;
@@ -45,7 +39,7 @@ function findSmallestCellId(features: readonly MapGeoJSONFeature[]): number | nu
 
 export function useCoverageFootprintClicks({ map, isLoaded, isPickable }: UseCoverageFootprintClicksArgs): void {
   const chooseClickedCell = useEffectEvent((target: MapLibreMap, event: MapLayerMouseEvent) => {
-    if (hasMarkerUnder(target, event)) return;
+    if (hasFeatureUnder(target, event, MARKER_LAYER_IDS)) return;
     const cellId = findSmallestCellId(event.features ?? []);
     if (cellId !== null) chooseMeasuredCoverageCell(cellId);
   });
@@ -58,7 +52,7 @@ export function useCoverageFootprintClicks({ map, isLoaded, isPickable }: UseCov
       map.getCanvas().style.cursor = "pointer";
     };
     const handleMouseLeave = (event: MapLayerMouseEvent) => {
-      if (!hasMarkerUnder(map, event)) map.getCanvas().style.cursor = "";
+      if (!hasFeatureUnder(map, event, MARKER_LAYER_IDS)) map.getCanvas().style.cursor = "";
     };
 
     map.on("click", COVERAGE_FOOTPRINT_FILL_LAYER_ID, handleClick);

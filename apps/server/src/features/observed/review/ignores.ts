@@ -7,7 +7,7 @@ import db from "../../../database/psql.js";
 import { unique } from "../../../lib/collections.js";
 import { type AuditRecorder, runAuditedOperation, systemAuditContext } from "../../audit/index.js";
 import type { LockedCell } from "../cells/locks.js";
-import { isFlagSubject, membersOf, metersBetween, shownPoint } from "../flags/sites/flaggedSite.js";
+import { estimatedPoint, isFlagSubject, membersOf, metersBetween } from "../flags/sites/flaggedSite.js";
 import type { ObservedSiteRecord } from "../sites/read.js";
 import type { Point } from "../tiles/squares.js";
 
@@ -33,7 +33,7 @@ export function staleIgnoreIds(site: ObservedSiteRecord, ignores: readonly Store
   const groupIgnores = ignores.filter((ignore) => memberIds.has(ignore.observedSiteId));
   const ignoredCellIds = new Set(groupIgnores.flatMap((ignore) => ignore.observedCellIds));
   const hasNewCell = cells.some((cell) => cell.observedSiteId !== null && memberIds.has(cell.observedSiteId) && !ignoredCellIds.has(cell.id));
-  const point = shownPoint(site);
+  const point = estimatedPoint(site);
   const isStale = hasNewCell || groupIgnores.some((ignore) => hasMovedAway(ignore, point));
   return isStale ? groupIgnores.map((ignore) => ignore.observedSiteId) : [];
 }
@@ -86,15 +86,15 @@ export async function liftStaleIgnores(sites: readonly ObservedSiteRecord[]): Pr
   return true;
 }
 
-function shownPositionOf(site: ObservedSiteRecord): Pick<SiteIgnoreRow, "point" | "uncertaintyM"> {
-  const point = shownPoint(site);
+function estimatedPositionOf(site: ObservedSiteRecord): Pick<SiteIgnoreRow, "point" | "uncertaintyM"> {
+  const point = estimatedPoint(site);
   if (site.estimate === null || point === null) return { point: null, uncertaintyM: null };
   return { point: { x: point.longitude, y: point.latitude }, uncertaintyM: site.estimate.uncertaintyM };
 }
 
 function ignoresOf(site: ObservedSiteRecord, lockedCells: readonly LockedCell[], reason: string, actorId: string | null): NewIgnore[] {
   const cellsBySite = Map.groupBy(lockedCells, (cell) => cell.observedSiteId);
-  const position = shownPositionOf(site);
+  const position = estimatedPositionOf(site);
   return membersOf(site).flatMap((observedSiteId) => {
     const observedCellIds = (cellsBySite.get(observedSiteId) ?? []).map((cell) => cell.id);
     return observedCellIds.length === 0 ? [] : [{ observedSiteId, ignoredById: actorId, reason, observedCellIds, ...position }];

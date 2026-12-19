@@ -72,8 +72,14 @@ describe("the suggested station", () => {
     ];
 
     expect(buildSiteCells(cells, [7310, 7311], newCellStation, context)).toEqual([
-      { cell: { rat: "lte", bandId: 3, tac: 51010, enbid: 24494, clid: 2, pci: 101, earfcn: 1850, plmns: [PLAY] }, bearingDeg: 121.5 },
-      { cell: { rat: "lte", bandId: 3, tac: 51010, enbid: 24495, clid: 11, pci: 101, earfcn: 1850, plmns: [PLAY] }, bearingDeg: null },
+      {
+        cell: { rat: "lte", bandId: 3, tac: 51010, enbid: 24494, clid: 2, pci: 101, earfcn: 1850, plmns: [PLAY], cellType: "macro" },
+        bearingDeg: 121.5,
+      },
+      {
+        cell: { rat: "lte", bandId: 3, tac: 51010, enbid: 24495, clid: 11, pci: 101, earfcn: 1850, plmns: [PLAY], cellType: "macro" },
+        bearingDeg: null,
+      },
     ]);
   });
 
