@@ -1,7 +1,7 @@
 import type { Band, ObservedCellRecord } from "@openbts/shared/contract";
 import { useTranslation } from "react-i18next";
 
-import { DUPLEX_NAMES, EndcMark, TextMark } from "../station/components/cells/bandCell";
+import { DUPLEX_NAMES, TextMark } from "../station/components/cells/bandCell";
 import { CellTableFrame, CellTableHeaderCell } from "../station/components/cells/cellTableFrame";
 import { ChannelValue } from "../station/components/cells/channelValue";
 import { IdentifierValue } from "../station/components/cells/identifierValue";
@@ -155,7 +155,6 @@ function ObservedBandCell({ record, band, measured, status }: Omit<RowCellProps,
           <span className="font-sans text-[11px] leading-5 text-muted-foreground">{t("estimated.reportedBands", { bands: reportedBands })}</span>
         )}
         {duplex !== null ? <TextMark label={duplex} name={DUPLEX_NAMES[duplex]} /> : null}
-        {record.rat === "lte" && record.supportsEndc === true ? <EndcMark /> : null}
         <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />
         <CellMeasurementsPopover
           subject={{

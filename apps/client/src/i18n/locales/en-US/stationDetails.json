@@ -269,7 +269,6 @@
   "measurements": {
     "notInDatabase": "Not in the database",
     "seen": "Seen {{days}}",
-    "endcHint": "The cell offers 5G NSA",
     "loading": "Loading measurements",
     "loadError": "Couldn't load the measurements",
     "people_one": "{{count, number}} person",
@@ -290,6 +289,8 @@
       "squares_one": "measured in {{count, number}} square",
       "squares_other": "measured in {{count, number}} squares",
       "bandwidth": "Bandwidth",
+      "endcSupported": "Supported",
+      "endcHint": "The cell offers 5G NSA",
       "pciDiffers": "The database has {{pci}}",
       "bearing": "Direction",
       "azimuth": "azimuth {{degrees}}°",

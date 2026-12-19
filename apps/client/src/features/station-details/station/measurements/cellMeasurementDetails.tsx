@@ -99,6 +99,14 @@ function listRecordItems({ record, rowPci, sectorAzimuth, stationLocation }: Rec
   if (isSignalled && record.bandwidthKhz !== null) {
     items.push({ key: "bandwidth", label: t("measurements.popover.bandwidth"), value: formatBandwidth(record.bandwidthKhz, language) });
   }
+  if (record.rat === "lte" && record.supportsEndc === true) {
+    items.push({
+      key: "endc",
+      label: "EN-DC",
+      value: t("measurements.popover.endcSupported"),
+      hint: t("measurements.popover.endcHint"),
+    });
+  }
   if (isSignalled && record.pci !== null && record.pci !== rowPci) {
     items.push({
       key: "pci",

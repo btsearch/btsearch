@@ -45,13 +45,11 @@ function describeCellPlace(cell: StationCell, sector: SectorInfo | null, t: TFun
 export function BandCell({ cell, sector, measurements, showsCellType }: BandCellProps) {
   const { t, i18n } = useTranslation("stations");
   const sightings = cell.sightings ?? null;
-  const measured = measurements.cellsById.get(cell.id);
-  const supportsEndc = measured?.record.rat === "lte" && measured.record.supportsEndc === true;
   const code = getBandCode(cell.band);
   const duplex = getBandDuplexMark(cell.band);
   const mode = getNrMode(cell);
   const cellType = showsCellType ? cell.cellType : null;
-  const hasMarkBeforeSize = duplex !== null || mode !== null || supportsEndc;
+  const hasMarkBeforeSize = duplex !== null || mode !== null;
 
   return (
     <td className="px-4 py-2 font-mono">
@@ -60,7 +58,6 @@ export function BandCell({ cell, sector, measurements, showsCellType }: BandCell
         {code !== null ? <span className="text-[11px] leading-5 text-muted-foreground">{code}</span> : null}
         {duplex !== null ? <TextMark label={duplex} name={DUPLEX_NAMES[duplex]} /> : null}
         {mode !== null ? <TextMark label={mode.toUpperCase()} name={NR_MODE_NAMES[mode]} isHighlighted={mode === "sa"} /> : null}
-        {supportsEndc ? <EndcMark /> : null}
         {hasMarkBeforeSize && cellType !== null ? <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" /> : null}
         {cellType !== null ? <TextMark label={cellType} name={t(getCellTypeNameKey(cellType))} /> : null}
         {isEGsmCell(cell) ? (
@@ -97,7 +94,7 @@ export function BandCell({ cell, sector, measurements, showsCellType }: BandCell
                 sectorAzimuth: sector?.azimuth ?? null,
                 stationLocation: measurements.target,
                 sightings,
-                measured,
+                measured: measurements.cellsById.get(cell.id),
               }}
               status={measurements}
               showsBandwidth
@@ -108,11 +105,6 @@ export function BandCell({ cell, sector, measurements, showsCellType }: BandCell
       </div>
     </td>
   );
-}
-
-export function EndcMark() {
-  const { t } = useTranslation("stationDetails");
-  return <TextMark label="EN-DC" name={t("measurements.endcHint")} isHighlighted />;
 }
 
 export function TextMark({ label, name, isHighlighted = false }: TextMarkProps) {

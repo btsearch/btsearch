@@ -289,7 +289,6 @@
   "measurements": {
     "notInDatabase": "Brak w bazie",
     "seen": "Widziana {{days}}",
-    "endcHint": "Komórka obsługuje 5G NSA",
     "loading": "Wczytywanie pomiarów",
     "loadError": "Nie udało się wczytać pomiarów",
     "people_one": "{{count, number}} osoba",
@@ -314,6 +313,8 @@
       "squares_many": "zmierzona w {{count, number}} miejscach",
       "squares_other": "zmierzona w {{count, number}} miejsca",
       "bandwidth": "Szerokość pasma",
+      "endcSupported": "Obsługiwane",
+      "endcHint": "Komórka obsługuje 5G NSA",
       "pciDiffers": "W bazie jest {{pci}}",
       "bearing": "Kierunek",
       "azimuth": "azymut {{degrees}}°",
