@@ -26,6 +26,7 @@ import type { BandRow } from "../../bands/serialize.js";
 import { type TimingAdvanceFit, loadTimingAdvanceFits, timingAdvanceRatOf } from "../../measurements/devices/calibration.js";
 import { locationColumns, serializeLocations, stationFilterConditions } from "../../stations/read.js";
 import { findObservedCellRecords } from "../cells/read.js";
+import { findReviewableCellIds } from "../cells/visibility.js";
 import { type ObservedSiteRecord, findVisibleSite, loadSitesSeenBy } from "../sites/read.js";
 import { fittedPointOf, snapTargetOf } from "../sites/serialize.js";
 import { squareCenter } from "../tiles/squares.js";
@@ -297,7 +298,10 @@ export async function readSiteEvidence(req: FastifyRequest, id: number): Promise
     loadGrid(sources.siteId, site.algorithmVersion),
     loadCandidates(sources.testedSiteId, site.algorithmVersion).then((places) => nameCandidates(req, places)),
     cellsBehind.then((primaryOf) => loadTimingAdvance(site, primaryOf, access.role === "admin")),
-    cellsBehind.then((primaryOf) => findObservedCellRecords(unique([...primaryOf.values()]).toSorted((a, b) => a - b))),
+    cellsBehind.then(async (primaryOf) => {
+      const cellIds = unique([...primaryOf.values()]).toSorted((a, b) => a - b);
+      return findObservedCellRecords(cellIds, { reviewableCellIds: await findReviewableCellIds(req, cellIds) });
+    }),
   ]);
   const { estimate } = site;
   const fit = estimate === null ? null : fittedPointOf(estimate);

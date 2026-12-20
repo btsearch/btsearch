@@ -305,6 +305,7 @@
       "outsideDatabase": "spoza bazy",
       "outsideDatabaseByNode": "spoza bazy, zgadza się tylko {{node}}",
       "noShape": "za mało pomiarów, żeby wyznaczyć kształt",
+      "unconfirmedValues": "niektóre wartości niepotwierdzone",
       "cellsCaption": "Kolor miejsca pokazuje komórkę, która najczęściej obsługiwała tam telefony. Im mocniejszy sygnał, tym pełniejszy kolor. Obrysy pokazują, jak daleko sięga każda komórka. Wybierz jedną, żeby widzieć tylko ją",
       "allCells": "Wszystkie komórki",
       "colorBySinr": "Koloruj według SINR",

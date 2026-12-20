@@ -295,6 +295,7 @@
       "outsideDatabase": "not in the database",
       "outsideDatabaseByNode": "not in the database, only the {{node}} matches",
       "noShape": "too few measurements to draw its shape",
+      "unconfirmedValues": "some values not confirmed",
       "cellsCaption": "The color shows the cell that served a place most often. The stronger the signal, the fuller the color. The outlines show how far each cell reaches. Pick one to see only that cell",
       "allCells": "All cells",
       "colorBySinr": "Color by SINR",

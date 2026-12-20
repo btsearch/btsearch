@@ -7,7 +7,7 @@ import type { FastifyRequest } from "fastify/types/request.js";
 import db from "../../../../../database/psql.js";
 import { assertObservationsOn } from "../../../../../features/observed/access.js";
 import { findObservedCellRecords, observedCellListConditions } from "../../../../../features/observed/cells/read.js";
-import { observedCellsVisibleTo } from "../../../../../features/observed/cells/visibility.js";
+import { findReviewableCellIds, observedCellsVisibleTo } from "../../../../../features/observed/cells/visibility.js";
 import { resolveObservedCellFilters } from "../../../../../features/observed/filters.js";
 import { withObservedSites } from "../../../../../features/observed/sites/read.js";
 import type { ReplyPayload } from "../../../../../interfaces/fastify.interface.js";
@@ -22,9 +22,11 @@ const schemaRoute = {
     "- signed in through the app or the website, also the cells of the sites you measured\n" +
     "- as an editor, also the cells of the sites inside your grants\n" +
     "- as an administrator, every cell\n\n" +
-    "A value counts once two people reported it, or once the cell is confirmed: by two people on different days, " +
+    "A value is confirmed once two people reported it, or once its cell is confirmed: by two people on different days, " +
     "by one person whose phone in the `strong` tier saw it on two separate trips, or by a person an administrator lets confirm alone. " +
-    "The latest such value is shown. " +
+    "A field shows its latest confirmed value, and `reportedBands` all of them. " +
+    "As an administrator, or as an editor for the cells of sites inside your grants, you also get the unconfirmed values of a field " +
+    "that has no confirmed one, and `hasUnconfirmedValues` is `true`. `plmns` and the `bandIds` filter use confirmed values only.\n\n" +
     "Copies of a cell observed under another network are left out unless you ask with `includeCopies=true`.",
   querystring: observedCellListQuerySchema,
   response: {
@@ -61,7 +63,7 @@ async function handler(req: FastifyRequest<ReqQuery>, res: ReplyPayload<JSONBody
   if (totals) paging.total = totals[0]?.total ?? 0;
 
   const pageIds = page.map((row) => row.id);
-  const records = await findObservedCellRecords(pageIds, include);
+  const records = await findObservedCellRecords(pageIds, { include, reviewableCellIds: await findReviewableCellIds(req, pageIds) });
   return res.send({ data: include?.includes("observedSite") ? await withObservedSites(req, records) : records, paging });
 }
 

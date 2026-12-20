@@ -62,18 +62,7 @@ export function BandCell({ cell, sector, measurements, showsCellType }: BandCell
         {hasMarkBeforeSize && cellType !== null ? <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" /> : null}
         {cellType !== null ? <TextMark label={cellType} name={t(getCellTypeNameKey(cellType))} /> : null}
         {isEGsmBand(cell.band) ? <EGsmMark /> : null}
-        {cell.isConfirmed ? null : (
-          <Tooltip>
-            <TooltipTrigger aria-label={t("cells.cellNotConfirmed")}>
-              <span className={UNCONFIRMED_MARK_CLASS}>
-                <HugeiconsIcon icon={AlertCircleIcon} className="size-3.5" aria-hidden="true" />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <p>{t("cells.cellNotConfirmed")}</p>
-            </TooltipContent>
-          </Tooltip>
-        )}
+        {cell.isConfirmed ? null : <UnconfirmedMark label={t("cells.cellNotConfirmed")} />}
         {sightings === null ? null : (
           <>
             <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />
@@ -107,6 +96,21 @@ export function EGsmMark() {
       </TooltipTrigger>
       <TooltipContent side="top">
         <p>E-GSM</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+export function UnconfirmedMark({ label }: { label: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger aria-label={label}>
+        <span className={UNCONFIRMED_MARK_CLASS}>
+          <HugeiconsIcon icon={AlertCircleIcon} className="size-3.5" aria-hidden="true" />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top">
+        <p>{label}</p>
       </TooltipContent>
     </Tooltip>
   );

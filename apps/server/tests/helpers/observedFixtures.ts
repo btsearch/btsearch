@@ -104,3 +104,24 @@ export function scriptSiteDetails(siteIds: readonly number[]): void {
   dbMock.enqueueFor("select", "plmns", []);
   dbMock.enqueueFor("select", "observed_sites", []);
 }
+
+export function scriptCellRecord(id: number, observedSiteId: number, unconfirmedValues: object[] = []) {
+  dbMock.enqueueFor("select", "observed_cells", [
+    {
+      cell: { id, plmn: "26006", rat: "LTE", cellKey: 31415 * 256 + 11, observedSiteId },
+      site: { rat: "LTE", nodeId: 31415 },
+      match: null,
+      matchedCell: null,
+      matchedBandValue: null,
+      summary: { samples: 46, people: 2, squares: 38, firstSeenOn: "2026-10-28", lastSeenOn: "2026-11-03" },
+      copyOfObservedCellId: null,
+    },
+  ]);
+  dbMock.enqueueFor("select", "observed_cell_values", []);
+  dbMock.enqueueFor("select", "observed_cell_values", unconfirmedValues);
+  dbMock.enqueueFor("select", "cell_networks", []);
+  dbMock.enqueueFor("select", "cell_shapes", []);
+  dbMock.enqueueFor("select", "cell_level_profiles", []);
+  dbMock.enqueueFor("select", "plmns", [{ code: "26006", operatorId: 4, countryCode: "PL" }]);
+  dbMock.enqueueFor("select", "country_bands", []);
+}

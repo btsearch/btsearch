@@ -4,13 +4,14 @@ import { userRole } from "../../../../../../src/plugins/auth/permissions.js";
 import getObservedCell from "../../../../../../src/routes/v2/(get)/observed/cells/[id].js";
 import getObservedCells from "../../../../../../src/routes/v2/(get)/observed/cells/index.js";
 import { authBoundary, dbMock, userSession } from "../../../../../helpers/boundaries.js";
+import { scriptAccess } from "../../../../../helpers/flagFixtures.js";
 import { injectMutation } from "../../../../../helpers/mutationAssertions.js";
 import { observedSiteRow, scriptSiteDetails } from "../../../../../helpers/observedFixtures.js";
 import { signInAs } from "../../../../../helpers/officialFixtures.js";
 
 type Row = ReturnType<typeof cellRow>;
 type Value = { field: string; value: number; sampleCount?: number; lastSeenOn?: string };
-type Scripted = { row: Row; values?: Value[]; listed?: string[]; plan?: object[] };
+type Scripted = { row: Row; values?: Value[]; allValues?: Value[]; listed?: string[]; plan?: object[] };
 
 const NETWORK = { code: "26006", operatorId: 4, countryCode: "PL" };
 const B3 = { id: 3, value: 1800, rat: "LTE", name: "LTE 1800", duplex: "FDD", variant: "commercial", code: "B3" };
@@ -32,15 +33,23 @@ function cellRow(id: number, overrides: Record<string, unknown> = {}) {
 }
 
 function scriptRecords(cells: Scripted[], shapes: object[] = [], levels: object[] = []) {
-  const valueRows = cells.flatMap(({ row, values = [] }) =>
-    values.map((value) => ({ observedCellId: row.cell.id, sampleCount: 10, lastSeenOn: "2026-10-30", ...value })),
-  );
+  const toValueRows = (row: Row, values: Value[]) =>
+    values.map((value) => ({ observedCellId: row.cell.id, sampleCount: 10, lastSeenOn: "2026-10-30", ...value }));
   dbMock.enqueueFor(
     "select",
     "observed_cells",
     cells.map(({ row }) => row),
   );
-  dbMock.enqueueFor("select", "observed_cell_values", valueRows);
+  dbMock.enqueueFor(
+    "select",
+    "observed_cell_values",
+    cells.flatMap(({ row, values = [] }) => toValueRows(row, values)),
+  );
+  dbMock.enqueueFor(
+    "select",
+    "observed_cell_values",
+    cells.flatMap(({ row, values = [], allValues = values }) => toValueRows(row, allValues)),
+  );
   dbMock.enqueueFor(
     "select",
     "cell_networks",
@@ -62,12 +71,21 @@ function scriptEditor(regionId: number) {
   dbMock.enqueueFor("select", "role_grants", [{ countryCode: "PL", grantRole: "editor", isCountryWide: false, regionId }]);
 }
 
+function signInAsUser() {
+  authBoundary.getCurrentUser.mockResolvedValue(userSession());
+  authBoundary.auth.api.userHasPermission.mockImplementation(async (input) => {
+    const { permissions } = (input as { body: { permissions: Parameters<typeof userRole.authorize>[0] } }).body;
+    return userRole.authorize(permissions);
+  });
+}
+
 async function listAsAdmin(cells: Scripted[], query = "") {
   dbMock.enqueueFor(
     "select",
     "observed_cells",
     cells.map(({ row }) => ({ id: row.cell.id })),
   );
+  scriptAccess("admin");
   scriptRecords(cells);
   const response = await injectMutation(getObservedCells, { method: "GET", url: `/observed/cells${query}` }, signInAs("admin"));
   expect(response.statusCode, response.body).toBe(200);
@@ -135,6 +153,7 @@ describe("GET /observed/cells/:id", () => {
       ],
     );
 
+    scriptAccess("admin");
     const response = await injectMutation(getObservedCell, { method: "GET", url: "/observed/cells/50411?include=footprint" }, signInAs("admin"));
 
     expect(response.statusCode, response.body).toBe(200);
@@ -152,6 +171,7 @@ describe("GET /observed/cells/:id", () => {
       isAccessClosed: null,
       isBarred: false,
       isReservedForOperatorUse: null,
+      hasUnconfirmedValues: false,
       sampleCount: 46,
       personCount: 2,
       squareCount: 38,
@@ -207,6 +227,7 @@ describe("GET /observed/cells/:id", () => {
       ],
     );
 
+    scriptAccess("admin");
     const response = await injectMutation(getObservedCell, { method: "GET", url: "/observed/cells/50411" }, signInAs("admin"));
 
     expect(response.statusCode, response.body).toBe(200);
@@ -220,8 +241,7 @@ describe("GET /observed/cells/:id?include=observedSite", () => {
   it("answers the cell's site to an administrator", async () => {
     dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
     scriptRecords([{ row: cellRow(50411) }]);
-    dbMock.enqueueFor("select", "users", [{ role: "admin" }]);
-    dbMock.enqueueFor("select", "role_grants", []);
+    scriptAccess("admin");
     dbMock.enqueueFor("select", "observed_sites", [observedSiteRow({ id: 9205, primarySiteId: 9205 })]);
     scriptSiteDetails([9205]);
     const response = await injectMutation(getObservedCell, request, signInAs("admin"));
@@ -231,9 +251,24 @@ describe("GET /observed/cells/:id?include=observedSite", () => {
     expect(response.json().data.observedSite).toMatchObject({ id: 9205, enbid: 31415, status: "suggested", latitude: 50.05177 });
   });
 
+  it("checks an editor's permission to moderate once per request", async () => {
+    scriptEditor(7);
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
+    dbMock.enqueueFor("select", "observed_cells", []);
+    scriptRecords([{ row: cellRow(50411) }]);
+    dbMock.enqueueFor("select", "observed_sites", [observedSiteRow({ id: 9205, primarySiteId: 9205, regionId: 6 })]);
+    scriptSiteDetails([9205]);
+    const response = await injectMutation(getObservedCell, request, signInAs("editor"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    const checks = authBoundary.auth.api.userHasPermission.mock.calls.filter(([input]) => JSON.stringify(input).includes('"moderate"'));
+    expect(checks).toHaveLength(1);
+  });
+
   it("answers an editor a public site outside their grants as everyone sees it", async () => {
     scriptEditor(7);
     dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
+    dbMock.enqueueFor("select", "observed_cells", []);
     scriptRecords([{ row: cellRow(50411) }]);
     dbMock.enqueueFor("select", "observed_sites", [observedSiteRow({ id: 9205, primarySiteId: 9205, regionId: 6 })]);
     scriptSiteDetails([9205]);
@@ -245,11 +280,7 @@ describe("GET /observed/cells/:id?include=observedSite", () => {
   });
 
   it("leaves out a site you may not see, for a user who did not measure it", async () => {
-    authBoundary.getCurrentUser.mockResolvedValue(userSession());
-    authBoundary.auth.api.userHasPermission.mockImplementation(async (input) => {
-      const { permissions } = (input as { body: { permissions: Parameters<typeof userRole.authorize>[0] } }).body;
-      return userRole.authorize(permissions);
-    });
+    signInAsUser();
     dbMock.enqueueFor("select", "countries", []);
     dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
     scriptRecords([{ row: cellRow(50411) }]);
@@ -261,6 +292,84 @@ describe("GET /observed/cells/:id?include=observedSite", () => {
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json().data).toMatchObject({ id: 50411, observedSiteId: 9205 });
     expect(response.json().data).not.toHaveProperty("observedSite");
+  });
+});
+
+describe("unconfirmed values of GET /observed/cells/:id", () => {
+  const request = { method: "GET" as const, url: "/observed/cells/67336" };
+  const row = cellRow(67336, { summary: { samples: 13, people: 1, squares: 12, firstSeenOn: "2026-12-20", lastSeenOn: "2026-12-20" } });
+  const channel = { field: "channel", value: 1875 };
+
+  async function readAsAdmin(cell: Scripted) {
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 67336 }]);
+    scriptAccess("admin");
+    scriptRecords([cell]);
+    const response = await injectMutation(getObservedCell, request, signInAs("admin"));
+    expect(response.statusCode, response.body).toBe(200);
+    return response.json().data;
+  }
+
+  it("shows an administrator the values one person reported, with the band their channel gives, and says so", async () => {
+    const data = await readAsAdmin({ row, allValues: [channel, { field: "pci", value: 267 }], plan: [B3, B20] });
+
+    expect(data).toMatchObject({ bandId: 3, earfcn: 1875, pci: 267, hasUnconfirmedValues: true });
+  });
+
+  it("shows them to an administrator's app that may moderate observations", async () => {
+    const { session } = signInAs("admin");
+    const oauthToken = { userId: session.user.id, clientId: "test-client", scopes: ["read:observations", "moderate:observations"] };
+    dbMock.enqueueFor("select", "countries", []);
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 67336 }]);
+    scriptAccess("admin");
+    scriptRecords([{ row, allValues: [channel], plan: [B3, B20] }]);
+    const response = await injectMutation(getObservedCell, request, { session, oauthToken });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data).toMatchObject({ bandId: 3, earfcn: 1875, hasUnconfirmedValues: true });
+  });
+
+  const gsm = cellRow(67336, { cell: { id: 67336, plmn: "26006", rat: "GSM", cellKey: 56110 * 65_536 + 12_986, observedSiteId: 9205 }, site: null });
+  it.each<[string, Scripted]>([
+    ["the area code of a GSM cell, which its identity holds", { row: gsm, allValues: [{ field: "areaCode", value: 56110 }] }],
+    ["an uplink the band implies", { row, values: [channel], allValues: [channel, { field: "ulChannel", value: 19_875 }] }],
+    [
+      "an uplink as wide as the downlink",
+      { row, values: [{ field: "bandwidth", value: 20_000 }], allValues: [{ field: "ulBandwidth", value: 20_000 }] },
+    ],
+  ])("does not count %s", async (_, cell) => {
+    expect(await readAsAdmin(cell)).toMatchObject({ hasUnconfirmedValues: false });
+  });
+
+  it("keeps a confirmed value over a newer unconfirmed one", async () => {
+    const confirmed = { field: "channel", value: 6300, lastSeenOn: "2026-12-01" };
+    const data = await readAsAdmin({ row, values: [confirmed], allValues: [confirmed, { ...channel, lastSeenOn: "2026-12-20" }], plan: [B3, B20] });
+
+    expect(data).toMatchObject({ bandId: 20, earfcn: 6300, hasUnconfirmedValues: false });
+  });
+
+  it.each([
+    ["shows an editor the values of a cell inside their grants", [{ id: 67336 }], { bandId: 3, earfcn: 1875, hasUnconfirmedValues: true }],
+    ["hides them from an editor outside their grants", [], { bandId: null, earfcn: null, hasUnconfirmedValues: false }],
+  ])("%s", async (_, cellsInGrants, expected) => {
+    scriptEditor(7);
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 67336 }]);
+    dbMock.enqueueFor("select", "observed_cells", cellsInGrants);
+    scriptRecords([{ row, allValues: [channel], plan: [B3, B20] }]);
+    const response = await injectMutation(getObservedCell, request, signInAs("editor"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data).toMatchObject(expected);
+  });
+
+  it("hides them from a user", async () => {
+    signInAsUser();
+    dbMock.enqueueFor("select", "countries", []);
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 67336 }]);
+    scriptRecords([{ row, allValues: [channel], plan: [B3, B20] }]);
+    const response = await injectMutation(getObservedCell, request, { runAuth: true });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data).toMatchObject({ bandId: null, earfcn: null, hasUnconfirmedValues: false });
   });
 });
 
@@ -289,6 +398,12 @@ describe("GET /observed/cells", () => {
       { ulEarfcn: 19400, ulArfcn: undefined, ulBandwidthKhz: 10000 },
       { ulEarfcn: undefined, ulArfcn: null, ulBandwidthKhz: null },
     ]);
+  });
+
+  it("shows an administrator unconfirmed values", async () => {
+    const [cell] = await listAsAdmin([{ row: cellRow(1), allValues: [{ field: "channel", value: 1875 }], plan: [B3, B20] }]);
+
+    expect(cell).toMatchObject({ bandId: 3, earfcn: 1875, hasUnconfirmedValues: true });
   });
 
   it("cuts an NR cell's identity as its site was cut", async () => {

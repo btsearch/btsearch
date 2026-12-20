@@ -14,10 +14,9 @@ import db from "../../../database/psql.js";
 import { ErrorResponse } from "../../../errors.js";
 import { unique } from "../../../lib/collections.js";
 import { type ActorAccess, accessFromRequest, coversTarget } from "../../access/access.js";
-import { hasStaffPermission } from "../../access/staff.js";
 import { findGnbidLengths } from "../../analyzer/match.js";
 import { toUserRef } from "../../users/userRef.js";
-import { assertModeratesObservations, assertObservationsOn, ownDataUserId } from "../access.js";
+import { assertModeratesObservations, assertObservationsOn, ownDataUserId, staffAccessOf } from "../access.js";
 import { isConfirmedValue } from "../cells/confirmation.js";
 import { type Network, loadNetworks } from "../networks.js";
 import { findLiveSitesOfNodes, nodeKey } from "./nodes.js";
@@ -260,10 +259,6 @@ export async function loadObservedSites(siteIds: readonly number[], access: Acto
 
   const { query } = selectObservedSites(access);
   return completeObservedSites(await query.where(inArray(observedSites.id, [...siteIds])));
-}
-
-async function staffAccessOf(req: FastifyRequest): Promise<ActorAccess | null> {
-  return (await hasStaffPermission(req, { observations: ["moderate"] })) ? accessFromRequest(req) : null;
 }
 
 async function findViews(

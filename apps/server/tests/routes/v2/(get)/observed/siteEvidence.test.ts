@@ -6,7 +6,7 @@ import route from "../../../../../src/routes/v2/(get)/observed/sites/[id]/eviden
 import { dbMock } from "../../../../helpers/boundaries.js";
 import { scriptAccess } from "../../../../helpers/flagFixtures.js";
 import { expectError, injectMutation } from "../../../../helpers/mutationAssertions.js";
-import { observedSiteRow, scriptSiteDetails } from "../../../../helpers/observedFixtures.js";
+import { observedSiteRow, scriptCellRecord, scriptSiteDetails } from "../../../../helpers/observedFixtures.js";
 import { signInAs } from "../../../../helpers/officialFixtures.js";
 import { readLocation } from "../../../../helpers/readFixtures.js";
 
@@ -113,6 +113,25 @@ describe("GET /observed/sites/:id/evidence", () => {
     scriptSite("editor", [7]);
 
     expectError(await injectMutation(route, request, signInAs("editor")), 404, "NOT_FOUND");
+  });
+
+  it.each<[string, "admin" | "editor", object[] | null, object]>([
+    ["shows an administrator a cell's unconfirmed values", "admin", null, { earfcn: 1875, hasUnconfirmedValues: true }],
+    ["hides those of a group member's cell outside an editor's grants", "editor", [], { earfcn: null, hasUnconfirmedValues: false }],
+  ])("%s", async (_, role, reviewableCells, expected) => {
+    scriptSite(role, [6]);
+    dbMock.enqueueFor("select", "site_evidence_grids", []);
+    dbMock.enqueueFor("select", "snap_tests", []);
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
+    dbMock.enqueueFor("select", "cell_copies", []);
+    dbMock.enqueueFor("select", "cell_ta_bins", []);
+    if (role === "editor") dbMock.enqueueFor("select", "cell_bins", []);
+    if (reviewableCells) dbMock.enqueueFor("select", "observed_cells", reviewableCells);
+    scriptCellRecord(50411, 8124, [{ observedCellId: 50411, field: "channel", value: 1875, sampleCount: 10, lastSeenOn: "2026-11-03" }]);
+    const response = await injectMutation(route, request, signInAs(role));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.cells).toEqual([expect.objectContaining(expected)]);
   });
 
   it("can be documented", () => {

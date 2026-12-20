@@ -277,6 +277,7 @@
     "spread": "spread {{degrees}}°",
     "bearingDiffers": "Measurements point another way",
     "unseenCellsNote": "Cells without a phone icon have no measurements yet",
+    "unconfirmedValues": "Some values aren't confirmed yet",
     "coverage": {
       "seenOnce": "Measured on {{date}}",
       "seenRange": "First measured {{first}}, last {{last}}",

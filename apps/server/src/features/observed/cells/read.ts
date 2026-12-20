@@ -27,7 +27,7 @@ import { type Network, loadConfirmedNetworks, loadNetworks, withCodeVariants } f
 import { withObservedSites } from "../sites/read.js";
 import { isConfirmedValue } from "./confirmation.js";
 import { toObservedCellRecord } from "./serialize.js";
-import { observedCellsVisibleTo } from "./visibility.js";
+import { findReviewableCellIds, observedCellsVisibleTo } from "./visibility.js";
 
 function selectObservedCells(observedCellIds: readonly number[]) {
   return db
@@ -62,7 +62,7 @@ function selectObservedCells(observedCellIds: readonly number[]) {
     .where(inArray(observedCells.id, [...observedCellIds]));
 }
 
-function selectConfirmedValues(observedCellIds: readonly number[]) {
+function selectValues(observedCellIds: readonly number[], condition?: SQL) {
   return db
     .select({
       observedCellId: observedCellValues.observedCellId,
@@ -72,12 +72,11 @@ function selectConfirmedValues(observedCellIds: readonly number[]) {
       lastSeenOn: observedCellValues.lastSeenOn,
     })
     .from(observedCellValues)
-    .where(
-      and(
-        inArray(observedCellValues.observedCellId, [...observedCellIds]),
-        isConfirmedValue(observedCellValues.observedCellId, observedCellValues.contributorBits),
-      ),
-    );
+    .where(and(inArray(observedCellValues.observedCellId, [...observedCellIds]), condition));
+}
+
+function selectConfirmedValues(observedCellIds: readonly number[]) {
+  return selectValues(observedCellIds, isConfirmedValue(observedCellValues.observedCellId, observedCellValues.contributorBits));
 }
 
 function selectShapes(observedCellIds: readonly number[], withFootprint: boolean) {
@@ -132,10 +131,13 @@ type ObservedCellRow = Awaited<ReturnType<typeof selectObservedCells>>[number];
 type ShapeRow = Awaited<ReturnType<typeof selectShapes>>[number];
 type LevelRow = Awaited<ReturnType<typeof selectLevels>>[number];
 type EdgeRow = Awaited<ReturnType<typeof selectEdges>>[number];
-export type ConfirmedValueRow = Awaited<ReturnType<typeof selectConfirmedValues>>[number];
+export type CellValueRow = Awaited<ReturnType<typeof selectValues>>[number];
+
+type RecordOptions = { include?: readonly ObservedCellInclude[]; reviewableCellIds?: readonly number[] };
 
 export type ObservedCellRecordRows = ObservedCellRow & {
-  values: ConfirmedValueRow[];
+  values: CellValueRow[];
+  unconfirmedFields: CellValueRow["field"][];
   listedNetworks: string[];
   operatorId: number | null;
   planBands: BandRow[];
@@ -156,16 +158,22 @@ async function loadNetworksAndPlans(codes: readonly string[]): Promise<{ network
   return { networks, plans };
 }
 
+function withoutConfirmedFields(values: readonly CellValueRow[], confirmed: readonly CellValueRow[]): CellValueRow[] {
+  const confirmedFields = new Set(confirmed.map((value) => value.field));
+  return values.filter((value) => !confirmedFields.has(value.field));
+}
+
 export async function loadObservedCellRecords(
   observedCellIds: readonly number[],
-  include: readonly ObservedCellInclude[] = [],
+  { include = [], reviewableCellIds = [] }: RecordOptions = {},
 ): Promise<ObservedCellRecordRows[]> {
   if (observedCellIds.length === 0) return [];
 
   const rows = await selectObservedCells(observedCellIds);
   const nrCodesWithoutSite = unique(rows.filter((row) => row.cell.rat === "NR" && !isNrSite(row.site)).map((row) => row.cell.plmn));
-  const [values, listedNetworks, shapes, levels, edges, { networks, plans }, gnbidLengths] = await Promise.all([
+  const [values, allValues, listedNetworks, shapes, levels, edges, { networks, plans }, gnbidLengths] = await Promise.all([
     selectConfirmedValues(observedCellIds),
+    reviewableCellIds.length > 0 ? selectValues(reviewableCellIds) : [],
     loadConfirmedNetworks(observedCellIds),
     selectShapes(observedCellIds, include.includes("footprint")),
     selectLevels(observedCellIds),
@@ -176,6 +184,7 @@ export async function loadObservedCellRecords(
 
   const rowsById = new Map(rows.map((row) => [row.cell.id, row]));
   const valuesById = Map.groupBy(values, (value) => value.observedCellId);
+  const allValuesById = Map.groupBy(allValues, (value) => value.observedCellId);
   const shapesById = new Map(shapes.map((shape) => [shape.observedCellId, shape]));
   const levelsById = Map.groupBy(levels, (level) => level.observedCellId);
   const edgesById = edges ? Map.groupBy(edges, (edge) => edge.observedCellId) : null;
@@ -184,12 +193,15 @@ export async function loadObservedCellRecords(
     const row = rowsById.get(observedCellId);
     if (!row) return [];
 
+    const confirmedValues = valuesById.get(observedCellId) ?? [];
+    const unconfirmedValues = withoutConfirmedFields(allValuesById.get(observedCellId) ?? [], confirmedValues);
     const shape = shapesById.get(observedCellId) ?? null;
     const network = networks.get(row.cell.plmn);
     return [
       {
         ...row,
-        values: valuesById.get(observedCellId) ?? [],
+        values: [...confirmedValues, ...unconfirmedValues],
+        unconfirmedFields: unconfirmedValues.map((value) => value.field),
         listedNetworks: listedNetworks.get(observedCellId) ?? [],
         operatorId: network?.operatorId ?? null,
         planBands: network ? (plans.get(network.countryCode) ?? []) : [],
@@ -203,15 +215,12 @@ export async function loadObservedCellRecords(
   });
 }
 
-export async function findObservedCellRecords(
-  observedCellIds: readonly number[],
-  include?: readonly ObservedCellInclude[],
-): Promise<ObservedCellRecord[]> {
-  const rows = await loadObservedCellRecords(observedCellIds, include);
+export async function findObservedCellRecords(observedCellIds: readonly number[], options?: RecordOptions): Promise<ObservedCellRecord[]> {
+  const rows = await loadObservedCellRecords(observedCellIds, options);
   return rows.flatMap((row) => toObservedCellRecord(row) ?? []);
 }
 
-export type ObservedCellBasics = ObservedCellRow & { values: ConfirmedValueRow[] };
+export type ObservedCellBasics = ObservedCellRow & { values: CellValueRow[] };
 export type ObservedCellBand = Pick<ObservedCellRecord, "id" | "observedSiteId" | "bandId" | "bandwidthKhz">;
 
 export async function loadObservedCellBasics(observedCellIds: readonly number[]): Promise<ObservedCellBasics[]> {
@@ -229,6 +238,7 @@ export function toObservedCellBand(
 ): ObservedCellBand | null {
   const record = toObservedCellRecord({
     ...row,
+    unconfirmedFields: [],
     listedNetworks: [],
     operatorId: network?.operatorId ?? null,
     planBands: network ? (plans.get(network.countryCode) ?? []) : [],
@@ -284,13 +294,18 @@ export async function readObservedCell(
     .from(observedCells)
     .where(and(eq(observedCells.id, observedCellId), await observedCellsVisibleTo(req)))
     .limit(1);
-  const records = found ? await findObservedCellRecords([found.id], include) : [];
+  const records = found
+    ? await findObservedCellRecords([found.id], { include, reviewableCellIds: await findReviewableCellIds(req, [found.id]) })
+    : [];
   const [record] = include?.includes("observedSite") ? await withObservedSites(req, records) : records;
   if (!record) throw new ErrorResponse("NOT_FOUND");
   return record;
 }
 
-export async function loadCellsOfSites(observedSiteIds: readonly number[]): Promise<Map<number, ObservedCellRecord[]>> {
+export async function loadCellsOfSites(
+  observedSiteIds: readonly number[],
+  { showsUnconfirmedValues }: { showsUnconfirmedValues: boolean },
+): Promise<Map<number, ObservedCellRecord[]>> {
   if (observedSiteIds.length === 0) return new Map();
 
   const siteCells = await db
@@ -298,7 +313,8 @@ export async function loadCellsOfSites(observedSiteIds: readonly number[]): Prom
     .from(observedCells)
     .where(inArray(observedCells.observedSiteId, [...observedSiteIds]))
     .orderBy(asc(observedCells.id));
-  const records = await findObservedCellRecords(siteCells.map((cell) => cell.id));
+  const cellIds = siteCells.map((cell) => cell.id);
+  const records = await findObservedCellRecords(cellIds, { reviewableCellIds: showsUnconfirmedValues ? cellIds : [] });
   const bySite = Map.groupBy(records, (record) => record.observedSiteId);
   return new Map(observedSiteIds.map((siteId) => [siteId, bySite.get(siteId) ?? []]));
 }

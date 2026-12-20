@@ -173,6 +173,7 @@ export function RecordDetails({ isOutsideDatabase, ...source }: RecordDetailsPro
   return (
     <>
       {waitsForSecondPerson(record) ? <MeasurementNote text={t("measurements.popover.onePerson")} /> : null}
+      {record.hasUnconfirmedValues ? <MeasurementNote text={t("measurements.unconfirmedValues")} /> : null}
       {geometry === null ? <MeasurementNote text={t("measurements.popover.noShape")} /> : null}
       {isOutsideDatabase ? (
         <MeasurementNote

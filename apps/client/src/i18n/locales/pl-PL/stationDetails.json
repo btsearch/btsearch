@@ -299,6 +299,7 @@
     "spread": "rozrzut {{degrees}}°",
     "bearingDiffers": "Pomiary wskazują inny kierunek",
     "unseenCellsNote": "Komórki bez ikony telefonu nie mają jeszcze pomiarów",
+    "unconfirmedValues": "Niektóre wartości nie są jeszcze potwierdzone",
     "coverage": {
       "seenOnce": "Zmierzona {{date}}",
       "seenRange": "Pierwszy pomiar {{first}}, ostatni {{last}}",

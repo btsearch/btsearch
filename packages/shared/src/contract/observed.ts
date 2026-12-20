@@ -635,6 +635,11 @@ const observedCellRecordShape = {
     .boolean()
     .nullable()
     .describe("Whether the cell's system information keeps it for the operator's own use, such as testing, for at least one of its networks"),
+  hasUnconfirmedValues: z
+    .boolean()
+    .describe(
+      "Whether some of the values shown are not confirmed yet, as `GET /observed/cells` explains. Always `false` unless you are an administrator, or an editor whose grants cover the cell's site",
+    ),
   sampleCount: z.number().int(),
   personCount: z.number().int(),
   squareCount: z.number().int().describe("The squares phones measured it in"),
@@ -727,7 +732,12 @@ function fitsIncludeLimit(query: { include?: readonly string[]; limit: number })
 }
 
 export const observedSiteSchema = observedSiteUnion({
-  cells: z.array(observedCellRecordSchema).optional().describe(`${INCLUDE_NOTE}. The site's own cells, copies included`),
+  cells: z
+    .array(observedCellRecordSchema)
+    .optional()
+    .describe(
+      `${INCLUDE_NOTE}. The site's own cells, copies included. \`GET /observed/sites\` and \`GET /observed/sites/mine\` show their confirmed values only`,
+    ),
 });
 export type ObservedSite = z.infer<typeof observedSiteSchema>;
 
@@ -939,7 +949,7 @@ const observedCarrierShape = {
     .int()
     .nullable()
     .describe(
-      "The band of its cell, as `GET /observed/cells` gives it, when you may see that cell, else the band of its channel in the primary cell's country. `null` when no single band holds the channel",
+      "The band of its cell, from confirmed values, when you may see that cell, else the band of its channel in the primary cell's country. `null` when no single band holds the channel",
     ),
   pci: z.number().int().describe(CELL_FIELD_NOTES.pci),
   observedCellId: z
@@ -948,7 +958,7 @@ const observedCarrierShape = {
     .nullable()
     .describe("The cell the phones named for the carrier, or the cell it copies. `null` when they named no known cell, or you may not see it"),
   observedSiteId: z.number().int().nullable().describe("The site of that cell. It can differ from the primary cell's site"),
-  bandwidthKhz: z.number().int().nullable().describe("The downlink bandwidth of that cell, as `GET /observed/cells` gives it"),
+  bandwidthKhz: z.number().int().nullable().describe("The confirmed downlink bandwidth of that cell"),
 };
 
 export const lteObservedCarrierSchema = z.object({
@@ -1080,7 +1090,7 @@ const observationFlagBaseShape = {
 const observationFlagIncludeShape = {
   station: stationSchema.nullable().optional().describe(`${INCLUDE_NOTE}. With \`station.location\` it carries its \`location\``),
   cell: cellSchema.nullable().optional().describe(INCLUDE_NOTE),
-  observedCell: observedCellRecordSchema.nullable().optional().describe(INCLUDE_NOTE),
+  observedCell: observedCellRecordSchema.nullable().optional().describe(`${INCLUDE_NOTE}. It shows confirmed values only`),
   observedSite: observedCellSiteSchema
     .nullable()
     .optional()

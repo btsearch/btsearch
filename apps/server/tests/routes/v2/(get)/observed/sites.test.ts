@@ -10,7 +10,7 @@ import mineRoute from "../../../../../src/routes/v2/(get)/observed/sites/mine.js
 import staffRoute from "../../../../../src/routes/v2/(get)/observed/sites/staff.js";
 import { authBoundary, dbMock, userSession } from "../../../../helpers/boundaries.js";
 import { expectError, injectMutation } from "../../../../helpers/mutationAssertions.js";
-import { observedSiteRow, scriptSiteDetails } from "../../../../helpers/observedFixtures.js";
+import { observedSiteRow, scriptCellRecord, scriptSiteDetails } from "../../../../helpers/observedFixtures.js";
 import { signInAs } from "../../../../helpers/officialFixtures.js";
 
 const request = { method: "GET" as const, url: "/observed/sites/8124" };
@@ -29,26 +29,6 @@ function scriptSite(row: ReturnType<typeof observedSiteRow>, role: "admin" | "ed
 
 function regionGrant(regionId: number) {
   return { countryCode: "PL", grantRole: "editor", isCountryWide: false, regionId };
-}
-
-function scriptCellRecord(id: number, observedSiteId: number) {
-  dbMock.enqueueFor("select", "observed_cells", [
-    {
-      cell: { id, plmn: "26006", rat: "LTE", cellKey: 31415 * 256 + 11, observedSiteId },
-      site: { rat: "LTE", nodeId: 31415 },
-      match: null,
-      matchedCell: null,
-      matchedBandValue: null,
-      summary: { samples: 46, people: 2, squares: 38, firstSeenOn: "2026-10-28", lastSeenOn: "2026-11-03" },
-      copyOfObservedCellId: null,
-    },
-  ]);
-  dbMock.enqueueFor("select", "observed_cell_values", []);
-  dbMock.enqueueFor("select", "cell_networks", []);
-  dbMock.enqueueFor("select", "cell_shapes", []);
-  dbMock.enqueueFor("select", "cell_level_profiles", []);
-  dbMock.enqueueFor("select", "plmns", [{ code: "26006", operatorId: 4, countryCode: "PL" }]);
-  dbMock.enqueueFor("select", "country_bands", []);
 }
 
 function refuseUsers() {
@@ -376,6 +356,58 @@ describe("GET /observed/sites/:id", () => {
   it("refuses everyone but administrators while observations are off", async () => {
     switchObservationsOff();
     expectError(await injectMutation(route, request, signInAsUser()), 403, "FEATURE_DISABLED");
+  });
+});
+
+describe("unconfirmed values with include=cells", () => {
+  const shown = { earfcn: 1875, hasUnconfirmedValues: true };
+  const hidden = { earfcn: null, hasUnconfirmedValues: false };
+
+  function scriptCells() {
+    scriptSiteDetails([8124]);
+    dbMock.enqueueFor("select", "observed_cells", [{ id: 50411 }]);
+    scriptCellRecord(50411, 8124, [{ observedCellId: 50411, field: "channel", value: 1875, sampleCount: 10, lastSeenOn: "2026-11-03" }]);
+  }
+
+  it("hides them in the public list, from administrators too", async () => {
+    dbMock.enqueueFor("select", "observed_sites", [observedSiteRow()]);
+    scriptCells();
+    const response = await injectMutation(listRoute, { method: "GET", url: "/observed/sites?include=cells" }, signInAs("admin"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data[0].cells).toEqual([expect.objectContaining(hidden)]);
+  });
+
+  it("hides them from the person who measured the site", async () => {
+    dbMock.enqueueFor("select", "observed_sites", [observedSiteRow()]);
+    scriptCells();
+    const response = await injectMutation(mineRoute, { method: "GET", url: "/observed/sites/mine?include=cells" }, { session: userSession() });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data[0].cells).toEqual([expect.objectContaining(hidden)]);
+  });
+
+  it("shows them in the staff list", async () => {
+    scriptAccess("admin");
+    dbMock.enqueueFor("select", "observed_sites", [observedSiteRow()]);
+    scriptCells();
+    const response = await injectMutation(staffRoute, { method: "GET", url: "/observed/sites/staff?include=cells" }, signInAs("admin"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data[0].cells).toEqual([expect.objectContaining(shown)]);
+  });
+
+  it.each([
+    ["shows them to an editor whose grants cover the site", 6, shown],
+    ["hides them from an editor whose grants do not", 7, hidden],
+  ])("%s", async (_, grantedRegionId, expected) => {
+    dbMock.enqueueFor("select", "observed_sites", [observedSiteRow({ regionId: 6 })]);
+    scriptAccess("editor", [regionGrant(grantedRegionId)]);
+    scriptCells();
+    const response = await injectMutation(route, { method: "GET", url: "/observed/sites/8124?include=cells" }, signInAs("editor"));
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.cells).toEqual([expect.objectContaining(expected)]);
   });
 });
 

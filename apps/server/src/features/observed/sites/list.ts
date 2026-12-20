@@ -166,11 +166,12 @@ export async function listObservedSites(
   filters: ObservedCellFilters,
   audience: SiteAudience,
 ): Promise<ObservedSiteList> {
+  const view = audience.kind === "staff" ? "staff" : "public";
   const { rows, paging } = await fetchObservedSitePage(query, filters, audience);
+  const siteIds = rows.map((row) => row.id);
   const [records, cells] = await Promise.all([
     completeObservedSites(rows),
-    query.include?.includes("cells") ? loadCellsOfSites(rows.map((row) => row.id)) : null,
+    query.include?.includes("cells") ? loadCellsOfSites(siteIds, { showsUnconfirmedValues: view === "staff" }) : null,
   ]);
-  const view = audience.kind === "staff" ? "staff" : "public";
   return { data: records.map((site) => toObservedSite(site, cells?.get(site.id), view)), paging };
 }

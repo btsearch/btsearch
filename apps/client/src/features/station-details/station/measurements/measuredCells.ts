@@ -74,7 +74,7 @@ function listConfirmedValues(record: ObservedCellRecord): (number | null)[] {
 }
 
 export function waitsForSecondPerson(record: ObservedCellRecord): boolean {
-  return record.personCount < 2 && listConfirmedValues(record).every((value) => value === null);
+  return !record.hasUnconfirmedValues && record.personCount < 2 && listConfirmedValues(record).every((value) => value === null);
 }
 
 function isMeasuredOffStation(origin: BearingShape["origin"], station: StationPoint | null): boolean {

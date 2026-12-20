@@ -34,7 +34,7 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
 
   const { id } = req.params;
   const { site, view } = await findSiteForCaller(req, id);
-  const cells = req.query.include?.includes("cells") ? await loadCellsOfSites([id]) : null;
+  const cells = req.query.include?.includes("cells") ? await loadCellsOfSites([id], { showsUnconfirmedValues: view === "staff" }) : null;
 
   return res.send({ data: toObservedSite(site, cells?.get(id), view) });
 }

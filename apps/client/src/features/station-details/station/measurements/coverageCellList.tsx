@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { UnconfirmedMark } from "../components/cells/bandCell";
 import { getBandCode, getDistinctBandLabel, toRatType } from "../utils/bands";
 import { formatSectorAzimuth } from "../utils/sectors";
 import { type CellMeasurementsStatus, NOT_IN_DATABASE_CLASS, ObservedCellMeasurementsPopover } from "./cellMeasurementsPopover";
@@ -78,7 +79,7 @@ export function CoverageCellList({ measurements, band, chosenCellId, mode, empty
     return <p className="px-4 pb-3 text-xs text-muted-foreground">{emptyText}</p>;
   }
 
-  const hasTrailingSlot = band.cells.some((cell) => cell.isOutsideDatabase);
+  const hasTrailingSlot = band.cells.some((cell) => cell.isOutsideDatabase || cell.record.hasUnconfirmedValues);
 
   return (
     <>
@@ -129,6 +130,7 @@ function CoverageCellRow({ cell, band, isChosen, hasTrailingSlot, mode, status }
   const identity = readCellIdentity(cell);
   const place = sector === null ? describeObservedCellNumber(record) : formatSectorAzimuth(sector.azimuth, t);
   const rowLabel = t("main:crowd.coverage.showCell", { cell: cell.label });
+  const hasUnconfirmedMark = record.hasUnconfirmedValues && !cell.isOutsideDatabase;
   const content = (
     <>
       <AzimuthCompassMark azimuth={cell.bearingDegrees ?? undefined} color="var(--sector-color)" />
@@ -170,7 +172,12 @@ function CoverageCellRow({ cell, band, isChosen, hasTrailingSlot, mode, status }
       {cell.isOutsideDatabase ? (
         <ObservedCellMeasurementsPopover cell={cell} band={band.band} status={status} className="mr-3 w-5 justify-center px-0" />
       ) : null}
-      {hasTrailingSlot && !cell.isOutsideDatabase ? <span aria-hidden="true" className="mr-3 size-5 shrink-0" /> : null}
+      {hasUnconfirmedMark ? (
+        <span className="mr-3 shrink-0">
+          <UnconfirmedMark label={t("measurements.unconfirmedValues")} />
+        </span>
+      ) : null}
+      {hasTrailingSlot && !cell.isOutsideDatabase && !hasUnconfirmedMark ? <span aria-hidden="true" className="mr-3 size-5 shrink-0" /> : null}
     </li>
   );
 }

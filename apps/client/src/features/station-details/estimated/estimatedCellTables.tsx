@@ -2,7 +2,7 @@ import type { Band, ObservedCellRecord } from "@openbts/shared/contract";
 import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { useTranslation } from "react-i18next";
 
-import { DUPLEX_NAMES, EGsmMark, TextMark } from "../station/components/cells/bandCell";
+import { DUPLEX_NAMES, EGsmMark, TextMark, UnconfirmedMark } from "../station/components/cells/bandCell";
 import { CellTableFrame, CellTableHeaderCell } from "../station/components/cells/cellTableFrame";
 import { ChannelValue } from "../station/components/cells/channelValue";
 import { IdentifierValue } from "../station/components/cells/identifierValue";
@@ -157,6 +157,7 @@ function ObservedBandCell({ record, band, measured, status }: Omit<RowCellProps,
         )}
         {duplex !== null ? <TextMark label={duplex} name={DUPLEX_NAMES[duplex]} /> : null}
         {isEGsmBand(band) ? <EGsmMark /> : null}
+        {record.hasUnconfirmedValues ? <UnconfirmedMark label={t("measurements.unconfirmedValues")} /> : null}
         <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />
         <CellMeasurementsPopover
           subject={{

@@ -14,7 +14,7 @@ import { isUnknownBand } from "../../bands/unknown.js";
 import { bandOfChannel } from "../bandPlans.js";
 import { NCI_BITS, gnbidOf } from "./identity.js";
 import { CELLS_PER_ENB } from "./identity.js";
-import type { ConfirmedValueRow, ObservedCellRecordRows } from "./read.js";
+import type { CellValueRow, ObservedCellRecordRows } from "./read.js";
 
 const CENTI = 100;
 const LEVEL_RING_METERS = 250;
@@ -22,13 +22,13 @@ const LTE_UPLINK_CHANNEL_SHIFT = 18_000;
 const LAST_LTE_BAND_WITH_UPLINK_SHIFT = 28;
 const GNBID_LENGTHS = Array.from({ length: GNBID_MAX_LENGTH - GNBID_MIN_LENGTH + 1 }, (_, offset) => GNBID_MIN_LENGTH + offset);
 
-type ValueField = ConfirmedValueRow["field"];
+type ValueField = CellValueRow["field"];
 
-function byRecency(a: ConfirmedValueRow, b: ConfirmedValueRow): number {
+function byRecency(a: CellValueRow, b: CellValueRow): number {
   return b.lastSeenOn.localeCompare(a.lastSeenOn) || b.sampleCount - a.sampleCount || a.value - b.value;
 }
 
-function latestValues(values: readonly ConfirmedValueRow[]): Map<ValueField, number> {
+function latestValues(values: readonly CellValueRow[]): Map<ValueField, number> {
   const latest = new Map<ValueField, number>();
   for (const { field, value } of values.toSorted(byRecency)) if (!latest.has(field)) latest.set(field, value);
   return latest;
@@ -109,8 +109,17 @@ export function toObservedCellRecord(rows: ObservedCellRecordRows): ObservedCell
   const pci = latest.get("pci") ?? null;
   const channel = latest.get("channel");
   const bandwidthKhz = latest.get("bandwidth") ?? null;
-  const ulBandwidthKhz = latest.get("ulBandwidth");
-  const hasUplink = cell.rat === "LTE" || cell.rat === "NR";
+  const { rat } = cell;
+  const hasUplink = rat === "LTE" || rat === "NR";
+  const ulBandwidth = latest.get("ulBandwidth");
+  const ulBandwidthKhz = hasUplink && ulBandwidth !== undefined && ulBandwidth !== bandwidthKhz ? ulBandwidth : null;
+  const ulChannel = hasUplink ? shownUplink(rat, channel, latest.get("ulChannel")) : null;
+  const isShown = (field: ValueField): boolean => {
+    if (field === "areaCode") return rat !== "GSM";
+    if (field === "ulChannel") return ulChannel !== null;
+    if (field === "ulBandwidth") return ulBandwidthKhz !== null;
+    return true;
+  };
 
   const base = {
     id: cell.id,
@@ -121,11 +130,12 @@ export function toObservedCellRecord(rows: ObservedCellRecordRows): ObservedCell
     bandId: bandIdOf(rows, channel),
     bandwidthKhz,
     reportedBands: unique(rows.values.filter((value) => value.field === "reportedBand").map((value) => value.value)).toSorted((a, b) => a - b),
-    ulBandwidthKhz: hasUplink && ulBandwidthKhz !== undefined && ulBandwidthKhz !== bandwidthKhz ? ulBandwidthKhz : null,
+    ulBandwidthKhz,
     supportsEndc: booleanOf(latest.get("endcAvailable")),
     isAccessClosed: booleanOf(latest.get("accessClosed")),
     isBarred: booleanOf(latest.get("barred")),
     isReservedForOperatorUse: booleanOf(latest.get("reserved")),
+    hasUnconfirmedValues: rows.unconfirmedFields.some(isShown),
     sampleCount: summary.samples,
     personCount: summary.people,
     squareCount: summary.squares,
@@ -149,7 +159,7 @@ export function toObservedCellRecord(rows: ObservedCellRecordRows): ObservedCell
   };
   const key = cell.cellKey;
 
-  switch (cell.rat) {
+  switch (rat) {
     case "GSM":
       return { ...base, rat: "gsm", lac: Math.floor(key / CID_RANGE), cid: key % CID_RANGE, bsic: pci, arfcn: channel ?? null };
     case "UMTS":
@@ -173,7 +183,7 @@ export function toObservedCellRecord(rows: ObservedCellRecordRows): ObservedCell
         tac: areaCode,
         pci,
         earfcn: channel ?? null,
-        ulEarfcn: shownUplink("LTE", channel, latest.get("ulChannel")),
+        ulEarfcn: ulChannel,
       };
     case "NR": {
       const siteGnbid = site?.rat === "NR" ? site.nodeId : null;
@@ -185,7 +195,7 @@ export function toObservedCellRecord(rows: ObservedCellRecordRows): ObservedCell
         tac: areaCode,
         pci,
         arfcn: channel ?? null,
-        ulArfcn: shownUplink("NR", channel, latest.get("ulChannel")),
+        ulArfcn: ulChannel,
       };
     }
     default:

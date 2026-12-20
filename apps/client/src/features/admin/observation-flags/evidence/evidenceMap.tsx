@@ -146,7 +146,7 @@ function CellIdentityLine({ cell }: CellIdentityLineProps) {
 }
 
 function TimingAdvancePopup({ square, cell, onClose }: TimingAdvancePopupProps) {
-  const { t, i18n } = useTranslation(["admin", "common"]);
+  const { t, i18n } = useTranslation(["admin", "common", "stationDetails"]);
   const { lookups } = useMapLookups();
 
   return (
@@ -174,6 +174,9 @@ function TimingAdvancePopup({ square, cell, onClose }: TimingAdvancePopupProps) 
             <>
               <CellIdentityLine cell={cell} />
               <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{formatCellBand(cell, lookups, i18n.language)}</p>
+              {cell.hasUnconfirmedValues ? (
+                <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">{t("stationDetails:measurements.unconfirmedValues")}</p>
+              ) : null}
             </>
           )}
         </div>

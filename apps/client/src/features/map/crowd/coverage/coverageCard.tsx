@@ -91,6 +91,7 @@ function describeCell(cell: MeasuredCoverageCell, t: TFunction<"main">): string 
     const node = CELL_NODE_NAMES[cell.record.rat];
     notes.push(node === null ? t("crowd.coverage.outsideDatabase") : t("crowd.coverage.outsideDatabaseByNode", { node }));
   }
+  if (cell.record.hasUnconfirmedValues) notes.push(t("crowd.coverage.unconfirmedValues"));
   if (cell.record.geometry === null) notes.push(t("crowd.coverage.noShape"));
   return notes.length > 0 ? notes.join(", ") : null;
 }
@@ -168,7 +169,7 @@ function CellRows({ band, theme }: CellRowsProps) {
 }
 
 function OneCellView({ cell, coverage, theme }: OneCellViewProps) {
-  const { t } = useTranslation("main");
+  const { t } = useTranslation(["main", "stationDetails"]);
   const isMobile = useIsMobile();
   const bearing = formatBearing(cell.bearingDegrees);
 
@@ -183,6 +184,9 @@ function OneCellView({ cell, coverage, theme }: OneCellViewProps) {
         <span className="text-xs leading-4 font-semibold">{cell.label}</span>
         {bearing === null || isMobile ? null : <span className="font-mono text-[11px] leading-4 text-muted-foreground tabular-nums">{bearing}</span>}
       </div>
+      {cell.record.hasUnconfirmedValues ? (
+        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{t("stationDetails:measurements.unconfirmedValues")}</p>
+      ) : null}
       <div className="mt-2.5 flex items-center gap-2">
         <p className="flex-1 text-xs leading-4 font-medium">
           {coverage.colorBySinr ? <LegendTitle title="SINR" unit="dB" /> : <LegendTitle title={t("crowd.legend.signal")} unit="dBm" />}

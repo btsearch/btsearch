@@ -3,11 +3,10 @@ import { type SQL, and, eq, exists, inArray, notInArray, or, sql } from "drizzle
 import type { FastifyRequest } from "fastify";
 
 import db from "../../../database/psql.js";
-import { accessFromRequest } from "../../access/access.js";
 import { hasStaffPermission } from "../../access/staff.js";
 import { loadHiddenCountryCodes } from "../../countries/visibility.js";
 import { stationCountryCode } from "../../stations/country.js";
-import { ownDataUserId } from "../access.js";
+import { ownDataUserId, staffAccessOf } from "../access.js";
 import { observedSiteIdInArea, observedSiteIsPublic, observedSiteMeasuredBy, selectPublicSiteIds } from "../sites/visibility.js";
 
 const matchedStationId = sql`coalesce(${cellMatches.stationId}, ${cells.station_id})`;
@@ -47,13 +46,24 @@ export function isOwnObservedCell(userId: string): SQL {
   return observedSiteMeasuredBy(userId, observedCells.observedSiteId);
 }
 
+export async function findReviewableCellIds(req: FastifyRequest, observedCellIds: readonly number[]): Promise<number[]> {
+  if (observedCellIds.length === 0) return [];
+
+  const access = await staffAccessOf(req);
+  if (access?.role === "admin") return [...observedCellIds];
+  if (access === null || access.grants.length === 0) return [];
+
+  const rows = await db
+    .select({ id: observedCells.id })
+    .from(observedCells)
+    .where(and(inArray(observedCells.id, [...observedCellIds]), observedSiteIdInArea(access.grants, observedCells.observedSiteId)));
+  return rows.map((row) => row.id);
+}
+
 export async function observedCellsVisibleTo(req: FastifyRequest): Promise<SQL | undefined> {
   if (await hasStaffPermission(req, { observations: ["manage"] })) return undefined;
 
-  const [hiddenCountryCodes, staffAccess] = await Promise.all([
-    loadHiddenCountryCodes(req),
-    hasStaffPermission(req, { observations: ["moderate"] }).then((isStaff) => (isStaff ? accessFromRequest(req) : null)),
-  ]);
+  const [hiddenCountryCodes, staffAccess] = await Promise.all([loadHiddenCountryCodes(req), staffAccessOf(req)]);
   const userId = ownDataUserId(req);
   const ownSite = userId === null ? undefined : isOwnObservedCell(userId);
   if (staffAccess === null) return or(isPublicObservedCell(), ownSite);
