@@ -155,24 +155,27 @@ export async function suggestStations(tx: DbTx, locked: readonly LockedCell[]): 
     findNearbyStations(tx, open),
     loadRegisterLinks(tx, open),
   ]);
+  const operatorsOfSite = (siteId: number) => operatorsOf.get(plmnOfSite.get(siteId) ?? "") ?? [];
   const registerLinksBySite = Map.groupBy(registerLinks, (link) => link.observedSiteId);
   const registeredStationBySite = new Map(
     open.flatMap((siteId) => {
-      const found = decisiveRegisteredSite(registerLinksBySite.get(siteId) ?? [], operatorsOf.get(plmnOfSite.get(siteId) ?? "") ?? []);
+      const found = decisiveRegisteredSite(registerLinksBySite.get(siteId) ?? [], operatorsOfSite(siteId));
       return found === null ? [] : [[siteId, found.stationId] as const];
     }),
   );
   const unregisteredNearby = nearby.filter((candidate) => !registeredStationBySite.has(candidate.siteId));
   const broadcasts = await findBroadcasts(tx, unique(unregisteredNearby.map((candidate) => candidate.stationId)), codes);
+  const isOwnStation = ({ siteId, operatorId }: { siteId: number; operatorId: number | null }) => operatorId === operatorsOfSite(siteId)[0];
   const onTheNetwork = unregisteredNearby.filter(({ siteId, stationId, operatorId }) => {
-    const plmn = plmnOfSite.get(siteId) ?? "";
-    const isOperatorsStation = operatorId !== null && (operatorsOf.get(plmn) ?? []).includes(operatorId);
-    return isOperatorsStation || broadcasts.has(`${stationId}:${plmn}`);
+    const isOperatorsStation = operatorId !== null && operatorsOfSite(siteId).includes(operatorId);
+    return isOperatorsStation || broadcasts.has(`${stationId}:${plmnOfSite.get(siteId) ?? ""}`);
   });
   const suggested = new Map<number, number>(
     [...registeredStationBySite].flatMap(([siteId, stationId]) => (stationId === null ? [] : [[siteId, stationId] as const])),
   );
-  for (const { siteId, stationId } of onTheNetwork.toSorted((a, b) => a.distanceM - b.distanceM || a.stationId - b.stationId)) {
+  for (const { siteId, stationId } of onTheNetwork.toSorted(
+    (a, b) => a.distanceM - b.distanceM || Number(isOwnStation(b)) - Number(isOwnStation(a)) || a.stationId - b.stationId,
+  )) {
     if (!suggested.has(siteId)) suggested.set(siteId, stationId);
   }
 

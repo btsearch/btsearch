@@ -58,6 +58,24 @@ describe("suggested sites", () => {
     expect(dbMock.pendingResults()).toBe(0);
   });
 
+  it("suggests the network's own station over another operator's at the same place", async () => {
+    const cell = { id: 1, plmn: TELEKOM, rat: "LTE" as const, cellKey: 123_456 * 256 + 1, observedSiteId: 5 };
+    dbMock.enqueueFor("select", "site_links", []);
+    scriptNetwork(TELEKOM, { countryCode: "DE", countryTools: [] });
+    dbMock.enqueueFor("select", "site_estimates", [
+      { siteId: 5, stationId: 20, operatorId: 9, distanceM: 120 },
+      { siteId: 5, stationId: 21, operatorId: 1, distanceM: 120 },
+    ]);
+    dbMock.enqueueFor("select", "site_official_links", []);
+    dbMock.enqueueNetworks([], [{ stationId: 20, code: TELEKOM }]);
+    dbMock.enqueueFor("insert", "site_links", []);
+
+    await suggestStations(dbMock as unknown as DbTx, [cell]);
+
+    expect(written("insert", "site_links")).toEqual([[{ observedSiteId: 5, stationId: 21, kind: "suggested" }]]);
+    expect(dbMock.pendingResults()).toBe(0);
+  });
+
   describe("when the site is linked to a register site", () => {
     const cell = { id: 1, plmn: TELEKOM, rat: "LTE" as const, cellKey: 140_914 * 256 + 3, observedSiteId: 5 };
     const registerLink = { observedSiteId: 5, officialSiteId: 28757, operatorId: 1, siteId: "40914", latitude: 54.3006, longitude: 16.5017 };
