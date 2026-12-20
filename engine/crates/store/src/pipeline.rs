@@ -256,17 +256,16 @@ impl Store {
         Ok(Outcome::Rejected { reason: NO_SAMPLES, detail })
     }
 
-    pub(crate) async fn fold_and_write(
+    pub(crate) async fn fold_and_subtract(
         &self,
         transaction: &Transaction<'_>,
         upload_id: Uuid,
         batch: Arc<Batch>,
         setting: Setting,
-        direction: Direction,
         recorded_new_squares: &BTreeMap<SquareOrigin, i64>,
     ) -> Result<Added, StoreError> {
         let (setting, fold) = run_fold(batch, setting).await?;
-        self.write_deltas(transaction, upload_id, setting, fold, direction, recorded_new_squares).await
+        self.write_deltas(transaction, upload_id, setting, fold, Direction::Subtract, recorded_new_squares).await
     }
 
     pub(crate) async fn write_deltas(

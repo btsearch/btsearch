@@ -82,11 +82,10 @@ pub(crate) fn reader_id(reader_ids: &BTreeMap<ReaderVersion, i16>, reader: &Read
     reader_ids.get(reader).copied().ok_or_else(|| StoreError::data(format!("reader {} {} has no id", reader.name, reader.version)))
 }
 
-pub async fn write_new_squares(transaction: &Transaction<'_>, upload_id: Uuid, new_squares: &BTreeMap<SquareOrigin, i64>) -> Result<(), StoreError> {
+async fn write_new_squares(transaction: &Transaction<'_>, upload_id: Uuid, new_squares: &BTreeMap<SquareOrigin, i64>) -> Result<(), StoreError> {
     let countries: Vec<&str> = new_squares.keys().map(|origin| origin.country_code.as_str()).collect();
     let months: Vec<Date> = new_squares.keys().map(|origin| Date(origin.month)).collect();
     let square_counts = new_squares.values().map(|&count| int(count)).collect::<Result<Vec<_>, _>>()?;
-    transaction.execute("DELETE FROM observations.upload_new_squares WHERE upload_id = $1", &[&upload_id]).await?;
     transaction
         .execute(
             "INSERT INTO observations.upload_new_squares (upload_id, country_code, month, square_count)

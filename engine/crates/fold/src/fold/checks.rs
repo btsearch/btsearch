@@ -12,6 +12,8 @@ use super::{Context, Reading};
 
 const MAX_AGE_MILLIS: i64 = 90 * 24 * 60 * 60 * 1000;
 const FOREIGN_NETWORK_METERS: f64 = 30_000.0;
+const ADDED_COUNTRIES_ONLY_SINCE_FOLD_VERSION: i16 = 4;
+const BORDER_TOLERANCE_METERS: f64 = 10_000.0;
 
 pub(super) struct Checked {
     pub(super) epoch_millis: i64,
@@ -39,8 +41,26 @@ pub(super) fn check_moment(context: &Context, report: &mut FoldReport, t: u64) -
         report.closed_countries.insert(country.clone());
         return Err(DropReason::ClosedCountry);
     }
+    if country_code.is_none()
+        && keeps_added_countries_only(context)
+        && !context.inputs.outlines.is_within_any(placement.point, BORDER_TOLERANCE_METERS)
+    {
+        return Err(DropReason::ClosedCountry);
+    }
     let weight_milli = reading_weight_milli(context.inputs.device_weight_milli, placement.accuracy_meters, placement.speed_meters_per_second);
     Ok(Checked { epoch_millis, day: Day::of_epoch_millis(epoch_millis), placement, square: square_at(placement.point), weight_milli, country_code })
+}
+
+pub(super) fn is_network_of_no_added_country(context: &Context, reading: &Reading) -> bool {
+    if !keeps_added_countries_only(context) {
+        return false;
+    }
+    let countries = reading.entry.own_plmn().or(reading.registered_plmn).map_or(&[][..], countries_of_plmn);
+    !countries.is_empty() && !countries.iter().any(|country| context.inputs.outlines.has(country))
+}
+
+fn keeps_added_countries_only(context: &Context) -> bool {
+    context.inputs.fold_version >= ADDED_COUNTRIES_ONLY_SINCE_FOLD_VERSION && !context.inputs.outlines.is_empty()
 }
 
 pub(super) fn serves_a_foreign_network(context: &Context, reading: &Reading, point: Point) -> bool {

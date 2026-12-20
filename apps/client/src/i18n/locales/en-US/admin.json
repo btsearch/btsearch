@@ -1634,6 +1634,7 @@
         "cardTitle": "Measurement files",
         "description": "The newest files from all of this person's devices",
         "dropped": "Dropped {{dropped, number}}: {{reasons}}",
+        "switchedOff": "switched off: {{countries}}",
         "all": "All of this person's files"
       },
       "excludeAll": {

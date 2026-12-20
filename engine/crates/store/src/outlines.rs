@@ -18,6 +18,13 @@ const SOURCE_FINGERPRINT: &str = "
 
 const NEWEST_VERSION: &str = "SELECT version, source_fingerprint FROM observations.country_outline_versions ORDER BY version DESC LIMIT 1";
 
+const OUTLINES_OF_VERSION: &str = "
+    SELECT o.country_code::text, ST_AsGeoJSON(o.outline)
+    FROM observations.country_outline_versions v
+    LEFT JOIN observations.country_outlines o ON o.version = v.version
+    WHERE v.version = $1
+    ORDER BY o.country_code";
+
 const BUILD_OUTLINES: &str = "
     INSERT INTO observations.country_outlines (version, country_code, outline)
     SELECT $1, r.country_code, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SimplifyPreserveTopology(ST_Union(b.geom), $2)), 3))
@@ -28,7 +35,7 @@ const BUILD_OUTLINES: &str = "
 
 const FORGET_UNUSED_VERSIONS: &str = "
     DELETE FROM observations.country_outline_versions v
-    WHERE v.version < $1 AND NOT EXISTS (
+    WHERE v.version < $1::smallint - 1 AND NOT EXISTS (
       SELECT 1 FROM observations.upload_folds f
       JOIN observations.uploads u ON u.id = f.upload_id
       WHERE f.outline_version = v.version AND f.unfolded_at IS NULL AND u.object_deleted_at IS NULL
@@ -44,17 +51,15 @@ impl OutlineVersions {
         if let Some(outlines) = self.loaded.lock().expect("the outline cache is never poisoned").get(&version) {
             return Ok(outlines.clone());
         }
-        let rows = client
-            .query(
-                "SELECT country_code::text, ST_AsGeoJSON(outline) FROM observations.country_outlines WHERE version = $1 ORDER BY country_code",
-                &[&version],
-            )
-            .await?;
+        let rows = client.query(OUTLINES_OF_VERSION, &[&version]).await?;
+        if rows.is_empty() {
+            return Err(StoreError::data(format!("version {version} of the country outlines is gone")));
+        }
         let outlines = rows
             .iter()
-            .map(|row| {
-                let country_code: &str = row.get(0);
-                CountryOutline::from_geojson(country_code, row.get(1))
+            .filter_map(|row| row.get::<_, Option<&str>>(0).zip(row.get::<_, Option<&str>>(1)))
+            .map(|(country_code, geojson)| {
+                CountryOutline::from_geojson(country_code, geojson)
                     .map_err(|error| StoreError::data(format!("the outline of {country_code} in version {version} is not GeoJSON: {error}")))
             })
             .collect::<Result<Vec<_>, _>>()?;

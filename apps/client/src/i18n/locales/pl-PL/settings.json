@@ -532,7 +532,7 @@
         },
         "closedCountry": {
           "label": "Kraj bez pomiarów",
-          "hint": "Pomiary w tym kraju są wyłączone"
+          "hint": "Miejsce albo sieć spoza krajów, w których zbieramy pomiary"
         },
         "readingBlock": {
           "label": "Zablokowany odczyt",
@@ -558,10 +558,7 @@
         "distanceOnlyHint": "bez poziomu sygnału, ale z TA",
         "dropped": "Pominięte",
         "noDrops": "Nic nie pominięto",
-        "closedCountries_one": "{{countries}} ma wyłączone pomiary",
-        "closedCountries_few": "{{countries}} mają wyłączone pomiary",
-        "closedCountries_many": "{{countries}} mają wyłączone pomiary",
-        "closedCountries_other": "{{countries}} mają wyłączone pomiary",
+        "closedCountries": "Miejsce albo sieć spoza krajów, w których zbieramy pomiary. Wyłączone pomiary: {{countries}}",
         "new": "Nowe w tym pliku",
         "squares_one": "miejsce",
         "squares_few": "miejsca",

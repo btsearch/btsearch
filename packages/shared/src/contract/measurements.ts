@@ -759,7 +759,11 @@ export const measurementUploadSchema = z.object({
           .int()
           .describe("Readings kept without a signal level, whose timing advance still gives a distance. They are counted in `kept`"),
         dropped: z.partialRecord(z.enum(MEASUREMENT_DROP_REASONS), z.number().int().positive()).describe("Counts by reason"),
-        closedCountryCodes: z.array(z.string()).describe("The countries behind `dropped.closedCountry`, where measuring was switched off"),
+        closedCountryCodes: z
+          .array(z.string())
+          .describe(
+            "The countries in `dropped.closedCountry` whose `tools` left out `measurements` when the upload was processed. Places more than 10 km outside every country with stored region outlines, and networks of countries without them, count there too but add no code",
+          ),
       }),
       discoveries: z
         .object({ cells: z.number().int(), sites: z.number().int(), squares: z.number().int() })
@@ -815,7 +819,7 @@ export const measurementUploadUpdateSchema = z
       .optional()
       .describe(
         "Administrators only. An object excludes the upload and keeps its file until it expires, as evidence. " +
-          "`null` restores an excluded upload while its file is kept: it counts again, and is folded now if it never was",
+          "`null` restores an excluded upload while its file is kept. If its readings had already stopped counting, it is processed again under the current rules, and rejected with `noSamples` if they drop every reading",
       ),
   })
   .strict()

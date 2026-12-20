@@ -88,6 +88,10 @@ impl CountryOutlines {
         Self { outlines, polygons_by_cell, edges_by_cell }
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.outlines.is_empty()
+    }
+
     pub fn has(&self, country_code: &str) -> bool {
         self.outline_index(country_code).is_some()
     }
@@ -98,6 +102,10 @@ impl CountryOutlines {
             .iter()
             .find(|(outline, polygon)| self.outlines[*outline].polygons[*polygon].contains(point))
             .map(|(outline, _)| self.outlines[*outline].country_code.as_str())
+    }
+
+    pub fn is_within_any(&self, point: Point, meters: f64) -> bool {
+        self.outlines.iter().any(|outline| self.is_within(&outline.country_code, point, meters))
     }
 
     pub fn is_within(&self, country_code: &str, point: Point, meters: f64) -> bool {

@@ -189,6 +189,31 @@ async fn a_refold_that_keeps_nothing_rejects_the_upload_and_takes_back_what_it_a
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_restore_that_keeps_nothing_rejects_the_upload() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    let upload = fixture_upload("appendix-a.json", 606);
+    harness.store_and_fold(std::slice::from_ref(&upload), "qualcomm").await;
+    harness.set_status(upload.upload_id, "excluded").await;
+    harness.store.subtract_due(upload.upload_id).await.expect("the subtraction runs");
+
+    harness
+        .execute(
+            "INSERT INTO observations.reading_blocks (reader_version_id, mode, reason)
+             SELECT DISTINCT reader_version_id, 'drop'::reading_block_mode, 'engine test' FROM observations.upload_readers",
+        )
+        .await;
+    harness.set_status(upload.upload_id, "processed").await;
+    let done = harness.store.restore_due(upload.upload_id).await.expect("the restore runs");
+
+    assert!(matches!(done, Done::Rejected));
+    assert_eq!(harness.status(upload.upload_id).await, ("rejected".to_owned(), Some("noSamples".to_owned())));
+    assert_eq!(harness.count("SELECT count(*) FROM observations.upload_folds").await, 0);
+    assert_eq!(harness.count("SELECT count(*) FROM observations.cell_contributors").await, 0);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn an_upload_whose_every_reading_is_dropped_is_rejected_with_its_drop_counts() {
     let Some(harness) = Harness::start().await else {
         return;

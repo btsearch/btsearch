@@ -4,11 +4,13 @@ use std::time::Duration;
 
 use common::{Harness, NOT_SUBTRACTED, corpus, fixture_upload, fixtures_directory};
 use engine_corpus::{GeneratedUpload, read_fixtures};
+use engine_fold::inputs::FOLD_VERSION;
 use engine_store::outlines;
 use engine_store::pipeline::Outcome;
 use engine_store::runs::Done;
 
 const POLAND_FROM_14_EAST: &str = "ST_Multi(ST_MakeEnvelope(14, 49, 24.5, 55, 4326))";
+const FAR_FROM_EVERY_FIXTURE: &str = "ST_Multi(ST_MakeEnvelope(5, 40, 6, 41, 4326))";
 const POLAND_FROM_18_EAST: &str = "ST_Multi(ST_MakeEnvelope(18, 49, 24.5, 55, 4326))";
 
 async fn add(harness: &Harness, upload: &GeneratedUpload, modem_family: &str) -> bool {
@@ -48,7 +50,7 @@ async fn a_withdrawal_returns_every_count_and_sum() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn an_exclusion_subtracts_and_a_restore_gives_the_digest_back() {
+async fn an_exclusion_subtracts_and_a_restore_folds_the_upload_anew() {
     let Some(harness) = Harness::start().await else {
         return;
     };
@@ -57,6 +59,7 @@ async fn an_exclusion_subtracts_and_a_restore_gives_the_digest_back() {
     let extra = fixture_upload("appendix-a.json", 200);
     assert!(add(&harness, &extra, "samsung").await);
     let with_extra = harness.digest().await.without(&NOT_SUBTRACTED);
+    harness.execute(&format!("UPDATE observations.upload_folds SET fold_version = 3 WHERE upload_id = '{}'", extra.upload_id)).await;
 
     harness.set_status(extra.upload_id, "excluded").await;
     assert!(matches!(harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs"), Done::Folded(_)));
@@ -66,6 +69,9 @@ async fn an_exclusion_subtracts_and_a_restore_gives_the_digest_back() {
     assert!(matches!(harness.store.restore_due(extra.upload_id).await.expect("the restore runs"), Done::Folded(_)));
     assert!(!unfolded(&harness, &extra).await);
     assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), with_extra);
+    let current_folds =
+        format!("SELECT count(*) FROM observations.upload_folds WHERE upload_id = '{}' AND fold_version = {FOLD_VERSION}", extra.upload_id);
+    assert_eq!(harness.count(&current_folds).await, 1, "under today's rules, not the ones it was first folded with");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -108,6 +114,40 @@ async fn a_subtraction_reads_only_what_its_fold_recorded() {
         assert!(matches!(harness.store.subtract_due(extra.upload_id).await.expect("the subtraction runs"), Done::Folded(_)));
     }
     assert_eq!(harness.digest().await.without(&NOT_SUBTRACTED), before);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_refold_takes_up_an_upload_rejected_abroad_once_its_country_is_added() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    harness
+        .execute(&format!(
+            "WITH region AS (INSERT INTO public.regions (name, code, country_code, iso_code) VALUES ('Engine test region', 'ZZT', 'PL', 'PL-ZZT') RETURNING id)
+             INSERT INTO public.region_boundaries (region_id, geom, source) SELECT id, {FAR_FROM_EVERY_FIXTURE}, 'engine test' FROM region"
+        ))
+        .await;
+    build_outlines(&harness).await;
+    let upload = fixture_upload("appendix-a.json", 400);
+    assert!(!add(&harness, &upload, "samsung").await);
+    let rejected = ("rejected".to_owned(), Some("noSamples".to_owned()));
+    assert_eq!(harness.status(upload.upload_id).await, rejected);
+
+    let everything = serde_json::json!({});
+    assert_eq!(harness.store.refold_candidates(&everything).await.expect("the candidates"), [upload.upload_id]);
+    assert!(matches!(harness.store.refold(upload.upload_id).await.expect("the refold runs"), Done::Rejected));
+    assert_eq!(harness.status(upload.upload_id).await, rejected, "still abroad");
+
+    harness
+        .execute(&format!(
+            "UPDATE public.region_boundaries SET geom = {POLAND_FROM_14_EAST}, updated_at = now()
+             WHERE region_id = (SELECT id FROM public.regions WHERE code = 'ZZT')"
+        ))
+        .await;
+    build_outlines(&harness).await;
+    assert!(matches!(harness.store.refold(upload.upload_id).await.expect("the refold runs"), Done::Folded(_)));
+    assert_eq!(harness.status(upload.upload_id).await, ("processed".to_owned(), None));
+    assert_eq!(harness.count("SELECT count(*) FROM observations.upload_drops WHERE reason = 'closedCountry'").await, 0);
 }
 
 const OUR_CONFIRMED_CELL: &str = "

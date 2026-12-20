@@ -15,7 +15,8 @@ const DEFAULT_VIEW_NOTE = "The default map view for the country, as a bounding b
 const TOOLS_NOTE =
   "Without `analyzer`, `POST /cells/match` answers the cells of the country's networks with the reason `analyzerDisabled`, " +
   "and `POST /cells/apply` and submissions with `origin` set to `analyzer` are refused for its stations with 403 `FEATURE_DISABLED`. " +
-  "Without `measurements`, the BTSearch app records nothing there, and readings from the country are dropped when uploads are processed";
+  "Without `measurements`, the BTSearch app records nothing there, and readings from the country are dropped when uploads are processed. " +
+  "With it, they are kept only once the country's regions have stored outlines";
 
 const countryToolsSchema = z
   .array(z.enum(COUNTRY_TOOLS))

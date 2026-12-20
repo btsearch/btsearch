@@ -71,7 +71,6 @@ export function UploadDrops({ result, className }: { result: UploadResult; class
     closedCountryCodes.length === 0
       ? t("measurements.uploads.dropReasons.closedCountry.hint")
       : t("measurements.uploads.details.closedCountries", {
-          count: closedCountryCodes.length,
           countries: new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(
             closedCountryCodes.map((code) => getCountryName(code, i18n.language)),
           ),

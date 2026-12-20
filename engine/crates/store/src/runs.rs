@@ -1,6 +1,8 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
+use engine_batch::DroppedValues;
+use engine_batch::document::Batch;
 use engine_fold::identity::CellIdentity;
 use engine_fold::memory::Direction;
 use engine_geo::Point;
@@ -38,6 +40,8 @@ impl Due {
 }
 
 const FOLDED: &str = "u.status = 'processed' AND u.object_deleted_at IS NULL AND f.unfolded_at IS NULL";
+const REJECTED_ABROAD: &str = "u.status = 'rejected' AND u.status_reason = 'noSamples' AND u.object_deleted_at IS NULL
+    AND EXISTS (SELECT 1 FROM observations.upload_drops x WHERE x.upload_id = u.id AND x.reason = 'closedCountry')";
 const EXCLUDED_BUT_FOLDED: &str = "u.status = 'excluded' AND f.unfolded_at IS NULL";
 
 const LOCK_REPLAYED_CELLS: &str = "
@@ -105,10 +109,32 @@ async fn lock_folded(transaction: &Transaction<'_>, upload_id: Uuid, condition: 
     }
 }
 
+async fn lock_rejected_abroad(transaction: &Transaction<'_>, upload_id: Uuid) -> Result<Option<UploadRow>, StoreError> {
+    let locked = transaction
+        .query_opt(&format!("SELECT 1 FROM observations.uploads u WHERE u.id = $1 AND {REJECTED_ABROAD} FOR UPDATE SKIP LOCKED"), &[&upload_id])
+        .await?;
+    match locked {
+        Some(_) => queue::upload(transaction, upload_id).await,
+        None => Ok(None),
+    }
+}
+
+async fn accept_rejected(transaction: &Transaction<'_>, upload_id: Uuid) -> Result<(), StoreError> {
+    transaction
+        .execute(
+            "UPDATE observations.uploads SET status = 'processed', status_reason = NULL, status_changed_at = now(), last_error = NULL
+             WHERE id = $1 AND status = 'rejected'",
+            &[&upload_id],
+        )
+        .await?;
+    Ok(())
+}
+
 async fn reject_with_no_samples(transaction: &Transaction<'_>, upload_id: Uuid) -> Result<(), StoreError> {
     transaction
         .execute(
-            "UPDATE observations.uploads SET status = 'rejected', status_reason = $2, status_changed_at = now(), last_error = $3 WHERE id = $1",
+            "UPDATE observations.uploads SET status = 'rejected', status_reason = $2, status_changed_at = now(), last_error = $3
+             WHERE id = $1 AND status = 'processed'",
             &[&upload_id, &queue::NO_SAMPLES, &queue::EVERY_SAMPLE_DROPPED],
         )
         .await?;
@@ -166,23 +192,18 @@ impl Store {
 
     pub async fn restore_due(&self, upload_id: Uuid) -> Result<Done, StoreError> {
         let mut client = self.database.pool.get().await?;
+        self.current_outline_version(&mut client).await?;
         digest::prepare_session(&client).await?;
         let transaction = client.transaction().await?;
         let Some(upload) = lock_folded(&transaction, upload_id, Due::Restore.condition()).await? else {
             return Ok(Done::NotDue);
         };
-        let recorded = load_recorded(&transaction, upload_id).await?;
         let Ok(read) = self.read(&upload).await? else {
             note_file_gone(&transaction, upload_id).await?;
             transaction.commit().await?;
             return Ok(Done::FileGone);
         };
-        let setting = self.recorded_setting(&*transaction, &upload, &recorded).await?;
-        let added = self.fold_and_write(&transaction, upload_id, Arc::new(read.batch), setting, Direction::Add, &Default::default()).await?;
-        record::write_new_squares(&transaction, upload_id, &added.touched.new_squares).await?;
-        transaction.execute("UPDATE observations.upload_folds SET unfolded_at = NULL WHERE upload_id = $1", &[&upload_id]).await?;
-        transaction.commit().await?;
-        Ok(Done::Folded(Folded { report: added.report, touched: added.touched }))
+        self.replace_fold(transaction, &upload, Arc::new(read.batch), &read.dropped_values).await
     }
 
     pub async fn refold(&self, upload_id: Uuid) -> Result<Done, StoreError> {
@@ -191,7 +212,7 @@ impl Store {
         digest::prepare_session(&client).await?;
         let transaction = client.transaction().await?;
         let Some(upload) = lock_folded(&transaction, upload_id, FOLDED).await? else {
-            return Ok(Done::NotDue);
+            return self.refold_rejected_abroad(transaction, upload_id).await;
         };
         let recorded = load_recorded(&transaction, upload_id).await?;
         let Ok(read) = self.read(&upload).await? else {
@@ -201,10 +222,32 @@ impl Store {
         };
         let batch = Arc::new(read.batch);
         let then = self.recorded_setting(&*transaction, &upload, &recorded).await?;
-        self.fold_and_write(&transaction, upload_id, batch.clone(), then, Direction::Subtract, &recorded.new_squares).await?;
-        transaction.execute("DELETE FROM observations.upload_folds WHERE upload_id = $1", &[&upload_id]).await?;
+        self.fold_and_subtract(&transaction, upload_id, batch.clone(), then, &recorded.new_squares).await?;
+        self.replace_fold(transaction, &upload, batch, &read.dropped_values).await
+    }
 
-        let (now, phone) = self.current_setting(&*transaction, &upload, &batch).await?;
+    async fn refold_rejected_abroad(&self, transaction: deadpool_postgres::Transaction<'_>, upload_id: Uuid) -> Result<Done, StoreError> {
+        let Some(upload) = lock_rejected_abroad(&transaction, upload_id).await? else {
+            return Ok(Done::NotDue);
+        };
+        let Ok(read) = self.read(&upload).await? else {
+            note_file_gone(&transaction, upload_id).await?;
+            transaction.commit().await?;
+            return Ok(Done::FileGone);
+        };
+        self.replace_fold(transaction, &upload, Arc::new(read.batch), &read.dropped_values).await
+    }
+
+    async fn replace_fold(
+        &self,
+        transaction: deadpool_postgres::Transaction<'_>,
+        upload: &UploadRow,
+        batch: Arc<Batch>,
+        dropped_values: &DroppedValues,
+    ) -> Result<Done, StoreError> {
+        let upload_id = upload.id;
+        transaction.execute("DELETE FROM observations.upload_folds WHERE upload_id = $1", &[&upload_id]).await?;
+        let (now, phone) = self.current_setting(&*transaction, upload, &batch).await?;
         let (now, fold) = run_fold(batch.clone(), now).await?;
         if fold.report.kept_samples() == 0 {
             reject_with_no_samples(&transaction, upload_id).await?;
@@ -213,7 +256,8 @@ impl Store {
             return Ok(Done::Rejected);
         }
         let added = self.write_deltas(&transaction, upload_id, now, fold, Direction::Add, &Default::default()).await?;
-        record::write(&transaction, &added.fold_record(upload_id, &batch, &read.dropped_values, phone.modem_family.as_deref())).await?;
+        record::write(&transaction, &added.fold_record(upload_id, &batch, dropped_values, phone.modem_family.as_deref())).await?;
+        accept_rejected(&transaction, upload_id).await?;
         transaction.commit().await?;
         Ok(Done::Folded(Folded { report: added.report, touched: added.touched }))
     }
@@ -235,9 +279,9 @@ impl Store {
             .query(
                 &format!(
                     "SELECT u.id FROM observations.uploads u
-                     JOIN observations.upload_folds f ON f.upload_id = u.id
+                     LEFT JOIN observations.upload_folds f ON f.upload_id = u.id
                      JOIN observations.devices d ON d.id = u.device_id
-                     WHERE {FOLDED}
+                     WHERE ((f.upload_id IS NOT NULL AND {FOLDED}) OR ({REJECTED_ABROAD}))
                        AND ($1::uuid IS NULL OR d.user_id = $1)
                        AND ($2::int IS NULL OR d.model_id = $2)
                        AND ($3::uuid[] IS NULL OR u.id = ANY($3))
@@ -362,7 +406,7 @@ impl Store {
             return Ok(None);
         };
         let setting = self.recorded_setting(transaction, upload, &recorded).await?;
-        let added = self.fold_and_write(transaction, upload.id, Arc::new(read.batch), setting, Direction::Subtract, &recorded.new_squares).await?;
+        let added = self.fold_and_subtract(transaction, upload.id, Arc::new(read.batch), setting, &recorded.new_squares).await?;
         Ok(Some(Folded { report: added.report, touched: added.touched }))
     }
 }

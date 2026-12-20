@@ -21,7 +21,7 @@ use crate::track::Track;
 use crate::trails::{TrailReading, TripMarks, fold_trips};
 
 use carriers::{Member, SetAnchor, add_carrier_set, member_of, set_anchor_of};
-use checks::{Checked, check_moment, serves_a_foreign_network};
+use checks::{Checked, check_moment, is_network_of_no_added_country, serves_a_foreign_network};
 use identified::fold_identified;
 use signal::signal_of;
 use unidentified::fold_unidentified;
@@ -235,6 +235,10 @@ fn fold_measurement(
             return Folded::default();
         }
     };
+    if is_network_of_no_added_country(context, reading) {
+        output.report.drop(DropReason::ClosedCountry);
+        return Folded::default();
+    }
     if serves_a_foreign_network(context, reading, checked.placement.point) {
         output.report.drop(DropReason::Implausible);
         return Folded::default();

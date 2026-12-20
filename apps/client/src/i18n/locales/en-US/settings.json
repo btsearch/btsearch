@@ -514,7 +514,7 @@
         },
         "closedCountry": {
           "label": "Country without measurements",
-          "hint": "Measurements are switched off in this country"
+          "hint": "The place or the network is outside the countries where we collect measurements"
         },
         "readingBlock": {
           "label": "Blocked reading",
@@ -540,8 +540,7 @@
         "distanceOnlyHint": "no signal level, but with TA",
         "dropped": "Skipped",
         "noDrops": "Nothing was skipped",
-        "closedCountries_one": "Measurements are switched off in {{countries}}",
-        "closedCountries_other": "Measurements are switched off in {{countries}}",
+        "closedCountries": "The place or the network is outside the countries where we collect measurements. Switched off: {{countries}}",
         "new": "New in this upload",
         "squares_one": "square",
         "squares_other": "squares",

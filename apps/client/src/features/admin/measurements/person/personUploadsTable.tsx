@@ -32,7 +32,7 @@ function getDropSummary(t: TFunction, language: string, result: UploadResult): s
     const label = lowerFirst(t(`settings:measurements.uploads.dropReasons.${reason}.label`), language);
     const countries =
       reason === "closedCountry" && closedCountryCodes.length > 0
-        ? ` (${closedCountryCodes.map((code) => getCountryName(code, language)).join(", ")})`
+        ? ` (${t("measurements.person.uploads.switchedOff", { countries: closedCountryCodes.map((code) => getCountryName(code, language)).join(", ") })})`
         : "";
     return `${label}${countries} ${count.toLocaleString(language)}`;
   });

@@ -1778,6 +1778,7 @@
         "cardTitle": "Pliki z pomiarami",
         "description": "Najnowsze pliki ze wszystkich urządzeń tej osoby",
         "dropped": "Pominięto {{dropped, number}}: {{reasons}}",
+        "switchedOff": "wyłączone: {{countries}}",
         "all": "Wszystkie pliki tej osoby"
       },
       "excludeAll": {
