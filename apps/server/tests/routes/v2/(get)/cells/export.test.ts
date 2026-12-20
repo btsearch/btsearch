@@ -1194,7 +1194,7 @@ describe("Celldex export", () => {
     gsmRows: [{ ...second, ...cell, cell_pk: 1, band_value: 1800, gsm_lac: 45, gsm_cid: 123, gsm_e_gsm: false, gsm_bsic: 12 }],
     umtsRows: [umts, { ...umts, cell_pk: 6, umts_rnc: 0, umts_cid_long: 2817, umts_arfcn: null }],
     lteRows: [
-      { ...lte, band_code: "B7" },
+      { ...lte, band_code: "B7", sector_id: 102 },
       { ...lte, cell_pk: 8, band_code: "B20", lte_clid: 12, lte_ecid: 15675916, lte_pci: 42, lte_earfcn: null },
     ],
     nrRows: [
@@ -1215,7 +1215,10 @@ describe("Celldex export", () => {
       { ...playNr, cell_pk: 9, nr_gnbid: 6, nr_gnbid_length: 24, nr_clid: 1, nr_nci: 24577n },
     ],
     nrBandRows: [],
-    stationSectorRows: [{ id: 101, station_id: 1, azimuth: 360 }],
+    stationSectorRows: [
+      { id: 101, station_id: 1, azimuth: 360 },
+      { id: 102, station_id: 1, azimuth: 0 },
+    ],
   };
 
   it("writes each station as a site with unnamed cells, the codes its country keeps and gnb= where a cell's gNBID length is not its network's", async () => {
@@ -1224,9 +1227,9 @@ describe("Celldex export", () => {
     expect(await renderExportLines(rows, "celldex", options, networks)).toEqual([
       "",
       'site 26003 52.1 20.8 "#[61234] Katowice, Kościuszki 30" id=61234 structure=latticeTower owner="Cellnex" note="dach \\"A\\"\\nwieża"',
-      "  nr  61234/1  tac=3300 pci=3 ch=636666 band=78 az=0",
+      "  nr  61234/1  tac=3300 pci=3 ch=636666 band=78 az=omni",
       "  nr  -        pci=7 ch=636666 band=78 nsa",
-      "  lte 61234/11 tac=3300 pci=41 ch=3050 plmns=26006",
+      "  lte 61234/11 tac=3300 pci=41 ch=3050 plmns=26006 az=0",
       "  lte 61234/12 tac=3300 pci=42 band=20",
       "",
       'site 26003 - - "#[~2]" id="~2"',

@@ -31,7 +31,7 @@ const NCI_BITS = 36n;
 const CID_BITS = 16n;
 const LTE_CID_BITS = 8n;
 const UMTS_RNC_MAX = 4095;
-const FULL_CIRCLE = 360;
+const OMNIDIRECTIONAL_AZIMUTH = 360;
 const RAT_ORDER: readonly CelldexRat[] = ["NR", "LTE", "UMTS", "GSM"];
 const RAT_NAMES: Record<CelldexRat, string> = { GSM: "gsm", UMTS: "umts", LTE: "lte", NR: "nr" };
 const QUOTED_ESCAPES: Partial<Record<string, string>> = { "\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t" };
@@ -148,7 +148,7 @@ function keysOf(cell: CellExportData, radio: LineRadio, plmn: string, extraCodes
   const keys = radioKeys(cell, radio).flatMap(([key, value]) => (typeof value === "number" ? [`${key}=${value}`] : []));
   const plmns = extraCodes.filter((code) => code !== plmn);
   if (plmns.length > 0) keys.push(`plmns=${plmns.join(",")}`);
-  if (cell.sector_azimuth !== undefined) keys.push(`az=${cell.sector_azimuth % FULL_CIRCLE}`);
+  if (cell.sector_azimuth !== undefined) keys.push(`az=${cell.sector_azimuth === OMNIDIRECTIONAL_AZIMUTH ? "omni" : cell.sector_azimuth}`);
   if (cell.cell_type) keys.push(`type=${CELL_TYPE_SHORT_LABELS[cell.cell_type as CellType]}`);
   if (cell.rat === "NR" && cell.nr_type === "nsa") keys.push("nsa");
   return keys;
