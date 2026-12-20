@@ -13,7 +13,7 @@ describe("t", () => {
   it.each(fallbackLocales)("uses Polish notification messages for $name", ({ locale }) => {
     expect(t("submissionApproved", locale)).toEqual({
       title: "Zgłoszenie zatwierdzone",
-      body: "Twoje zgłoszenie zostało zatwierdzone",
+      body: "Twoje zmiany są już w bazie",
     });
   });
 });

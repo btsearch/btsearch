@@ -85,7 +85,7 @@ export function EvidencePanel({ summary, showsNotPublic, choices, chosenKey, fac
             >
               <HugeiconsIcon icon={InformationCircleIcon} aria-hidden="true" className="mt-px size-4 shrink-0" />
               <span>
-                <span className="font-bold">{t("observationFlags.evidence.place.notPublic")}</span> -{" "}
+                <span className="font-bold">{t("observationFlags.evidence.place.notPublic")}</span>.{" "}
                 {t("observationFlags.evidence.place.notPublicAmbiguous")}
               </span>
             </div>

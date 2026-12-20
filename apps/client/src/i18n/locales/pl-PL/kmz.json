@@ -1,6 +1,6 @@
 {
   "page": {
-    "subtitle": "Gotowe pliki Google Earth wygenerowane z naszych importów rejestru"
+    "subtitle": "Gotowe pliki Google Earth z danymi z rejestru"
   },
   "type": {
     "label": "Typ pliku",
@@ -27,14 +27,14 @@
     "count_one": "{{ count, number }} plik",
     "count_few": "{{ count, number }} pliki",
     "count_many": "{{ count, number }} plików",
-    "count_other": "{{ count, number }} plików",
+    "count_other": "{{ count, number }} pliku",
     "downloading": "Pobieranie...",
-    "noDates": "Brak eksportów",
-    "noDatesSubtitle": "Nic nie zostało jeszcze wygenerowane dla tego typu i źródła",
-    "emptyTitle": "Brak plików dla tej daty",
-    "emptySubtitle": "Spróbuj innej daty, źródła lub województwa",
+    "noDates": "Brak plików",
+    "noDatesSubtitle": "Wybierz inny typ pliku albo źródło",
+    "emptyTitle": "Brak plików z tego dnia",
+    "emptySubtitle": "Wybierz inną datę, źródło lub województwo",
     "filteredEmptyTitle": "Żaden plik nie pasuje do filtrów",
-    "filteredEmptySubtitle": "Wyczyść filtry, aby zobaczyć wszystkie pliki dla tej daty",
+    "filteredEmptySubtitle": "Wyczyść filtry, aby zobaczyć wszystkie pliki z tego dnia",
     "errorTitle": "Nie udało się wczytać plików KMZ"
   },
   "file": {

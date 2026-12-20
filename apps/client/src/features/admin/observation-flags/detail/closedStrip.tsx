@@ -47,9 +47,13 @@ export function ClosedStrip({ flag, isPending, onReopen }: ClosedStripProps) {
     );
   }
 
+  const title = isStationCreated(flag)
+    ? t("observationFlags.closed.appliedSummary", {
+        summary: t("observationFlags.closed.stationCreated", { station: getStationSubject(flag).text }),
+      })
+    : getResolvedTitle(flag, t);
   return (
-    <StatusStrip tone="success" icon={CheckmarkCircle02Icon} title={getResolvedTitle(flag, t)}>
-      {isStationCreated(flag) ? `${t("observationFlags.closed.stationCreated", { station: getStationSubject(flag).text })} · ` : null}
+    <StatusStrip tone="success" icon={CheckmarkCircle02Icon} title={title}>
       {byLine}
     </StatusStrip>
   );

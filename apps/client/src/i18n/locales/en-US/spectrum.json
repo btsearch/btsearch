@@ -1,5 +1,5 @@
 {
-  "description": "Which frequencies each mobile operator holds",
+  "description": "The frequencies each mobile operator holds",
   "loadFailed": "Couldn't load spectrum data",
   "sources": "Sources:",
   "range": "{{low}}-{{high}} MHz",
@@ -10,7 +10,7 @@
   },
   "empty": {
     "title": "No spectrum data yet",
-    "description": "No operator frequencies have been added yet"
+    "description": "Nobody has added operator frequencies yet"
   },
   "summary": {
     "title": "Overview",
@@ -38,7 +38,7 @@
     "uplink": "Uplink",
     "tdd": "TDD",
     "later": "Starting later",
-    "regional": "Regional licences"
+    "regional": "Regional licenses"
   },
   "holding": {
     "blockLabel": "{{name}}: {{width}} MHz, {{range}}",

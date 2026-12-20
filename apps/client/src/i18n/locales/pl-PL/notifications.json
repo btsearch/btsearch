@@ -3,24 +3,24 @@
   "triggerUnread": "Powiadomienia, nieprzeczytane: {{count}}",
   "unread": "nieprzeczytane",
   "empty": "Brak powiadomień",
-  "emptyDescription": "Tutaj pojawią się decyzje w sprawie Twoich zgłoszeń i zmiany na obserwowanych stacjach.",
+  "emptyDescription": "Tu pojawią się decyzje o Twoich zgłoszeniach i zmiany na obserwowanych stacjach",
   "markAllRead": "Oznacz jako przeczytane",
   "delete": "Usuń powiadomienie",
   "clearConfirm": {
     "title": "Wyczyścić wszystkie powiadomienia?",
-    "description": "Wszystkie powiadomienia zostaną usunięte, również nieprzeczytane. Tej operacji nie można cofnąć"
+    "description": "Usuniemy wszystkie powiadomienia, także nieprzeczytane. Tego nie da się cofnąć"
   },
   "loadOlder": "Wczytaj starsze",
   "allLoaded": "To wszystkie powiadomienia",
   "pushTitle": "Powiadomienia push",
   "pushEnable": "Włącz",
   "enabling": "Włączanie...",
-  "pushDescription": "Otrzymuj powiadomienia o aktualizacjach zgłoszeń",
+  "pushDescription": "Damy Ci znać o zgłoszeniach i obserwowanych stacjach",
   "registerStationDeleted": "Stacja usunięta z rejestru",
   "types": {
     "submissionAccepted": "Zgłoszenie zatwierdzone",
     "submissionRejected": "Zgłoszenie odrzucone",
-    "submissionPhotoUploadFailed": "Zgłoszenie usunięte, ponieważ zdjęcia nie zostały przesłane",
+    "submissionPhotoUploadFailed": "Zgłoszenie usunięte, bo nie udało się przesłać zdjęć",
     "submissionCreated": "Nowe zgłoszenie",
     "stationCellsChanged": "Zmieniono komórki stacji",
     "stationPhotosAdded": "Dodano zdjęcia stacji",
@@ -46,15 +46,15 @@
     "registerStationsAdded_one": "<n>{{count}}</n> nowa stacja z rejestru",
     "registerStationsAdded_few": "<n>{{count}}</n> nowe stacje z rejestru",
     "registerStationsAdded_many": "<n>{{count}}</n> nowych stacji z rejestru",
-    "registerStationsAdded_other": "<n>{{count}}</n> nowych stacji z rejestru",
+    "registerStationsAdded_other": "<n>{{count}}</n> nowej stacji z rejestru",
     "events_one": "<n>{{count}}</n> zdarzenie",
     "events_few": "<n>{{count}}</n> zdarzenia",
     "events_many": "<n>{{count}}</n> zdarzeń"
   },
-  "permissionDenied": "Odmówiono dostępu do powiadomień",
-  "pushEnabled": "Włączono powiadomienia push",
+  "permissionDenied": "Przeglądarka blokuje powiadomienia. Zezwól na nie w jej ustawieniach",
+  "pushEnabled": "Powiadomienia push włączone",
   "pushFailed": "Nie udało się włączyć powiadomień",
   "pushDisableFailed": "Nie udało się wyłączyć powiadomień",
   "pushUnsupported": "Ta przeglądarka nie obsługuje powiadomień push",
-  "pushNotConfigured": "Powiadomienia push nie są skonfigurowane w tej wersji aplikacji"
+  "pushNotConfigured": "Powiadomienia push nie są tu dostępne"
 }

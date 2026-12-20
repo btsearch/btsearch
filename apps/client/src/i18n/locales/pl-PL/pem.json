@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Planowane, zakończone i odwołane pomiary pól elektromagnetycznych, nieaktywne stacje oraz zgłoszenia instalacji z systemu SI2PEM"
+    "description": "Planowane, zakończone i odwołane pomiary PEM z systemu SI2PEM, a także nieaktywne stacje i zgłoszenia instalacji"
   },
   "tabs": {
     "planned": "Planowane",
@@ -11,13 +11,13 @@
     "installations": "Zgłoszenia"
   },
   "table": {
-    "caption": "Lista danych SI2PEM",
+    "caption": "Wpisy z SI2PEM",
     "measurementDate": "Termin pomiaru",
     "disabledDate": "Data wyłączenia",
     "lab": "Laboratorium",
     "openStation": "Otwórz tę stację w bazie",
     "installationForm": "Formularz zgłoszenia (PDF)",
-    "measurementReport": "Sprawozdanie z pomiarów (PDF)"
+    "measurementReport": "Raport z pomiarów (PDF)"
   },
   "installations": {
     "caption": "Zgłoszenia instalacji w SI2PEM",
@@ -26,12 +26,12 @@
     "referenceNo": "Znak sprawy"
   },
   "filters": {
-    "controls": "Filtry pomiarów SI2PEM"
+    "controls": "Filtry SI2PEM"
   },
   "states": {
-    "loading": "Wczytywanie danych SI2PEM...",
-    "errorTitle": "Nie udało się wczytać danych",
-    "emptyTitle": "Brak danych do wyświetlenia",
-    "emptyFiltered": "Brak danych pasujących do wybranych filtrów"
+    "loading": "Wczytywanie danych z SI2PEM...",
+    "errorTitle": "Nie udało się wczytać danych z SI2PEM",
+    "emptyTitle": "Brak wpisów",
+    "emptyFiltered": "Nic nie pasuje do wybranych filtrów"
   }
 }

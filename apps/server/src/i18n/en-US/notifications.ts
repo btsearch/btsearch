@@ -1,23 +1,23 @@
 export default {
   officialDataUpdate: {
-    title: "{source} data updated",
-    body: "New {source} data is available",
+    title: "New data: {source}",
+    body: "We've imported the latest register data",
   },
   submissionApproved: {
     title: "Submission approved",
-    body: "Your submission has been approved",
+    body: "Your changes are now in the database",
   },
   submissionApprovalsGrouped: {
     title: "Submissions approved",
-    body: "{count} submissions were approved",
+    body: "Approved submissions: {count}",
   },
   submissionRejected: {
     title: "Submission rejected",
-    body: "Your submission has been rejected",
+    body: "Your changes weren't added to the database",
   },
   submissionPhotoUploadFailed: {
-    title: "Submission deleted because photos were not uploaded",
-    body: "Your selected photos were not uploaded, so your submission was deleted",
+    title: "Submission deleted because its photos didn't upload",
+    body: "Send it again with the photos",
   },
   newSubmission: {
     title: "New submission",
@@ -25,19 +25,19 @@ export default {
   },
   stationCellsChanged: {
     title: "Station cells changed",
-    body: "A watched station has cell changes",
+    body: "Cells changed on a station you watch",
   },
   stationPhotosAdded: {
     title: "Station photos added",
-    body: "A watched station has new photos",
+    body: "A station you watch has new photos",
   },
   stationCommentApproved: {
     title: "New station comment",
-    body: "A watched station has a new comment",
+    body: "A station you watch has a new comment",
   },
   stationOfficialPermitAdded: {
     title: "Station permits changed",
-    body: "A watched station has permit changes",
+    body: "Permits changed on a station you watch",
   },
   labels: {
     station: "Station",
@@ -51,6 +51,6 @@ export default {
     permitsDeleted: "Permits removed",
     officialSitesAdded: "Register stations added",
     officialSiteDeleted: "Station removed from the register",
-    count: "Count",
+    count: "Events",
   },
 } as const;

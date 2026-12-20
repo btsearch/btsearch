@@ -40,12 +40,12 @@ describe("deliverQueuedStationWatchNotifications", () => {
     {
       locale: "pl-PL",
       title: "Zmieniono komórki stacji",
-      body: "Obserwowana stacja ma zmiany w komórkach\nStacja: ŁÓDŹ-1 (Play)\nDodane komórki: 2\nUsunięte komórki: 1",
+      body: "Na obserwowanej stacji zmieniły się komórki\nStacja: ŁÓDŹ-1 (Play)\nDodane komórki: 2\nUsunięte komórki: 1",
     },
     {
       locale: "en-US",
       title: "Station cells changed",
-      body: "A watched station has cell changes\nStation: ŁÓDŹ-1 (Play)\nCells added: 2\nCells removed: 1",
+      body: "Cells changed on a station you watch\nStation: ŁÓDŹ-1 (Play)\nCells added: 2\nCells removed: 1",
     },
   ])("uses the recipient's current $locale for the complete push message despite a saved English title", async ({ locale, title, body }) => {
     dbMock.enqueueFor("select", "notifications", [

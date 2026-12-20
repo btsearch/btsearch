@@ -27,7 +27,7 @@
     "inactive_one": "{{count, number}} nieaktywna",
     "inactive_few": "{{count, number}} nieaktywne",
     "inactive_many": "{{count, number}} nieaktywnych",
-    "inactive_other": "{{count, number}} nieaktywnych"
+    "inactive_other": "{{count, number}} nieaktywnej"
   },
   "register": {
     "dataFrom": "Dane z {{date}}",
@@ -43,7 +43,7 @@
     "internalByRegion": "Stacje wg regionu",
     "photosPerOperator": "Zdjęcia wg operatora",
     "photosByRegion": "Zdjęcia wg regionu",
-    "history": "Trendy historyczne",
+    "history": "Zmiany w czasie",
     "noHistoryData": "Nie ma jeszcze danych historycznych"
   },
   "completeness": {
@@ -64,8 +64,8 @@
     "cellsOf_one": "{{part, number}} z {{count, number}} komórki",
     "cellsOf_few": "{{part, number}} z {{count, number}} komórek",
     "cellsOf_many": "{{part, number}} z {{count, number}} komórek",
-    "cellsOf_other": "{{part, number}} z {{count, number}} komórek",
-    "analyzerUsage": "Użycie analizatora"
+    "cellsOf_other": "{{part, number}} z {{count, number}} komórki",
+    "analyzerUsage": "Korzystanie z analizatora"
   },
   "contributions": {
     "title": "Historia uzupełnień",
@@ -82,11 +82,11 @@
     "readingsThisMonth": "Odczyty w tym miesiącu",
     "fewPeople": "Mniej niż 3 osoby",
     "readingsTitle": "Odczyty w ostatnich 12 miesiącach",
-    "readingsDescription": "Odczyty z miesięcy, w których mierzyły mniej niż 3 osoby, są ukryte",
+    "readingsDescription": "Ukrywamy odczyty z miesięcy, w których mierzyły mniej niż 3 osoby",
     "people": "Osoby",
     "sitesDescription": "Publiczne stacje wyznaczone z pomiarów",
-    "matched": "Przypisane do stacji w bazie",
-    "suggested": "Z propozycją przypisania",
+    "matched": "Dopasowane do stacji w bazie",
+    "suggested": "Z sugerowanym dopasowaniem",
     "unmatched": "Spoza bazy",
     "emptyTitle": "Brak pomiarów w tym kraju",
     "emptyDescription": "Ranking i liczby pojawią się po pierwszych odczytach z aplikacji"
@@ -102,16 +102,16 @@
     "refreshedOn": "Odświeżono {{date}}",
     "rankThisMonth": "Twoja pozycja w tym miesiącu:",
     "rankAllTime": "Twoja pozycja od początku:",
-    "notListed": "Nie ma Cię w rankingu. Możesz to włączyć w ustawieniach pomiarów",
+    "notListed": "Nie ma Cię w rankingu. Możesz to zmienić w ustawieniach pomiarów",
     "measurementSettings": "Ustawienia pomiarów",
     "emptyMonth": "W wybranym miesiącu ranking jest pusty",
     "emptyAllTime": "W rankingu nie ma jeszcze nikogo"
   },
   "permitsByMonth": {
-    "description": "Wybierz miesiąc, aby sprawdzić liczbę stacji i pozwoleń {{source}}",
-    "registerDescription": "Wybierz miesiąc, aby sprawdzić liczbę stacji i pozwoleń z rejestru",
+    "description": "Wybierz miesiąc, żeby zobaczyć liczbę stacji i pozwoleń {{source}}",
+    "registerDescription": "Wybierz miesiąc, żeby zobaczyć liczbę stacji i pozwoleń w rejestrze",
     "summary": "Stacje i pozwolenia. {{dates}}",
-    "snapshotDate": "Dane z {{date}} względem {{previousDate}}",
+    "snapshotDate": "Dane z {{date}} w porównaniu z {{previousDate}}",
     "views": {
       "stations": "Stacje",
       "permits": "Pozwolenia"
@@ -125,13 +125,13 @@
     }
   },
   "microwaveLinks": {
-    "description": "Połączenie między dwoma punktami jest liczone raz, niezależnie od liczby kanałów",
+    "description": "Połączenie między dwoma punktami liczy się raz, bez względu na liczbę kanałów",
     "registerEntries_one": "{{count, number}} wpis w rejestrze",
     "registerEntries_few": "{{count, number}} wpisy w rejestrze",
     "registerEntries_many": "{{count, number}} wpisów w rejestrze",
     "registerEntries_other": "{{count, number}} wpisu w rejestrze",
     "change": "Zmiana w tym miesiącu",
-    "comparedWith": "Względem {{date}}",
+    "comparedWith": "W porównaniu z {{date}}",
     "noPreviousMonth": "Brak danych z poprzedniego miesiąca",
     "eBand": "E-band (70/80 GHz)",
     "links_one": "{{count, number}} radiolinia",
@@ -147,13 +147,13 @@
     "capacityDescription": "Liczona z szerokości kanału i modulacji",
     "unknownCapacity": "Nieznana",
     "vendors": "Producenci urządzeń",
-    "vendorsDescription": "Producent radiolinii dodany po tej dacie jest nieznany",
+    "vendorsDescription": "Nie znamy producenta radiolinii dodanych po tej dacie",
     "otherVendors": "Inni",
     "otherOperators": "Pozostali",
     "specsAsOf": "Dane techniczne z {{date}}",
     "history": "Radiolinie w czasie",
     "historyStartsOn": "Historia zaczyna się {{date}}",
-    "historyAfterImport": "Wykres uzupełni się po kolejnym imporcie"
+    "historyAfterImport": "Wykres wypełni się po następnym imporcie"
   },
   "filters": {
     "granularity": "Okres",

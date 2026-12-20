@@ -2,11 +2,11 @@
   "header": {
     "deleteStation": "Usuń stację",
     "deleteLocation": "Usuń lokalizację",
-    "confirmDeleteLocation": "Czy na pewno chcesz usunąć tę lokalizację?",
-    "confirmDeleteLocationDesc": "Tej operacji nie można cofnąć. Lokalizacja i jej dane zostaną trwale usunięte"
+    "confirmDeleteLocation": "Usunąć lokalizację?",
+    "confirmDeleteLocationDesc": "Jej zdjęcia też zostaną usunięte i nie da się ich odzyskać"
   },
   "actions": {
-    "newStation": "Utwórz nową stację"
+    "newStation": "Utwórz stację"
   },
   "database": {
     "title": "Baza stacji bazowych"
@@ -17,10 +17,10 @@
     "inactive": "Nieaktywna"
   },
   "statusTooltip": {
-    "published": "Stacja jest uruchomiona",
-    "pending": "Stacja jest w trakcie budowy, przygotowania do włączenia lub oczekuje na wpisanie komórek do bazy",
-    "inactive": "Stacja została wyłączona na czas nieokreślony, zlikwidowana lub zastąpiona inną stacją",
-    "changedAt": "Status zmieniony: {{date}}"
+    "published": "Stacja działa",
+    "pending": "Stacja jest w budowie, czeka na włączenie albo nie ma jeszcze komórek w bazie",
+    "inactive": "Stacja jest wyłączona do odwołania, zlikwidowana albo zastąpiona inną",
+    "changedAt": "Zmiana statusu: {{date}}"
   },
   "officialStatus": {
     "inService": "Uruchomiona",
@@ -41,33 +41,33 @@
     "cellTypeInfo": {
       "label": "Informacje o rodzajach komórek",
       "title": "Jak wybrać rodzaj komórki",
-      "macrocell": "Duży zasięg; wieża, maszt, słup lub dach",
-      "microcell": "Zasięg lokalny; między makro i piko",
-      "picocell": "Mały obszar; często wnętrze lub przestrzeń publiczna",
-      "femtocell": "Bardzo mała, niskiej mocy; dom lub małe biuro"
+      "macrocell": "Duży zasięg: wieża, maszt, słup lub dach",
+      "microcell": "Lokalny zasięg, między makro a piko",
+      "picocell": "Mały obszar, często wnętrze lub przestrzeń publiczna",
+      "femtocell": "Bardzo mała, o niskiej mocy, do domu lub małego biura"
     },
     "addCell": "Dodaj komórkę",
-    "fillEarfcn": "Wstaw EARFCN",
+    "fillEarfcn": "Uzupełnij EARFCN",
     "addRemainingCells": "Dodaj brakujące komórki",
     "confirmCells": "Potwierdź komórki",
-    "syncSectorsByPci": "Wpisz azymuty po PCI",
-    "noStationCells": "Nie znaleziono komórek dla tej stacji",
-    "noCells": "Brak komórek. Kliknij \"Dodaj komórkę\", aby dodać",
+    "syncSectorsByPci": "Przypisz azymuty po PCI",
+    "noStationCells": "Ta stacja nie ma komórek",
+    "noCells": "Nie ma jeszcze komórek. Kliknij \"Dodaj komórkę\"",
     "diffAdded": "nowe",
     "diffAdded_one": "nowa",
     "diffAdded_few": "nowe",
     "diffAdded_many": "nowych",
-    "diffAdded_other": "nowe",
+    "diffAdded_other": "nowej",
     "diffModified": "zmienione",
     "diffModified_one": "zmieniona",
     "diffModified_few": "zmienione",
     "diffModified_many": "zmienionych",
-    "diffModified_other": "zmienione",
+    "diffModified_other": "zmienionej",
     "diffDeleted": "usunięte",
     "diffDeleted_one": "usunięta",
     "diffDeleted_few": "usunięte",
     "diffDeleted_many": "usuniętych",
-    "diffDeleted_other": "usunięte",
+    "diffDeleted_other": "usuniętej",
     "cellNotConfirmed": "Ta komórka nie jest potwierdzona",
     "unknownBand": "Nieznane"
   },
@@ -75,11 +75,11 @@
     "title": "Stacja nieaktywna"
   },
   "toast": {
-    "locationSaved": "Lokalizacja została zapisana",
-    "locationDeleted": "Lokalizacja została usunięta",
-    "created": "Stacja została utworzona",
-    "saved": "Stacja została zapisana",
-    "photoUploadFailed": "Stacja utworzona, ale przesyłanie zdjęć nie powiodło się"
+    "locationSaved": "Zapisano lokalizację",
+    "locationDeleted": "Usunięto lokalizację",
+    "created": "Utworzono stację",
+    "saved": "Zapisano stację",
+    "photoUploadFailed": "Utworzono stację, ale nie udało się przesłać zdjęć"
   },
   "list": {
     "byRelevance": "według trafności",
@@ -89,7 +89,7 @@
     "cellsOfRat_few": "{{count, number}} komórki {{rat}}",
     "cellsOfRat_many": "{{count, number}} komórek {{rat}}",
     "cellsOfRat_other": "{{count, number}} komórki {{rat}}",
-    "searchPlaceholder": "Szukaj po ID stacji, numerze komórki, mieście lub adresie...",
+    "searchPlaceholder": "Szukaj po ID stacji, ID komórki, mieście lub adresie...",
     "searchPlaceholderShort": "Szukaj po ID stacji, mieście..."
   },
   "edit": {
@@ -147,15 +147,15 @@
       "photosHidden_few": "Stacja przestanie pokazywać {{count, number}} zdjęcia",
       "photosHidden_many": "Stacja przestanie pokazywać {{count, number}} zdjęć",
       "photosHidden_other": "Stacja przestanie pokazywać {{count, number}} zdjęcia",
-      "mainPhoto": "Nowe zdjęcie główne"
+      "mainPhoto": "Nowe główne zdjęcie"
     },
-    "siteIdRemoval": "ID stacji {{siteId}} zostanie usunięte. Stacja będzie widoczna jako {{nodeName}}",
+    "siteIdRemoval": "ID stacji {{siteId}} zniknie, a stacja będzie widoczna jako {{nodeName}}",
     "errors": {
       "siteIdRequiredWithoutNode": "ID stacji: wymagane, chyba że komórka ma eNBID, gNBID, RNC albo LAC",
       "siteIdReserved": "ID stacji: nie może zaczynać się od {{prefix}}",
       "siteIdTooLong": "ID stacji: najwyżej {{max}} znaków",
       "operatorRequired": "Operator: wymagany",
-      "networksIdInvalid": "N! ID: najwyżej {{max}} cyfr, bez innych znaków",
+      "networksIdInvalid": "N! ID: tylko cyfry, najwyżej {{max}}",
       "identifierTooLong": "Nazwa: najwyżej {{max}} znaków",
       "backhaulMediumRequired": "Łącze dosyłowe: wybierz typ, zanim podasz przepustowość",
       "backhaulSpeedRange": "Przepustowość: wartość od 1 do {{max}}",
@@ -166,20 +166,20 @@
       "longitudeRange": "Długość geograficzna: wartość od -180 do 180",
       "cityTooLong": "Miasto: najwyżej {{max}} znaków",
       "structureNoteTooLong": "Opis obiektu: najwyżej {{max}} znaków",
-      "ownerNameLength": "Właściciel obiektu: nazwa od 1 do {{max}} znaków",
+      "ownerNameLength": "Właściciel obiektu: nazwa musi mieć od 1 do {{max}} znaków",
       "ownerMustBeListed": "Właściciel obiektu: wybierz z listy albo dodaj nowego",
       "azimuthEmpty": "Wpisz azymut albo usuń puste pole",
       "azimuthRange": "Azymut od 0 do 359 (360 = dookólny)",
-      "azimuthDuplicate": "Azymut {{degrees}}° powtarza się",
+      "azimuthDuplicate": "Azymut {{degrees}}° się powtarza",
       "tooManyAzimuths": "Najwyżej {{max}} azymutów na stacji",
       "required": "{{field}}: wymagane",
       "range": "{{field}}: wartość od 0 do {{max}}",
       "gnbidLengthRange": "Długość gNBID: liczba całkowita od {{min}} do {{max}} bitów",
       "bandRequired": "Pasmo: wymagane",
       "modeRequired": "Tryb: wymagany",
-      "nsaField": "{{field}}: komórka NSA nie ma tego pola",
+      "nsaField": "{{field}}: komórki NSA nie mają tego pola",
       "codeDisabled": "{{field}}: to pole jest wyłączone",
-      "cellIdentityDuplicate": "{{fields}} powtarza się w tej stacji",
+      "cellIdentityDuplicate": "{{fields}} powtarza się na tej stacji",
       "pciDuplicate": "PCI {{pci}} powtarza się w tym paśmie",
       "channelBandMismatch": "{{field}}: kanał nie pasuje do pasma",
       "bandNotInPlan": "Pasmo: nie ma go w planie pasm tego kraju",
@@ -187,59 +187,59 @@
       "noteTooLong": "Notatka: najwyżej {{max}} znaków",
       "tooManyUploads": "Najwyżej {{max}} nowych zdjęć w zgłoszeniu",
       "tooManyPicks": "Najwyżej {{max}} wybranych zdjęć",
-      "mainPhotoNotPicked": "Zdjęcie główne musi być wśród wybranych",
+      "mainPhotoNotPicked": "Główne zdjęcie musi być wśród wybranych",
       "tooManyNetworks": "{{rat}}: najwyżej {{max}} sieci oprócz sieci właściciela",
       "networkOtherCountry": "Sieci {{code}} nie ma w kraju stacji",
-      "operatorOtherCountry": "Ten operator należy do innego kraju niż lokalizacja",
+      "operatorOtherCountry": "Operator i lokalizacja są z różnych krajów",
       "hostElsewhere": "Stacja fizyczna: musi być w tej samej lokalizacji",
       "hostSameOperator": "Stacja fizyczna: musi należeć do innego operatora",
-      "hostIsHosted": "Stacja fizyczna: wybrana stacja sama jest stacją wirtualną",
-      "hostingStation": "Stacja fizyczna: na sprzęcie tej stacji działają inne stacje, więc sama nie może być stacją wirtualną"
+      "hostIsHosted": "Stacja fizyczna: wybrana stacja sama jest wirtualna",
+      "hostingStation": "Stacja fizyczna: na sprzęcie tej stacji działają inne stacje, więc sama nie może być wirtualna"
     },
     "refusals": {
-      "unknown": "Serwer odrzucił zapis: {{message}}",
+      "unknown": "Nie udało się zapisać: {{message}}",
       "invalidField": "Serwer odrzucił tę wartość: {{message}}",
-      "sectorGone": "Azymut z tej zmiany nie należy już do stacji",
+      "sectorGone": "Stacja nie ma już azymutu z tej zmiany",
       "cellGone": "Tej komórki nie ma już na stacji",
-      "fieldNotForRat": "{{field}}: to pole nie dotyczy komórek {{rat}}",
-      "cellNotEditable": "Tej komórki nie można zmienić zgłoszeniem",
-      "unknownTogether": "Komórka ze znanym {{node}} musi mieć {{cell}}",
+      "fieldNotForRat": "{{field}}: komórki {{rat}} nie mają tego pola",
+      "cellNotEditable": "Nie można zmienić tej komórki w zgłoszeniu",
+      "unknownTogether": "Komórka z podanym {{node}} musi mieć też {{cell}}",
       "operatorGone": "Wybrany operator nie istnieje",
       "regionGone": "Wybrany region nie istnieje",
       "bandGone": "Wybrane pasmo nie istnieje",
-      "regionUnknown": "Nie udało się ustalić regionu ze współrzędnych - wybierz go ręcznie",
+      "regionUnknown": "Nie udało się ustalić regionu ze współrzędnych. Wybierz go ręcznie",
       "ownerGone": "Wybrany właściciel obiektu nie istnieje",
-      "ownerOtherCountry": "Ten właściciel obiektu należy do innego kraju niż lokalizacja",
-      "locationIncomplete": "Lokalizacja wymaga współrzędnych i regionu",
+      "ownerOtherCountry": "Właściciel obiektu i lokalizacja są z różnych krajów",
+      "locationIncomplete": "Lokalizacja musi mieć współrzędne i region",
       "siteIdTaken": "Ten operator ma już stację o tym ID",
-      "alreadyAtLocation": "Stacja o tym ID jest już dokładnie w tym miejscu",
-      "azimuthsNotUnique": "Azymuty na stacji muszą być różne",
-      "sectorHasCells": "Nie można usunąć azymutu, do którego są przypisane komórki",
-      "cellSectorInvalid": "Komórka wskazuje azymut, którego nie ma na tej stacji",
+      "alreadyAtLocation": "Stacja o tym ID ma już dokładnie te współrzędne",
+      "azimuthsNotUnique": "Azymuty stacji nie mogą się powtarzać",
+      "sectorHasCells": "Nie można usunąć azymutu, który ma przypisane komórki",
+      "cellSectorInvalid": "Komórka ma azymut, którego nie ma na tej stacji",
       "sectorsRefused": "Serwer odrzucił zmiany azymutów: {{message}}",
       "bandWrongRat": "Pasmo: nie pasuje do technologii komórki",
       "cellIdentityTaken": "{{fields}} {{values}}: jedna z sieci komórki ma już taką komórkę",
       "pciTaken": "PCI {{pci}}: stacja ma już taką komórkę w tym paśmie",
       "cellListedTwice": "Ta sama komórka jest zmieniana dwa razy",
-      "noChanges": "Serwer nie wykrył żadnych zmian",
+      "noChanges": "Nic się nie zmieniło",
       "cellMoved": "Ta komórka jest teraz na innej stacji",
-      "cellRatChanged": "Technologii komórki nie można zmienić",
-      "identifiersNotTaken": "Stacje tego operatora nie mają tych identyfikatorów",
-      "alreadyReviewed": "To zgłoszenie zostało już rozpatrzone",
+      "cellRatChanged": "Nie można zmienić technologii komórki",
+      "identifiersNotTaken": "Stacje tego operatora nie używają tych identyfikatorów",
+      "alreadyReviewed": "Ktoś już rozpatrzył to zgłoszenie",
       "stationGone": "Stacja nie istnieje albo jest nieaktywna",
       "countryClosed": "Ten kraj nie przyjmuje teraz zgłoszeń",
-      "outsideGrant": "Twoje uprawnienia redaktora nie obejmują tego regionu",
-      "forbidden": "Nie masz uprawnień do tej operacji",
+      "outsideGrant": "Nie masz uprawnień redaktora w tym regionie",
+      "forbidden": "Nie masz uprawnień, żeby to zrobić",
       "featureDisabled": "Ta funkcja jest wyłączona",
       "duplicateEntry": "Taki wpis już istnieje",
       "photosGone": "Jedno z wybranych zdjęć już nie istnieje",
-      "photosOtherLocation": "Jedno z wybranych zdjęć nie należy do lokalizacji tej stacji",
-      "photosNotShown": "Stacja nie pokazuje jednego ze zdjęć do usunięcia",
-      "deleteOnlyNote": "Zgłoszenie usunięcia stacji może mieć tylko notatkę",
+      "photosOtherLocation": "Jedno z wybranych zdjęć nie jest z lokalizacji tej stacji",
+      "photosNotShown": "Stacja nie pokazuje jednego ze zdjęć, które chcesz usunąć",
+      "deleteOnlyNote": "Do zgłoszenia usunięcia stacji można dodać tylko notatkę",
       "networkGone": "Jedna z wybranych sieci już nie istnieje",
-      "ownerNetworkMissing": "Sieci muszą obejmować główny kod właściciela stacji",
+      "ownerNetworkMissing": "Wśród sieci musi być główny PLMN właściciela stacji",
       "networksNotTaken": "Komórki GSM nie nadają innych sieci",
-      "hostComputed": "Stacja fizyczna: w tym kraju wynika z rejestru i nie można jej ustawić",
+      "hostComputed": "Stacja fizyczna: w tym kraju pochodzi z rejestru i nie można jej ustawić",
       "hostSelf": "Stacja fizyczna: nie może to być ta sama stacja"
     },
     "frame": {
@@ -269,18 +269,18 @@
       "remove": "Usuń azymut {{value}}",
       "summaryEdit": "Edytuj azymuty",
       "sources": {
-        "emfHint": "Ostatnie sprawozdanie przy tych współrzędnych",
-        "registerHint": "Sektory z pozwoleń tej stacji",
+        "emfHint": "Najnowszy raport dla tych współrzędnych",
+        "registerHint": "Azymuty z pozwoleń tej stacji",
         "partner": "Stacja {{brand}}",
-        "partnerHint": "Stacja partnera w tym samym miejscu",
-        "note": "Przed zmianą zobaczysz, co zostanie dodane i zmienione"
+        "partnerHint": "Stacja partnera w tej samej lokalizacji",
+        "note": "Zobaczysz zmiany, zanim je zastosujesz"
       },
       "preview": {
-        "emfTitle": "Azymuty ze sprawozdania PEM",
+        "emfTitle": "Azymuty z raportu PEM",
         "registerTitle": "Azymuty z pozwoleń {{source}}",
         "partnerTitle": "Azymuty ze stacji {{brand}}",
-        "reportDate": "Sprawozdanie z {{date}}",
-        "latestReport": "Najnowsze sprawozdanie",
+        "reportDate": "Raport z {{date}}",
+        "latestReport": "Najnowszy raport",
         "sectorAntennas_one": "{{count, number}} antena sektorowa",
         "sectorAntennas_few": "{{count, number}} anteny sektorowe",
         "sectorAntennas_many": "{{count, number}} anten sektorowych",
@@ -304,29 +304,29 @@
     },
     "location": {
       "regionFromCoordinates": "ustalone ze współrzędnych",
-      "regionFromCoordinatesHint": "Serwer ustala województwo ze współrzędnych",
+      "regionFromCoordinatesHint": "Ustala się automatycznie na podstawie współrzędnych",
       "movedTitle": "Nowe położenie, {{distance}} dalej",
       "moveQuestion": "co przenieść?",
       "moveLabel": "Co przenieść",
       "moveStation": "Tylko tę stację",
       "moveLocation": "Całą lokalizację",
-      "stationToNew": "Ta stacja przejdzie do nowej lokalizacji. Pozostałe stacje i zdjęcia miejsca zostają",
-      "stationToExisting": "Ta stacja przejdzie do istniejącej lokalizacji. Pozostałe stacje i zdjęcia miejsca zostają",
-      "stationAloneToNew": "Ta stacja przejdzie do nowej lokalizacji razem ze zdjęciami. Dotychczasowe miejsce zostanie usunięte",
-      "stationAloneToExisting": "Ta stacja przejdzie do istniejącej lokalizacji razem ze zdjęciami. Dotychczasowe miejsce zostanie usunięte",
-      "locationWithStations_one": "Miejsce przesunie się razem z {{count, number}} stacją i zdjęciami",
-      "locationWithStations_few": "Miejsce przesunie się razem z {{count, number}} stacjami i zdjęciami",
-      "locationWithStations_many": "Miejsce przesunie się razem z {{count, number}} stacjami i zdjęciami",
-      "locationWithStations_other": "Miejsce przesunie się razem z {{count, number}} stacjami i zdjęciami",
-      "locationAlone": "Miejsce przesunie się razem ze zdjęciami",
-      "mergeWithStations_one": "Miejsce połączy się z lokalizacją, która już tam jest, razem z {{count, number}} stacją i zdjęciami",
-      "mergeWithStations_few": "Miejsce połączy się z lokalizacją, która już tam jest, razem z {{count, number}} stacjami i zdjęciami",
-      "mergeWithStations_many": "Miejsce połączy się z lokalizacją, która już tam jest, razem z {{count, number}} stacjami i zdjęciami",
-      "mergeWithStations_other": "Miejsce połączy się z lokalizacją, która już tam jest, razem z {{count, number}} stacjami i zdjęciami",
-      "mergeAlone": "Miejsce połączy się z lokalizacją, która już tam jest, razem ze zdjęciami",
+      "stationToNew": "Ta stacja przejdzie do nowej lokalizacji. Pozostałe stacje i zdjęcia zostaną w dotychczasowej",
+      "stationToExisting": "Ta stacja przejdzie do istniejącej lokalizacji. Pozostałe stacje i zdjęcia zostaną w dotychczasowej",
+      "stationAloneToNew": "Ta stacja przejdzie razem ze zdjęciami do nowej lokalizacji. Dotychczasowa zostanie usunięta",
+      "stationAloneToExisting": "Ta stacja przejdzie razem ze zdjęciami do istniejącej lokalizacji. Dotychczasowa zostanie usunięta",
+      "locationWithStations_one": "Przesunie się cała lokalizacja, razem z {{count, number}} inną stacją i zdjęciami",
+      "locationWithStations_few": "Przesunie się cała lokalizacja, razem z {{count, number}} innymi stacjami i zdjęciami",
+      "locationWithStations_many": "Przesunie się cała lokalizacja, razem z {{count, number}} innymi stacjami i zdjęciami",
+      "locationWithStations_other": "Przesunie się cała lokalizacja, razem z {{count, number}} innej stacji i zdjęciami",
+      "locationAlone": "Lokalizacja przesunie się razem ze zdjęciami",
+      "mergeWithStations_one": "Lokalizacja połączy się z tą, która już tam jest, razem z {{count, number}} inną stacją i zdjęciami",
+      "mergeWithStations_few": "Lokalizacja połączy się z tą, która już tam jest, razem z {{count, number}} innymi stacjami i zdjęciami",
+      "mergeWithStations_many": "Lokalizacja połączy się z tą, która już tam jest, razem z {{count, number}} innymi stacjami i zdjęciami",
+      "mergeWithStations_other": "Lokalizacja połączy się z tą, która już tam jest, razem z {{count, number}} innej stacji i zdjęciami",
+      "mergeAlone": "Lokalizacja i jej zdjęcia połączą się z tą, która już tam jest",
       "structureNotePlaceholder": "np. komin elektrociepłowni",
-      "sharedByStations": "Miasto, adres i obiekt należą do miejsca: są wspólne dla {{total, number}} stacji",
-      "stationsHere": "Stacje w tym miejscu"
+      "sharedByStations": "Miasto, adres i obiekt są wspólne dla wszystkich stacji w tej lokalizacji ({{total, number}})",
+      "stationsHere": "Stacje w tej lokalizacji"
     },
     "owner": {
       "newTag": "nowy",
@@ -335,8 +335,8 @@
       "propose": "Zaproponuj właściciela",
       "proposeNamed": "Zaproponuj \"{{name}}\"",
       "proposedHint": "Tego właściciela nie ma jeszcze na liście. Redaktor doda go, gdy zatwierdzi zgłoszenie",
-      "proposeTitle": "Zaproponuj właściciela obiektów",
-      "proposeDescription": "Redaktor sprawdzi nazwę, gdy będzie rozpatrywał zgłoszenie",
+      "proposeTitle": "Zaproponuj właściciela obiektu",
+      "proposeDescription": "Redaktor sprawdzi nazwę przy rozpatrywaniu zgłoszenia",
       "proposeSubmit": "Zaproponuj"
     },
     "cells": {
@@ -344,7 +344,7 @@
       "note": "Notatka",
       "addNote": "Dodaj notatkę",
       "resetUnavailableCodes": "Wyczyść niedostępne kody",
-      "savedCodesUnchanged": "Zapisane kody pozostają bez zmian",
+      "savedCodesUnchanged": "Zapisane kody się nie zmienią",
       "duplicate": "Duplikuj",
       "refuseDeletion": "Odrzuć usunięcie",
       "newSector": "Nowy...",
@@ -381,9 +381,9 @@
       "tools": {
         "button": "Narzędzia",
         "fillChannelsHint": "Uzupełnia puste pola według pasma i operatora",
-        "addMissingCellsHint": "Dopełnia sektory w każdym paśmie",
-        "assignSectorsHint": "Komórki bez azymutu biorą go od komórki z tym samym PCI",
-        "assignSectorsHintNr": "Komórki NR biorą azymut od komórki NR lub LTE z tym samym PCI",
+        "addMissingCellsHint": "Dodaje brakujące CLID w każdym paśmie",
+        "assignSectorsHint": "Komórki bez azymutu dostają azymut komórki z tym samym PCI",
+        "assignSectorsHintNr": "Komórki NR dostają azymut komórki NR lub LTE z tym samym PCI",
         "sharedNetworks": "Współdzielone sieci...",
         "sharedNetworksHint": "Ustawia sieci komórek w wybranych pasmach"
       },
@@ -396,7 +396,7 @@
       },
       "empty": {
         "title": "Stacja nie ma jeszcze komórek",
-        "description": "Wybierz technologię, a pojawi się jej tabela z pierwszym wierszem",
+        "description": "Wybierz technologię, żeby dodać pierwszą komórkę",
         "addTechnology": "Dodaj technologię"
       },
       "shortcuts": {
@@ -414,7 +414,7 @@
       },
       "sheet": {
         "title": "{{rat}} · komórka {{position}} z {{total}}",
-        "computed": "{{name}} - wyliczane z {{node}} i {{cell}}",
+        "computed": "{{name}}, wyliczane z {{node}} i {{cell}}",
         "previous": "Poprzednia komórka",
         "next": "Następna komórka"
       },
@@ -441,26 +441,26 @@
       "restore": "Przywróć stację",
       "delete": {
         "title": "Usunąć stację?",
-        "description": "Stacja zostanie oznaczona jako nieaktywna i zniknie z mapy. Komórki, zdjęcia i historia zostają. Po 6 miesiącach bez zmian serwer usunie ją na stałe - do tego czasu można ją przywrócić"
+        "description": "Stacja stanie się nieaktywna i zniknie z mapy. Komórki, zdjęcia i historia zostaną, więc możesz ją przywrócić. Po 6 miesiącach bez zmian zostanie usunięta na stałe"
       },
       "removeSiteId": {
         "title": "Usunąć ID stacji {{siteId}}?",
-        "description": "Stacja będzie widoczna jako {{nodeName}}, od jednej ze swoich komórek, dopóki ktoś znów nie wpisze ID. Wyszukiwanie po {{siteId}} przestanie ją znajdować",
+        "description": "Dopóki ktoś nie wpisze ID, stacja będzie widoczna jako {{nodeName}}, nazwana od jednej ze swoich komórek. Wyszukiwanie {{siteId}} już jej nie znajdzie",
         "confirm": "Usuń i zapisz"
       },
       "inactiveStrip": {
-        "description": "nie widać jej na mapie. Po 6 miesiącach bez zmian serwer usunie ją razem z komórkami"
+        "description": "Nie widać jej na mapie. Po 6 miesiącach bez zmian zostanie usunięta na stałe razem z komórkami"
       },
       "awaitingStrip": {
         "title": "Stacja czeka na komórki",
-        "description": "jest widoczna publicznie. Stanie się aktywna po zapisaniu pierwszej komórki"
+        "description": "Widzą ją wszyscy. Stanie się aktywna po zapisaniu pierwszej komórki"
       },
       "toast": {
-        "deactivated": "Stacja została oznaczona jako nieaktywna",
-        "restored": "Stacja została przywrócona"
+        "deactivated": "Oznaczono stację jako nieaktywną",
+        "restored": "Przywrócono stację"
       },
       "saveRefused": {
-        "title": "Nie zapisano - nic się nie zmieniło",
+        "title": "Nie zapisano. Nic się nie zmieniło",
         "fields_one": "Serwer odrzucił {{count, number}} pole. Zaznaczyliśmy je na stronie",
         "fields_few": "Serwer odrzucił {{count, number}} pola. Zaznaczyliśmy je na stronie",
         "fields_many": "Serwer odrzucił {{count, number}} pól. Zaznaczyliśmy je na stronie",

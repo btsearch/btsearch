@@ -5,18 +5,18 @@
     "editLocation": "Edit location"
   },
   "dashboard": {
-    "queueClear": "Queue is clear",
+    "queueClear": "The queue is empty",
     "allSubmissions": "All submissions",
     "allComments": "All comments",
-    "freshnessStale": "Needs update",
-    "noCommentsToModerate": "No comments to moderate",
+    "freshnessStale": "Out of date",
+    "noCommentsToModerate": "No comments waiting for approval",
     "openImportPage": "Open import page",
     "importSteps": {
       "unlistedPermits": "Archive unlisted permits",
       "siteNotifications": "Register station notifications",
-      "links": "Associate permits",
+      "links": "Link permits",
       "stationNotifications": "Station notifications",
-      "orphans": "Remove orphaned stations",
+      "orphans": "Remove empty register stations",
       "statistics": "Refresh statistics",
       "push": "Push notifications",
       "kmz": "KMZ export",
@@ -27,26 +27,26 @@
     "noArea": "You have no area assigned",
     "openFlag": "Open flag: {{label}}",
     "allFlags": "All flags",
-    "commentQueueOff": "The comment queue is disabled",
+    "commentQueueOff": "The comment queue is off",
     "openSubmission": "Open submission: {{label}}",
     "openOperation": "Open operation: {{label}}",
     "changes_one": "{{count, number}} change",
     "changes_other": "{{count, number}} changes",
     "stats": {
       "activeStations": "Active stations",
-      "awaitingCellsStations": "Stations awaiting cells",
+      "awaitingCellsStations": "Stations waiting for cells",
       "inactiveStations": "Inactive stations",
       "registerPermits": "Permits in the register",
       "registerMicrowaveLinks": "Microwave links in the register",
-      "permitsImported": "Permits imported",
-      "microwaveLinksImported": "Microwave links imported"
+      "permitsImported": "Permit import",
+      "microwaveLinksImported": "Microwave link import"
     }
   },
   "comments": {
     "table": {
       "content": "Content",
       "attachments": "Attachments",
-      "emptyHint": "There are no comments yet"
+      "emptyHint": "No comments yet"
     },
     "filters": {
       "pending": "Pending",
@@ -54,7 +54,7 @@
     },
     "approveSuccess": "Comment approved",
     "deleteTitle": "Delete comment",
-    "deleteDesc": "Are you sure you want to delete this comment? This will also remove all attachments. This action cannot be undone",
+    "deleteDesc": "The comment and its attachments will be gone for good. You can't undo this",
     "deleteSuccess": "Comment deleted",
     "editSuccess": "Comment updated",
     "status": {
@@ -64,12 +64,12 @@
     "edited": "edited {{date}}",
     "showFullText": "Show full text",
     "morePhotos": "{{number}} more",
-    "sendBackSuccess": "Comment sent back to pending",
+    "sendBackSuccess": "The comment is pending again",
     "description": "Moderate comments on stations",
     "searchPlaceholder": "Comment text or station ID",
     "queueLabel": "Comment queue",
-    "reviewOff": "The comment queue is turned off - new comments are visible right away",
-    "sendBack": "Send back to pending",
+    "reviewOff": "The comment queue is off, so new comments show up right away",
+    "sendBack": "Move back to pending",
     "options": "Comment options",
     "openStation": "Open station",
     "sheet": {
@@ -77,26 +77,26 @@
       "textLabel": "Comment text"
     },
     "empty": {
-      "queueDescription": "There are no comments to approve",
+      "queueDescription": "No comments are waiting for approval",
       "noMatchTitle": "No matching comments"
     }
   },
   "settings": {
     "title": "System settings",
-    "errorTitle": "Failed to load settings",
-    "errorDescription": "There was a problem loading system settings",
+    "errorTitle": "Couldn't load the settings",
+    "errorDescription": "Try again in a moment",
     "comments": "Station comments",
-    "commentsDisabled": "Comments are disabled",
+    "commentsDisabled": "Comments are turned off",
     "commentQueue": "Comment queue",
-    "submissionsDisabled": "Submissions are disabled",
+    "submissionsDisabled": "Submissions are turned off",
     "announcement": "Announcement",
     "announcementMessage": "Message",
-    "announcementMessagePlaceholder": "Enter announcement message...",
+    "announcementMessagePlaceholder": "Type your announcement...",
     "announcementTypeInfo": "Info",
     "announcementTypeWarning": "Warning",
     "announcementTypeError": "Error",
     "userLists": "User lists",
-    "lead": "Switches and route lists are saved right away. Every change goes to the <auditLog>audit log</auditLog>",
+    "lead": "Switches and route lists save right away. Every change lands in the <auditLog>audit log</auditLog>",
     "sections": {
       "maintenance": "Maintenance",
       "access": "Access",
@@ -105,30 +105,30 @@
       "cleanup": "Cleanup"
     },
     "errors": {
-      "conflict": "Another change to the settings is being saved right now. Try again in a moment"
+      "conflict": "Another change is being saved right now. Try again in a moment"
     },
     "maintenance": {
       "title": "Maintenance mode",
-      "description": "Visitors see the maintenance page and cannot use the API",
-      "note": "Administrators keep access to the site and API, including these settings",
+      "description": "Visitors see the maintenance page and lose access to the API",
+      "note": "Administrators keep full access, including these settings",
       "preview": "Preview page",
       "confirm": {
-        "title": "Enable maintenance mode?",
-        "description": "The site and API will be unavailable to everyone except administrators until you turn maintenance mode off",
-        "action": "Enable"
+        "title": "Turn on maintenance mode?",
+        "description": "Only administrators will be able to use the site and the API until you turn maintenance mode off",
+        "action": "Turn on"
       }
     },
     "signUpApproval": {
-      "title": "Approve each sign-up",
-      "description": "New accounts can sign in only after an administrator approves them. No verification email is sent"
+      "title": "Approve new accounts",
+      "description": "New accounts can't sign in until an administrator approves them, and they get no verification email"
     },
     "signIn": {
       "title": "Sign-in required",
-      "description": "Without signing in, neither the site nor the API works. Publishable keys (pk_...) stop working too",
-      "note": "The <mono>/api/v1/auth</mono> entry keeps sign-up and password reset working. Sign-in and reading these settings are always open",
+      "description": "Nobody can use the site or the API without signing in. Publishable keys (pk_...) stop working too",
+      "note": "Keep <mono>/api/v1/auth</mono> on the list so that sign-up and password reset work. Sign-in and reading these settings always work",
       "confirm": {
         "title": "Require sign-in?",
-        "description": "Guests will lose access to the site and the API, except for the routes open to guests. Signed-in users will not notice a change",
+        "description": "Guests will lose access to the site and the API, except for the routes you left open. Nothing changes for signed-in users",
         "action": "Require sign-in"
       }
     },
@@ -136,22 +136,22 @@
       "remove": "Remove {{route}}",
       "open": {
         "title": "Routes open to guests",
-        "description": "They stay available without an account. A route's own rules still apply",
-        "inactive": "This list only applies while sign-in is required",
-        "empty": "No route is open",
+        "description": "They work without an account, but a route's own rules still apply",
+        "inactive": "This list only matters while sign-in is required",
+        "empty": "No open routes",
         "fieldLabel": "New route open to guests",
         "help": "The start of a route, e.g. <mono>/api/v2/stations</mono>"
       },
       "disabled": {
         "title": "Disabled API routes",
-        "description": "Every request gets a 403 response - from administrators too",
-        "empty": "No route is disabled",
+        "description": "Every request gets a 403, even from administrators",
+        "empty": "No disabled routes",
         "fieldLabel": "New disabled route",
-        "help": "The start of a route as the server registers it, e.g. <mono>/api/v2/stations/:id/comments</mono>",
-        "note": "Sign-in, the settings and the server health check cannot be disabled",
+        "help": "The start of a route with its parameter names, e.g. <mono>/api/v2/stations/:id/comments</mono>",
+        "note": "You can't disable sign-in, the settings or the server health check",
         "confirm": {
           "title": "Disable this route?",
-          "description": "Requests to routes starting with <mono>{{route}}</mono> will get a 403 response, from administrators too",
+          "description": "Every request to a route starting with <mono>{{route}}</mono> will get a 403, even from administrators",
           "action": "Disable route"
         }
       },
@@ -159,7 +159,7 @@
         "empty": "Enter the start of a route",
         "format": "A route must start with /api/v1/ or /api/v2/",
         "tooLong": "An entry can have at most {{max, number}} characters",
-        "duplicate": "This entry is already on the list",
+        "duplicate": "This route is already on the list",
         "limit": "The list can have at most {{max, number}} entries",
         "unknownRoute": "No route starts with {{value}}",
         "lockout": "This entry would disable sign-in, the settings or the server health check",
@@ -169,41 +169,41 @@
     },
     "features": {
       "submissions": {
-        "description": "Sending, browsing and reviewing submissions. They also have to be turned on for each country",
+        "description": "Each country has its own switch too",
         "confirm": {
-          "title": "Disable submissions?",
-          "description": "Nobody will be able to send or review a submission, editors included. Pending submissions stay in the database",
-          "action": "Disable submissions"
+          "title": "Turn off submissions?",
+          "description": "Nobody will be able to send or review submissions, not even editors. Pending ones stay in the database",
+          "action": "Turn off submissions"
         }
       },
       "photoUploads": {
         "title": "Photos in submissions",
-        "description": "Photos can be attached to a submission",
-        "waiting": "Starts working once submissions are enabled"
+        "description": "People can attach photos to submissions",
+        "waiting": "Works once you turn on submissions"
       },
       "lists": {
         "description": "Creating and sharing station lists"
       },
       "measurementUploads": {
         "title": "Measurement uploads",
-        "description": "The BTSearch app can register phones and upload radio and GPS readings. Measurements can also be turned off for each country"
+        "description": "The BTSearch app can register phones and upload radio and GPS readings"
       },
       "observations": {
         "title": "Measurement data",
-        "description": "Observed cells, estimated sites, coverage and trails. While off, only administrators see them, and measurements are still collected",
+        "description": "Observed cells, estimated sites, coverage and trails",
         "confirm": {
           "title": "Turn off measurement data?",
-          "description": "Only administrators will see observed cells, estimated sites, coverage and trails. The app keeps uploading measurements and the engine keeps processing them",
+          "description": "Only administrators will see observed cells, estimated sites, coverage and trails. Measurements will still be collected and processed",
           "action": "Turn off"
         }
       },
       "comments": {
         "description": "Reading and writing comments",
-        "note": "Moderating and deleting comments works even while comments are disabled"
+        "note": "You can still moderate and delete comments while they're turned off"
       },
       "commentReview": {
         "description": "New and edited comments wait for approval, unless a moderator writes or edits them",
-        "waiting": "Starts working once comments are enabled"
+        "waiting": "Works once you turn on comments"
       }
     },
     "announcementForm": {
@@ -211,37 +211,37 @@
       "visible": "Visible",
       "hidden": "Hidden",
       "preview": "Preview",
-      "previewEmpty": "Without a message, the bar will not show",
-      "linksHint": "Web addresses become links",
+      "previewEmpty": "Without a message, the bar won't show",
+      "linksHint": "Web addresses turn into links",
       "show": "Show the announcement",
-      "showHint": "Every visitor will see the bar",
+      "showHint": "Every visitor will see it",
       "messageRequired": "Enter a message to show the announcement"
     },
     "photoCleanup": {
       "title": "Photos of rejected submissions",
-      "description": "The server deletes them on its own 30 days after a rejection. Here you can delete them right away. Photos used by a location are kept",
+      "description": "They're deleted on their own 30 days after a rejection. Photos used by a location are kept",
       "run": "Delete now",
       "runMore": "Delete more",
       "confirm": {
         "title": "Delete the photos of rejected submissions?",
-        "description": "The files will be gone for good. Photos used by a location are kept",
+        "description": "You can't undo this. Photos used by a location are kept",
         "action": "Delete photos"
       },
       "photoCount_one": "{{count, number}} photo",
       "photoCount_other": "{{count, number}} photos",
       "submissionCount_one": "{{count, number}} submission",
       "submissionCount_other": "{{count, number}} submissions",
-      "resultDone": "Deleted {{photos}} from {{submissions}}. Nothing else is left",
-      "resultMore": "Deleted {{photos}} from {{submissions}}. More are left to delete",
+      "resultDone": "Deleted {{photos}} from {{submissions}}. That was all of them",
+      "resultMore": "Deleted {{photos}} from {{submissions}}. There are more to delete",
       "nothing": "There was nothing to delete"
     },
     "measurements": {
-      "countriesNote_one": "The Measurements tool is on in {{count, number}} country, with public measurements in {{public, number}}. You can change this on the country page",
-      "countriesNote_other": "The Measurements tool is on in {{count, number}} countries, with public measurements in {{public, number}}. You can change this on the country page",
+      "countriesNote_one": "Measurements are on in {{count, number}} country and public in {{public, number}}. You can change this on the country page",
+      "countriesNote_other": "Measurements are on in {{count, number}} countries and public in {{public, number}}. You can change this on the country page",
       "range": "Enter a number from {{min, number}} to {{max, number}}",
       "app": {
         "title": "BTSearch app",
-        "description": "Supported app versions and the terms that contributors accept",
+        "description": "Supported versions and the terms for contributors",
         "minVersion": {
           "label": "Oldest supported version",
           "unit": "versionCode",
@@ -249,50 +249,50 @@
         },
         "terms": {
           "label": "Terms version",
-          "hint": "Once you raise it, every contributor has to accept the terms again before their next upload"
+          "hint": "Once you raise it, every contributor has to accept the terms before their next upload"
         },
         "confirm": {
           "bothTitle": "Save the app settings?",
-          "versionTitle": "Cut off older app versions?",
-          "termsTitle": "Ask contributors to accept the terms again?",
-          "version": "An app older than version {{version}} can't register a phone or upload a file until someone updates it",
+          "versionTitle": "Save and cut off older app versions?",
+          "termsTitle": "Save and ask contributors to accept the terms again?",
+          "version": "An app older than version {{version}} won't register a phone or upload a file until it's updated",
           "terms": "Every contributor will have to accept version {{version}} of the terms before their next upload"
         }
       },
       "files": {
         "title": "Measurement files",
-        "description": "The raw files from the app. The engine can read them again to recompute the readings",
+        "description": "Raw files from the app. The engine can process them again",
         "retention": {
           "label": "File retention",
           "unit": "days",
-          "hint": "After this time a file is deleted, and its readings stay in the database"
+          "hint": "After that the file is deleted, but its readings stay in the database"
         },
         "budget": {
           "label": "Storage limit",
           "unit": "GB",
-          "hint": "Once it is reached, the server refuses files and the app sends them later",
+          "hint": "When it's full, the server turns files away and the app sends them later",
           "belowStored": "The files already take {{size}}, so the server will stop accepting new ones right away"
         },
-        "stored": "Kept files",
+        "stored": "Stored files",
         "confirm": {
           "title": "Shorten file retention?",
-          "description_one": "Files older than {{count, number}} day will be deleted at the next cleanup, within an hour. Their readings stay in the database, but they can no longer be recomputed from those files",
-          "description_other": "Files older than {{count, number}} days will be deleted at the next cleanup, within an hour. Their readings stay in the database, but they can no longer be recomputed from those files",
+          "description_one": "Files older than {{count, number}} day will be deleted within an hour. Their readings stay in the database, but you won't be able to reprocess those files",
+          "description_other": "Files older than {{count, number}} days will be deleted within an hour. Their readings stay in the database, but you won't be able to reprocess those files",
           "action": "Shorten"
         }
       },
       "sites": {
         "title": "Estimated sites",
-        "description": "When an estimated site is public and which estimator version computes it",
+        "description": "When an estimated site goes public and which estimator version counts",
         "radius": {
           "label": "Largest radius of a public site",
           "unit": "m",
-          "hint": "A site that did not snap to a known location is public only when its 95% radius is at most this value"
+          "hint": "A site that didn't snap to a known location stays hidden if its 95% radius is larger"
         },
         "published": {
           "label": "Published estimator version",
           "value": "Version {{version}}",
-          "hint": "You compare and publish versions in the estimate evaluation. That is also where you can see how to set the radius"
+          "hint": "Compare and publish versions in Estimate evaluation. It also shows how to set the radius"
         }
       }
     },
@@ -305,7 +305,7 @@
     "picker": {
       "searchPlaceholder": "Search users...",
       "noUsers": "No users found",
-      "error": "Failed to load users",
+      "error": "Couldn't load users",
       "selected_one": "{{count, number}} user",
       "selected_other": "{{count, number}} users",
       "allUsers": "All users",
@@ -363,7 +363,7 @@
       "errors": {
         "cannotBanYourself": "You can't ban your own account",
         "cannotRemoveYourself": "You can't delete your own account",
-        "emailInUse": "This email address is already used by another account",
+        "emailInUse": "Another account already uses this email address",
         "invalidEmail": "Invalid email address",
         "passwordTooLong": "Password must be at most 128 characters"
       }
@@ -388,12 +388,12 @@
             "remove": "Remove photo",
             "removeConfirmDescription": "The account {{name}} will show initials instead of the photo"
           },
-          "changedOnly": "Only the changed fields are sent"
+          "changedOnly": "Only the fields you changed will be saved"
         },
         "email": {
           "description": "Address for sign-in and notifications",
-          "changeHint": "A new address has to be verified again",
-          "sameAddress": "This is the account's current address",
+          "changeHint": "The new address will need to be verified again",
+          "sameAddress": "The account already uses this address",
           "changeSuccess": "Email address changed",
           "resendIn": "Resend in {{seconds}} s",
           "markVerified": "Mark as verified",
@@ -412,13 +412,13 @@
         "title": "Moderation",
         "approval": {
           "title": "Waiting for approval",
-          "description": "This person can sign in once you approve the account. To reject the sign-up, delete the account",
+          "description": "This person can't sign in until you approve the account. To reject the sign-up, delete the account",
           "action": "Approve",
           "success": "Account approved"
         },
         "ban": {
           "title": "Ban account",
-          "description": "Signs the account out of all devices and blocks sign-in for the chosen time",
+          "description": "Signs the account out of all devices and blocks sign-in for as long as you choose",
           "action": "Ban",
           "banned": "Account banned",
           "change": "Change",
@@ -428,12 +428,12 @@
         "banDialog": {
           "description": "The account {{name}} will be signed out of all devices and won't be able to sign in until the ban ends",
           "changeTitle": "Change ban",
-          "changeDescription": "The new reason and duration replace the current ban of the account {{name}}. The duration counts from now",
+          "changeDescription": "The new reason and duration replace the ban on the account {{name}}. The time counts from now",
           "reason": "Reason",
-          "reasonHint": "Visible to administrators in the account history",
+          "reasonHint": "Administrators will see it in the account history",
           "duration": "Duration",
           "expiresAt": "The ban ends on {{date}}",
-          "noExpiry": "The ban stays until the account is unbanned",
+          "noExpiry": "The ban lasts until someone unbans the account",
           "changeSuccess": "Ban changed"
         },
         "notice": {
@@ -442,28 +442,28 @@
           "bannedOn": "Banned on {{date}}"
         },
         "delete": {
-          "description": "Deletes the account with its comments and lists. Submissions and photos stay without an author",
+          "description": "Also deletes its comments and lists. Submissions and photos stay without an author",
           "confirmTitle": "Delete the account {{name}}?",
-          "confirmDescription": "The account, its comments, lists and watched stations will be permanently deleted. Submissions and photos will stay without an author. This can't be undone",
+          "confirmDescription": "The account, its comments, lists and watched stations will be gone for good. Submissions and photos will stay without an author. You can't undo this",
           "success": "Account deleted"
         }
       },
       "states": {
         "ownAccount": {
           "title": "This is your account",
-          "description": "Another administrator changes the role, the ban and the deletion of your own account. Change your details and password in settings"
+          "description": "Only another administrator can change your role, ban you or delete your account. You can change your details and password in settings"
         }
       },
       "roles": {
         "title": "Role and access",
         "roleCard": {
-          "description": "Decides what the account can do on the site",
-          "note": "The first country access makes the account an editor, and removing the last one takes the role away",
+          "description": "What the account can do on the site",
+          "note": "Adding the first country access makes the account an editor. Removing the last one takes the role away",
           "lockedNote": "You can't change your own role"
         },
         "options": {
           "user": "Submits changes, comments and adds photos",
-          "editor": "Edits data and reviews submissions in the granted countries",
+          "editor": "Edits data and reviews submissions in their countries",
           "admin": "Has full access in all countries and manages users"
         },
         "confirm": {
@@ -472,19 +472,19 @@
           "promoteAdmin": {
             "title": "Grant the administrator role?",
             "description": "The account {{name}} will get full access in all countries",
-            "descriptionWithGrants_one": "The account {{name}} will get full access in all countries. Its access in {{count, number}} country will be removed, because an administrator doesn't need it",
-            "descriptionWithGrants_other": "The account {{name}} will get full access in all countries. Its access in {{count, number}} countries will be removed, because an administrator doesn't need it"
+            "descriptionWithGrants_one": "The account {{name}} will get full access in all countries. Its separate access in {{count, number}} country will be removed",
+            "descriptionWithGrants_other": "The account {{name}} will get full access in all countries. Its separate access in {{count, number}} countries will be removed"
           },
           "demoteAdmin": {
             "title": "Take away the administrator role?",
-            "toEditor": "The account {{name}} will lose full access and become an editor with the default access. You can change its scope in the Country access card",
+            "toEditor": "The account {{name}} will lose full access and become an editor with the default access. You can change its scope under Country access",
             "toUser": "The account {{name}} will lose full access and go back to the user role"
           },
           "demoteEditor": {
             "title": "Take away the editor role?",
             "description": "The account {{name}} will lose all country access and go back to the user role",
-            "descriptionWithGrants_one": "Access in {{count, number}} country will be removed: {{countries}}. The account will go back to the user role",
-            "descriptionWithGrants_other": "Access in {{count, number}} countries will be removed: {{countries}}. The account will go back to the user role"
+            "descriptionWithGrants_one": "The account will lose access in {{count, number}} country: {{countries}}. It will go back to the user role",
+            "descriptionWithGrants_other": "The account will lose access in {{count, number}} countries: {{countries}}. It will go back to the user role"
           }
         },
         "changeSuccess": "Role changed"
@@ -494,16 +494,16 @@
         "description": "Countries and regions where the account edits data",
         "add": "Add",
         "addGrant": "Add access",
-        "maintainerNote": "A country maintainer manages the editors of their country and can read its audit log",
+        "maintainerNote": "A country maintainer manages their country's editors and can read its audit log",
         "loadFailed": "Couldn't load country access",
         "empty": {
           "title": "No country access",
-          "userDescription": "Add access in a country and the account becomes an editor",
+          "userDescription": "Add access in a country to make this account an editor",
           "editorDescription": "The account has the editor role but can't edit data in any country"
         },
         "admin": {
           "title": "An administrator edits data in all countries",
-          "description": "Country access isn't needed"
+          "description": "They don't need separate country access"
         },
         "grantedBy": "Granted by <user>{{name}}</user>",
         "grantedOn": "Granted {{date}}",
@@ -512,7 +512,7 @@
         "remove": {
           "title": "Remove access?",
           "description": "The account {{name}} will lose this access: {{country}}, {{role}}",
-          "lastDescription": "This is the account's last access. After it is removed, the account {{name}} will go back to the user role",
+          "lastDescription": "This is the account's last access. Without it, the account {{name}} goes back to the user role",
           "success": "Access removed"
         },
         "dialog": {
@@ -529,13 +529,13 @@
           },
           "scope": "Scope",
           "scopeRegions": "Selected regions",
-          "maintainerScopeHint": "A country maintainer always covers the whole country",
+          "maintainerScopeHint": "A country maintainer always has access to the whole country",
           "regions": "Regions",
           "regionsPlaceholder": "Add a region...",
           "regionsHint": "Choose at least one region",
           "regionsNeedCountry": "Choose a country first",
           "regionsLoadFailed": "Couldn't load regions",
-          "fixedNote": "The country and role can't be changed. Remove the access and add a new one",
+          "fixedNote": "You can't change the country or the role. Remove this access and add a new one",
           "editSuccess": "Scope changed"
         }
       },
@@ -546,20 +546,20 @@
         },
         "password": {
           "set": "The account has a password",
-          "missing": "The account has no password - it signs in with a passkey or an external account",
+          "missing": "The account has no password and signs in with a passkey or an external account",
           "setNew": "Set new",
           "loadFailed": "Couldn't check whether the account has a password",
           "dialogDescription": "A new password for the account {{name}}",
-          "sessionsNote": "Devices the account is signed in on will stay signed in"
+          "sessionsNote": "The account will stay signed in on its devices"
         },
         "twoFactor": {
-          "enabled": "Turned on for this account",
-          "disabled": "Not turned on for this account"
+          "enabled": "On for this account",
+          "disabled": "Off for this account"
         },
         "requireTwoFactor": {
           "title": "Require two-factor authentication",
-          "description": "Without it the account can't use the site until it turns it on",
-          "needsPassword": "Set a password first - without one the account can't turn on two-factor authentication",
+          "description": "The account can't use the site until it turns it on",
+          "needsPassword": "Set a password first. The account can't turn on two-factor authentication without one",
           "enabledToast": "Two-factor authentication is now required",
           "disabledToast": "Two-factor authentication is no longer required"
         },
@@ -590,7 +590,7 @@
         "title": "Activity",
         "contribution": {
           "title": "Contribution",
-          "description": "Opens the list filtered to this account",
+          "description": "Pick a row to see the entries from this account",
           "loadFailed": "Couldn't load the account's activity",
           "submissions": {
             "pending_one": "{{count, number}} pending",
@@ -608,7 +608,7 @@
           },
           "auditOperations": {
             "title": "Audit log operations",
-            "description": "Changes this account authored or performed"
+            "description": "Changes this account proposed or made"
           }
         },
         "history": {
@@ -626,7 +626,7 @@
       "title": "New user",
       "description": "The user can sign in right away. Share the sign-in details with them",
       "submit": "Create",
-      "success": "User created"
+      "success": "Account created"
     },
     "list": {
       "description": "Accounts, roles and editors' country access",
@@ -642,7 +642,7 @@
       },
       "empty": {
         "title": "No matching accounts",
-        "description": "Change the search term or the filters"
+        "description": "Try another search term or change the filters"
       }
     }
   },
@@ -651,9 +651,9 @@
       "createdBy": "Created by",
       "visibility": "Visibility"
     },
-    "confirmDeleteTitle": "Delete list",
-    "confirmDeleteDesc": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone",
-    "deleteSuccess": "List deleted successfully",
+    "confirmDeleteTitle": "Delete this list?",
+    "confirmDeleteDesc": "The list \"{{name}}\" will be gone for good. You can't undo this",
+    "deleteSuccess": "List deleted",
     "description": "Lists of stations and microwave links created by users",
     "searchPlaceholder": "List name",
     "owner": "Owner",
@@ -661,7 +661,7 @@
       "public": "Public",
       "private": "Private"
     },
-    "stationsPlusOfficial": "{{stations}} + {{officialSites, number}} register",
+    "stationsPlusOfficial": "{{stations}} + {{officialSites, number}} from register",
     "stationsTip": {
       "database_one": "{{count, number}} station from the database",
       "database_other": "{{count, number}} stations from the database",
@@ -683,26 +683,26 @@
       "nameTaken": "The owner already has a list with this name"
     },
     "empty": {
-      "title": "There are no lists yet",
+      "title": "No lists yet",
       "description": "Lists created by users will show up here"
     },
     "off": {
       "title": "Lists are turned off",
-      "description": "While lists are turned off, they can't be viewed, changed or deleted"
+      "description": "You can't view, change or delete lists while they're turned off"
     }
   },
   "locations": {
     "list": {
-      "searchPlaceholder": "Search by city, address or station ID..."
+      "searchPlaceholder": "City, address or station ID"
     }
   },
   "officialImport": {
     "subtitle": "Data from official registers",
     "schedule": {
-      "every_one": "Automatic imports check for new releases every hour",
-      "every_other": "Automatic imports check for new releases every {{count}} hours",
-      "range": "Automatic imports check for new releases every {{min}} to {{max}} hours",
-      "off": "Automatic imports are switched off"
+      "every_one": "Automatic imports look for new data every hour",
+      "every_other": "Automatic imports look for new data every {{count}} hours",
+      "range": "Automatic imports look for new data every {{min}} to {{max}} hours",
+      "off": "Automatic imports are off"
     },
     "datasets": {
       "permits": "Permits",
@@ -712,8 +712,8 @@
       "fixedLinks": "Fixed links"
     },
     "startImport": "Start import",
-    "startFailed": "Could not start the import. Try again",
-    "alreadyRunning": "Import is already in progress",
+    "startFailed": "Couldn't start the import. Try again",
+    "alreadyRunning": "An import is already running",
     "cancel": "Cancel import",
     "status": {
       "queued": "Queued",
@@ -722,7 +722,7 @@
       "completedWithErrors": "Completed with errors",
       "held": "Partly held",
       "error": "Failed",
-      "cancelled": "Cancelled"
+      "cancelled": "Canceled"
     },
     "kind": {
       "replay": "Replay",
@@ -731,10 +731,10 @@
     },
     "steps": {
       "unlistedPermits": "Archive permits no longer listed",
-      "siteNotifications": "Notify watchers of register stations",
-      "links": "Associate stations with permits",
-      "stationNotifications": "Notify watchers of stations",
-      "orphans": "Clean up orphaned register stations and locations",
+      "siteNotifications": "Notify people watching register stations",
+      "links": "Link stations with permits",
+      "stationNotifications": "Notify people watching stations",
+      "orphans": "Remove empty register stations and locations",
       "statistics": "Refresh statistics",
       "push": "Send push notifications",
       "kmz": "Export KMZ files",
@@ -811,15 +811,15 @@
       "unpairedLink": "Link end without its other end"
     },
     "held": {
-      "slice": "{{slice}} is held - records in the release: {{releaseRecordCount, number}}, stored: {{storedRecordCount, number}}",
-      "dataset": "Held - records in the release: {{releaseRecordCount, number}}, stored: {{storedRecordCount, number}}",
+      "slice": "{{slice}} is held. Records in the new release: {{releaseRecordCount, number}}, in the database: {{storedRecordCount, number}}",
+      "dataset": "Held. Records in the new release: {{releaseRecordCount, number}}, in the database: {{storedRecordCount, number}}",
       "apply": "Apply anyway",
       "confirmTitle": "Apply the held release?",
-      "confirmDescription": "A new import of this dataset will apply the release although it has far fewer records than are stored. Records missing from it will be removed"
+      "confirmDescription": "This starts a new import. The release has far fewer records than the database, and the ones missing from it will be removed"
     },
     "dryRun": {
       "label": "Dry run",
-      "reportGone": "The report of this dry run is no longer available",
+      "reportGone": "The report of this dry run is gone",
       "stationNamesWritten": "Station names written",
       "stationNamesSkipped": "Station names skipped",
       "licenseeNamesCorrected": "Licensee names corrected"
@@ -827,9 +827,9 @@
     "settings": {
       "title": "Settings",
       "scheduled": "Automatic imports",
-      "scheduledDescription": "Checks for new releases on schedule. You can start an import yourself either way",
+      "scheduledDescription": "You can also start an import yourself at any time",
       "public": "Public",
-      "publicDescription": "Everyone sees this source's data",
+      "publicDescription": "Everyone can see data from this source",
       "notRedistributable": "The source's terms don't allow publishing its data",
       "checkEvery": "Check every",
       "hoursUnit": "h",
@@ -837,25 +837,25 @@
     },
     "latest": {
       "title": "Latest import",
-      "titleWithSource": "Latest import - {{source}}",
+      "titleWithSource": "Latest import: {{source}}",
       "loading": "Loading the latest import...",
-      "empty": "No imports have run yet",
-      "loadError": "Could not load the import status"
+      "empty": "No imports yet",
+      "loadError": "Couldn't load the import status"
     },
     "history": {
       "title": "Previous imports",
       "allSources": "All",
-      "description": "Earlier runs, newest first",
+      "description": "Newest first",
       "empty": "No previous imports",
       "loading": "Loading previous imports...",
-      "loadError": "Could not load previous imports"
+      "loadError": "Couldn't load previous imports"
     }
   },
   "auditLogs": {
-    "subtitle": "View system activity and changes",
+    "subtitle": "Who changed what, and when",
     "columns": {
-      "timestamp": "Timestamp",
-      "actor": "Actor",
+      "timestamp": "Date",
+      "actor": "User",
       "kind": "Operation",
       "target": "Target",
       "entity": "Table"
@@ -874,8 +874,8 @@
       "recordId": "Record ID"
     },
     "empty": {
-      "title": "No logs found",
-      "subtitle": "Try adjusting your filters"
+      "title": "No operations found",
+      "subtitle": "Try different filters"
     },
     "detail": {
       "title": "Operation details",
@@ -951,22 +951,22 @@
         "photos": "Submission photos"
       },
       "analyzer": {
-        "apply": "Analyzer applied"
+        "apply": "Analyzer changes applied"
       },
       "observations": {
         "device_revoke": "Device revoked",
         "device_restore": "Device restored",
-        "upload_download": "Upload downloaded",
-        "upload_exclude": "Upload excluded",
-        "upload_restore": "Upload restored",
+        "upload_download": "Measurement file downloaded",
+        "upload_exclude": "Measurement file excluded",
+        "upload_restore": "Measurement file restored",
         "reading_block_create": "Reading block added",
         "reading_block_update": "Reading block changed",
         "device_weight": "Device weight changed",
         "contributor_vouch": "Contributor vouch changed",
         "contributor_block": "Contributor block changed",
-        "quirk_rule_block": "Quirk rule block changed",
+        "quirk_rule_block": "Correction rule block changed",
         "flag_update": "Measurement flag reviewed",
-        "site_ignore": "Estimated site ignored or restored",
+        "site_ignore": "Estimated site skipped or restored",
         "site_link": "Estimated site linked or unlinked"
       },
       "comment": {
@@ -1114,15 +1114,15 @@
       "official_datasets": "Register datasets",
       "licensees": "Licensees",
       "device_revocations": "Device revocations",
-      "uploads": "Measurement uploads",
+      "uploads": "Measurement files",
       "reading_blocks": "Reading blocks",
       "device_weights": "Device weights",
       "vouches": "Vouches",
       "contributor_blocks": "Contributor blocks",
-      "blocked_quirk_rules": "Quirk rule blocks",
+      "blocked_quirk_rules": "Correction rule blocks",
       "crowd_settings": "Measurement settings",
       "observation_flags": "Measurement flags",
-      "site_ignores": "Ignored estimated sites",
+      "site_ignores": "Skipped estimated sites",
       "site_links": "Estimated site links",
       "structure_owners": "Structure owners"
     },
@@ -1192,8 +1192,8 @@
       "official_sources_other": "{{count, number}} register sources",
       "device_revocations_one": "{{count, number}} device revocation",
       "device_revocations_other": "{{count, number}} device revocations",
-      "uploads_one": "{{count, number}} measurement upload",
-      "uploads_other": "{{count, number}} measurement uploads",
+      "uploads_one": "{{count, number}} measurement file",
+      "uploads_other": "{{count, number}} measurement files",
       "reading_blocks_one": "{{count, number}} reading block",
       "reading_blocks_other": "{{count, number}} reading blocks",
       "device_weights_one": "{{count, number}} device weight",
@@ -1202,14 +1202,14 @@
       "vouches_other": "{{count, number}} vouches",
       "contributor_blocks_one": "{{count, number}} contributor block",
       "contributor_blocks_other": "{{count, number}} contributor blocks",
-      "blocked_quirk_rules_one": "{{count, number}} quirk rule block",
-      "blocked_quirk_rules_other": "{{count, number}} quirk rule blocks",
+      "blocked_quirk_rules_one": "{{count, number}} correction rule block",
+      "blocked_quirk_rules_other": "{{count, number}} correction rule blocks",
       "crowd_settings_one": "{{count, number}} measurement settings change",
       "crowd_settings_other": "{{count, number}} measurement settings changes",
       "observation_flags_one": "{{count, number}} measurement flag",
       "observation_flags_other": "{{count, number}} measurement flags",
-      "site_ignores_one": "{{count, number}} ignored estimated site",
-      "site_ignores_other": "{{count, number}} ignored estimated sites",
+      "site_ignores_one": "{{count, number}} skipped estimated site",
+      "site_ignores_other": "{{count, number}} skipped estimated sites",
       "site_links_one": "{{count, number}} estimated site link",
       "site_links_other": "{{count, number}} estimated site links",
       "official_datasets_one": "{{count, number}} register dataset",
@@ -1224,36 +1224,36 @@
       "action": "Revert operation",
       "title": "Revert operation #{{id}}?",
       "entryTitle": "Revert this change from operation #{{id}}?",
-      "description": "The changes will be undone in a new operation and values restored to their previous state",
+      "description": "A new operation will bring back the previous values",
       "revertibleCount_one": "{{count, number}} change can be reverted",
       "revertibleCount_other": "{{count, number}} changes can be reverted",
       "skippedCount_one": "{{count, number}} change will be skipped",
       "skippedCount_other": "{{count, number}} changes will be skipped",
       "confirm": "Revert",
       "force": "Revert anyway",
-      "conflictsTitle": "Data changed since this operation",
-      "conflictsDescription": "Review the current values before reverting. Forcing the revert may overwrite newer changes",
+      "conflictsTitle": "The data has changed since this operation",
+      "conflictsDescription": "Check the current values first, because reverting can overwrite newer changes",
       "expected": "Expected",
       "current": "Current",
       "success_one": "Reverted {{count, number}} change",
       "success_other": "Reverted {{count, number}} changes",
       "skipped_one": "Skipped {{count, number}} change",
       "skipped_other": "Skipped {{count, number}} changes",
-      "notRevertible": "This operation cannot be reverted",
+      "notRevertible": "You can't revert this operation",
       "alreadyReverted": "This operation has already been reverted",
       "reasons": {
-        "unsupportedEntity": "This record type cannot be reverted",
-        "unsupportedOperation": "This change type cannot be reverted",
+        "unsupportedEntity": "You can't revert changes to this type of record",
+        "unsupportedOperation": "You can't revert this type of change",
         "alreadyReverted": "This change has already been reverted",
-        "missingRecordId": "The affected record could not be identified",
-        "missingOldValues": "The previous values were not recorded",
-        "missingNewValues": "The new values were not recorded",
-        "missingDetails": "Required record details were not recorded"
+        "missingRecordId": "The log doesn't say which record was changed",
+        "missingOldValues": "The log is missing the previous values",
+        "missingNewValues": "The log is missing the new values",
+        "missingDetails": "The log is missing some details of this record"
       }
     }
   },
   "measurements": {
-    "description": "Measurements uploaded from the BTSearch app and how they are processed",
+    "description": "Measurements from the BTSearch app and how they're processed",
     "tabs": {
       "label": "Measurement sections",
       "engine": "Engine",
@@ -1269,7 +1269,7 @@
         "searchLabel": "Search phone models",
         "typeHint": "Type a manufacturer or model",
         "noMatches": "No model matches",
-        "loadFailed": "Couldn't search the models"
+        "loadFailed": "Couldn't load phone models"
       }
     },
     "contributor": "Contributor",
@@ -1287,7 +1287,7 @@
         "lastSeen": "Last active",
         "startedAt": "Running since",
         "instance": "Instance",
-        "silentNote": "Warns when the engine is silent for over 2 min",
+        "silentNote": "No sign of the engine for over 2 min",
         "noInstance": "The engine hasn't reported in yet"
       },
       "queue": {
@@ -1297,7 +1297,7 @@
         "oldestWaiting": "Longest wait",
         "subtractions": "Files to withdraw",
         "sites": "Sites to estimate",
-        "lateNote": "Warns when a file waits over 30 min"
+        "lateNote": "A file has been waiting for over 30 min"
       },
       "lastDay": {
         "title": "Last 24 hours",
@@ -1307,12 +1307,12 @@
       },
       "storage": {
         "title": "Storage",
-        "full": "Refusing files",
-        "stored": "Kept files",
+        "full": "Full",
+        "stored": "Stored files",
         "disk": "File disk",
-        "database": "Measurement tables in the database",
+        "database": "Measurements in the database",
         "note": "Warns at 90% of the limit and 85% of the disk",
-        "fullNote": "Limit reached. The app will send files later"
+        "fullNote": "The limit is reached, so the app will send files later"
       },
       "nightly": {
         "title": "Nightly runs",
@@ -1360,10 +1360,10 @@
         "running": "Running",
         "done": "Done",
         "failed": "Failed",
-        "cancelled": "Cancelled"
+        "cancelled": "Canceled"
       },
       "scope": {
-        "allFiles": "All kept files",
+        "allFiles": "All stored files",
         "person": "Files from",
         "someone": "Files from one person",
         "model": "Files from {{name}} phones",
@@ -1391,12 +1391,12 @@
       "span": "{{start}}-{{end}}",
       "runDialog": {
         "title": "New engine run",
-        "description": "The engine runs one task at a time. You'll see the progress in the list of runs",
+        "description": "The engine handles one run at a time. You can follow the progress in the list of runs",
         "kindLabel": "Kind of run",
         "kinds": {
           "refold": {
             "title": "Reprocess files",
-            "description": "Runs the kept files again with the current blocks and weights"
+            "description": "Processes stored files again with the current blocks and weights"
           },
           "reestimate": {
             "title": "Re-estimate sites",
@@ -1404,19 +1404,19 @@
           },
           "recalibrate": {
             "title": "Calibrate",
-            "description": "The nightly calibration, run now"
+            "description": "The same calibration as every night, run now"
           },
           "evaluate": {
             "title": "Evaluate estimates",
-            "description": "The nightly comparison with confirmed stations, run now"
+            "description": "Compares estimates with confirmed stations, as it does every night"
           },
           "rebuildTrails": {
             "title": "Rebuild trails",
-            "description": "Trail tiles in the chosen area, at every zoom level"
+            "description": "Redraws trails in the chosen area, at every zoom level"
           },
           "rebuildReadModels": {
             "title": "Refresh summaries",
-            "description": "The prepared data the map and the API read"
+            "description": "Refreshes the data shown on the map and in the API"
           }
         },
         "scopeLabel": "Files to reprocess",
@@ -1444,7 +1444,7 @@
         "samples": "Readings",
         "discoveries": "New in file",
         "size": "Size",
-        "fileExpiresAt": "Deletion",
+        "fileExpiresAt": "File deletion",
         "actions": "Actions"
       },
       "noSoc": "{{manufacturer}}, no SoC data",
@@ -1457,14 +1457,14 @@
       },
       "exclude": {
         "action": "Exclude",
-        "title": "Exclude file",
-        "description": "Uploaded {{date}} from {{device}}. Its readings stop counting within a few minutes. The file itself is kept as evidence until the end of the retention period",
+        "title": "Exclude this file?",
+        "description": "Uploaded {{date}} from {{device}}. Its readings will stop counting within a few minutes, and the file stays as evidence until the end of the retention period",
         "reasonHint": "The person who uploaded the file will see it",
         "success": "File excluded"
       },
       "restore": {
-        "title": "Restore file?",
-        "description": "Its readings will count again. The engine reprocesses the file within a few minutes",
+        "title": "Restore this file?",
+        "description": "Its readings will count again within a few minutes",
         "success": "File restored"
       }
     },
@@ -1476,27 +1476,27 @@
       "effectiveFromVouch": "counts as {{weight}} from the vouch",
       "terms": "terms version {{version}}",
       "termsOutdated": "terms version {{version}}, current is {{current}}",
-      "termsNone": "no terms accepted",
+      "termsNone": "terms not accepted",
       "noUploads": "no uploads yet",
       "firstUploadOn": "first upload {{date}}",
       "confirmsAlone": "{{until}}, confirms without a second person",
       "columns": {
         "timingAdvance": "TA agreement",
-        "dropped": "Dropped",
+        "dropped": "Skipped",
         "mock": "Mock location",
         "phantom": "Phantom cells",
         "trust": "Vouch and block",
         "firstUpload": "First upload"
       },
       "empty": {
-        "title": "Nobody has sent measurements yet",
-        "description": "People appear here once they send their first file from the BTSearch app"
+        "title": "Nobody has uploaded measurements yet",
+        "description": "People show up here once the BTSearch app uploads their first file"
       },
       "mobile": {
         "noTimingAdvance": "no TA on confirmed stations",
         "timingAdvance": "TA agreement {{share}}",
         "phantom": "phantom cells {{cells, number}}",
-        "dropped": "dropped {{share}}",
+        "dropped": "skipped {{share}}",
         "detail": "{{first}}, {{second}}"
       }
     },
@@ -1505,15 +1505,15 @@
       "userAccount": "User account",
       "notFound": {
         "title": "Contributor not found",
-        "description": "This person has not sent any measurements yet, or their account was deleted"
+        "description": "This person hasn't uploaded any measurements yet, or their account is gone"
       },
       "trust": "Trust",
       "weightValue": "Weight {{weight}}",
       "weightInvalid": "Enter a number from 0 to 2",
-      "auditReasonHint": "Administrators see it in the audit log",
+      "auditReasonHint": "Administrators will see it in the audit log",
       "change": "Change",
       "confirmsAlone": "Confirms without a second person",
-      "excludeHint": "Their readings stop counting within a few minutes. The files are kept as evidence until the end of the retention period",
+      "excludeHint": "Their readings will stop counting within a few minutes. The files stay as evidence until the end of the retention period",
       "hero": {
         "activeDevices_one": "{{count, number}} active device",
         "activeDevices_other": "{{count, number}} active devices",
@@ -1523,7 +1523,7 @@
         "uploads_other": "{{count, number}} uploaded files"
       },
       "weight": {
-        "description": "The weight this person's next files count with",
+        "description": "How much this person's next files count",
         "computed": "Computed",
         "effective": "In effect",
         "basis": {
@@ -1533,55 +1533,55 @@
           "vouchAndDevice": "from the vouch and the devices' own weights"
         },
         "timingAdvance": "TA agreement on confirmed stations",
-        "dropped": "Dropped as implausible",
-        "note": "Computed every night for each device. The person's weight is the average of their devices' weights, weighted by the number of readings"
+        "dropped": "Skipped as implausible",
+        "note": "Worked out every night for each device. The person's weight is an average of their devices, weighted by the number of readings"
       },
       "vouch": {
         "title": "Vouch",
-        "description": "Replaces the computed weight on devices without a weight of their own. It can also let the person confirm stations without a second person",
-        "needsSecond": "Needs a second person",
+        "description": "Replaces the computed weight on devices without their own. It can also let this person confirm stations alone",
+        "needsSecond": "Needs a second person to confirm",
         "action": "Vouch",
         "withdraw": "Withdraw",
         "saved": "Vouch saved",
         "withdrawn": "Vouch withdrawn",
         "withdrawTitle": "Withdraw the vouch?",
-        "withdrawDescription": "This person's devices go back to the computed weight ({{weight}}) for their next files"
+        "withdrawDescription": "This person's next files will count with the computed weight again ({{weight}})"
       },
       "vouchDialog": {
         "title": "Vouch for this contributor",
         "changeTitle": "Change the vouch",
-        "description": "The vouch replaces the computed weight ({{weight}}) on this person's devices that have no weight of their own",
-        "weightHint": "From 0 to 2. Above 1, this person's readings count for more than readings from a verified phone",
-        "confirmsAloneHint": "What only this person measures counts as confirmed and can reach the public map",
+        "description": "Replaces the computed weight ({{weight}}) on devices without a weight of their own",
+        "weightHint": "From 0 to 2. Above 1, their readings count for more than those from a verified phone",
+        "confirmsAloneHint": "What only this person measured counts as confirmed and can show up on the public map",
         "quarter": "90 days",
         "year": "1 year",
         "expiresAt": "The vouch ends on {{date}}",
-        "noExpiry": "The vouch stays until you withdraw it",
+        "noExpiry": "The vouch lasts until you withdraw it",
         "refold": "Also reprocess earlier files",
-        "refoldHint": "This person's kept files are reprocessed with the new weight"
+        "refoldHint": "The new weight will also apply to this person's stored files"
       },
       "block": {
         "title": "Upload block",
         "blockedTitle": "Uploads blocked",
-        "description": "The app will not send new files from this person. Files already sent keep counting until you exclude them",
+        "description": "The app won't upload new files from this person. Files already uploaded still count until you exclude them",
         "blockedBy": "Blocked by <user>{{name}}</user>",
-        "changed": "Block updated",
+        "changed": "Block changed",
         "unblocked": "Uploads unblocked",
         "unblockTitle": "Unblock uploads?",
-        "unblockDescription": "The app will send this person's new files again"
+        "unblockDescription": "The app will start uploading this person's files again"
       },
       "blockDialog": {
         "title": "Block uploads",
         "changeTitle": "Change the block",
-        "description": "This person cannot send new files until the block ends. Files already sent keep counting until you exclude them",
-        "reasonHintWithExclusion": "Administrators see it in the audit log, and this person sees it on the excluded files",
+        "description": "This person can't upload new files until the block ends. Files already uploaded still count until you exclude them",
+        "reasonHintWithExclusion": "Administrators will see it in the audit log, and this person will see it on the excluded files",
         "expiresAt": "The block ends on {{date}}",
-        "noExpiry": "The block stays until you lift it",
-        "excludeUploads": "Also exclude every file sent so far"
+        "noExpiry": "The block lasts until you lift it",
+        "excludeUploads": "Also exclude every file uploaded so far"
       },
       "devices": {
         "cardTitle": "This person's phones",
-        "description": "Each phone's weight and the result of its key verification",
+        "description": "The weight and key verification of each phone",
         "setWeight": "Set weight",
         "lastUpload": "last file {{time}}",
         "revokedNoReason": "revoked {{date}}, no reason given",
@@ -1612,36 +1612,36 @@
       },
       "deviceWeightDialog": {
         "title": "Device weight",
-        "description": "{{name}}. Its own weight replaces the vouch and the computed weight ({{weight}}) for the next files from this phone",
+        "description": "{{name}}. Replaces the vouch and the computed weight ({{weight}}) for this phone's next files",
         "weightHint": "From 0 to 2",
         "refold": "Reprocess this person's files",
-        "refoldHint": "Kept files from all of their devices are reprocessed",
+        "refoldHint": "Covers stored files from all of their devices",
         "remove": "Remove weight",
         "saved": "Device weight saved",
         "removed": "Device weight removed"
       },
       "revokeDialog": {
-        "title": "Revoke device",
-        "description": "The app on {{name}} stops sending measurements. Files already sent stay. You can restore the device later",
-        "reasonHint": "The owner sees the reason in their settings"
+        "title": "Revoke this device?",
+        "description": "The app on {{name}} will stop uploading measurements. Files already uploaded stay, and you can restore the device later",
+        "reasonHint": "The owner will see it in their settings"
       },
       "restoreDialog": {
-        "title": "Restore the device?",
-        "description": "{{name}} can send measurements again",
+        "title": "Restore this device?",
+        "description": "The app on {{name}} will be able to upload measurements again",
         "success": "Device restored"
       },
       "uploads": {
         "cardTitle": "Measurement files",
         "description": "The newest files from all of this person's devices",
-        "dropped": "Dropped {{dropped, number}}: {{reasons}}",
+        "dropped": "Skipped {{dropped, number}}: {{reasons}}",
         "switchedOff": "switched off: {{countries}}",
         "all": "All of this person's files"
       },
       "excludeAll": {
         "action": "Exclude all",
-        "title": "Exclude all files",
-        "description": "Readings from all of this person's files stop counting within a few minutes. The files are kept as evidence until the end of the retention period",
-        "reasonHint": "The person who sent the files will see it",
+        "title": "Exclude all files?",
+        "description": "Readings from all of this person's files will stop counting within a few minutes. The files stay as evidence until the end of the retention period",
+        "reasonHint": "The person who uploaded the files will see it",
         "success_one": "Excluded {{count, number}} file",
         "success_other": "Excluded {{count, number}} files"
       }
@@ -1650,17 +1650,17 @@
       "blocked": "Blocked",
       "modes": {
         "corroborate": "Confirm",
-        "drop": "Drop"
+        "drop": "Skip"
       },
       "flags": {
         "title": "Phones with a recurring error",
-        "source": "Found in the flag queue",
+        "source": "From the flag queue",
         "createBlock": "Create block",
         "titles": {
           "bytesSwapped": "{{subject}} reports the {{field}} with its bytes swapped",
-          "multiplied": "{{subject}} reports the {{field}} multiplied by {{parameter}}",
-          "divided": "{{subject}} reports the {{field}} divided by {{parameter}}",
-          "offset": "{{subject}} reports the {{field}} shifted by {{parameter}}",
+          "multiplied": "{{subject}} multiplies the {{field}} by {{parameter}}",
+          "divided": "{{subject}} divides the {{field}} by {{parameter}}",
+          "offset": "{{subject}} shifts the {{field}} by {{parameter}}",
           "constant": "{{subject}} always reports {{field}} {{parameter}}"
         },
         "meta": "{{values}} in {{cells}}, {{uploads}}, flag {{id}}",
@@ -1673,7 +1673,7 @@
       },
       "list": {
         "title": "Reading blocks",
-        "description": "Values from the chosen phones are dropped or wait for other phones to confirm them. You can't change a block's scope, but you can turn it off and add a new one",
+        "description": "Values from the chosen phones are skipped or wait for other phones to confirm them. You can't change a block's scope, but you can turn it off and add a new one",
         "add": "Add block",
         "empty": "No blocks yet",
         "loadFailed": "Couldn't load reading blocks",
@@ -1682,7 +1682,7 @@
         "addedBy": "Added {{date}} by <user>{{name}}</user>",
         "disabledOn": "turned off {{date}}",
         "refold": "Reprocess the files it applies to",
-        "refoldQueued": "Reprocessing queued",
+        "refoldQueued": "Queued for reprocessing",
         "editReason": "Change reason",
         "switchOff": "Turn off block",
         "switchOn": "Turn on block",
@@ -1745,7 +1745,7 @@
       },
       "readers": {
         "title": "Reader versions",
-        "description": "Versions named in uploaded files",
+        "description": "Versions seen in uploaded files",
         "since": "{{source}}, since {{date}}",
         "blockNumber": "block {{id}}",
         "empty": "No reader versions yet"
@@ -1760,16 +1760,16 @@
         "blockedToast": "Rule blocked",
         "unblockedToast": "Rule unblocked",
         "blockDialog": {
-          "title": "Block a correction rule",
-          "description": "Values that rule {{id}} corrected are left out of every file processed from now on",
-          "refoldDescription": "Kept files where the rule corrected values are processed again without them"
+          "title": "Block this correction rule?",
+          "description": "Values corrected by rule {{id}} will be skipped in every file processed from now on",
+          "refoldDescription": "Stored files with values corrected by this rule will be processed again without them"
         }
       },
       "dialog": {
         "title": "New reading block",
-        "description": "Applies to files processed from now on. You can't change its scope once it's added",
-        "fromFlag": "Based on flag {{id}}. Add a reason and check the scope. The flag closes on its own once the block is added",
-        "fromReader": "A block of whole readings turns this reader version off in every new file",
+        "description": "Covers files processed from now on. You can't change the scope later",
+        "fromFlag": "Based on flag {{id}}, which closes once you add the block. Give a reason and check the scope",
+        "fromReader": "Blocking whole readings turns this reader version off in every new file",
         "phones": "Phones",
         "phoneKinds": {
           "modemFamily": "Modem family",
@@ -1793,11 +1793,11 @@
           "timingAdvance": "TA",
           "signal": "Signal"
         },
-        "wholeNote": "The whole reading is dropped, with every cell and value in it",
-        "fieldsNote": "Only the chosen values. A neighbor or NSA cell without a sure channel and PCI is dropped whole",
+        "wholeNote": "Skips the whole reading, with every cell and value in it",
+        "fieldsNote": "Only the chosen values. A neighbor or NSA cell without a reliable channel and PCI is skipped entirely",
         "mode": "Mode",
-        "corroborateNote": "A value counts only once a phone outside the block or a cell in the database confirms it. Applies to PCI, channel, area code and bandwidth",
-        "dropNote": "The chosen values from these phones are dropped",
+        "corroborateNote": "A value counts only once a phone outside the block or a cell in the database confirms it. Works for PCI, channel, area code and bandwidth",
+        "dropNote": "The chosen values from these phones are skipped",
         "access": "Readers",
         "accessLabels": {
           "nonRoot": "Without root",
@@ -1805,8 +1805,8 @@
           "both": "All"
         },
         "accessNotes": {
-          "nonRoot": "Readings from readers that use the Android API, with or without Shizuku",
-          "root": "Readings from modem log and modem polling readers",
+          "nonRoot": "Readings taken through the Android API, with or without Shizuku",
+          "root": "Readings from the modem log and modem polling",
           "both": "Readings from every reader"
         },
         "technologies": "Technologies",
@@ -1816,15 +1816,15 @@
           "neighbour": "Neighbor",
           "nsa": "NSA"
         },
-        "scopeNote": "With none chosen, the block covers them all. Narrow it to Android versions and modem firmware under more conditions",
+        "scopeNote": "If you choose none, the block covers them all. Set Android versions and modem firmware under More conditions",
         "moreConditions": "More conditions",
         "sdkMin": "Android API from",
         "sdkMax": "Android API up to",
         "sdkRangeError": "Enter a number from 1 to 1000",
-        "sdkOrderError": "Can't be lower than the lower limit",
+        "sdkOrderError": "Can't be below the lower limit",
         "radioVersionPrefix": "Modem firmware",
         "radioVersionHint": "The start of the version, for example MOLY.LR13",
-        "refoldDescription": "Kept files from these phones are processed again without the blocked values",
+        "refoldDescription": "Stored files from these phones will be processed again without the blocked values",
         "created": "Block added"
       }
     },
@@ -1834,7 +1834,7 @@
       "noData": "No data for this night",
       "empty": {
         "title": "No evaluations yet",
-        "description": "The first one appears after the next night. It needs stations from the database that someone has already measured"
+        "description": "The first one shows up after the next night. It needs stations from the database that someone has already measured"
       },
       "nights": {
         "title": "Nights",
@@ -1847,15 +1847,15 @@
         "stations_other": "{{count, number}} stations",
         "versions_one": "{{count, number}} version",
         "versions_other": "{{count, number}} versions",
-        "note": "Median error of the published version and the change since the night before. A rise of 10% is a warning"
+        "note": "Median error of the published version and how it changed since the night before. A rise of 10% is a warning"
       },
       "report": {
         "title": "Night of {{date}}",
         "runAt": "evaluated {{date}}",
-        "meta_one": "Scored {{count, number}} station with an {{half}} ID, and {{sites, number}} of the scored stations have an estimate from measurements. That night's calibration learned from the other half of the stations",
-        "meta_other": "Scored {{count, number}} stations with {{half}} IDs, {{sites, number}} of which have an estimate from measurements. That night's calibration learned from the other half of the stations",
-        "metaWithGnbTest_one": "Scored {{count, number}} station with an {{half}} ID, and {{sites, number}} of the scored stations have an estimate from measurements. That night's calibration learned from the other half of the stations. On Sundays the gNBID length test runs too",
-        "metaWithGnbTest_other": "Scored {{count, number}} stations with {{half}} IDs, {{sites, number}} of which have an estimate from measurements. That night's calibration learned from the other half of the stations. On Sundays the gNBID length test runs too",
+        "meta_one": "Scored {{count, number}} station with an {{half}} ID, with an estimate from measurements: {{sites, number}}. The other half of the stations was used for calibration",
+        "meta_other": "Scored {{count, number}} stations with {{half}} IDs, of which {{sites, number}} have an estimate from measurements. The other half of the stations was used for calibration",
+        "metaWithGnbTest_one": "Scored {{count, number}} station with an {{half}} ID, with an estimate from measurements: {{sites, number}}. The other half of the stations was used for calibration. The gNBID length test ran too",
+        "metaWithGnbTest_other": "Scored {{count, number}} stations with {{half}} IDs, of which {{sites, number}} have an estimate from measurements. The other half of the stations was used for calibration. The gNBID length test ran too",
         "half": {
           "odd": "odd",
           "even": "even"
@@ -1880,24 +1880,24 @@
         "median": "Median no worse",
         "p80": "80th percentile no worse",
         "radius": "The 95% radius covers 93% to 97% of stations",
-        "countries": "In no country did the median rise by more than 10%",
+        "countries": "The median didn't rise by more than 10% in any country",
         "compared": "{{candidate}} against {{published}}",
         "worstCountry": "largest change: {{country}}, {{change}}",
         "noCountries": "no country has results for both versions"
       },
       "footer": {
-        "allMet": "Version {{version}} meets every publishing condition this night",
-        "notAllMet": "Version {{version}} misses some conditions this night. You can still publish it",
-        "publishedMissing": "The engine did not run the published version {{version}} this night, so there is nothing to compare",
-        "onlyVersion": "The engine only ran version {{version}} this night, so there is nothing to compare"
+        "allMet": "Version {{version}} met every publishing condition that night",
+        "notAllMet": "Version {{version}} missed some conditions that night, but you can still publish it",
+        "publishedMissing": "There's nothing to compare, because the engine didn't run the published version {{version}} that night",
+        "onlyVersion": "There's nothing to compare, because the engine only ran version {{version}} that night"
       },
       "publish": {
         "action": "Publish version {{version}}",
         "confirmTitle": "Publish version {{version}}?",
-        "confirmDescription": "The map, station matching and flags will use the estimates of version {{version}}. You can go back to version {{published}} as long as the engine still runs it",
+        "confirmDescription": "The map, station matching and flags will switch to version {{version}}. You can go back to version {{published}} as long as the engine still runs it",
         "confirmAction": "Publish",
-        "failedTitle": "Could not publish version {{version}}",
-        "noEstimate": "No station has an estimate in this version yet. Try again after the next station estimation",
+        "failedTitle": "Couldn't publish version {{version}}",
+        "noEstimate": "No station has an estimate in this version yet. Try again after the next run that estimates stations",
         "done": "Version {{version}} published"
       },
       "rats": {
@@ -1905,13 +1905,13 @@
         "headEnd": "median / 80th / 95th percentile, m",
         "technology": "Technology",
         "unknown": "Unknown",
-        "note": "Distance from the estimate, before it snaps to a known location, to the station's true location. The baseline is the center of the places where the station served phones"
+        "note": "How far the estimate is from the station's true location, before it snaps to a known one. The baseline is the center of the places where the station served phones"
       },
       "coverage": {
         "title": "95% radius",
         "headEnd": "stations within the radius, target 93-97%",
         "evidence": "Data",
-        "note": "Coarse TA comes from GSM. A result outside the range means the radius is too small or too large",
+        "note": "Coarse TA comes from GSM. A result outside the target means the radius is too small or too large",
         "classes": {
           "littleTaOnePerson": "Few TA readings, one person",
           "littleTaPeople": "Few TA readings, several people",
@@ -1922,12 +1922,12 @@
         }
       },
       "grouping": {
-        "title": "Several base stations on one mast",
+        "title": "Several stations on one mast",
         "groups": "Groups",
         "right": "Right",
         "wrong": "Wrong",
         "missed": "Split stations",
-        "note": "A wrong group joins stations from different locations and hides a mast, so it is worse than a station split into two groups"
+        "note": "A wrong group joins stations from different locations and hides a mast, which is worse than splitting one station in two"
       },
       "snapping": {
         "title": "Snapping to known locations",
@@ -1940,8 +1940,8 @@
         "kinds": {
           "location": "Our locations",
           "officialSite": "Register stations",
-          "officialSiteByIdentity": "Register by identifier",
-          "observedSite": "Other estimated stations",
+          "officialSiteByIdentity": "Register, matched by ID",
+          "observedSite": "Other estimated sites",
           "candidate": "Masts from other sources"
         }
       },
@@ -1989,12 +1989,12 @@
         "title": "{{field}} differs from the database"
       },
       "valueMissing": {
-        "label": "Value missing",
+        "label": "Missing value",
         "title": "{{field}} missing from the database"
       },
       "cellMissing": {
         "label": "Missing cell",
-        "title": "Missing cell"
+        "title": "Cell missing from the database"
       },
       "possiblyDecommissioned": {
         "label": "Possibly switched off",
@@ -2005,7 +2005,7 @@
         "title": "Azimuth differs from the database"
       },
       "networkMissing": {
-        "label": "Network missing",
+        "label": "Missing network",
         "title": "The cell also broadcasts another network",
         "titleOperator": "The cell also broadcasts for {{operator}}"
       },
@@ -2027,7 +2027,7 @@
       },
       "positionDiffers": {
         "label": "Different position",
-        "title": "The station stands somewhere else"
+        "title": "The station isn't where the database puts it"
       },
       "renumbered": {
         "label": "New eNBID",
@@ -2035,7 +2035,7 @@
       },
       "siteIdKnown": {
         "label": "Station ID from the register",
-        "title": "The register names the station ID"
+        "title": "The register has this station's ID"
       },
       "bandNotInPlan": {
         "label": "Band outside the plan",
@@ -2050,8 +2050,8 @@
         "title": "Revoked device"
       },
       "untrustedContributor": {
-        "label": "Low measurement agreement",
-        "title": "Low measurement agreement"
+        "label": "Measurements often disagree",
+        "title": "Measurements often disagree with the stations"
       },
       "nodeSpansPlaces": {
         "label": "Cells of one eNBID far apart",
@@ -2064,11 +2064,11 @@
     },
     "subjects": {
       "reader": "Reader",
-      "contributor": "Person who uploads measurements",
+      "contributor": "Contributor",
       "device": "Device"
     },
     "patterns": {
-      "bytesSwapped": "{{field}} with swapped bytes",
+      "bytesSwapped": "{{field}} with reversed bytes",
       "factor": "{{field}} multiplied by {{parameter}}",
       "offset": "{{field}} offset by {{parameter}}",
       "constant": "{{field}} always {{parameter}}"
@@ -2082,7 +2082,7 @@
       "uploads_one": "{{count, number}} file",
       "uploads_other": "{{count, number}} files",
       "alsoBroadcasts": "also broadcasts {{network}}",
-      "notListed": "{{network}} missing from the network list",
+      "notListed": "{{network}} not on the network list",
       "shifts": "estimate shifts by {{distance}}",
       "radius": "radius {{distance}}",
       "fromStation": "{{distance}} from station {{station}}",
@@ -2102,7 +2102,7 @@
       "readings_other": "{{count, number}} readings",
       "places_one": "cells at {{count, number}} point",
       "places_other": "cells at {{count, number}} points",
-      "gnbLength": "length {{length}} → {{suggested}} bits",
+      "gnbLength": "length {{length}} -> {{suggested}} bits",
       "nodeCount_one": "{{count, number}} {{node}}",
       "nodeCount_other": "{{count, number}} {{node}}s"
     },
@@ -2113,7 +2113,7 @@
       },
       "cannotVerify": {
         "label": "Can't be checked",
-        "hint": "Nobody can tell which value is right"
+        "hint": "There's no way to tell which value is right"
       },
       "needsSurvey": {
         "label": "Needs a visit",
@@ -2135,7 +2135,7 @@
       "dismissed": {
         "notAnIssue": "Dismissed: the database is right",
         "cannotVerify": "Dismissed: can't be checked",
-        "needsSurvey": "Dismissed: needs a check on site"
+        "needsSurvey": "Dismissed: needs a visit"
       },
       "note": "Note: \"{{note}}\""
     },
@@ -2153,22 +2153,22 @@
     },
     "dismiss": {
       "title": "Dismiss this flag?",
-      "description": "It comes back when the measurements show something new: another value, another person or a different position",
-      "reasonLabel": "Dismissal reason",
+      "description": "It'll come back if the measurements show something new, such as another value, person or position",
+      "reasonLabel": "Reason for dismissing",
       "noteLabel": "Note for other editors",
       "confirm": "Dismiss flag"
     },
     "ignore": {
       "title": "Skip this estimated site?",
-      "description": "It leaves the queue and won't be added to the database. It comes back when new cells appear or the estimate moves further than its radius",
+      "description": "It'll leave the queue and stay out of the database. It'll come back if new cells appear or the estimate moves by more than its radius",
       "reasonLabel": "Reason",
       "reasonPlaceholder": "E.g. a femtocell in a shopping mall or a mast put up for an event",
-      "hint": "Other editors will see the reason on this estimated site",
-      "groupHint": "This skips the whole mast"
+      "hint": "Other editors will see this reason next to the estimated site",
+      "groupHint": "You'll skip the whole mast"
     },
     "link": {
       "title": "Link to a database station?",
-      "description": "Automatic matching won't change this link. Measured cells the station doesn't have will join the queue as missing cells",
+      "description": "Automatic matching won't change this link. Measured cells missing from the station will join the queue",
       "searchPlaceholder": "Station ID, eNBID or address",
       "nearest": "Nearest {{operator}} station",
       "suggested": "Suggested station",
@@ -2187,55 +2187,55 @@
       "openStation": "Open station",
       "flagClosed": {
         "title": "This flag is already closed",
-        "applied": "someone just applied it. Your changes weren't saved",
-        "dismissed": "someone just dismissed it. Your changes weren't saved",
-        "fixedElsewhere": "the database already agrees with the measurements. Your changes weren't saved",
-        "evidenceGone": "the measurements no longer show it. Your changes weren't saved"
+        "applied": "Someone just applied it. Your changes weren't saved",
+        "dismissed": "Someone just dismissed it. Your changes weren't saved",
+        "fixedElsewhere": "The database already agrees with the measurements. Your changes weren't saved",
+        "evidenceGone": "The measurements no longer show it. Your changes weren't saved"
       },
       "resolved": {
         "title": "The flag is already resolved",
-        "text": "the change is already in the database or the measurements stopped showing it, so there's nothing to dismiss"
+        "text": "The change is already in the database or the measurements stopped showing it, so there's nothing left to dismiss"
       },
       "openFlag": {
         "title": "A flag of the same kind is already open",
-        "text": "work on flag #{{id}} instead of reopening this one"
+        "text": "Work on flag #{{id}} instead of reopening this one"
       },
       "madeFromSite": {
-        "title": "A station from this estimate already exists",
-        "text": "someone created it earlier, so no second one was made"
+        "title": "This estimate already has its station",
+        "text": "Someone created it earlier, so we didn't make a second one"
       },
       "matched": {
         "title": "The estimate already matches a database station",
-        "text": "its cells joined an existing station in the meantime, so a new one isn't needed"
+        "text": "Its cells joined an existing station in the meantime, so you don't need a new one"
       },
       "copy": {
         "title": "This is the same site seen on another network",
-        "text": "skip or link it through its main estimate",
-        "station": "create the station from its main estimate",
+        "text": "Skip or link it through its main estimate",
+        "station": "Create the station from its main estimate",
         "action": "Go to the main estimate"
       },
       "replaced": {
         "title": "This estimate no longer exists",
-        "text_one": "after a new estimate, {{count, number}} new site replaced it",
-        "text_other": "after a new estimate, {{count, number}} new sites replaced it",
+        "text_one": "{{count, number}} new estimated site took its place after a recalculation",
+        "text_other": "{{count, number}} new estimated sites took its place after a recalculation",
         "action": "Show the new estimates"
       },
       "stationSite": {
         "title": "These cells belong to a database station",
-        "text": "they are its GSM or UMTS cells on this network, so the estimate can't be skipped or linked on its own",
-        "station": "they are its GSM or UMTS cells on this network. Fix that station instead of creating a new one"
+        "text": "They are its GSM or UMTS cells on this network, so you can't skip or link the estimate on its own",
+        "station": "They are its GSM or UMTS cells on this network. Fix that station instead of creating a new one"
       },
       "linkForbidden": {
         "title": "You don't have access to this region",
-        "text": "the station you want to link lies outside your area",
+        "text": "The station you want to link is outside your area",
         "action": "Pick another"
       }
     },
     "access": {
-      "noArea": "You only see flags in the regions granted to you. Ask the country maintainer for access",
+      "noArea": "You only see flags from regions you can edit. Ask the country maintainer for access",
       "offTitle": "Measurement data is turned off",
-      "off": "An administrator turned measurement data off. Flags come back when it is turned on",
-      "offAdmin": "Editors don't see flags until you turn measurement data on in the system settings"
+      "off": "An administrator turned measurement data off. Flags will be back once it's on again",
+      "offAdmin": "Editors won't see flags until you turn measurement data on in the system settings"
     },
     "facts": {
       "title": "What phones see",
@@ -2254,7 +2254,7 @@
       "network": "Network",
       "source": "Source",
       "seenAs": {
-        "list": "list of networks",
+        "list": "network list",
         "missingCode": "the cell's network code"
       },
       "listReadings": "Network list readings",
@@ -2284,8 +2284,8 @@
       "cells": "Cells",
       "uploads": "Files",
       "agreement": "TA agreement",
-      "everyoneAgreement": "Agreement for everyone",
-      "readingsOnConfirmed": "Readings on confirmed stations",
+      "everyoneAgreement": "Everyone's TA agreement",
+      "readingsOnConfirmed": "Readings from confirmed stations",
       "certificate": "Certificate",
       "certificateStatus": "Certificate status",
       "revocation": {
@@ -2311,11 +2311,11 @@
     "places": {
       "allPhones": "All phones",
       "allReaders": "All reader versions",
-      "device": "Device that uploads measurements",
-      "bandPlan": "Country band plan",
+      "device": "Device that sends measurements",
+      "bandPlan": "The country's band plan",
       "network": "Mobile network",
       "fromStation": "{{distance}} from station {{station}}",
-      "group": "with {{names}} on one mast"
+      "group": "on one mast with {{names}}"
     },
     "cellLine": {
       "sector": "sector {{azimuth}}"
@@ -2328,36 +2328,36 @@
       "cellMissing_one": "{{count, number}} person sees a {{cell}} cell on this station that isn't in the database",
       "cellMissing_other": "{{count, number}} people see a {{cell}} cell on this station that isn't in the database",
       "networkMissing": {
-        "list_one": "{{count, number}} person read network code {{network}} in this cell's list of networks. In the database the cell doesn't broadcast for it",
-        "list_other": "{{count, number}} people read network code {{network}} in this cell's list of networks. In the database the cell doesn't broadcast for it",
-        "missingCode_one": "{{count, number}} person saw this cell on network {{network}}. In the database the cell doesn't broadcast for it",
-        "missingCode_other": "{{count, number}} people saw this cell on network {{network}}. In the database the cell doesn't broadcast for it"
+        "list_one": "{{count, number}} person read network code {{network}} in this cell's network list. In the database, the cell doesn't broadcast this network",
+        "list_other": "{{count, number}} people read network code {{network}} in this cell's network list. In the database, the cell doesn't broadcast this network",
+        "missingCode_one": "{{count, number}} person saw this cell on network {{network}}. In the database, the cell doesn't broadcast this network",
+        "missingCode_other": "{{count, number}} people saw this cell on network {{network}}. In the database, the cell doesn't broadcast this network"
       },
-      "networkNotSeen_one": "In the database the cell also broadcasts for {{network}}, but that network isn't in the list of networks read from the cell",
-      "networkNotSeen_other": "In the database the cell also broadcasts for {{network}}, but that network isn't in any of the {{count, number}} lists of networks read from the cell",
+      "networkNotSeen_one": "In the database, the cell also broadcasts {{network}}, but that network isn't on the network list read from the cell",
+      "networkNotSeen_other": "In the database, the cell also broadcasts {{network}}, but that network isn't on any of the {{count, number}} network lists read from the cell",
       "unmatchedSite": {
         "group_one": "{{count, number}} person sees {{operator}} cells with {{nodes}} different {{node}}s on one mast. No database station matches them",
         "group_other": "{{count, number}} people see {{operator}} cells with {{nodes}} different {{node}}s on one mast. No database station matches them",
         "single_one": "{{count, number}} person sees {{operator}} cells sharing one {{node}}. No database station matches them",
         "single_other": "{{count, number}} people see {{operator}} cells sharing one {{node}}. No database station matches them"
       },
-      "positionShifts": "Without the readings from one side, the estimate moves by {{distance}}, more than its radius. Measurements from other sides would help",
-      "suggestedSite": "This estimated site's cells aren't in the database, but station {{station}} stands {{distance}} away. It's likely the same station with its {{node}} not entered yet",
-      "positionDiffers": "The estimate from measurements lies {{distance}} from the station's location, and its radius is {{radius}}. The database location may be wrong, or the station has moved",
+      "positionShifts": "Without the readings from one side, the estimate moves by {{distance}}, which is more than its radius. Measurements from other sides would help",
+      "suggestedSite": "This site's cells aren't in the database, but station {{station}} is {{distance}} away. It's probably the same station, just without its {{node}} entered",
+      "positionDiffers": "The estimate is {{distance}} from the station's location, with a radius of {{radius}}. The location in the database may be wrong, or the station has moved",
       "renumbered": {
         "known_one": "{{node}} {{previous}} disappeared. {{node}} {{next}} appeared instead, with the same channel and PCI on {{count, number}} cell",
         "known_other": "{{node}} {{previous}} disappeared. {{node}} {{next}} appeared instead, with the same channels and PCIs on {{count, number}} cells",
         "unknown_one": "{{count, number}} cell of this station appeared under a new number, with the same channel and PCI",
         "unknown_other": "{{count, number}} cells of this station appeared under a new number, with the same channels and PCIs"
       },
-      "bearingDiffers": "The cell serves phones mostly towards {{bearing}}, while its sector has azimuth {{azimuth}} in the database",
+      "bearingDiffers": "The cell mostly serves phones toward {{bearing}}, but its sector has azimuth {{azimuth}} in the database",
       "possiblyDecommissioned": {
-        "since": "Nobody has seen this cell since {{lastSeenOn}}, although someone measured {{network}} in its area on {{measuredOn}}",
-        "never": "Nobody has ever seen this cell, although someone measured {{network}} in its area on {{measuredOn}}"
+        "since": "Nobody has seen this cell since {{lastSeenOn}}, even though someone measured {{network}} in its area on {{measuredOn}}",
+        "never": "Nobody has ever seen this cell, even though someone measured {{network}} in its area on {{measuredOn}}"
       },
-      "siteIdKnown": "The station has a temporary ID, so it shows as {{name}}. The register lists this eNBID under station {{siteId}}",
-      "bandNotInPlan_one": "{{count, number}} person sees {{rat}} on channels {{channels}}, which aren't in the country's band plan. They fit {{band}}",
-      "bandNotInPlan_other": "{{count, number}} people see {{rat}} on channels {{channels}}, which aren't in the country's band plan. They fit {{band}}",
+      "siteIdKnown": "The station has a temporary ID, so it shows as {{name}}. In the register, this eNBID belongs to station {{siteId}}",
+      "bandNotInPlan_one": "{{count, number}} person sees {{rat}} on channels {{channels}}, which are outside the country's band plan. They fit {{band}}",
+      "bandNotInPlan_other": "{{count, number}} people see {{rat}} on channels {{channels}}, which are outside the country's band plan. They fit {{band}}",
       "readerQuirk": {
         "device": "{{device}} phones report {{pattern}}: {{values}} from {{cells}} in {{uploads}}",
         "reader": "Reader {{reader}} reports {{pattern}}: {{values}} from {{cells}} in {{uploads}}",
@@ -2366,17 +2366,17 @@
         "uploads_one": "{{count, number}} file",
         "uploads_other": "{{count, number}} files"
       },
-      "untrustedContributor": "Only {{share}} of this person's TA distances agree with confirmed stations. For everyone it's {{everyone}}",
+      "untrustedContributor": "Only {{share}} of this person's TA distances agree with confirmed stations. Across everyone it's {{everyone}}",
       "deviceRevoked": {
-        "revoked": "Certificate {{serial}} of this device has been revoked",
-        "suspended": "Certificate {{serial}} of this device has been suspended"
+        "revoked": "This device's certificate {{serial}} is revoked",
+        "suspended": "This device's certificate {{serial}} is suspended"
       },
-      "nodeSpansPlaces_one": "The TA distances of this estimated site's cells don't agree with its position",
-      "nodeSpansPlaces_other": "This estimated site's cells serve phones in {{count, number}} places far apart. It's likely several different stations",
+      "nodeSpansPlaces_one": "The TA distances of this site's cells don't fit its position",
+      "nodeSpansPlaces_other": "This site's cells serve phones in {{count, number}} places far apart. These are probably several different stations",
       "gnbLengthSuggestion": "With a {{length}}-bit gNBID, cells of network {{network}} split into {{sites}} gNBIDs. A length of {{suggested}} bits fits better"
     },
     "evidence": {
-      "title": "Estimate evidence",
+      "title": "Measurement evidence",
       "mapLabel": "Evidence map",
       "panelLabel": "Estimate and decision",
       "flagChip": "Flag #{{id}}",
@@ -2395,33 +2395,33 @@
         "withinRadius": "Within {{distance}}",
         "fitSub": "{{share}} confidence · {{coordinates}}",
         "fitNote": "No known location fits well enough to snap the station to it",
-        "nearest": "The nearest is location {{id}}",
-        "nearestWithStations": "The nearest is location {{id}}, which already holds {{operators}} stations",
+        "nearest": "The nearest one is location {{id}}",
+        "nearestWithStations": "The nearest one is location {{id}}, which already has {{operators}} stations",
         "snappedLocation": "At location {{id}}",
         "snappedSub": "{{share}} probability · {{distance}} from the estimate",
         "snappedNote": {
           "location": "The measurements fit this location almost as well as the estimate itself",
-          "officialSite": "The measurements fit this register site almost as well as the estimate itself",
+          "officialSite": "The measurements fit this register station almost as well as the estimate itself",
           "observedSite": "The measurements fit this estimated site almost as well as the estimate itself"
         },
-        "stationsThere": "It already holds {{operators}} stations",
+        "stationsThere": "It already has {{operators}} stations",
         "ambiguousSub": "{{distance}} apart · {{radius}} radius",
-        "ambiguousNote": "Phones measured this site from one road only, so the measurements fit both sides of it equally well. Check the satellite image to see which side the mast stands on",
+        "ambiguousNote": "Phones measured this site from one road only, so the measurements fit both sides of it equally well. Check the satellite image to see which side the mast is on",
         "noEstimate": "No estimate yet",
-        "noEstimateNote": "There aren't enough measurements yet to tell where the station stands",
+        "noEstimateNote": "There aren't enough measurements yet to tell where the station is",
         "notPublic": "Not public",
-        "notPublicAmbiguous": "while the estimate has two possible places, the station doesn't show on the public map"
+        "notPublicAmbiguous": "The station won't show on the public map while the estimate has two possible places"
       },
       "choices": {
         "title": "Where to put the station",
-        "hint": "The chosen place goes into the new station form",
+        "hint": "The place you choose goes into the new station form",
         "fit": "Estimate from measurements",
         "first": "First possible place",
         "second": "Second possible place",
         "secondLine": "{{coordinates}} · {{distance}} away",
         "location": "Location {{id}}",
         "officialSite": "Register: {{name}}",
-        "officialSiteHidden": "Register site",
+        "officialSiteHidden": "Register station",
         "observedSite": "Estimated site {{name}}",
         "observedSiteHidden": "Estimated site outside your area",
         "otherEstimate": "Another estimated site",
@@ -2432,8 +2432,8 @@
       "create": {
         "point": "Create station at the chosen point",
         "location": "Create station at location {{id}}",
-        "officialSite": "Create station from register site {{siteId}}",
-        "officialSitePlace": "Create station at the register site",
+        "officialSite": "Create station {{siteId}} from the register",
+        "officialSitePlace": "Create station at the register location",
         "observedSite": "Create station at the estimated {{operator}} site",
         "observedSitePlace": "Create station at the other estimated site"
       },
@@ -2457,10 +2457,10 @@
         "taUpTo": "up to {{distance}}",
         "taBetween": "{{from}}-{{to}}",
         "taOver": "over {{distance}}",
-        "taPublicOnly": "Only places that may be public are shown",
-        "taTruncated": "Only the places with the most readings are shown",
+        "taPublicOnly": "You only see places that may be public",
+        "taTruncated": "You only see the places with the most readings",
         "readings": "Signal (90% of readings)",
-        "readingsCaption": "Each place shows the strongest of the estimate's cells",
+        "readingsCaption": "Each place shows the strongest of this site's cells",
         "readingsZoomIn": "Zoom in to see the readings",
         "readingsEmpty": "No readings in this view",
         "readingsError": "Couldn't load the readings"
@@ -2475,11 +2475,11 @@
       "ta": {
         "popupLabel": "TA distance at this place",
         "distance": "{{distance}} from TA",
-        "note": "The circle shows how far from this place the mast stands"
+        "note": "The circle shows how far the mast is from this place"
       },
       "missing": {
         "title": "This estimated site is gone",
-        "description": "It was removed or lies outside your area"
+        "description": "It was removed or is outside your area"
       },
       "strips": {
         "ignored": "This site is skipped",
@@ -2507,15 +2507,15 @@
         "withoutId": "Without an ID the station shows as {{name}} until someone enters one"
       },
       "estimateLabel": "Estimate from measurements · {{radius}}",
-      "mapHint": "Drag the pin onto the mast. Circles are database locations",
+      "mapHint": "Drag the pin onto the mast. Circles are locations from the database",
       "cellsSource_one": "The cells come from the measurements of the estimated site {{names}}",
       "cellsSource_other": "The cells come from the measurements of the estimated sites on this mast: {{names}}",
-      "azimuthsMeasured": "The azimuths come from the measured bearings of the cells, where the measurements show them. Add the missing ones or change the rest in the Azimuths card",
-      "azimuthsNone": "The measurements show no bearings for these cells, so add the azimuths in the Azimuths card",
+      "azimuthsMeasured": "The azimuths come from the measured directions of the cells. Add missing ones or fix the rest in the Azimuths card",
+      "azimuthsNone": "The measurements don't show the directions of these cells, so add the azimuths in the Azimuths card",
       "created": "Station created and flag #{{id}} closed",
       "missing": {
         "title": "This estimate no longer exists",
-        "description": "It may have been estimated again, or it lies outside your area"
+        "description": "It was recalculated or is outside your area"
       }
     },
     "filters": {
@@ -2534,9 +2534,9 @@
     },
     "list": {
       "label": "Flags",
-      "filteredEmpty": "No flags match the filters",
-      "emptyArea": "There are no open measurement flags in your area",
-      "emptyEverywhere": "There are no open measurement flags",
+      "filteredEmpty": "No flags match your filters",
+      "emptyArea": "There are no open flags in your area",
+      "emptyEverywhere": "There are no open flags",
       "empty": {
         "resolved": "No resolved flags",
         "dismissed": "No dismissed flags"
@@ -2544,10 +2544,10 @@
     },
     "detail": {
       "pickTitle": "Pick a flag from the list",
-      "pickDescription": "You'll see the evidence from measurements and the suggested change here",
+      "pickDescription": "You'll see the measurement evidence and the suggested change here",
       "flagTitle": "Flag #{{id}}",
       "goneTitle": "This flag no longer exists",
-      "goneDescription": "Its cell was deleted together with its flags, or the flag is outside your area",
+      "goneDescription": "Its cell was deleted along with its flags, or the flag is outside your area",
       "backToList": "Back to the list"
     },
     "meta": {
@@ -2583,27 +2583,27 @@
       "changedCells_other": "{{count, number}} changed"
     },
     "notes": {
-      "newCell": "New cell - the station has no cell with this {{code}} yet",
+      "newCell": "New cell, the station has none with this {{code}} yet",
       "siteCells_one": "{{count, number}} new cell on station {{station}}",
       "siteCells_other": "{{count, number}} new cells on station {{station}}",
       "addNetwork": "Add {{network}}. The owner's main network code stays first",
-      "removeNetwork": "Remove {{network}} from the cell's list of networks",
+      "removeNetwork": "Remove {{network}} from the cell's network list",
       "sector": "You'll pick the azimuth in the station editor"
     },
     "box": {
       "newStation": "New station",
       "newStationSubtitle": "suggested from measurements",
       "siteId": "Station ID",
-      "noSiteIdHint": "The suggestion has none. The station will show as {{name}}",
+      "noSiteIdHint": "The suggestion has no ID, so the station will show as {{name}}",
       "fromRegister": "from the register",
       "position": "Position",
       "positionHint": "point from the estimate",
       "cells": "Cells",
       "azimuths": "Azimuths",
-      "azimuthsHint": "from the directions phones measured",
-      "noAzimuthsHint": "the measurements show no cell directions",
+      "azimuthsHint": "from the directions measured by phones",
+      "noAzimuthsHint": "the measurements don't show any cell directions",
       "yes": "Yes",
-      "confirmedHint": "the station and its cells, as when creating a station normally",
+      "confirmedHint": "the station and its cells, same as any new station",
       "now": "Now",
       "after": "After the change",
       "temporary": "temporary",
@@ -2612,7 +2612,7 @@
       "phones": "Phones",
       "reader": "Reader",
       "blockMode": {
-        "drop": "dropped",
+        "drop": "skipped",
         "corroborate": "counted only when confirmed"
       },
       "reasonHint": "you'll give the reason when adding the block",
@@ -2621,17 +2621,17 @@
       "fromNodes": "from {{nodes}}"
     },
     "none": {
-      "resolved": "A closed flag no longer has a suggested change",
-      "dismissed": "A dismissed flag no longer has a suggested change. It comes back by itself when measurements show something new",
-      "noSuggestion": "This flag has no ready change. Fix the station in the editor or dismiss the flag",
-      "positionDiffers": "This flag has no ready change. Fix the location in the station editor or dismiss the flag",
-      "bearingDiffers": "This flag has no ready change. Fix the sector in the station editor or dismiss the flag",
-      "possiblyDecommissioned": "This flag has no ready change. Check the cell in the station editor or dismiss the flag",
-      "positionShifts": "This flag has no ready change. If you know the mast, create the station and point to it on the map",
-      "untrustedContributor": "This flag has no ready change. Block the person or change their weight on the measurements page",
-      "deviceRevoked": "This flag has no ready change. Dismiss it once you've checked the device",
-      "nodeSpansPlaces": "This flag has no ready change. Skip the estimated site if its cells belong to different masts",
-      "gnbLengthSuggestion": "This flag has no ready change. The network's gNBID length is set in the country data"
+      "resolved": "This flag is closed, so there's nothing left to change",
+      "dismissed": "This flag is dismissed. It'll come back by itself when measurements show something new",
+      "noSuggestion": "There's no ready-made change. Fix the station in the editor or dismiss the flag",
+      "positionDiffers": "There's no ready-made change. Fix the location in the station editor or dismiss the flag",
+      "bearingDiffers": "There's no ready-made change. Fix the azimuth in the station editor or dismiss the flag",
+      "possiblyDecommissioned": "There's no ready-made change. Check the cell in the station editor or dismiss the flag",
+      "positionShifts": "There's no ready-made change. If you know the mast, create the station and point to it on the map",
+      "untrustedContributor": "There's no ready-made change. Block the person or change their weight on the measurements page",
+      "deviceRevoked": "There's no ready-made change. Dismiss the flag once you've checked the device",
+      "nodeSpansPlaces": "There's no ready-made change. Skip the estimated site if its cells belong to different masts",
+      "gnbLengthSuggestion": "You can't change this here. The network's gNBID length is set in the app's code"
     },
     "others": {
       "title_one": "This station has {{count, number}} more flag of this kind",
@@ -2649,31 +2649,31 @@
       },
       "cells": {
         "title": "Apply the changes?",
-        "changes_one": "{{count, number}} change on station {{station}} is saved to the database right away, without a submission",
-        "changes_other": "{{count, number}} changes on station {{station}} are saved to the database right away, without a submission",
-        "closesOne": "The cell will be marked as confirmed, and the flag closes",
-        "closesCells": "The cells will be marked as confirmed, and the flag closes",
-        "closesFlags": "The cells will be marked as confirmed, and the flags close",
+        "changes_one": "{{count, number}} change on station {{station}} will go straight to the database, without a submission",
+        "changes_other": "{{count, number}} changes on station {{station}} will go straight to the database, without a submission",
+        "closesOne": "The cell will be marked as confirmed and the flag will close",
+        "closesCells": "The cells will be marked as confirmed and the flag will close",
+        "closesFlags": "The cells will be marked as confirmed and the flags will close",
         "confirm": "Apply changes"
       },
       "siteId": {
         "title": "Set the station ID?",
-        "description": "Station ID {{siteId}} is saved right away, without a submission. The flag closes within a minute",
+        "description": "Station ID {{siteId}} will go straight to the database, without a submission. The flag will close within a minute",
         "confirm": "Set station ID"
       },
       "band": {
         "title": "Add the band to the plan?",
-        "description": "Band {{band}} goes into this country's band plan right away. The flag closes within an hour",
+        "description": "Band {{band}} will go into this country's band plan right away. The flag will close within an hour",
         "confirm": "Add band"
       },
       "readingBlock": {
         "title": "Add a reading block?",
-        "drop": "{{fields}} values from {{phones}} stop counting in measurements. You can lift the block on the measurements page",
-        "corroborate": "{{fields}} values from {{phones}} count only when other phones confirm them. You can lift the block on the measurements page",
+        "drop": "{{fields}} values from {{phones}} will stop counting in measurements. You can lift the block on the measurements page",
+        "corroborate": "{{fields}} values from {{phones}} will count only when other phones confirm them. You can lift the block on the measurements page",
         "phones": "{{device}} phones",
         "reader": "reader {{reader}}",
         "reasonPlaceholder": "E.g. the reader reverses TAC bytes on this model",
-        "hint": "You'll see the reason on the block and in the event log",
+        "hint": "You'll see the reason on the block and in the audit log",
         "confirm": "Add block"
       }
     },
@@ -2694,10 +2694,10 @@
     "errors": {
       "country": {
         "exists": "This country already exists",
-        "inUse": "The country still has regions, operators, structure owners or editor access",
+        "inUse": "The country still has regions, operators, structure owners or editors",
         "notFound": "This country doesn't exist",
         "codeFormat": "A country code is two uppercase letters",
-        "viewNorthBelowSouth": "North must be greater than south"
+        "viewNorthBelowSouth": "The north edge must be above the south edge"
       },
       "bandPlan": {
         "bandInUse": "Cells in this country still use this band",
@@ -2709,12 +2709,12 @@
         "isoCodePrefix": "The ISO code must start with {{value}}",
         "isoCodeFormat": "An ISO code is the country code, a hyphen and 1 to 3 letters or digits, for example US-CA",
         "hasLocations": "Locations still belong to this region, including those from the permit register or from submissions",
-        "hasGrants": "An editor's access is limited to this region"
+        "hasGrants": "At least one editor's access is limited to this region"
       },
       "band": {
         "codeUnknown": "This code isn't in the 3GPP catalog",
-        "uplinkOnly": "An uplink-only band can't hold cells",
-        "otherTechnology": "A band can't move to another technology. Choose a code of the same technology",
+        "uplinkOnly": "An uplink-only band can't have cells",
+        "otherTechnology": "You can't move a band to another technology. Choose a code of the same technology",
         "exists": "This band already exists as {{value}}",
         "nameTaken": "This band name is already in use",
         "inUse": "Cells or submissions still use this band"
@@ -2724,7 +2724,7 @@
         "inUse": "Operators, licensees or structure owners still use this brand",
         "notFound": "This brand no longer exists",
         "slugFormat": "A slug is lowercase letters and digits, with single hyphens between words",
-        "colorFormat": "A color is written as #RRGGBB"
+        "colorFormat": "Enter the color as #RRGGBB"
       },
       "logo": {
         "notSent": "The server didn't receive a logo file",
@@ -2739,13 +2739,13 @@
         "hasStations": "The operator still has stations",
         "hasOfficialSites": "The operator still has entries in the permit register",
         "hasMembers": "This shared network still has members",
-        "inPendingSubmission": "A pending submission still names this operator"
+        "inPendingSubmission": "A pending submission still uses this operator"
       },
       "plmn": {
         "taken": "One of these PLMN codes already belongs to another operator",
         "format": "A PLMN code is a three-digit MCC followed by a two- or three-digit MNC",
         "repeated": "Each PLMN code can appear only once",
-        "severalPrimary": "An operator has at most one primary code"
+        "severalPrimary": "An operator can have only one primary code"
       },
       "link": {
         "notFound": "The chosen shared network no longer exists",
@@ -2755,41 +2755,41 @@
         "repeated": "Each shared network can appear only once"
       },
       "owner": {
-        "operatorOtherCountry": "The operator is in a different country than the structure owner",
+        "operatorOtherCountry": "The operator and the structure owner are in different countries",
         "nameTaken": "This country already has a structure owner with this name",
-        "nameTakenWithoutCountry": "A structure owner with this name and no country already exists",
+        "nameTakenWithoutCountry": "There's already a structure owner with this name and no country",
         "operatorTaken": "This operator already has a structure owner entry",
-        "usedInOtherCountries": "Locations in other countries still use this owner, so it can't be tied to one country",
+        "usedInOtherCountries": "Locations in other countries still use this owner, so you can't tie it to one country",
         "hasLocations": "Locations still use this owner",
-        "inPendingSubmission": "A pending submission still names this owner"
+        "inPendingSubmission": "A pending submission still uses this owner"
       },
       "spectrum": {
-        "bandNotInPlan": "The band is not in this country's band plan",
+        "bandNotInPlan": "This band isn't in the country's band plan",
         "overlap": "The range overlaps another holding in this country",
         "otherCountry": "Only an administrator or a maintainer of this country can change its spectrum holdings"
       },
       "team": {
-        "maintainerAdminOnly": "Only an administrator can appoint or remove a country maintainer",
+        "maintainerAdminOnly": "Only an administrator can add or remove a country maintainer",
         "otherCountry": "Only this country's maintainer or an administrator can manage its editors",
-        "grantExists": "The account already has this access in this country",
+        "grantExists": "This account already has this access in this country",
         "grantForAdministrator": "An administrator already has access in all countries",
-        "regionsOtherCountry": "Every region must be in the country the access is for"
+        "regionsOtherCountry": "Every region must be in the country you're giving access to"
       },
       "general": {
-        "recordInUse": "A record that other records still use can't be deleted",
-        "duplicate": "This entry already exists",
-        "notFound": "This record no longer exists",
+        "recordInUse": "You can't delete this because other data still uses it",
+        "duplicate": "This already exists",
+        "notFound": "This no longer exists",
         "forbidden": "You don't have permission to do this",
-        "invalid": "The server rejected this data as invalid"
+        "invalid": "The server rejected this data. Check it and try again"
       }
     },
     "country": {
       "regions": {
         "title": "Regions",
-        "description": "The country's subdivisions. Every location belongs to one region",
+        "description": "How the country is divided. Every location belongs to one region",
         "add": "Add region",
         "loadFailed": "Couldn't load regions",
-        "outlineNote": "A location goes to the region whose outline it lies in",
+        "outlineNote": "A location belongs to the region whose outline it falls in",
         "columns": {
           "code": "Code",
           "isoCode": "ISO code",
@@ -2805,8 +2805,8 @@
         "showRest_other": "Show the remaining {{count, number}}",
         "empty": {
           "title": "This country has no regions yet",
-          "description": "Add the first region so that locations can be created",
-          "readOnlyDescription": "Regions are added by an administrator"
+          "description": "Add the first region, then you can create locations",
+          "readOnlyDescription": "Only an administrator can add regions"
         },
         "dialog": {
           "addDescription": "A new region in {{country}}",
@@ -2815,50 +2815,50 @@
           "codeHint": "1 to 3 characters",
           "isoCodeHint": "Optional",
           "isoCodeInvalid": "1 to 3 letters (A-Z) or digits",
-          "isoCodeNote": "The outline import uses the ISO code to tell which region an outline belongs to",
+          "isoCodeNote": "The ISO code matches the region to its outline during import",
           "addSuccess": "Region added",
           "saveSuccess": "Region saved",
           "saveFailed": "Couldn't save the region"
         },
         "remove": {
-          "title": "Delete region?",
-          "description": "The region {{name}} will be removed together with its outline. You can undo the change in the audit log, but the outline will have to be loaded again",
+          "title": "Delete the region?",
+          "description": "Region {{name}} will be deleted along with its outline. You can undo this in the audit log, but you'll have to load the outline again",
           "confirm": "Delete region",
           "success": "Region deleted",
           "failed": "Couldn't delete the region",
-          "refusedTitle": "The region can't be deleted"
+          "refusedTitle": "You can't delete this region"
         }
       },
       "bandPlan": {
         "title": "Band plan",
-        "description": "The bands that stations in this country can have cells on. A click adds a band to the plan or removes it right away",
-        "descriptionTouch": "The bands that stations in this country can have cells on. A tap adds a band or removes it right away",
-        "descriptionReadOnly": "The bands that stations in this country can have cells on",
+        "description": "Bands that stations in this country can use. Click a band to add or remove it right away",
+        "descriptionTouch": "Bands that stations in this country can use. Tap a band to add or remove it right away",
+        "descriptionReadOnly": "Bands that stations in this country can use",
         "planCount": "{{inPlan}} of {{total}}",
-        "note": "A band that has cells in this country stays in the plan",
+        "note": "Bands that have cells in this country stay in the plan",
         "add": "Add to the plan",
         "remove": "Remove from the plan",
-        "locked_one": "{{count, number}} cell in this country - the band stays in the plan",
-        "locked_other": "{{count, number}} cells in this country - the band stays in the plan",
+        "locked_one": "{{count, number}} cell in this country uses this band, so it stays in the plan",
+        "locked_other": "{{count, number}} cells in this country use this band, so it stays in the plan",
         "loadFailed": "Couldn't load the band plan",
         "addFailed": "Couldn't add the band to the plan",
         "removeFailed": "Couldn't remove the band from the plan",
         "empty": {
           "title": "The band plan is empty",
-          "description": "While the band plan is empty, stations in this country won't accept any cells"
+          "description": "Stations in this country can't have cells until the plan has bands"
         },
         "noBands": {
-          "title": "There are no bands yet",
-          "description": "Add bands on the Bands page, then include them in this country's plan",
-          "readOnlyDescription": "Bands are added by an administrator"
+          "title": "No bands yet",
+          "description": "Add bands on the Bands page, then add them to this country's plan",
+          "readOnlyDescription": "Only an administrator can add bands"
         }
       },
       "spectrum": {
         "title": "Spectrum holdings",
-        "description": "Frequencies each operator in this country holds. Everyone can see them on the Spectrum page",
+        "description": "Frequencies that operators hold in this country. Everyone can see them on the Spectrum page",
         "add": "Add holding",
         "loadFailed": "Couldn't load spectrum holdings",
-        "bandPlanNote": "Only bands from this country's band plan can be picked",
+        "bandPlanNote": "You can only pick bands from this country's band plan",
         "columns": {
           "region": "Region"
         },
@@ -2870,12 +2870,12 @@
         "empty": {
           "title": "No spectrum holdings yet",
           "description": "Add the frequencies an operator holds",
-          "readOnlyDescription": "Holdings are added by an administrator or a maintainer of this country"
+          "readOnlyDescription": "Only an administrator or this country's maintainer can add them"
         },
         "dialog": {
           "editTitle": "Edit holding",
           "jointOperator": "Held jointly with",
-          "jointOperatorHint": "Only for a licence two operators hold together",
+          "jointOperatorHint": "Only for a license two operators hold together",
           "band": "Band",
           "from": "{{label}} from (MHz)",
           "to": "{{label}} to (MHz)",
@@ -2883,7 +2883,7 @@
           "rangeOrder": "The low end must be below the high end",
           "outsideBand": "Outside the band ({{range}})",
           "overlaps": "Overlaps {{name}}'s range {{range}}",
-          "uplinkFromSpacing": "Worked out from the {{spacing}} MHz duplex spacing. You can change it",
+          "uplinkFromSpacing": "Calculated from the {{spacing}} MHz duplex spacing. You can change it",
           "validityOrder": "The end date is before the start date",
           "sourcePlaceholder": "Link to the decision, or a short note",
           "addSuccess": "Holding added",
@@ -2891,25 +2891,25 @@
           "saveFailed": "Couldn't save the holding"
         },
         "remove": {
-          "title": "Delete holding?",
+          "title": "Delete the holding?",
           "description": "{{name}}'s range {{range}} will disappear from the Spectrum page",
           "confirm": "Delete holding",
           "success": "Holding deleted",
           "failed": "Couldn't delete the holding",
-          "refusedTitle": "The holding can't be deleted"
+          "refusedTitle": "You can't delete this holding"
         }
       },
       "networks": {
         "title": "Operators and structures",
         "operators": {
-          "description": "Networks operating in this country",
+          "description": "Networks that operate in this country",
           "add": "Add operator",
           "loadFailed": "Couldn't load operators",
           "primaryPlmn": "Primary PLMN code: {{plmn}}",
           "empty": {
             "title": "This country has no operators yet",
-            "description": "Add the first operator so that stations can be created",
-            "readOnlyDescription": "Stations can be created once an administrator adds an operator"
+            "description": "Add the first operator, then you can create stations",
+            "readOnlyDescription": "You can create stations once an administrator adds an operator"
           }
         },
         "owners": {
@@ -2919,8 +2919,8 @@
           "all": "All owners ({{total, number}})",
           "empty": {
             "title": "This country has no structure owners yet",
-            "description": "Add the first owner so that it can be chosen on locations",
-            "readOnlyDescription": "An administrator adds structure owners"
+            "description": "Add the first owner, then you can pick it on locations",
+            "readOnlyDescription": "Only an administrator can add structure owners"
           }
         }
       },
@@ -2929,14 +2929,14 @@
         "loadFailed": "Couldn't load the team",
         "maintainers": {
           "title": "Country maintainers",
-          "description": "They add and remove editor access in this country and read its audit log",
+          "description": "They manage this country's editors and can read its audit log",
           "add": "Add maintainer",
-          "note": "Only an administrator can appoint or remove a maintainer. Administrators have access to every country and aren't on these lists",
+          "note": "Only administrators can add or remove maintainers. Administrators have access to every country and aren't on these lists",
           "grantedBy": "Granted by <user>{{name}}</user>, {{date}}",
           "remove": "Remove maintainer: {{name}}",
           "empty": {
-            "title": "This country has no maintainer",
-            "description": "Administrators manage its editors"
+            "title": "This country has no maintainer yet",
+            "description": "Until then, administrators manage its editors"
           }
         },
         "editors": {
@@ -2947,7 +2947,7 @@
           "remove": "Remove access: {{name}}",
           "empty": {
             "title": "This country has no editors yet",
-            "description": "Only its maintainers and administrators edit data in this country"
+            "description": "Only its maintainers and administrators can edit data in this country"
           }
         },
         "dialog": {
@@ -2957,7 +2957,7 @@
           "chosenPerson": "Chosen: {{name}}",
           "alreadyHolds": "Already has this access",
           "noRegions": "This country has no regions yet",
-          "addFailed": "Couldn't add the access"
+          "addFailed": "Couldn't give access"
         },
         "scope": {
           "saveFailed": "Couldn't change the scope"
@@ -2967,7 +2967,7 @@
           "editorConfirm": "Remove access",
           "maintainerTitle": "Remove the country maintainer?",
           "maintainerConfirm": "Remove maintainer",
-          "description": "The account {{name}} will lose this access: {{country}}, {{role}}. If it is the account's last access, the account will go back to the user role",
+          "description": "{{name}} will lose this access: {{country}}, {{role}}. If it's the account's last access, the account goes back to the user role",
           "failed": "Couldn't remove the access"
         }
       },
@@ -2993,24 +2993,24 @@
         "readOnlyNote": "Only an administrator can change these settings",
         "features": {
           "title": "Data and submissions",
-          "description": "Which details can be submitted and displayed in this country",
+          "description": "What people can submit and see in this country",
           "structureOwnerProposals": {
-            "title": "Allow new structure owner names",
-            "description": "Submitters can propose a new owner. Existing owners remain selectable"
+            "title": "Allow new structure owners",
+            "description": "People can propose an owner that isn't on the list yet"
           },
           "psc": {
             "title": "UMTS PSC",
-            "description": "Collect and display primary scrambling codes for UMTS cells"
+            "description": "Collect and show the PSC of UMTS cells"
           },
           "bsic": {
             "title": "GSM BSIC",
-            "description": "Collect and display base station identity codes for GSM cells"
+            "description": "Collect and show the BSIC of GSM cells"
           },
           "observationsPublic": {
             "title": "Public measurements",
-            "description": "Observed cells, estimated sites, coverage and trails from this country are shown to everyone. When off, only administrators and editors with a grant here see the cells and sites, and only administrators see coverage and trails"
+            "description": "Everyone can see observed cells, estimated sites, coverage and trails from this country. When off, only administrators see them all, and editors with access here see just the cells and sites"
           },
-          "note": "Each setting is independent and saved right away. Disabling PSC or BSIC hides existing values without deleting them",
+          "note": "Changes save right away. Turning off PSC or BSIC hides the values but doesn't delete them",
           "savedToast": "Country data settings saved",
           "saveFailed": "Couldn't save the country's data settings"
         },
@@ -3019,35 +3019,35 @@
           "description": "What the website and the BTSearch app offer in this country",
           "analyzer": {
             "title": "Analyzer",
-            "description": "Cells from files are compared with the database. While off, the analyzer neither checks nor changes anything in this country"
+            "description": "Compares cells from files with the database. When off, it doesn't check or change anything in this country"
           },
           "measurements": {
             "title": "Measurements",
-            "description": "The BTSearch app collects radio and GPS readings here. While off, it stops collecting them and readings from this country are dropped",
+            "description": "The BTSearch app collects radio and GPS readings here. When off, it stops collecting them and readings from this country are skipped",
             "offConfirm": {
               "title": "Turn off measurements?",
-              "description": "The BTSearch app will stop recording in {{name}}. Readings from there that arrive before you turn measurements back on are dropped and can't be recovered",
+              "description": "The BTSearch app will stop recording in {{name}}. Readings from there that arrive before you turn measurements back on will be lost for good",
               "confirm": "Turn off measurements"
             }
           },
-          "note": "Changes are saved right away. Measurements also need measurement uploads turned on in the system settings",
+          "note": "Changes save right away. Measurements also need measurement uploads turned on in the system settings",
           "savedToast": "Country tools saved",
           "saveFailed": "Couldn't save the country's tools"
         },
         "availability": {
           "title": "Availability",
-          "description": "Who sees the country and whether submissions can be sent for it",
+          "description": "Who sees the country and whether people can send submissions for it",
           "visible": {
             "title": "Country visible",
-            "description": "A hidden country and its stations are seen only by administrators and by editors with access in this country"
+            "description": "Only administrators and editors with access to the country can see it and its stations while it's hidden"
           },
           "contributions": {
-            "description": "While closed, nobody can send a submission for this country. Editors edit data as usual"
+            "description": "When closed, nobody can send a submission for this country. Editors can still edit its data"
           },
-          "note": "The two settings are independent and are saved right away. A new country starts hidden, with submissions closed",
+          "note": "Changes save right away. A new country starts hidden, with submissions closed",
           "hideConfirm": {
             "title": "Hide the country?",
-            "description": "The country {{name}} and its stations, locations and statistics will disappear from the site for everyone except administrators and editors with access in this country. Editing keeps working",
+            "description": "{{name}} and its stations, locations and statistics will disappear from the site for everyone except administrators and editors with access to this country. Editing will still work",
             "confirm": "Hide country"
           },
           "shownToast": "The country is now visible",
@@ -3058,7 +3058,7 @@
         },
         "defaultView": {
           "title": "Default map view",
-          "description": "The area the map shows after this country is chosen",
+          "description": "What the map shows when someone picks this country",
           "setFromMap": "Set from the map",
           "edges": {
             "west": "West",
@@ -3071,56 +3071,56 @@
           "remove": "Remove view",
           "save": "Save view",
           "notSet": "Not set",
-          "notSetDescription": "No map area is stored for this country",
+          "notSetDescription": "This country has no saved map view",
           "saveSuccess": "Default view saved",
           "removeSuccess": "Default view removed",
           "saveFailed": "Couldn't save the default view",
           "preview": {
             "label": "Preview of the default map view",
             "empty": "Enter the four coordinates or set the view from the map",
-            "unavailable": "This area can't be shown in the preview",
+            "unavailable": "The preview can't show this area",
             "failed": "Couldn't load the map"
           },
           "mapDialog": {
             "title": "Set the view from the map",
-            "description": "Move and zoom the map until the whole country is in view. The visible area goes into the view fields",
+            "description": "Move and zoom the map until you can see the whole country. The visible area will fill in the view fields",
             "confirm": "Use this view"
           }
         },
         "preparation": {
           "title": "The country is hidden",
-          "description": "Only administrators and editors with access in this country see it",
+          "description": "Only administrators and editors with access to this country can see it",
           "show": "Show country",
           "loadFailed": "Couldn't load this data",
-          "planEmpty": "Empty - stations won't accept cells",
+          "planEmpty": "Empty, so stations can't have cells",
           "addBands": "Add bands",
           "viewSet": "Set",
           "setView": "Set",
-          "noMaintainer": "None - administrators manage the editors"
+          "noMaintainer": "None, administrators manage the editors"
         }
       },
       "closing": {
         "title": "History and deletion",
         "audit": {
           "title": "Audit log",
-          "description": "Changes to regions, operators, the band plan and access are recorded in the audit log",
+          "description": "Changes to this country's regions, operators, band plan and access",
           "open": "Open"
         },
         "delete": {
           "title": "Delete country",
-          "description": "Possible only once the country has no regions, operators, structure owners or editor access",
+          "description": "You can delete a country once it has no regions, operators, structure owners or editors",
           "confirmTitle": "Delete the country?",
-          "confirmDescription": "The country {{name}} will be removed together with its band plan and statistics history. This can't be undone",
+          "confirmDescription": "{{name}} will be deleted along with its band plan and statistics history. You can't undo this",
           "success": "Country deleted",
           "failed": "Couldn't delete the country",
-          "refusedTitle": "The country can't be deleted",
-          "refusedDescription": "The country {{name}} still has data. Delete or move it, then try again"
+          "refusedTitle": "You can't delete this country",
+          "refusedDescription": "{{name}} still has data. Delete or move it, then try again"
         }
       },
       "states": {
         "notFound": {
           "title": "Country not found",
-          "description": "This country doesn't exist or has been deleted"
+          "description": "This country doesn't exist or was deleted"
         }
       }
     },
@@ -3154,11 +3154,11 @@
       "cellsNoun_one": "cell",
       "cellsNoun_other": "cells",
       "list": {
-        "description": "Bands that cells can use, shared by all countries",
+        "description": "Bands that cells can use, the same for all countries",
         "searchPlaceholder": "Name or 3GPP code",
-        "detailsFailed": "Couldn't load the band plans or the cell counts",
+        "detailsFailed": "Couldn't load band plans or cell counts",
         "noMatches": "No matching bands",
-        "noBands": "There are no bands yet",
+        "noBands": "No bands yet",
         "noBandsHint": "Add the first band from the 3GPP catalog"
       },
       "picker": {
@@ -3169,36 +3169,36 @@
         "searchPlaceholder": "For example B3, LTE or 1800",
         "noMatches": "No matching codes",
         "exists": "Already exists as {{name}}",
-        "cannotHoldCells": "Can't hold cells",
+        "cannotHoldCells": "Can't have cells",
         "downlinkOnly": "{{band}}, downlink only",
         "uplinkOnly": "{{band}}, uplink only",
-        "uplinkNote": "Uplink-only bands can't be added - they can't hold cells",
+        "uplinkNote": "You can't add uplink-only bands because they have no cells",
         "loading": "Loading the 3GPP catalog...",
         "loadFailed": "Couldn't load the 3GPP catalog"
       },
       "dialog": {
-        "addDescription": "A band is created from a code in the 3GPP catalog. Technology, duplex and ranges follow from the code",
-        "codelessNotice": "This band has no 3GPP code, so it doesn't know its ranges. Once a code is set, it can't be removed",
-        "technologyFixed": "A band's technology can't be changed",
+        "addDescription": "Pick a code from the 3GPP catalog. It sets the technology, duplex and ranges",
+        "codelessNotice": "This band has no 3GPP code, so its ranges are unknown. Once you set a code, you can't remove it",
+        "technologyFixed": "You can't change a band's technology",
         "nameLength": "{{length}} of {{max}} characters",
-        "labelFromCatalog": "From the catalog, can be changed",
-        "labelInvalid": "A whole number from 1 to {{max}}",
+        "labelFromCatalog": "From the catalog, you can change it",
+        "labelInvalid": "Enter a whole number from 1 to {{max}}",
         "plans": "Add to band plans",
         "plansHint": "A new band isn't in any plan until you add it",
         "created": "Band added",
         "createdOutsidePlans": "Band added, but not to every plan",
-        "plansFailed": "It couldn't be added to the band plan in: {{countries}}",
+        "plansFailed": "Couldn't add it to the band plan in: {{countries}}",
         "createFailed": "Couldn't add the band",
         "saved": "Band saved",
         "saveFailed": "Couldn't save the band"
       },
       "removal": {
-        "title": "Delete band?",
-        "description": "The band {{name}} will be removed from the database and from every country's band plan. The change can be reverted in the audit log",
+        "title": "Delete the band?",
+        "description": "Band {{name}} will disappear from the database and from every country's band plan. You can undo this in the audit log",
         "success": "Band deleted",
         "failed": "Couldn't delete the band",
-        "refusedTitle": "This band can't be deleted",
-        "refusedDescription": "{{reason}}. The band {{name}} stays in the database"
+        "refusedTitle": "You can't delete this band",
+        "refusedDescription": "{{reason}}. Band {{name}} stays in the database"
       }
     },
     "operators": {
@@ -3220,7 +3220,7 @@
         "noMatch": "No matching operators",
         "none": "No operators yet",
         "country": "This country has no operators yet",
-        "addFirst": "Add the first operator so that stations can be created"
+        "addFirst": "Add the first operator, then you can create stations"
       },
       "brandsLoadFailed": "Couldn't load brands",
       "stationsLoadFailed": "Couldn't load station counts"
@@ -3228,7 +3228,7 @@
     "operator": {
       "notFound": {
         "title": "Operator not found",
-        "description": "This operator doesn't exist or has been deleted"
+        "description": "This operator doesn't exist or was deleted"
       },
       "actions": {
         "open": "Open"
@@ -3262,12 +3262,12 @@
       },
       "details": {
         "title": "Operator details",
-        "description": "Names shown on the site, the brand and the list position",
-        "nameHint": "One name per country",
-        "shortCodeHint": "Up to 16 characters, for tight places",
+        "description": "The names people see on the site, the brand and the list position",
+        "nameHint": "Must be unique in the country",
+        "shortCodeHint": "Up to 16 characters, for places where space is tight",
         "brandHint": "The operator's logo and color come from the brand",
-        "countryHint": "The country can't be changed after creation",
-        "listPositionHint": "From 1, a lower number means a higher position. Empty: the operator is outside the main list",
+        "countryHint": "You can't change the country later",
+        "listPositionHint": "1 is the top. Leave it empty to keep the operator off the main list",
         "listPositionInvalid": "Enter a whole number from 1 to 1000",
         "saved": "Operator details saved",
         "saveFailed": "Couldn't save the operator details"
@@ -3278,7 +3278,7 @@
         "add": "Add code",
         "edit": "Edit code {{plmn}}",
         "remove": "Remove code {{plmn}}",
-        "note": "An operator has at most one primary code. Each code belongs to one operator, across all countries",
+        "note": "An operator can have only one primary code. Each code belongs to just one operator, in any country",
         "roles": {
           "primary": "Primary",
           "secondary": "Secondary"
@@ -3293,12 +3293,12 @@
           "description": "Operator {{name}}",
           "mccHint": "3 digits",
           "mncHint": "2 or 3 digits",
-          "roleHint": "An operator has at most one primary code",
+          "roleHint": "An operator can have only one primary code",
           "primaryMoves": "The current primary code {{plmn}} will become secondary",
           "takenBy": "Code {{plmn}} already belongs to operator {{name}}",
           "alreadyAdded": "The operator already has code {{plmn}}",
           "incomplete": "Enter the MCC and the MNC",
-          "mccFormat": "An MCC is three digits, the first not 0",
+          "mccFormat": "An MCC is three digits and doesn't start with 0",
           "mncFormat": "An MNC is two or three digits",
           "added": "PLMN code added",
           "saved": "PLMN code saved",
@@ -3307,7 +3307,7 @@
         "removeDialog": {
           "title": "Remove the PLMN code?",
           "description": "Code {{plmn}} will no longer belong to operator {{name}}",
-          "primaryDescription": "Code {{plmn}} is the primary code of operator {{name}}. After removal the operator will have no primary code",
+          "primaryDescription": "{{plmn}} is the primary code of operator {{name}}. Without it, the operator won't have a primary code",
           "confirm": "Remove code",
           "success": "PLMN code removed",
           "failed": "Couldn't remove the PLMN code"
@@ -3315,15 +3315,15 @@
       },
       "networks": {
         "title": "Shared networks",
-        "description": "Networks built together with other operators of this country",
+        "description": "Networks built together with other operators in this country",
         "add": "Add network",
-        "note": "Filtering stations by a shared network also shows its members' stations",
+        "note": "When you filter stations by a shared network, you also see its members' stations",
         "members": "Members: {{names}}",
         "remove": "Remove shared network: {{name}}",
         "loadFailed": "Couldn't load operators",
         "empty": {
           "title": "No shared networks",
-          "description": "The operator isn't a member of any shared network"
+          "description": "This operator isn't a member of any shared network"
         },
         "removeDialog": {
           "title": "Remove from the shared network?",
@@ -3336,7 +3336,7 @@
         "title": "Members",
         "description": "Operators that build this network together",
         "add": "Add member",
-        "note": "A network with members can't be deleted",
+        "note": "You can't delete a network that has members",
         "remove": "Remove member: {{name}}"
       },
       "linkDialog": {
@@ -3345,49 +3345,49 @@
         "networkField": "Shared network",
         "networkPlaceholder": "Choose a network",
         "memberDescription": "The chosen operator will become a member of {{name}}",
-        "hint": "You can choose from operators in the same country",
-        "noChoices": "This country has no operators that can be added",
+        "hint": "You can choose operators from the same country",
+        "noChoices": "There are no operators left to add in this country",
         "success": "Added to the shared network",
         "failed": "Couldn't add to the shared network"
       },
       "usage": {
         "title": "Where it's used",
-        "description": "Data that points to this operator",
+        "description": "Its stations and structure owner entry",
         "stationsLink": "List of this operator's stations",
         "owner": {
           "title": "Structure owner",
-          "none": "The operator has no structure owner entry",
+          "none": "This operator isn't on the structure owner list",
           "loadFailed": "Couldn't load structure owners"
         }
       },
       "audit": {
-        "description": "Changes to this operator, which can be reverted"
+        "description": "Changes to this operator. You can undo them there"
       },
       "delete": {
         "title": "Delete operator",
-        "description": "Possible only when the operator has no stations, permits or pending submissions",
-        "hasStations_one": "An operator with {{count, number}} active station can't be deleted",
-        "hasStations_other": "An operator with {{count, number}} active stations can't be deleted",
-        "hasMembers_one": "A shared network with {{count, number}} member can't be deleted",
-        "hasMembers_other": "A shared network with {{count, number}} members can't be deleted",
+        "description": "You can delete an operator once it has no stations, permits or pending submissions",
+        "hasStations_one": "You can't delete an operator that has {{count, number}} active station",
+        "hasStations_other": "You can't delete an operator that has {{count, number}} active stations",
+        "hasMembers_one": "You can't delete a shared network that has {{count, number}} member",
+        "hasMembers_other": "You can't delete a shared network that has {{count, number}} members",
         "confirmTitle": "Delete the operator?",
-        "confirmDescription": "Operator {{name}} will be removed together with its PLMN codes and its shared network memberships. The change can be reverted in the audit log",
-        "refusedTitle": "The operator can't be deleted",
+        "confirmDescription": "{{name}} will be deleted along with its PLMN codes and shared network memberships. You can undo this in the audit log",
+        "refusedTitle": "You can't delete this operator",
         "success": "Operator deleted",
         "failed": "Couldn't delete the operator"
       },
       "create": {
-        "description": "After adding, the operator's page opens with its PLMN codes and shared networks",
-        "countryHint": "It can't be changed later",
+        "description": "Next you'll see the operator's page with its PLMN codes and shared networks",
+        "countryHint": "You can't change it later",
         "shortCodeHint": "Optional, up to 16 characters",
-        "plmnIncomplete": "Enter the MCC and the MNC, or leave both empty",
+        "plmnIncomplete": "Enter both the MCC and the MNC, or leave both empty",
         "success": "Operator added",
         "failed": "Couldn't add the operator"
       }
     },
     "brands": {
       "brand": "Brand",
-      "description": "The logo and color the site uses to mark operators and structure owners",
+      "description": "Logos and colors of operators and structure owners",
       "add": "Add brand",
       "edit": "Edit brand",
       "delete": "Delete brand",
@@ -3400,19 +3400,19 @@
         "noLogo": "No logo",
         "usageLoadFailed": "Couldn't load operators and structure owners",
         "empty": {
-          "title": "There are no brands yet",
-          "description": "Add the first brand to give operators a logo and a color"
+          "title": "No brands yet",
+          "description": "Add the first brand, then give operators its logo and color"
         }
       },
       "dialog": {
-        "addDescription": "You can then assign the brand to operators and structure owners",
-        "editDescription": "The change applies at once to the operators and structure owners of this brand",
+        "addDescription": "Once you add it, you can assign it to operators and structure owners",
+        "editDescription": "Operators and structure owners of this brand get the changes right away",
         "newBrand": "New brand",
         "slugPreview": "slug",
         "slugPlaceholder": "e.g. t-mobile",
         "slugHint": "Lowercase letters and digits, words separated by a hyphen",
         "pickColor": "Pick a color",
-        "colorValue": "Color written as #RRGGBB",
+        "colorValue": "Color as #RRGGBB",
         "presetColors": "Preset colors",
         "colorHint": "The operator's color on the map, in charts and in headers"
       },
@@ -3430,7 +3430,7 @@
         "removed": "Logo removed",
         "uploadFailed": "Couldn't upload the logo",
         "removeFailed": "Couldn't remove the logo",
-        "createdWithoutLogo": "The brand was added, but without the logo"
+        "createdWithoutLogo": "Brand added, but without the logo"
       },
       "toasts": {
         "created": "Brand added",
@@ -3444,15 +3444,15 @@
       },
       "deleteConfirm": {
         "title": "Delete the brand?",
-        "description": "The brand {{name}} will be removed together with its logo. This can't be undone"
+        "description": "{{name}} will be deleted along with its logo. You can't undo this"
       },
       "deleteRefused": {
-        "title": "The brand can't be deleted"
+        "title": "You can't delete this brand"
       }
     },
     "owners": {
       "owner": "Owner",
-      "description": "Companies that own the towers, masts and other structures that stations stand on",
+      "description": "Companies that own the towers, masts and other structures used by stations",
       "add": "Add owner",
       "noCountry": "No country",
       "notAnOperator": "Not an operator",
@@ -3463,21 +3463,21 @@
         "lookupsLoadFailed": "Couldn't load brands and operators",
         "noMatches": "No matching owners",
         "empty": {
-          "title": "There are no structure owners yet",
-          "description": "Add the first owner so it can be chosen on a location"
+          "title": "No structure owners yet",
+          "description": "Add the first owner, then you can pick it on a location"
         }
       },
       "dialog": {
         "addTitle": "Add structure owner",
         "editTitle": "Edit structure owner",
-        "addDescription": "The owner is then chosen on a location, next to the structure type",
-        "editDescription": "The change applies at once to this owner's locations",
-        "countryHint": "Without a country the owner fits locations in every country",
+        "addDescription": "You can then pick the owner on a location, next to the structure type",
+        "editDescription": "This owner's locations get the changes right away",
+        "countryHint": "Without a country, you can pick the owner in every country",
         "operatorHint": "One entry per operator",
         "operatorTaken": "already has an entry",
         "choicesLoadFailed": "Couldn't load the list",
-        "addForCountryDescription": "It will be added for {{country}} and chosen for this location right away",
-        "adminFieldsHint": "Brand and operator are set by an administrator"
+        "addForCountryDescription": "A new owner in {{country}}. It'll be picked for this location right away",
+        "adminFieldsHint": "An administrator sets the brand and operator"
       },
       "toasts": {
         "created": "Owner added",
@@ -3491,15 +3491,15 @@
       },
       "deleteConfirm": {
         "title": "Delete the structure owner?",
-        "description": "The owner {{name}} will be removed from the list. This can't be undone",
+        "description": "{{name}} will disappear from the list. You can't undo this",
         "confirm": "Delete owner"
       },
       "deleteRefused": {
-        "title": "The structure owner can't be deleted"
+        "title": "You can't delete this structure owner"
       }
     },
     "countries": {
-      "description": "Country visibility, accepting submissions, regions, band plans and teams",
+      "description": "Visibility, submissions, regions, band plans and teams of each country",
       "add": "Add country",
       "detailTitle": "Country details",
       "detailsLoadFailed": "Couldn't load some of the data",
@@ -3522,14 +3522,14 @@
         "editors_other": "{{count, number}} editors"
       },
       "empty": {
-        "title": "No countries",
+        "title": "No countries yet",
         "description": "Add the first country, then its regions, operators and band plan"
       },
       "addDialog": {
-        "description": "A country starts empty: no regions, no operators and no band plan",
-        "codeHint": "The country code can't be changed later",
+        "description": "A new country starts empty, with no regions, operators or band plan",
+        "codeHint": "You can't change the country code later",
         "startsHidden": "It starts hidden, with submissions closed",
-        "emptyPlanNote": "While the band plan is empty, stations in this country won't accept any cells",
+        "emptyPlanNote": "Its stations can't have cells until the band plan has bands",
         "success": "Country added",
         "failed": "Couldn't add the country"
       }

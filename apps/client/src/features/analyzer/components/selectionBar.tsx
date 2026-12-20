@@ -118,7 +118,7 @@ export function SelectionBar({
         {!hasProblem && canTickAllMatching ? (
           <p className={cn("flex min-w-0 items-baseline gap-1 whitespace-nowrap text-muted-foreground", NOTE_CLASS)}>
             <span className="shrink-0">{t("selection.pageTicked", { count: summary.pageCount })}</span>
-            <span aria-hidden="true">-</span>
+            <span aria-hidden="true">·</span>
             <button type="button" className={TICK_ALL_CLASS} onClick={onTickAllMatching}>
               {t("selection.selectAllMatching", { count: summary.matchingCount })}
             </button>

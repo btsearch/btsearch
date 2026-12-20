@@ -2,28 +2,28 @@
   "title": "Profil terenu",
   "actions": {
     "analyze": "Analizuj profil terenu",
-    "retry": "Uruchom ponownie"
+    "retry": "Spróbuj ponownie"
   },
   "receiver": {
     "height": "Wysokość odbiornika",
     "useGps": "Użyj GPS",
     "locating": "Ustalanie pozycji...",
     "gpsErrors": {
-      "unsupported": "Ta przeglądarka nie może odczytać Twojej lokalizacji. Przeciągnij znacznik na mapie",
-      "permissionDenied": "Odmówiono dostępu do lokalizacji. Zezwól na niego w ustawieniach przeglądarki lub przeciągnij znacznik na mapie",
-      "unavailable": "Twoja lokalizacja jest obecnie niedostępna. Spróbuj ponownie lub przeciągnij znacznik na mapie",
-      "timeout": "Przekroczono czas oczekiwania na pozycję GPS. Spróbuj ponownie lub przeciągnij znacznik na mapie",
-      "unknown": "Nie udało się odczytać Twojej lokalizacji. Spróbuj ponownie lub przeciągnij znacznik na mapie"
+      "unsupported": "Ta przeglądarka nie odczyta Twojej lokalizacji. Przeciągnij znacznik na mapie",
+      "permissionDenied": "Dostęp do lokalizacji jest zablokowany. Zezwól na niego w ustawieniach przeglądarki albo przeciągnij znacznik na mapie",
+      "unavailable": "Twoja lokalizacja jest teraz niedostępna. Spróbuj ponownie albo przeciągnij znacznik na mapie",
+      "timeout": "GPS nie odpowiedział na czas. Spróbuj ponownie albo przeciągnij znacznik na mapie",
+      "unknown": "Nie udało się odczytać Twojej lokalizacji. Spróbuj ponownie albo przeciągnij znacznik na mapie"
     },
     "title": "Odbiornik",
     "changePoint": "Zmień punkt"
   },
   "states": {
-    "processing": "Odczytywanie terenu LiDAR i analizowanie danych...",
+    "processing": "Odczytywanie terenu z LiDAR i analiza trasy...",
     "failed": "Nie udało się obliczyć profilu",
     "failureCodes": {
       "PATH_DISTANCE_OUT_OF_RANGE": "Odbiornik jest zbyt blisko stacji lub zbyt daleko od niej. Przesuń znacznik i spróbuj ponownie",
-      "ANTENNA_DATA_UNAVAILABLE": "Brak użytecznych danych o wysokości i częstotliwości anten tej stacji",
+      "ANTENNA_DATA_UNAVAILABLE": "Brak przydatnych danych o wysokości i częstotliwości anten tej stacji",
       "TERRAIN_DATA_UNAVAILABLE": "GUGiK nie zwrócił wystarczających danych terenu dla tej trasy"
     },
     "calculating": "Obliczanie profilu",
@@ -33,21 +33,21 @@
     "tilt": "pochylenie {{value}}°"
   },
   "verdict": {
-    "clear": "Modelowana trasa jest wolna od przeszkód",
+    "clear": "Nic nie przesłania modelowanej trasy",
     "blocked": "Modelowana trasa jest przesłonięta",
-    "unavailable": "Ocena trasy jest niejednoznaczna",
-    "pending": "Teren nie przesłania trasy, sprawdzanie budynków i roślinności...",
+    "unavailable": "Nie da się jednoznacznie ocenić trasy",
+    "pending": "Teren nie przesłania trasy. Sprawdzanie budynków i roślinności...",
     "summary": "{{distance}} km · azymut {{bearing}}°",
-    "surfaceOnly": "Sam teren nie przesłania trasy. Ograniczeniem są budynki lub roślinność",
+    "surfaceOnly": "Sam teren nie przesłania trasy, ale robią to budynki lub roślinność",
     "description": {
-      "blocked": "Teren, budynki lub roślinność przesłaniają modelowaną trasę. Odbiór może być słabszy lub mniej stabilny",
-      "unavailable": "Dane o budynkach i roślinności są niepełne, dlatego nie można wiarygodnie ocenić warunków odbioru",
-      "pending": "Wysokości budynków i roślinności wciąż są pobierane z GUGiK. Na długich trasach może to potrwać kilka minut"
+      "blocked": "Trasę przesłania teren, budynki lub roślinność. Odbiór może być słabszy lub mniej stabilny",
+      "unavailable": "Brakuje części danych o budynkach i roślinności, więc nie da się wiarygodnie ocenić odbioru",
+      "pending": "Wysokości budynków i roślinności wciąż pobierają się z GUGiK. Przy długiej trasie może to potrwać kilka minut"
     },
     "short": {
       "clear": "Trasa wolna od przeszkód",
       "blocked": "Trasa przesłonięta",
-      "unavailable": "Ocena niejednoznaczna",
+      "unavailable": "Brak jednoznacznej oceny",
       "pending": "Sprawdzanie budynków i roślinności"
     },
     "minimumClearance": "Najmniejszy prześwit",
@@ -55,14 +55,14 @@
   },
   "metrics": {
     "pathLoss": "Tłumienie trasy",
-    "pathLossDescription": "Tłumienie sygnału na modelowanej trasie według ITU-R P.1812. Im niższa wartość, tym mniejsze straty. Wynik nie uwzględnia rzeczywistej mocy stacji ani charakterystyki kierunkowej anteny",
+    "pathLossDescription": "O ile słabnie sygnał na modelowanej trasie według ITU-R P.1812. Im mniej, tym lepiej. Wynik nie uwzględnia rzeczywistej mocy stacji ani charakterystyki kierunkowej anteny",
     "beamOffset": "Odchylenie od wiązki (szac.)",
-    "beamOffsetDescription": "Pionowa różnica między kierunkiem do odbiornika a szacowaną osią wiązki. Im bliżej 0°, tym odbiornik znajduje się bliżej osi, \"+\" oznacza położenie powyżej osi, a \"-\" poniżej",
-    "beamOffsetUnavailableDescription": "Nie można obliczyć odchylenia, ponieważ to źródło nie podaje wiarygodnego kąta pochylenia anteny",
+    "beamOffsetDescription": "Jak daleko odbiornik jest od szacowanej osi wiązki. Im bliżej 0°, tym bliżej osi. W pionie \"+\" oznacza położenie powyżej osi, a \"-\" poniżej",
+    "beamOffsetUnavailableDescription": "Nie da się obliczyć odchylenia w pionie, bo to źródło nie podaje wiarygodnego pochylenia anteny",
     "fieldStrength": "Referencyjne natężenie pola (1 kW ERP)",
-    "fieldStrengthDescription": "Natężenie pola opisuje siłę pola elektromagnetycznego w punkcie odbioru i jest podawane w dBµV/m. Tutaj obliczono je według ITU-R P.1812 dla mocy 1 kW ERP. Wyższa wartość oznacza silniejsze pole referencyjne. Nie jest to rzeczywisty poziom sygnału odbierany przez telefon i nie pozwala przewidzieć prędkości transmisji",
-    "beamOffsetVertical": "pion {{value}}",
-    "beamOffsetHorizontal": "poziom {{value}}",
+    "fieldStrengthDescription": "Natężenie pola w punkcie odbioru, obliczone według ITU-R P.1812 dla mocy 1 kW ERP. Im więcej, tym silniejsze pole. To nie jest rzeczywisty poziom sygnału w telefonie i nie pozwala przewidzieć prędkości transmisji",
+    "beamOffsetVertical": "w pionie {{value}}",
+    "beamOffsetHorizontal": "w poziomie {{value}}",
     "explain": "Wyjaśnienie: {{label}}"
   },
   "chart": {
@@ -85,21 +85,21 @@
     "si2pem": "Raport SI2PEM · {{date}}",
     "latest": "najnowszy",
     "noReport": "Brak pasującego raportu SI2PEM",
-    "elevation": "Teren: LiDAR {{source}}, próbki co {{spacing}} m"
+    "elevation": "Teren: LiDAR {{source}}, co {{spacing}} m"
   },
   "warnings": {
     "codes": {
-      "ANTENNA_SELECTION_INVALID": "Wybrana antena nie jest już dostępna",
-      "SI2PEM_REPORT_UNAVAILABLE": "Nie znaleziono pasującego raportu SI2PEM",
+      "ANTENNA_SELECTION_INVALID": "Wybranej anteny już nie ma",
+      "SI2PEM_REPORT_UNAVAILABLE": "Brak pasującego raportu SI2PEM",
       "SI2PEM_REPORT_PARSE_FAILED": "Nie udało się wiarygodnie odczytać najnowszego raportu SI2PEM",
-      "PERMIT_ANTENNA_FALLBACK": "Użyto wysokości anteny z pozwolenia, ponieważ dane SI2PEM były niedostępne",
-      "NETWORKS_SHARING_DATA": "Dane antenowe pochodzą ze stacji partnerskiej w tej samej lokalizacji (współdzielenie stacji T-Mobile/Orange)",
-      "SURFACE_MODEL_UNAVAILABLE": "Brak danych o pokryciu i roślinności",
-      "SURFACE_MODEL_PARTIAL": "Dane o pokryciu i roślinności są niepełne na tej trasie",
-      "TERRAIN_MODEL_PARTIAL": "Dane o terenie są niepełne na tej trasie",
-      "TERRAIN_CACHE_STALE": "Dane terenu z pamięci podręcznej mogą być starsze niż bieżący model GUGiK"
+      "PERMIT_ANTENNA_FALLBACK": "Brak danych SI2PEM, więc wysokość anteny pochodzi z pozwolenia",
+      "NETWORKS_SHARING_DATA": "Dane anten pochodzą ze stacji partnera w tej samej lokalizacji (współdzielenie T-Mobile/Orange)",
+      "SURFACE_MODEL_UNAVAILABLE": "Brak danych o budynkach i roślinności",
+      "SURFACE_MODEL_PARTIAL": "Dane o budynkach i roślinności na tej trasie są niepełne",
+      "TERRAIN_MODEL_PARTIAL": "Dane o terenie na tej trasie są niepełne",
+      "TERRAIN_CACHE_STALE": "Dane o terenie mogą być starsze niż aktualny model GUGiK"
     },
-    "outsideMainBeam": "Odbiornik jest {{degrees}}° poza osią tej anteny. Wynik dotyczy trasy, nie kierunku anteny."
+    "outsideMainBeam": "Odbiornik jest {{degrees}}° od osi tej anteny. Wynik dotyczy trasy, a nie kierunku anteny"
   },
   "distanceFromStation": "{{value}} km od stacji",
   "header": {
@@ -109,28 +109,28 @@
   },
   "placing": {
     "title": "Wskaż punkt odbioru",
-    "description": "Kliknij na mapie w miejscu, dla którego chcesz sprawdzić widoczność stacji. Analiza obejmuje punkty od {{minMeters}} m do {{maxKilometers}} km od stacji.",
+    "description": "Kliknij na mapie punkt, z którego chcesz sprawdzić widoczność stacji. Musi leżeć od {{minMeters}} m do {{maxKilometers}} km od niej",
     "gpsErrors": {
-      "unsupported": "Ta przeglądarka nie może odczytać Twojej lokalizacji. Kliknij na mapie, aby wskazać punkt odbioru",
-      "permissionDenied": "Odmówiono dostępu do lokalizacji. Zezwól na niego w ustawieniach przeglądarki lub kliknij na mapie, aby wskazać punkt odbioru",
-      "unavailable": "Twoja lokalizacja jest obecnie niedostępna. Spróbuj ponownie lub kliknij na mapie, aby wskazać punkt odbioru",
-      "timeout": "Przekroczono czas oczekiwania na pozycję GPS. Spróbuj ponownie lub kliknij na mapie, aby wskazać punkt odbioru",
-      "unknown": "Nie udało się odczytać Twojej lokalizacji. Spróbuj ponownie lub kliknij na mapie, aby wskazać punkt odbioru"
+      "unsupported": "Ta przeglądarka nie odczyta Twojej lokalizacji. Kliknij na mapie, aby wskazać punkt odbioru",
+      "permissionDenied": "Dostęp do lokalizacji jest zablokowany. Zezwól na niego w ustawieniach przeglądarki albo kliknij na mapie, aby wskazać punkt odbioru",
+      "unavailable": "Twoja lokalizacja jest teraz niedostępna. Spróbuj ponownie albo kliknij na mapie, aby wskazać punkt odbioru",
+      "timeout": "GPS nie odpowiedział na czas. Spróbuj ponownie albo kliknij na mapie, aby wskazać punkt odbioru",
+      "unknown": "Nie udało się odczytać Twojej lokalizacji. Spróbuj ponownie albo kliknij na mapie, aby wskazać punkt odbioru"
     }
   },
   "placeholder": {
-    "placing": "Profil pojawi się po wskazaniu punktu odbioru",
-    "calculating": "Trwa obliczanie profilu",
+    "placing": "Profil pojawi się, gdy wskażesz punkt odbioru",
+    "calculating": "Obliczanie profilu",
     "failed": "Brak profilu do pokazania",
     "range": "Zasięg analizy: od {{minMeters}} m do {{maxKilometers}} km od stacji, tylko w Polsce"
   },
   "failures": {
-    "tooFar": "Odbiornik jest dalej niż {{maxKilometers}} km od stacji. Przesuń punkt bliżej.",
-    "tooClose": "Odbiornik jest bliżej niż {{minMeters}} m od stacji. Wybierz dalszy punkt.",
-    "outsideCoverage": "Punkt odbioru leży poza obszarem danych o terenie. Analiza obejmuje tylko Polskę.",
-    "rateLimited": "Wykorzystano limit 15 analiz na 5 minut. Spróbuj ponownie za chwilę.",
-    "sourceUnavailable": "Źródło danych jest chwilowo niedostępne. Spróbuj ponownie za chwilę.",
-    "unknown": "Nie udało się obliczyć profilu. Spróbuj ponownie."
+    "tooFar": "Odbiornik jest dalej niż {{maxKilometers}} km od stacji. Przesuń go bliżej",
+    "tooClose": "Odbiornik jest bliżej niż {{minMeters}} m od stacji. Przesuń go dalej",
+    "outsideCoverage": "Dla tego punktu nie ma danych o terenie. Analiza obejmuje tylko Polskę",
+    "rateLimited": "Wykorzystano limit 15 analiz na 5 minut. Spróbuj ponownie za chwilę",
+    "sourceUnavailable": "Źródło danych jest teraz niedostępne. Spróbuj ponownie za chwilę",
+    "unknown": "Coś poszło nie tak. Spróbuj ponownie"
   },
   "antenna": {
     "title": "Antena",
@@ -139,10 +139,10 @@
     "showOthers": "Pokaż pozostałe anteny: {{total}}",
     "collapseList": "Zwiń listę anten",
     "source": {
-      "permit": "pozwolenie"
+      "permit": "z pozwolenia"
     }
   },
   "marker": {
-    "label": "Punkt odbioru, przeciągnij, aby przesunąć"
+    "label": "Odbiornik, przeciągnij, aby przesunąć"
   }
 }

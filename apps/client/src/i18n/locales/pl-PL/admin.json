@@ -8,19 +8,19 @@
     "queueClear": "Kolejka jest pusta",
     "allSubmissions": "Wszystkie zgłoszenia",
     "allComments": "Wszystkie komentarze",
-    "freshnessStale": "Wymaga aktualizacji",
-    "noCommentsToModerate": "Brak komentarzy do moderacji",
+    "freshnessStale": "Nieaktualne",
+    "noCommentsToModerate": "Żaden komentarz nie czeka na zatwierdzenie",
     "openImportPage": "Otwórz stronę importu",
     "importSteps": {
-      "unlistedPermits": "Archiwizacja pozwoleń",
+      "unlistedPermits": "Archiwizacja pozwoleń spoza wykazu",
       "siteNotifications": "Powiadomienia o stacjach z rejestru",
-      "links": "Powiązanie pozwoleń",
+      "links": "Łączenie stacji z pozwoleniami",
       "stationNotifications": "Powiadomienia o stacjach",
-      "orphans": "Usuwanie pustych stacji",
-      "statistics": "Odświeżenie statystyk",
-      "push": "Powiadomienia push",
+      "orphans": "Usuwanie pustych stacji z rejestru",
+      "statistics": "Odświeżanie statystyk",
+      "push": "Wysyłanie powiadomień push",
       "kmz": "Eksport KMZ",
-      "publish": "Wysłanie podsumowania",
+      "publish": "Wysyłanie podsumowania",
       "prune": "Usuwanie starych importów"
     },
     "area": "Twój obszar: {{area}}",
@@ -33,22 +33,22 @@
     "changes_one": "{{count, number}} zmiana",
     "changes_few": "{{count, number}} zmiany",
     "changes_many": "{{count, number}} zmian",
-    "changes_other": "{{count, number}} zmian",
+    "changes_other": "{{count, number}} zmiany",
     "stats": {
-      "activeStations": "Stacje aktywne",
-      "awaitingCellsStations": "Stacje oczekujące na komórki",
-      "inactiveStations": "Stacje nieaktywne",
+      "activeStations": "Aktywne stacje",
+      "awaitingCellsStations": "Stacje czekające na komórki",
+      "inactiveStations": "Nieaktywne stacje",
       "registerPermits": "Pozwolenia w rejestrze",
       "registerMicrowaveLinks": "Radiolinie w rejestrze",
-      "permitsImported": "Pozwolenia zaimportowano",
-      "microwaveLinksImported": "Radiolinie zaimportowano"
+      "permitsImported": "Import pozwoleń",
+      "microwaveLinksImported": "Import radiolinii"
     }
   },
   "comments": {
     "table": {
       "content": "Treść",
       "attachments": "Załączniki",
-      "emptyHint": "Nie ma jeszcze żadnych komentarzy"
+      "emptyHint": "Nie ma jeszcze komentarzy"
     },
     "filters": {
       "pending": "Oczekujące",
@@ -56,7 +56,7 @@
     },
     "approveSuccess": "Komentarz zatwierdzony",
     "deleteTitle": "Usuń komentarz",
-    "deleteDesc": "Czy na pewno chcesz usunąć ten komentarz? Spowoduje to również usunięcie wszystkich załączników. Tej operacji nie można cofnąć",
+    "deleteDesc": "Komentarz zniknie razem z załącznikami. Tego nie da się cofnąć",
     "deleteSuccess": "Komentarz usunięty",
     "editSuccess": "Komentarz zaktualizowany",
     "status": {
@@ -66,11 +66,11 @@
     "edited": "edytowano {{date}}",
     "showFullText": "Pokaż całość",
     "morePhotos": "Jeszcze {{number}}",
-    "sendBackSuccess": "Komentarz cofnięty do oczekujących",
-    "description": "Moderacja komentarzy do stacji",
+    "sendBackSuccess": "Komentarz znów czeka na zatwierdzenie",
+    "description": "Moderuj komentarze do stacji",
     "searchPlaceholder": "Treść komentarza lub ID stacji",
     "queueLabel": "Kolejka komentarzy",
-    "reviewOff": "Kolejka komentarzy jest wyłączona - nowe komentarze są widoczne od razu",
+    "reviewOff": "Kolejka komentarzy jest wyłączona, więc nowe komentarze są widoczne od razu",
     "sendBack": "Cofnij do oczekujących",
     "options": "Opcje komentarza",
     "openStation": "Otwórz stację",
@@ -79,20 +79,20 @@
       "textLabel": "Treść komentarza"
     },
     "empty": {
-      "queueDescription": "Nie ma komentarzy do zatwierdzenia",
+      "queueDescription": "Żaden komentarz nie czeka na zatwierdzenie",
       "noMatchTitle": "Brak pasujących komentarzy"
     }
   },
   "settings": {
     "title": "Ustawienia systemowe",
-    "errorTitle": "Nie udało się załadować ustawień",
-    "errorDescription": "Wystąpił problem podczas ładowania ustawień systemowych",
+    "errorTitle": "Nie udało się wczytać ustawień",
+    "errorDescription": "Spróbuj ponownie za chwilę",
     "comments": "Komentarze do stacji",
     "commentsDisabled": "Komentarze są wyłączone",
     "commentQueue": "Kolejka komentarzy",
     "submissionsDisabled": "Zgłoszenia są wyłączone",
     "announcement": "Ogłoszenie",
-    "announcementMessage": "Wiadomość",
+    "announcementMessage": "Treść",
     "announcementMessagePlaceholder": "Wpisz treść ogłoszenia...",
     "announcementTypeInfo": "Informacja",
     "announcementTypeWarning": "Ostrzeżenie",
@@ -107,30 +107,30 @@
       "cleanup": "Porządki"
     },
     "errors": {
-      "conflict": "Inna zmiana ustawień jest właśnie zapisywana. Spróbuj ponownie za chwilę"
+      "conflict": "Właśnie zapisuje się inna zmiana. Spróbuj ponownie za chwilę"
     },
     "maintenance": {
       "title": "Tryb przerwy technicznej",
-      "description": "Odwiedzający zobaczą stronę przerwy technicznej i stracą dostęp do API",
-      "note": "Administratorzy zachowują dostęp do serwisu i API, w tym do tych ustawień",
+      "description": "Odwiedzający widzą stronę przerwy i nie mają dostępu do API",
+      "note": "Administratorzy zachowują pełny dostęp, także do tych ustawień",
       "preview": "Podgląd strony",
       "confirm": {
         "title": "Włączyć przerwę techniczną?",
-        "description": "Serwis i API będą niedostępne dla wszystkich poza administratorami, dopóki nie wyłączysz przerwy technicznej",
+        "description": "Z serwisu i API skorzystają tylko administratorzy, dopóki nie wyłączysz przerwy technicznej",
         "action": "Włącz"
       }
     },
     "signUpApproval": {
-      "title": "Zatwierdzanie rejestracji",
-      "description": "Nowa osoba zaloguje się dopiero, gdy administrator zatwierdzi jej konto. E-mail weryfikacyjny nie jest wtedy wysyłany"
+      "title": "Zatwierdzanie nowych kont",
+      "description": "Na nowe konto można się zalogować dopiero, gdy zatwierdzi je administrator. E-mail weryfikacyjny nie jest wysyłany"
     },
     "signIn": {
       "title": "Wymagane logowanie",
-      "description": "Bez zalogowania nie działa ani serwis, ani API. Klucze publiczne (pk_...) też przestają działać",
+      "description": "Bez zalogowania nie da się korzystać z serwisu ani API. Klucze publiczne (pk_...) też przestają działać",
       "note": "Zostaw na liście <mono>/api/v1/auth</mono>, żeby działały rejestracja i reset hasła. Logowanie i odczyt tych ustawień działają zawsze",
       "confirm": {
         "title": "Wymagać logowania?",
-        "description": "Goście stracą dostęp do serwisu i API, poza trasami otwartymi dla gości. Zalogowani nie zauważą zmiany",
+        "description": "Goście stracą dostęp do serwisu i API, poza trasami otwartymi dla gości. Dla zalogowanych nic się nie zmieni",
         "action": "Wymagaj logowania"
       }
     },
@@ -138,22 +138,22 @@
       "remove": "Usuń {{route}}",
       "open": {
         "title": "Trasy otwarte dla gości",
-        "description": "Zostają dostępne bez konta. Własne reguły trasy nadal obowiązują",
-        "inactive": "Lista działa tylko przy wymaganym logowaniu",
-        "empty": "Żadna trasa nie jest otwarta",
+        "description": "Działają bez konta, ale własne reguły trasy nadal obowiązują",
+        "inactive": "Lista działa tylko wtedy, gdy logowanie jest wymagane",
+        "empty": "Brak otwartych tras",
         "fieldLabel": "Nowa trasa otwarta dla gości",
         "help": "Początek trasy, np. <mono>/api/v2/stations</mono>"
       },
       "disabled": {
         "title": "Wyłączone trasy API",
-        "description": "Każde żądanie dostaje odpowiedź 403 - także od administratorów",
-        "empty": "Żadna trasa nie jest wyłączona",
+        "description": "Każde żądanie dostaje 403, także od administratora",
+        "empty": "Brak wyłączonych tras",
         "fieldLabel": "Nowa wyłączona trasa",
-        "help": "Początek trasy tak, jak rejestruje ją serwer, np. <mono>/api/v2/stations/:id/comments</mono>",
+        "help": "Początek trasy z nazwami parametrów, np. <mono>/api/v2/stations/:id/comments</mono>",
         "note": "Nie da się wyłączyć logowania, ustawień ani kontroli stanu serwera",
         "confirm": {
-          "title": "Wyłączyć trasę?",
-          "description": "Żądania do tras zaczynających się od <mono>{{route}}</mono> dostaną odpowiedź 403, także od administratorów",
+          "title": "Wyłączyć tę trasę?",
+          "description": "Każde żądanie do trasy zaczynającej się od <mono>{{route}}</mono> dostanie 403, także od administratora",
           "action": "Wyłącz trasę"
         }
       },
@@ -161,7 +161,7 @@
         "empty": "Wpisz początek trasy",
         "format": "Trasa musi zaczynać się od /api/v1/ albo /api/v2/",
         "tooLong": "Wpis może mieć najwyżej {{max, number}} znaków",
-        "duplicate": "Ten wpis jest już na liście",
+        "duplicate": "Ta trasa jest już na liście",
         "limit": "Lista może mieć najwyżej {{max, number}} wpisów",
         "unknownRoute": "Żadna trasa nie zaczyna się od {{value}}",
         "lockout": "Ten wpis wyłączyłby logowanie, ustawienia albo kontrolę stanu serwera",
@@ -171,41 +171,41 @@
     },
     "features": {
       "submissions": {
-        "description": "Wysyłanie, przeglądanie i rozpatrywanie zgłoszeń. Trzeba je też włączyć osobno dla każdego kraju",
+        "description": "Każdy kraj ma też własny przełącznik",
         "confirm": {
           "title": "Wyłączyć zgłoszenia?",
-          "description": "Nikt nie wyśle ani nie rozpatrzy zgłoszenia, także redakcja. Oczekujące zgłoszenia zostają w bazie",
+          "description": "Nikt nie wyśle ani nie rozpatrzy zgłoszenia, nawet redaktor. Oczekujące zgłoszenia zostaną w bazie",
           "action": "Wyłącz zgłoszenia"
         }
       },
       "photoUploads": {
         "title": "Zdjęcia w zgłoszeniach",
-        "description": "Do zgłoszenia można dołączyć zdjęcia",
-        "waiting": "Zacznie działać po włączeniu zgłoszeń"
+        "description": "Do zgłoszenia można dodać zdjęcia",
+        "waiting": "Zadziała po włączeniu zgłoszeń"
       },
       "lists": {
         "description": "Tworzenie i udostępnianie list stacji"
       },
       "measurementUploads": {
         "title": "Przesyłanie pomiarów",
-        "description": "Aplikacja BTSearch może rejestrować telefony i przesyłać odczyty radiowe i GPS. Pomiary można też wyłączyć osobno dla każdego kraju"
+        "description": "Aplikacja BTSearch może rejestrować telefony i przesyłać odczyty radiowe i GPS"
       },
       "observations": {
         "title": "Dane z pomiarów",
-        "description": "Zaobserwowane komórki, szacowane stacje, zasięg i ślady. Po wyłączeniu widzą je tylko administratorzy, a pomiary dalej się zbierają",
+        "description": "Zaobserwowane komórki, szacowane stacje, zasięg i ślady",
         "confirm": {
           "title": "Wyłączyć dane z pomiarów?",
-          "description": "Zaobserwowane komórki, szacowane stacje, zasięg i ślady zobaczą tylko administratorzy. Aplikacja dalej przesyła pomiary, a silnik je liczy",
+          "description": "Tylko administratorzy zobaczą zaobserwowane komórki, szacowane stacje, zasięg i ślady. Pomiary nadal będą zbierane i przetwarzane",
           "action": "Wyłącz"
         }
       },
       "comments": {
         "description": "Czytanie i pisanie komentarzy",
-        "note": "Moderowanie i usuwanie komentarzy działa także wtedy, gdy komentarze są wyłączone"
+        "note": "Komentarze można moderować i usuwać także wtedy, gdy są wyłączone"
       },
       "commentReview": {
         "description": "Nowe i edytowane komentarze czekają na zatwierdzenie, chyba że pisze lub edytuje je moderator",
-        "waiting": "Zacznie działać po włączeniu komentarzy"
+        "waiting": "Zadziała po włączeniu komentarzy"
       }
     },
     "announcementForm": {
@@ -213,20 +213,20 @@
       "visible": "Widoczne",
       "hidden": "Ukryte",
       "preview": "Podgląd",
-      "previewEmpty": "Bez wiadomości pasek się nie pokaże",
-      "linksHint": "Adresy stron stają się linkami",
+      "previewEmpty": "Bez treści pasek się nie pokaże",
+      "linksHint": "Adresy stron zamienią się w linki",
       "show": "Pokaż ogłoszenie",
-      "showHint": "Pasek zobaczy każdy odwiedzający",
-      "messageRequired": "Wpisz wiadomość, aby pokazać ogłoszenie"
+      "showHint": "Zobaczy je każdy odwiedzający",
+      "messageRequired": "Wpisz treść, żeby pokazać ogłoszenie"
     },
     "photoCleanup": {
       "title": "Zdjęcia odrzuconych zgłoszeń",
-      "description": "Serwer usuwa je sam po 30 dniach od odrzucenia. Tutaj usuniesz je od razu. Zdjęcia używane przez lokalizację zostają",
+      "description": "Znikają same 30 dni po odrzuceniu. Zdjęcia używane przez lokalizację zostają",
       "run": "Usuń teraz",
       "runMore": "Usuń kolejne",
       "confirm": {
         "title": "Usunąć zdjęcia odrzuconych zgłoszeń?",
-        "description": "Pliki znikną na stałe. Zdjęcia używane przez lokalizację zostają",
+        "description": "Tego nie da się cofnąć. Zdjęcia używane przez lokalizację zostaną",
         "action": "Usuń zdjęcia"
       },
       "photoCount_one": "{{count, number}} zdjęcie",
@@ -237,19 +237,19 @@
       "submissionCount_few": "{{count, number}} zgłoszeń",
       "submissionCount_many": "{{count, number}} zgłoszeń",
       "submissionCount_other": "{{count, number}} zgłoszenia",
-      "resultDone": "Usunięto {{photos}} z {{submissions}}. Nic więcej nie zostało",
-      "resultMore": "Usunięto {{photos}} z {{submissions}}. Zostały kolejne do usunięcia",
+      "resultDone": "Usunięto {{photos}} z {{submissions}}. To już wszystkie",
+      "resultMore": "Usunięto {{photos}} z {{submissions}}. Są jeszcze kolejne do usunięcia",
       "nothing": "Nie było nic do usunięcia"
     },
     "measurements": {
-      "countriesNote_one": "Narzędzie Pomiary jest włączone w {{count, number}} kraju, publiczne pomiary w {{public, number}}. Zmienisz to na stronie kraju",
-      "countriesNote_few": "Narzędzie Pomiary jest włączone w {{count, number}} krajach, publiczne pomiary w {{public, number}}. Zmienisz to na stronie kraju",
-      "countriesNote_many": "Narzędzie Pomiary jest włączone w {{count, number}} krajach, publiczne pomiary w {{public, number}}. Zmienisz to na stronie kraju",
-      "countriesNote_other": "Narzędzie Pomiary jest włączone w {{count, number}} krajach, publiczne pomiary w {{public, number}}. Zmienisz to na stronie kraju",
+      "countriesNote_one": "Pomiary są włączone w {{count, number}} kraju, a publiczne w {{public, number}}. Zmienisz to na stronie kraju",
+      "countriesNote_few": "Pomiary są włączone w {{count, number}} krajach, a publiczne w {{public, number}}. Zmienisz to na stronie kraju",
+      "countriesNote_many": "Pomiary są włączone w {{count, number}} krajach, a publiczne w {{public, number}}. Zmienisz to na stronie kraju",
+      "countriesNote_other": "Pomiary są włączone w {{count, number}} kraju, a publiczne w {{public, number}}. Zmienisz to na stronie kraju",
       "range": "Podaj liczbę od {{min, number}} do {{max, number}}",
       "app": {
         "title": "Aplikacja BTSearch",
-        "description": "Obsługiwane wersje aplikacji i warunki, które akceptują współtwórcy",
+        "description": "Obsługiwane wersje i warunki dla współtwórców",
         "minVersion": {
           "label": "Najstarsza obsługiwana wersja",
           "unit": "versionCode",
@@ -257,52 +257,52 @@
         },
         "terms": {
           "label": "Wersja warunków",
-          "hint": "Po podniesieniu każdy współtwórca musi ponownie zaakceptować warunki, zanim prześle kolejny plik"
+          "hint": "Po podniesieniu każdy współtwórca musi zaakceptować warunki, zanim prześle kolejny plik"
         },
         "confirm": {
           "bothTitle": "Zapisać ustawienia aplikacji?",
-          "versionTitle": "Odciąć starsze wersje aplikacji?",
-          "termsTitle": "Poprosić o ponowną akceptację warunków?",
-          "version": "Aplikacja w wersji niższej niż {{version}} nie zarejestruje telefonu ani nie prześle pliku, dopóki ktoś jej nie zaktualizuje",
-          "terms": "Każdy współtwórca będzie musiał zaakceptować warunki w wersji {{version}}, zanim prześle kolejny plik"
+          "versionTitle": "Zapisać i odciąć starsze wersje aplikacji?",
+          "termsTitle": "Zapisać i poprosić współtwórców o ponowną akceptację warunków?",
+          "version": "Aplikacja starsza niż wersja {{version}} nie zarejestruje telefonu ani nie prześle pliku bez aktualizacji",
+          "terms": "Każdy współtwórca będzie musiał zaakceptować wersję {{version}} warunków, zanim prześle kolejny plik"
         }
       },
       "files": {
         "title": "Pliki z pomiarami",
-        "description": "Surowe pliki z aplikacji. Silnik może z nich ponownie przeliczyć odczyty",
+        "description": "Surowe pliki z aplikacji. Silnik może je przeliczyć jeszcze raz",
         "retention": {
           "label": "Przechowywanie plików",
           "unit": "dni",
-          "hint": "Po tym czasie plik jest usuwany, a jego odczyty zostają w bazie"
+          "hint": "Potem plik jest usuwany, ale jego odczyty zostają w bazie"
         },
         "budget": {
           "label": "Limit miejsca",
           "unit": "GB",
-          "hint": "Po jego osiągnięciu serwer nie przyjmuje plików, a aplikacja wyśle je później",
+          "hint": "Po zapełnieniu serwer nie przyjmuje plików, a aplikacja wyśle je później",
           "belowStored": "Pliki zajmują już {{size}}, więc serwer od razu przestanie przyjmować nowe"
         },
         "stored": "Przechowywane pliki",
         "confirm": {
           "title": "Skrócić przechowywanie plików?",
-          "description_one": "Pliki starsze niż {{count, number}} dzień zostaną usunięte przy najbliższym czyszczeniu, w ciągu godziny. Ich odczyty zostają w bazie, ale tych plików nie da się już przeliczyć",
-          "description_few": "Pliki starsze niż {{count, number}} dni zostaną usunięte przy najbliższym czyszczeniu, w ciągu godziny. Ich odczyty zostają w bazie, ale tych plików nie da się już przeliczyć",
-          "description_many": "Pliki starsze niż {{count, number}} dni zostaną usunięte przy najbliższym czyszczeniu, w ciągu godziny. Ich odczyty zostają w bazie, ale tych plików nie da się już przeliczyć",
-          "description_other": "Pliki starsze niż {{count, number}} dnia zostaną usunięte przy najbliższym czyszczeniu, w ciągu godziny. Ich odczyty zostają w bazie, ale tych plików nie da się już przeliczyć",
+          "description_one": "Pliki starsze niż {{count, number}} dzień zostaną usunięte w ciągu godziny. Ich odczyty zostaną w bazie, ale tych plików nie da się już przeliczyć",
+          "description_few": "Pliki starsze niż {{count, number}} dni zostaną usunięte w ciągu godziny. Ich odczyty zostaną w bazie, ale tych plików nie da się już przeliczyć",
+          "description_many": "Pliki starsze niż {{count, number}} dni zostaną usunięte w ciągu godziny. Ich odczyty zostaną w bazie, ale tych plików nie da się już przeliczyć",
+          "description_other": "Pliki starsze niż {{count, number}} dnia zostaną usunięte w ciągu godziny. Ich odczyty zostaną w bazie, ale tych plików nie da się już przeliczyć",
           "action": "Skróć"
         }
       },
       "sites": {
         "title": "Szacowane stacje",
-        "description": "Kiedy szacowana stacja jest publiczna i która wersja estymatora ją liczy",
+        "description": "Kiedy szacowana stacja jest publiczna i która wersja estymatora obowiązuje",
         "radius": {
           "label": "Największy promień publicznej stacji",
           "unit": "m",
-          "hint": "Stacja, której nie przypięto do znanej lokalizacji, jest publiczna tylko wtedy, gdy jej promień 95% nie przekracza tej wartości"
+          "hint": "Stacja nieprzypięta do znanej lokalizacji nie będzie publiczna, jeśli jej promień 95% jest większy"
         },
         "published": {
           "label": "Opublikowana wersja estymatora",
           "value": "Wersja {{version}}",
-          "hint": "Wersje porównasz i opublikujesz w ocenie szacunków. Tam też sprawdzisz, jak dobrać promień"
+          "hint": "Wersje porównasz i opublikujesz w zakładce Ocena szacunków. Tam też sprawdzisz, jak dobrać promień"
         }
       }
     },
@@ -375,14 +375,14 @@
       "errors": {
         "cannotBanYourself": "Nie możesz zablokować własnego konta",
         "cannotRemoveYourself": "Nie możesz usunąć własnego konta",
-        "emailInUse": "Ten adres e-mail jest już używany przez inne konto",
+        "emailInUse": "Tego adresu e-mail używa już inne konto",
         "invalidEmail": "Nieprawidłowy adres e-mail",
         "passwordTooLong": "Hasło może mieć najwyżej 128 znaków"
       }
     },
     "detail": {
       "hero": {
-        "allCountries": "Dostęp we wszystkich krajach",
+        "allCountries": "Uprawnienia we wszystkich krajach",
         "grantCountries_one": "Uprawnienia w {{count, number}} kraju",
         "grantCountries_few": "Uprawnienia w {{count, number}} krajach",
         "grantCountries_many": "Uprawnienia w {{count, number}} krajach",
@@ -404,12 +404,12 @@
             "remove": "Usuń zdjęcie",
             "removeConfirmDescription": "Zamiast zdjęcia konta {{name}} będą widoczne inicjały"
           },
-          "changedOnly": "Wysyłane są tylko zmienione pola"
+          "changedOnly": "Zapiszą się tylko zmienione pola"
         },
         "email": {
           "description": "Adres do logowania i powiadomień",
-          "changeHint": "Nowy adres wymaga ponownej weryfikacji",
-          "sameAddress": "To jest obecny adres tego konta",
+          "changeHint": "Nowy adres trzeba będzie ponownie zweryfikować",
+          "sameAddress": "To konto ma już ten adres",
           "changeSuccess": "Adres e-mail zmieniony",
           "resendIn": "Wyślij ponownie za {{seconds}} s",
           "markVerified": "Oznacz jako zweryfikowany",
@@ -428,13 +428,13 @@
         "title": "Moderacja",
         "approval": {
           "title": "Czeka na zatwierdzenie",
-          "description": "Ta osoba zaloguje się dopiero po zatwierdzeniu konta. Aby odrzucić rejestrację, usuń konto",
+          "description": "Ta osoba zaloguje się dopiero, gdy zatwierdzisz konto. Aby odrzucić rejestrację, usuń konto",
           "action": "Zatwierdź",
           "success": "Konto zatwierdzone"
         },
         "ban": {
           "title": "Zablokuj konto",
-          "description": "Wylogowuje ze wszystkich urządzeń i nie pozwala się zalogować przez wybrany czas",
+          "description": "Wylogowuje konto ze wszystkich urządzeń i blokuje logowanie na wybrany czas",
           "action": "Zablokuj",
           "banned": "Konto zablokowane",
           "change": "Zmień",
@@ -444,12 +444,12 @@
         "banDialog": {
           "description": "Konto {{name}} zostanie wylogowane ze wszystkich urządzeń i nie zaloguje się do końca blokady",
           "changeTitle": "Zmień blokadę",
-          "changeDescription": "Nowy powód i czas trwania zastąpią obecną blokadę konta {{name}}. Czas liczy się od teraz",
+          "changeDescription": "Nowy powód i czas zastąpią dotychczasową blokadę konta {{name}}. Czas liczy się od teraz",
           "reason": "Powód",
-          "reasonHint": "Widoczny dla administratorów w historii konta",
+          "reasonHint": "Administratorzy zobaczą go w historii konta",
           "duration": "Czas trwania",
           "expiresAt": "Blokada wygaśnie {{date}}",
-          "noExpiry": "Blokada obowiązuje do odblokowania konta",
+          "noExpiry": "Blokada potrwa, dopóki ktoś nie odblokuje konta",
           "changeSuccess": "Blokada zmieniona"
         },
         "notice": {
@@ -458,28 +458,28 @@
           "bannedOn": "Zablokowane {{date}}"
         },
         "delete": {
-          "description": "Usuwa konto wraz z komentarzami i listami. Zgłoszenia i zdjęcia zostają bez autora",
+          "description": "Razem z kontem znikną komentarze i listy. Zgłoszenia i zdjęcia zostaną bez autora",
           "confirmTitle": "Usunąć konto {{name}}?",
-          "confirmDescription": "Konto, komentarze, listy i obserwowane stacje zostaną trwale usunięte. Zgłoszenia i zdjęcia zostaną bez autora. Tej operacji nie można cofnąć",
+          "confirmDescription": "Konto, komentarze, listy i obserwowane stacje znikną na stałe. Zgłoszenia i zdjęcia zostaną bez autora. Tego nie da się cofnąć",
           "success": "Konto usunięte"
         }
       },
       "states": {
         "ownAccount": {
           "title": "To Twoje konto",
-          "description": "Rolę, blokadę i usunięcie własnego konta zmienia inny administrator. Dane i hasło zmienisz w ustawieniach"
+          "description": "Tylko inny administrator może zmienić Twoją rolę, zablokować Cię albo usunąć Twoje konto. Dane i hasło zmienisz w ustawieniach"
         }
       },
       "roles": {
         "title": "Rola i uprawnienia",
         "roleCard": {
-          "description": "Decyduje o tym, co konto może robić w serwisie",
-          "note": "Rolę redaktora nadaje pierwsze uprawnienie w kraju, a usunięcie ostatniego ją odbiera",
+          "description": "Co konto może robić w serwisie",
+          "note": "Pierwsze uprawnienie w kraju nadaje rolę redaktora, a usunięcie ostatniego ją odbiera",
           "lockedNote": "Własnej roli nie można zmienić"
         },
         "options": {
           "user": "Zgłasza zmiany, komentuje i dodaje zdjęcia",
-          "editor": "Edytuje dane i rozpatruje zgłoszenia w nadanych krajach",
+          "editor": "Edytuje dane i rozpatruje zgłoszenia w swoich krajach",
           "admin": "Ma pełny dostęp we wszystkich krajach i zarządza użytkownikami"
         },
         "confirm": {
@@ -487,24 +487,24 @@
           "revokeLabel": "Odbierz rolę",
           "promoteAdmin": {
             "title": "Nadać rolę administratora?",
-            "description": "Konto {{name}} otrzyma pełny dostęp we wszystkich krajach",
-            "descriptionWithGrants_one": "Konto {{name}} otrzyma pełny dostęp we wszystkich krajach. Uprawnienia w {{count, number}} kraju zostaną usunięte, bo administrator ich nie potrzebuje",
-            "descriptionWithGrants_few": "Konto {{name}} otrzyma pełny dostęp we wszystkich krajach. Uprawnienia w {{count, number}} krajach zostaną usunięte, bo administrator ich nie potrzebuje",
-            "descriptionWithGrants_many": "Konto {{name}} otrzyma pełny dostęp we wszystkich krajach. Uprawnienia w {{count, number}} krajach zostaną usunięte, bo administrator ich nie potrzebuje",
-            "descriptionWithGrants_other": "Konto {{name}} otrzyma pełny dostęp we wszystkich krajach. Uprawnienia w {{count, number}} kraju zostaną usunięte, bo administrator ich nie potrzebuje"
+            "description": "Konto {{name}} dostanie pełny dostęp we wszystkich krajach",
+            "descriptionWithGrants_one": "Konto {{name}} dostanie pełny dostęp we wszystkich krajach. Osobne uprawnienia w {{count, number}} kraju zostaną usunięte",
+            "descriptionWithGrants_few": "Konto {{name}} dostanie pełny dostęp we wszystkich krajach. Osobne uprawnienia w {{count, number}} krajach zostaną usunięte",
+            "descriptionWithGrants_many": "Konto {{name}} dostanie pełny dostęp we wszystkich krajach. Osobne uprawnienia w {{count, number}} krajach zostaną usunięte",
+            "descriptionWithGrants_other": "Konto {{name}} dostanie pełny dostęp we wszystkich krajach. Osobne uprawnienia w {{count, number}} kraju zostaną usunięte"
           },
           "demoteAdmin": {
             "title": "Odebrać rolę administratora?",
-            "toEditor": "Konto {{name}} straci pełny dostęp i zostanie redaktorem z domyślnym uprawnieniem. Jego zakres zmienisz w karcie Uprawnienia w krajach",
+            "toEditor": "Konto {{name}} straci pełny dostęp i dostanie rolę redaktora z domyślnym uprawnieniem. Zakres zmienisz w karcie Uprawnienia w krajach",
             "toUser": "Konto {{name}} straci pełny dostęp i wróci do roli użytkownika"
           },
           "demoteEditor": {
             "title": "Odebrać rolę redaktora?",
             "description": "Konto {{name}} straci wszystkie uprawnienia w krajach i wróci do roli użytkownika",
-            "descriptionWithGrants_one": "Usunięte zostaną uprawnienia w {{count, number}} kraju: {{countries}}. Konto wróci do roli użytkownika",
-            "descriptionWithGrants_few": "Usunięte zostaną uprawnienia w {{count, number}} krajach: {{countries}}. Konto wróci do roli użytkownika",
-            "descriptionWithGrants_many": "Usunięte zostaną uprawnienia w {{count, number}} krajach: {{countries}}. Konto wróci do roli użytkownika",
-            "descriptionWithGrants_other": "Usunięte zostaną uprawnienia w {{count, number}} kraju: {{countries}}. Konto wróci do roli użytkownika"
+            "descriptionWithGrants_one": "Konto straci uprawnienia w {{count, number}} kraju: {{countries}}. Wróci do roli użytkownika",
+            "descriptionWithGrants_few": "Konto straci uprawnienia w {{count, number}} krajach: {{countries}}. Wróci do roli użytkownika",
+            "descriptionWithGrants_many": "Konto straci uprawnienia w {{count, number}} krajach: {{countries}}. Wróci do roli użytkownika",
+            "descriptionWithGrants_other": "Konto straci uprawnienia w {{count, number}} kraju: {{countries}}. Wróci do roli użytkownika"
           }
         },
         "changeSuccess": "Rola zmieniona"
@@ -514,16 +514,16 @@
         "description": "Kraje i regiony, w których konto edytuje dane",
         "add": "Dodaj",
         "addGrant": "Dodaj uprawnienie",
-        "maintainerNote": "Opiekun kraju zarządza redaktorami swojego kraju i ma wgląd w jego dziennik zdarzeń",
+        "maintainerNote": "Opiekun kraju zarządza redaktorami swojego kraju i może czytać jego dziennik zdarzeń",
         "loadFailed": "Nie udało się wczytać uprawnień",
         "empty": {
           "title": "Brak uprawnień",
-          "userDescription": "Dodaj uprawnienie w kraju, a konto zostanie redaktorem",
+          "userDescription": "Dodaj uprawnienie w kraju, żeby nadać kontu rolę redaktora",
           "editorDescription": "Konto ma rolę redaktora, ale nie może edytować danych w żadnym kraju"
         },
         "admin": {
           "title": "Administrator edytuje dane we wszystkich krajach",
-          "description": "Uprawnienia w krajach nie są mu potrzebne"
+          "description": "Nie potrzebuje osobnych uprawnień w krajach"
         },
         "grantedBy": "Nadane przez <user>{{name}}</user>",
         "grantedOn": "Nadane {{date}}",
@@ -532,7 +532,7 @@
         "remove": {
           "title": "Usunąć uprawnienie?",
           "description": "Konto {{name}} straci uprawnienie: {{country}}, {{role}}",
-          "lastDescription": "To ostatnie uprawnienie tego konta. Po usunięciu konto {{name}} wróci do roli użytkownika",
+          "lastDescription": "To ostatnie uprawnienie tego konta. Bez niego konto {{name}} wróci do roli użytkownika",
           "success": "Uprawnienie usunięte"
         },
         "dialog": {
@@ -545,17 +545,17 @@
           "role": "Rola w kraju",
           "roleHints": {
             "editor": "Edytuje dane i rozpatruje zgłoszenia w wybranym zakresie",
-            "maintainer": "Edytuje dane w całym kraju, zarządza jego redaktorami i ma wgląd w jego dziennik zdarzeń"
+            "maintainer": "Edytuje dane w całym kraju, zarządza jego redaktorami i może czytać jego dziennik zdarzeń"
           },
           "scope": "Zakres",
           "scopeRegions": "Wybrane regiony",
-          "maintainerScopeHint": "Opiekun kraju zawsze obejmuje cały kraj",
+          "maintainerScopeHint": "Opiekun kraju zawsze ma dostęp do całego kraju",
           "regions": "Regiony",
           "regionsPlaceholder": "Dodaj region...",
           "regionsHint": "Wybierz co najmniej jeden region",
           "regionsNeedCountry": "Najpierw wybierz kraj",
           "regionsLoadFailed": "Nie udało się wczytać regionów",
-          "fixedNote": "Kraju i roli nie da się zmienić. Usuń uprawnienie i dodaj nowe",
+          "fixedNote": "Nie da się zmienić kraju ani roli. Usuń to uprawnienie i dodaj nowe",
           "editSuccess": "Zakres zmieniony"
         }
       },
@@ -565,21 +565,21 @@
           "description": "Hasło i weryfikacja dwuetapowa"
         },
         "password": {
-          "set": "Konto ma ustawione hasło",
-          "missing": "Konto nie ma hasła - logowanie odbywa się kluczem dostępu lub kontem zewnętrznym",
+          "set": "Konto ma hasło",
+          "missing": "Konto nie ma hasła, loguje się kluczem dostępu albo kontem zewnętrznym",
           "setNew": "Ustaw nowe",
           "loadFailed": "Nie udało się sprawdzić, czy konto ma hasło",
           "dialogDescription": "Nowe hasło do konta {{name}}",
-          "sessionsNote": "Urządzenia, na których konto jest zalogowane, pozostaną zalogowane"
+          "sessionsNote": "Konto pozostanie zalogowane na swoich urządzeniach"
         },
         "twoFactor": {
-          "enabled": "Jest włączona na tym koncie",
-          "disabled": "Nie została włączona na tym koncie"
+          "enabled": "Włączona na tym koncie",
+          "disabled": "Wyłączona na tym koncie"
         },
         "requireTwoFactor": {
           "title": "Wymagaj weryfikacji dwuetapowej",
-          "description": "Bez niej konto nie skorzysta z serwisu, dopóki jej nie włączy",
-          "needsPassword": "Najpierw ustaw hasło - bez niego konto nie włączy weryfikacji dwuetapowej",
+          "description": "Konto nie skorzysta z serwisu, dopóki jej nie włączy",
+          "needsPassword": "Najpierw ustaw hasło, bo bez niego konto nie włączy weryfikacji dwuetapowej",
           "enabledToast": "Weryfikacja dwuetapowa jest teraz wymagana",
           "disabledToast": "Weryfikacja dwuetapowa nie jest już wymagana"
         },
@@ -612,7 +612,7 @@
         "title": "Aktywność",
         "contribution": {
           "title": "Wkład",
-          "description": "Otwiera listę z filtrem ustawionym na to konto",
+          "description": "Wybierz wiersz, żeby zobaczyć wpisy tego konta",
           "loadFailed": "Nie udało się wczytać aktywności konta",
           "submissions": {
             "pending_one": "{{count, number}} oczekujące",
@@ -640,7 +640,7 @@
           },
           "auditOperations": {
             "title": "Operacje w dzienniku zdarzeń",
-            "description": "Zmiany, których autorem lub wykonawcą jest to konto"
+            "description": "Zmiany, które to konto zaproponowało albo wprowadziło"
           }
         },
         "history": {
@@ -674,18 +674,18 @@
       },
       "empty": {
         "title": "Brak pasujących kont",
-        "description": "Zmień wyszukiwane hasło albo filtry"
+        "description": "Wpisz coś innego albo zmień filtry"
       }
     }
   },
   "lists": {
     "table": {
-      "createdBy": "Utworzono przez",
+      "createdBy": "Utworzona przez",
       "visibility": "Widoczność"
     },
-    "confirmDeleteTitle": "Usuń listę",
-    "confirmDeleteDesc": "Czy na pewno chcesz usunąć \"{{name}}\"? Tej operacji nie można cofnąć",
-    "deleteSuccess": "Lista została usunięta",
+    "confirmDeleteTitle": "Usunąć listę?",
+    "confirmDeleteDesc": "Lista \"{{name}}\" zniknie na stałe. Tego nie da się cofnąć",
+    "deleteSuccess": "Lista usunięta",
     "description": "Listy stacji i radiolinii utworzone przez użytkowników",
     "searchPlaceholder": "Nazwa listy",
     "owner": "Właściciel",
@@ -721,27 +721,27 @@
       "nameTaken": "Właściciel ma już listę o tej nazwie"
     },
     "empty": {
-      "title": "Nie ma jeszcze żadnych list",
+      "title": "Nie ma jeszcze list",
       "description": "Listy utworzone przez użytkowników pojawią się tutaj"
     },
     "off": {
       "title": "Listy są wyłączone",
-      "description": "Dopóki listy są wyłączone, nie można ich przeglądać, zmieniać ani usuwać"
+      "description": "Dopóki listy są wyłączone, nie da się ich przeglądać, zmieniać ani usuwać"
     }
   },
   "locations": {
     "list": {
-      "searchPlaceholder": "Szukaj po mieście, adresie lub ID stacji..."
+      "searchPlaceholder": "Miasto, adres lub ID stacji"
     }
   },
   "officialImport": {
     "subtitle": "Dane z oficjalnych rejestrów",
     "schedule": {
-      "every_one": "Automatyczny import co godzinę sprawdza, czy są nowe dane",
-      "every_few": "Automatyczny import co {{count}} godziny sprawdza, czy są nowe dane",
-      "every_many": "Automatyczny import co {{count}} godzin sprawdza, czy są nowe dane",
-      "every_other": "Automatyczny import co {{count}} godziny sprawdza, czy są nowe dane",
-      "range": "Automatyczny import co {{min}} do {{max}} godzin sprawdza, czy są nowe dane",
+      "every_one": "Automatyczny import co godzinę szuka nowych danych",
+      "every_few": "Automatyczny import co {{count}} godziny szuka nowych danych",
+      "every_many": "Automatyczny import co {{count}} godzin szuka nowych danych",
+      "every_other": "Automatyczny import co {{count}} godziny szuka nowych danych",
+      "range": "Automatyczny import co {{min}}-{{max}} godzin szuka nowych danych",
       "off": "Automatyczny import jest wyłączony"
     },
     "datasets": {
@@ -751,9 +751,9 @@
       "mobileNetworks": "Sieci komórkowe",
       "fixedLinks": "Łącza stałe"
     },
-    "startImport": "Rozpocznij import",
+    "startImport": "Uruchom import",
     "startFailed": "Nie udało się uruchomić importu. Spróbuj ponownie",
-    "alreadyRunning": "Import jest już w toku",
+    "alreadyRunning": "Import już trwa",
     "cancel": "Anuluj import",
     "status": {
       "queued": "W kolejce",
@@ -771,14 +771,14 @@
     },
     "steps": {
       "unlistedPermits": "Archiwizacja pozwoleń, których nie ma już w wykazach",
-      "siteNotifications": "Powiadamianie obserwujących stacje z rejestru",
-      "links": "Powiązanie stacji z pozwoleniami",
-      "stationNotifications": "Powiadamianie obserwujących stacje",
+      "siteNotifications": "Powiadomienia dla obserwujących stacje z rejestru",
+      "links": "Łączenie stacji z pozwoleniami",
+      "stationNotifications": "Powiadomienia dla obserwujących stacje",
       "orphans": "Usuwanie pustych stacji i lokalizacji z rejestru",
       "statistics": "Odświeżanie statystyk",
       "push": "Wysyłanie powiadomień push",
       "kmz": "Eksport plików KMZ",
-      "publish": "Wysłanie podsumowania importu",
+      "publish": "Wysyłanie podsumowania importu",
       "prune": "Usuwanie starych importów"
     },
     "stepStatus": {
@@ -793,14 +793,14 @@
     },
     "failure": {
       "dashboard": "Import rejestru wymaga uwagi",
-      "job": "Import nie powiódł się"
+      "job": "Import się nie powiódł"
     },
     "queuedAt": "W kolejce od",
     "startedAt": "Rozpoczęto",
     "finishedAt": "Zakończono",
     "duration": "Czas trwania",
     "trigger": {
-      "label": "Tryb uruchomienia",
+      "label": "Sposób uruchomienia",
       "manual": "Ręczny",
       "scheduled": "Automatyczny",
       "cli": "Wiersz poleceń"
@@ -842,7 +842,7 @@
       "siteIdTooLong": "Za długie ID stacji",
       "decisionNumberTooLong": "Za długi numer decyzji",
       "badLabel": "Nieprawidłowe pasmo",
-      "duplicateLink": "Zduplikowana radiolinia",
+      "duplicateLink": "Powtórzona radiolinia",
       "sourceRefTooLong": "Za długie ID z rejestru",
       "badPrecision": "Nieprawidłowa dokładność położenia",
       "territoryNotImported": "Terytorium nie jest importowane",
@@ -851,15 +851,15 @@
       "unpairedLink": "Koniec łącza bez drugiego końca"
     },
     "held": {
-      "slice": "Wstrzymano {{slice}} - rekordów w nowej wersji: {{releaseRecordCount, number}}, w bazie: {{storedRecordCount, number}}",
-      "dataset": "Wstrzymano - rekordów w nowej wersji: {{releaseRecordCount, number}}, w bazie: {{storedRecordCount, number}}",
+      "slice": "Wstrzymano {{slice}}. Rekordy w nowej wersji: {{releaseRecordCount, number}}, w bazie: {{storedRecordCount, number}}",
+      "dataset": "Wstrzymano. Rekordy w nowej wersji: {{releaseRecordCount, number}}, w bazie: {{storedRecordCount, number}}",
       "apply": "Zastosuj mimo to",
       "confirmTitle": "Zastosować wstrzymaną wersję?",
-      "confirmDescription": "Nowy import tego zbioru danych zastosuje tę wersję, choć ma znacznie mniej rekordów, niż jest w bazie. Rekordy, których w niej nie ma, zostaną usunięte"
+      "confirmDescription": "Ruszy nowy import. Ta wersja ma znacznie mniej rekordów niż baza, a te, których w niej nie ma, zostaną usunięte"
     },
     "dryRun": {
       "label": "Import próbny",
-      "reportGone": "Raport tego importu próbnego nie jest już dostępny",
+      "reportGone": "Raportu tego importu próbnego już nie ma",
       "stationNamesWritten": "Zapisane nazwy stacji",
       "stationNamesSkipped": "Pominięte nazwy stacji",
       "licenseeNamesCorrected": "Poprawione nazwy posiadaczy pozwoleń"
@@ -867,9 +867,9 @@
     "settings": {
       "title": "Ustawienia",
       "scheduled": "Automatyczny import",
-      "scheduledDescription": "Sprawdza nowe dane według harmonogramu. Import można też zawsze uruchomić ręcznie",
+      "scheduledDescription": "Import możesz też zawsze uruchomić ręcznie",
       "public": "Publiczne",
-      "publicDescription": "Dane tego źródła widzą wszyscy",
+      "publicDescription": "Wszyscy widzą dane z tego źródła",
       "notRedistributable": "Warunki źródła nie pozwalają publikować jego danych",
       "checkEvery": "Sprawdzaj co",
       "hoursUnit": "h",
@@ -877,27 +877,27 @@
     },
     "latest": {
       "title": "Ostatni import",
-      "titleWithSource": "Ostatni import - {{source}}",
-      "loading": "Ładowanie ostatniego importu...",
-      "empty": "Nie uruchomiono jeszcze żadnego importu",
+      "titleWithSource": "Ostatni import: {{source}}",
+      "loading": "Wczytywanie ostatniego importu...",
+      "empty": "Nie było jeszcze żadnego importu",
       "loadError": "Nie udało się wczytać stanu importu"
     },
     "history": {
       "title": "Poprzednie importy",
       "allSources": "Wszystkie",
-      "description": "Wcześniejsze importy, od najnowszych",
-      "empty": "Brak wcześniejszych importów",
-      "loading": "Ładowanie poprzednich importów...",
+      "description": "Od najnowszych",
+      "empty": "Brak poprzednich importów",
+      "loading": "Wczytywanie poprzednich importów...",
       "loadError": "Nie udało się wczytać poprzednich importów"
     }
   },
   "auditLogs": {
-    "subtitle": "Przeglądaj aktywność systemu i zmiany",
+    "subtitle": "Kto, co i kiedy zmienił",
     "columns": {
-      "timestamp": "Data utworzenia",
+      "timestamp": "Data",
       "actor": "Użytkownik",
       "kind": "Operacja",
-      "target": "Cel",
+      "target": "Dotyczy",
       "entity": "Tabela"
     },
     "actor": {
@@ -914,8 +914,8 @@
       "recordId": "ID rekordu"
     },
     "empty": {
-      "title": "Nie znaleziono logów",
-      "subtitle": "Spróbuj zmienić filtry"
+      "title": "Nie znaleziono operacji",
+      "subtitle": "Zmień filtry"
     },
     "detail": {
       "title": "Szczegóły operacji",
@@ -938,9 +938,9 @@
       "operator": "Operatorzy",
       "brand": "Marki",
       "band": "Pasma",
-      "region": "Województwa",
+      "region": "Regiony",
       "country": "Kraje",
-      "spectrum_holding": "Widmo operatorów",
+      "spectrum_holding": "Zakresy częstotliwości",
       "grant": "Uprawnienia redaktorów",
       "user": "Użytkownicy",
       "api_key": "Klucze API",
@@ -991,14 +991,14 @@
         "photos": "Zdjęcia zgłoszenia"
       },
       "analyzer": {
-        "apply": "Zastosowanie analizatora"
+        "apply": "Wprowadzenie zmian z analizatora"
       },
       "observations": {
         "device_revoke": "Unieważnienie urządzenia",
         "device_restore": "Przywrócenie urządzenia",
-        "upload_download": "Pobranie przesłanych pomiarów",
-        "upload_exclude": "Wykluczenie przesłanych pomiarów",
-        "upload_restore": "Przywrócenie przesłanych pomiarów",
+        "upload_download": "Pobranie pliku z pomiarami",
+        "upload_exclude": "Wykluczenie pliku z pomiarami",
+        "upload_restore": "Przywrócenie pliku z pomiarami",
         "reading_block_create": "Dodanie blokady odczytów",
         "reading_block_update": "Zmiana blokady odczytów",
         "device_weight": "Zmiana wagi urządzenia",
@@ -1006,8 +1006,8 @@
         "contributor_block": "Zmiana blokady współtwórcy",
         "quirk_rule_block": "Zmiana blokady reguły korekty",
         "flag_update": "Rozpatrzenie flagi z pomiarów",
-        "site_ignore": "Pominięcie lub przywrócenie stacji z pomiarów",
-        "site_link": "Powiązanie lub odłączenie stacji z pomiarów"
+        "site_ignore": "Pominięcie lub przywrócenie szacowanej stacji",
+        "site_link": "Powiązanie lub odłączenie szacowanej stacji"
       },
       "comment": {
         "create": "Utworzenie komentarza",
@@ -1030,9 +1030,9 @@
         "delete": "Usunięcie pasma"
       },
       "region": {
-        "create": "Utworzenie województwa",
-        "update": "Aktualizacja województwa",
-        "delete": "Usunięcie województwa"
+        "create": "Utworzenie regionu",
+        "update": "Aktualizacja regionu",
+        "delete": "Usunięcie regionu"
       },
       "country": {
         "create": "Utworzenie kraju",
@@ -1116,9 +1116,9 @@
       },
       "revert": "Cofnięcie zmian",
       "structure_owner": {
-        "create": "Utworzenie właściciela obiektów",
-        "update": "Aktualizacja właściciela obiektów",
-        "delete": "Usunięcie właściciela obiektów"
+        "create": "Utworzenie właściciela obiektu",
+        "update": "Aktualizacja właściciela obiektu",
+        "delete": "Usunięcie właściciela obiektu"
       }
     },
     "entities": {
@@ -1136,7 +1136,7 @@
       "operators": "Operatorzy",
       "brands": "Marki",
       "bands": "Pasma",
-      "regions": "Województwa",
+      "regions": "Regiony",
       "countries": "Kraje",
       "country_bands": "Plan pasm",
       "spectrum_holdings": "Zakresy częstotliwości",
@@ -1154,7 +1154,7 @@
       "official_datasets": "Zbiory danych rejestru",
       "licensees": "Posiadacze pozwoleń",
       "device_revocations": "Unieważnienia urządzeń",
-      "uploads": "Przesłane pomiary",
+      "uploads": "Pliki z pomiarami",
       "reading_blocks": "Blokady odczytów",
       "device_weights": "Wagi urządzeń",
       "vouches": "Poręczenia",
@@ -1162,8 +1162,8 @@
       "blocked_quirk_rules": "Blokady reguł korekty",
       "crowd_settings": "Ustawienia pomiarów",
       "observation_flags": "Flagi z pomiarów",
-      "site_ignores": "Pominięte stacje z pomiarów",
-      "site_links": "Powiązania stacji z pomiarów",
+      "site_ignores": "Pominięte szacowane stacje",
+      "site_links": "Powiązania szacowanych stacji",
       "structure_owners": "Właściciele obiektów"
     },
     "ops": {
@@ -1179,7 +1179,7 @@
       "cells_one": "{{count, number}} komórka",
       "cells_few": "{{count, number}} komórki",
       "cells_many": "{{count, number}} komórek",
-      "cells_other": "{{count, number}} komórek",
+      "cells_other": "{{count, number}} komórki",
       "locations_one": "{{count, number}} lokalizacja",
       "locations_few": "{{count, number}} lokalizacje",
       "locations_many": "{{count, number}} lokalizacji",
@@ -1187,79 +1187,79 @@
       "station_sectors_one": "{{count, number}} azymut",
       "station_sectors_few": "{{count, number}} azymuty",
       "station_sectors_many": "{{count, number}} azymutów",
-      "station_sectors_other": "{{count, number}} azymutów",
+      "station_sectors_other": "{{count, number}} azymutu",
       "extra_identificators_one": "{{count, number}} identyfikator sieci",
       "extra_identificators_few": "{{count, number}} identyfikatory sieci",
       "extra_identificators_many": "{{count, number}} identyfikatorów sieci",
-      "extra_identificators_other": "{{count, number}} identyfikatorów sieci",
+      "extra_identificators_other": "{{count, number}} identyfikatora sieci",
       "station_uplinks_one": "{{count, number}} zmiana łącza dosyłowego",
       "station_uplinks_few": "{{count, number}} zmiany łącza dosyłowego",
       "station_uplinks_many": "{{count, number}} zmian łącza dosyłowego",
-      "station_uplinks_other": "{{count, number}} zmian łącza dosyłowego",
+      "station_uplinks_other": "{{count, number}} zmiany łącza dosyłowego",
       "station_photo_selections_one": "{{count, number}} wybór zdjęć",
       "station_photo_selections_few": "{{count, number}} wybory zdjęć",
       "station_photo_selections_many": "{{count, number}} wyborów zdjęć",
-      "station_photo_selections_other": "{{count, number}} wyborów zdjęć",
+      "station_photo_selections_other": "{{count, number}} wyboru zdjęć",
       "location_photos_one": "{{count, number}} zdjęcie lokalizacji",
       "location_photos_few": "{{count, number}} zdjęcia lokalizacji",
       "location_photos_many": "{{count, number}} zdjęć lokalizacji",
-      "location_photos_other": "{{count, number}} zdjęć lokalizacji",
+      "location_photos_other": "{{count, number}} zdjęcia lokalizacji",
       "station_comments_one": "{{count, number}} komentarz",
       "station_comments_few": "{{count, number}} komentarze",
       "station_comments_many": "{{count, number}} komentarzy",
-      "station_comments_other": "{{count, number}} komentarzy",
+      "station_comments_other": "{{count, number}} komentarza",
       "submissions_one": "{{count, number}} zgłoszenie",
       "submissions_few": "{{count, number}} zgłoszenia",
       "submissions_many": "{{count, number}} zgłoszeń",
-      "submissions_other": "{{count, number}} zgłoszeń",
+      "submissions_other": "{{count, number}} zgłoszenia",
       "submission_photos_one": "{{count, number}} zdjęcie zgłoszenia",
       "submission_photos_few": "{{count, number}} zdjęcia zgłoszenia",
       "submission_photos_many": "{{count, number}} zdjęć zgłoszenia",
-      "submission_photos_other": "{{count, number}} zdjęć zgłoszenia",
+      "submission_photos_other": "{{count, number}} zdjęcia zgłoszenia",
       "operators_one": "{{count, number}} operator",
       "operators_few": "{{count, number}} operatorzy",
       "operators_many": "{{count, number}} operatorów",
-      "operators_other": "{{count, number}} operatorów",
+      "operators_other": "{{count, number}} operatora",
       "brands_one": "{{count, number}} marka",
       "brands_few": "{{count, number}} marki",
       "brands_many": "{{count, number}} marek",
-      "brands_other": "{{count, number}} marek",
+      "brands_other": "{{count, number}} marki",
       "bands_one": "{{count, number}} pasmo",
       "bands_few": "{{count, number}} pasma",
       "bands_many": "{{count, number}} pasm",
-      "bands_other": "{{count, number}} pasm",
-      "regions_one": "{{count, number}} województwo",
-      "regions_few": "{{count, number}} województwa",
-      "regions_many": "{{count, number}} województw",
-      "regions_other": "{{count, number}} województw",
+      "bands_other": "{{count, number}} pasma",
+      "regions_one": "{{count, number}} region",
+      "regions_few": "{{count, number}} regiony",
+      "regions_many": "{{count, number}} regionów",
+      "regions_other": "{{count, number}} regionu",
       "countries_one": "{{count, number}} kraj",
       "countries_few": "{{count, number}} kraje",
       "countries_many": "{{count, number}} krajów",
-      "countries_other": "{{count, number}} krajów",
+      "countries_other": "{{count, number}} kraju",
       "country_bands_one": "{{count, number}} zmiana planu pasm",
       "country_bands_few": "{{count, number}} zmiany planu pasm",
       "country_bands_many": "{{count, number}} zmian planu pasm",
-      "country_bands_other": "{{count, number}} zmian planu pasm",
+      "country_bands_other": "{{count, number}} zmiany planu pasm",
       "spectrum_holdings_one": "{{count, number}} zakres częstotliwości",
       "spectrum_holdings_few": "{{count, number}} zakresy częstotliwości",
       "spectrum_holdings_many": "{{count, number}} zakresów częstotliwości",
-      "spectrum_holdings_other": "{{count, number}} zakresów częstotliwości",
+      "spectrum_holdings_other": "{{count, number}} zakresu częstotliwości",
       "role_grants_one": "{{count, number}} zmiana uprawnień redaktora",
       "role_grants_few": "{{count, number}} zmiany uprawnień redaktora",
       "role_grants_many": "{{count, number}} zmian uprawnień redaktora",
-      "role_grants_other": "{{count, number}} zmian uprawnień redaktora",
+      "role_grants_other": "{{count, number}} zmiany uprawnień redaktora",
       "users_one": "{{count, number}} użytkownik",
       "users_few": "{{count, number}} użytkownicy",
       "users_many": "{{count, number}} użytkowników",
-      "users_other": "{{count, number}} użytkowników",
+      "users_other": "{{count, number}} użytkownika",
       "apikeys_one": "{{count, number}} klucz API",
       "apikeys_few": "{{count, number}} klucze API",
       "apikeys_many": "{{count, number}} kluczy API",
-      "apikeys_other": "{{count, number}} kluczy API",
+      "apikeys_other": "{{count, number}} klucza API",
       "passkeys_one": "{{count, number}} klucz dostępu",
       "passkeys_few": "{{count, number}} klucze dostępu",
       "passkeys_many": "{{count, number}} kluczy dostępu",
-      "passkeys_other": "{{count, number}} kluczy dostępu",
+      "passkeys_other": "{{count, number}} klucza dostępu",
       "sessions_one": "{{count, number}} sesja",
       "sessions_few": "{{count, number}} sesje",
       "sessions_many": "{{count, number}} sesji",
@@ -1267,7 +1267,7 @@
       "accounts_one": "{{count, number}} metoda logowania",
       "accounts_few": "{{count, number}} metody logowania",
       "accounts_many": "{{count, number}} metod logowania",
-      "accounts_other": "{{count, number}} metod logowania",
+      "accounts_other": "{{count, number}} metody logowania",
       "oauth_clients_one": "{{count, number}} aplikacja OAuth",
       "oauth_clients_few": "{{count, number}} aplikacje OAuth",
       "oauth_clients_many": "{{count, number}} aplikacji OAuth",
@@ -1275,23 +1275,23 @@
       "oauth_consents_one": "{{count, number}} autoryzowana aplikacja",
       "oauth_consents_few": "{{count, number}} autoryzowane aplikacje",
       "oauth_consents_many": "{{count, number}} autoryzowanych aplikacji",
-      "oauth_consents_other": "{{count, number}} autoryzowanych aplikacji",
+      "oauth_consents_other": "{{count, number}} autoryzowanej aplikacji",
       "user_lists_one": "{{count, number}} lista użytkownika",
       "user_lists_few": "{{count, number}} listy użytkownika",
       "user_lists_many": "{{count, number}} list użytkownika",
-      "user_lists_other": "{{count, number}} list użytkownika",
+      "user_lists_other": "{{count, number}} listy użytkownika",
       "settings_one": "{{count, number}} ustawienie",
       "settings_few": "{{count, number}} ustawienia",
       "settings_many": "{{count, number}} ustawień",
-      "settings_other": "{{count, number}} ustawień",
+      "settings_other": "{{count, number}} ustawienia",
       "official_sources_one": "{{count, number}} źródło rejestru",
       "official_sources_few": "{{count, number}} źródła rejestru",
       "official_sources_many": "{{count, number}} źródeł rejestru",
-      "official_sources_other": "{{count, number}} źródeł rejestru",
+      "official_sources_other": "{{count, number}} źródła rejestru",
       "device_revocations_one": "{{count, number}} unieważnienie urządzenia",
       "device_revocations_few": "{{count, number}} unieważnienia urządzeń",
       "device_revocations_many": "{{count, number}} unieważnień urządzeń",
-      "device_revocations_other": "{{count, number}} unieważnień urządzeń",
+      "device_revocations_other": "{{count, number}} unieważnienia urządzenia",
       "uploads_one": "{{count, number}} plik z pomiarami",
       "uploads_few": "{{count, number}} pliki z pomiarami",
       "uploads_many": "{{count, number}} plików z pomiarami",
@@ -1299,95 +1299,95 @@
       "reading_blocks_one": "{{count, number}} blokada odczytów",
       "reading_blocks_few": "{{count, number}} blokady odczytów",
       "reading_blocks_many": "{{count, number}} blokad odczytów",
-      "reading_blocks_other": "{{count, number}} blokad odczytów",
+      "reading_blocks_other": "{{count, number}} blokady odczytów",
       "device_weights_one": "{{count, number}} waga urządzenia",
       "device_weights_few": "{{count, number}} wagi urządzeń",
       "device_weights_many": "{{count, number}} wag urządzeń",
-      "device_weights_other": "{{count, number}} wag urządzeń",
+      "device_weights_other": "{{count, number}} wagi urządzenia",
       "vouches_one": "{{count, number}} poręczenie",
       "vouches_few": "{{count, number}} poręczenia",
       "vouches_many": "{{count, number}} poręczeń",
-      "vouches_other": "{{count, number}} poręczeń",
+      "vouches_other": "{{count, number}} poręczenia",
       "contributor_blocks_one": "{{count, number}} blokada współtwórcy",
       "contributor_blocks_few": "{{count, number}} blokady współtwórców",
       "contributor_blocks_many": "{{count, number}} blokad współtwórców",
-      "contributor_blocks_other": "{{count, number}} blokad współtwórców",
+      "contributor_blocks_other": "{{count, number}} blokady współtwórcy",
       "blocked_quirk_rules_one": "{{count, number}} blokada reguły korekty",
       "blocked_quirk_rules_few": "{{count, number}} blokady reguł korekty",
       "blocked_quirk_rules_many": "{{count, number}} blokad reguł korekty",
-      "blocked_quirk_rules_other": "{{count, number}} blokad reguł korekty",
+      "blocked_quirk_rules_other": "{{count, number}} blokady reguły korekty",
       "crowd_settings_one": "{{count, number}} zmiana ustawień pomiarów",
       "crowd_settings_few": "{{count, number}} zmiany ustawień pomiarów",
       "crowd_settings_many": "{{count, number}} zmian ustawień pomiarów",
-      "crowd_settings_other": "{{count, number}} zmian ustawień pomiarów",
+      "crowd_settings_other": "{{count, number}} zmiany ustawień pomiarów",
       "observation_flags_one": "{{count, number}} flaga z pomiarów",
       "observation_flags_few": "{{count, number}} flagi z pomiarów",
       "observation_flags_many": "{{count, number}} flag z pomiarów",
-      "observation_flags_other": "{{count, number}} flag z pomiarów",
-      "site_ignores_one": "{{count, number}} pominięta stacja z pomiarów",
-      "site_ignores_few": "{{count, number}} pominięte stacje z pomiarów",
-      "site_ignores_many": "{{count, number}} pominiętych stacji z pomiarów",
-      "site_ignores_other": "{{count, number}} pominiętych stacji z pomiarów",
-      "site_links_one": "{{count, number}} powiązanie stacji z pomiarów",
-      "site_links_few": "{{count, number}} powiązania stacji z pomiarów",
-      "site_links_many": "{{count, number}} powiązań stacji z pomiarów",
-      "site_links_other": "{{count, number}} powiązań stacji z pomiarów",
+      "observation_flags_other": "{{count, number}} flagi z pomiarów",
+      "site_ignores_one": "{{count, number}} pominięta szacowana stacja",
+      "site_ignores_few": "{{count, number}} pominięte szacowane stacje",
+      "site_ignores_many": "{{count, number}} pominiętych szacowanych stacji",
+      "site_ignores_other": "{{count, number}} pominiętej szacowanej stacji",
+      "site_links_one": "{{count, number}} powiązanie szacowanej stacji",
+      "site_links_few": "{{count, number}} powiązania szacowanych stacji",
+      "site_links_many": "{{count, number}} powiązań szacowanych stacji",
+      "site_links_other": "{{count, number}} powiązania szacowanej stacji",
       "official_datasets_one": "{{count, number}} zbiór danych rejestru",
       "official_datasets_few": "{{count, number}} zbiory danych rejestru",
       "official_datasets_many": "{{count, number}} zbiorów danych rejestru",
-      "official_datasets_other": "{{count, number}} zbiorów danych rejestru",
+      "official_datasets_other": "{{count, number}} zbioru danych rejestru",
       "licensees_one": "{{count, number}} posiadacz pozwolenia",
       "licensees_few": "{{count, number}} posiadacze pozwoleń",
       "licensees_many": "{{count, number}} posiadaczy pozwoleń",
-      "licensees_other": "{{count, number}} posiadaczy pozwoleń",
+      "licensees_other": "{{count, number}} posiadacza pozwolenia",
       "other": "{{count, number}} x {{entity}}",
-      "structure_owners_one": "{{count, number}} właściciel obiektów",
+      "structure_owners_one": "{{count, number}} właściciel obiektu",
       "structure_owners_few": "{{count, number}} właściciele obiektów",
       "structure_owners_many": "{{count, number}} właścicieli obiektów",
-      "structure_owners_other": "{{count, number}} właścicieli obiektów"
+      "structure_owners_other": "{{count, number}} właściciela obiektu"
     },
     "revert": {
       "action": "Cofnij operację",
       "title": "Cofnąć operację #{{id}}?",
       "entryTitle": "Cofnąć tę zmianę z operacji #{{id}}?",
-      "description": "Zmiany zostaną wycofane w nowej operacji, a wartości przywrócone do stanu sprzed zmiany",
+      "description": "Nowa operacja przywróci poprzednie wartości",
       "revertibleCount_one": "Można cofnąć {{count, number}} zmianę",
       "revertibleCount_few": "Można cofnąć {{count, number}} zmiany",
       "revertibleCount_many": "Można cofnąć {{count, number}} zmian",
-      "revertibleCount_other": "Można cofnąć {{count, number}} zmian",
+      "revertibleCount_other": "Można cofnąć {{count, number}} zmiany",
       "skippedCount_one": "{{count, number}} zmiana zostanie pominięta",
       "skippedCount_few": "{{count, number}} zmiany zostaną pominięte",
       "skippedCount_many": "{{count, number}} zmian zostanie pominiętych",
-      "skippedCount_other": "{{count, number}} zmian zostanie pominiętych",
+      "skippedCount_other": "{{count, number}} zmiany zostanie pominięte",
       "confirm": "Cofnij",
       "force": "Cofnij mimo to",
-      "conflictsTitle": "Dane zmieniły się od czasu tej operacji",
-      "conflictsDescription": "Przejrzyj bieżące wartości przed cofnięciem. Wymuszenie cofnięcia może nadpisać nowsze zmiany",
+      "conflictsTitle": "Dane zmieniły się po tej operacji",
+      "conflictsDescription": "Najpierw sprawdź obecne wartości, bo cofnięcie może nadpisać nowsze zmiany",
       "expected": "Oczekiwano",
       "current": "Obecnie",
       "success_one": "Cofnięto {{count, number}} zmianę",
       "success_few": "Cofnięto {{count, number}} zmiany",
       "success_many": "Cofnięto {{count, number}} zmian",
-      "success_other": "Cofnięto {{count, number}} zmian",
+      "success_other": "Cofnięto {{count, number}} zmiany",
       "skipped_one": "Pominięto {{count, number}} zmianę",
       "skipped_few": "Pominięto {{count, number}} zmiany",
       "skipped_many": "Pominięto {{count, number}} zmian",
-      "skipped_other": "Pominięto {{count, number}} zmian",
-      "notRevertible": "Tej operacji nie można cofnąć",
-      "alreadyReverted": "Ta operacja została już cofnięta",
+      "skipped_other": "Pominięto {{count, number}} zmiany",
+      "notRevertible": "Nie da się cofnąć tej operacji",
+      "alreadyReverted": "Ta operacja jest już cofnięta",
       "reasons": {
-        "unsupportedEntity": "Tego typu rekordu nie można cofnąć",
-        "unsupportedOperation": "Tego typu zmiany nie można cofnąć",
-        "alreadyReverted": "Ta zmiana została już cofnięta",
-        "missingRecordId": "Nie można zidentyfikować zmienionego rekordu",
-        "missingOldValues": "Poprzednie wartości nie zostały zapisane",
-        "missingNewValues": "Nowe wartości nie zostały zapisane",
-        "missingDetails": "Wymagane szczegóły rekordu nie zostały zapisane"
+        "unsupportedEntity": "Nie da się cofnąć zmian w rekordach tego typu",
+        "unsupportedOperation": "Nie da się cofnąć zmiany tego typu",
+        "alreadyReverted": "Ta zmiana jest już cofnięta",
+        "missingRecordId": "W dzienniku nie ma informacji, który rekord się zmienił",
+        "missingOldValues": "W dzienniku brakuje poprzednich wartości",
+        "missingNewValues": "W dzienniku brakuje nowych wartości",
+        "missingDetails": "W dzienniku brakuje części danych rekordu"
       }
     }
   },
   "measurements": {
-    "description": "Pomiary przesłane z aplikacji BTSearch i ich przetwarzanie",
+    "description": "Pomiary z aplikacji BTSearch i ich przetwarzanie",
     "tabs": {
       "label": "Sekcje pomiarów",
       "engine": "Silnik",
@@ -1403,7 +1403,7 @@
         "searchLabel": "Szukaj modelu telefonu",
         "typeHint": "Wpisz producenta albo model",
         "noMatches": "Nie znaleziono takiego modelu",
-        "loadFailed": "Nie udało się wyszukać modeli"
+        "loadFailed": "Nie udało się wczytać modeli telefonów"
       }
     },
     "contributor": "Współtwórca",
@@ -1421,7 +1421,7 @@
         "lastSeen": "Ostatnia aktywność",
         "startedAt": "Działa od",
         "instance": "Instancja",
-        "silentNote": "Ostrzeżenie, gdy silnik milczy ponad 2 min",
+        "silentNote": "Silnik nie odzywa się od ponad 2 min",
         "noInstance": "Silnik jeszcze się nie zgłosił"
       },
       "queue": {
@@ -1431,7 +1431,7 @@
         "oldestWaiting": "Najdłuższe oczekiwanie",
         "subtractions": "Pliki do wycofania",
         "sites": "Stacje do oszacowania",
-        "lateNote": "Ostrzeżenie, gdy plik czeka ponad 30 min"
+        "lateNote": "Plik czeka już ponad 30 min"
       },
       "lastDay": {
         "title": "Ostatnie 24 godziny",
@@ -1441,19 +1441,19 @@
       },
       "storage": {
         "title": "Miejsce na dane",
-        "full": "Odrzuca pliki",
+        "full": "Brak miejsca",
         "stored": "Przechowywane pliki",
         "disk": "Dysk na pliki",
-        "database": "Tabele pomiarów w bazie",
+        "database": "Pomiary w bazie",
         "note": "Ostrzeżenie przy 90% limitu i 85% dysku",
-        "fullNote": "Limit osiągnięty. Aplikacja wyśle pliki później"
+        "fullNote": "Limit osiągnięty, aplikacja wyśle pliki później"
       },
       "nightly": {
         "title": "Nocne zadania",
         "median": "Mediana błędu wersji {{version}}",
         "previousNight": "(poprzedniej nocy {{value, number}} m)",
         "note": "Ostrzeżenie, gdy mediana wzrośnie o 10%",
-        "empty": "Nocne zadania jeszcze się nie odbyły"
+        "empty": "Nie było jeszcze nocnych zadań"
       },
       "errors": {
         "title": "Ostatnie błędy",
@@ -1532,27 +1532,27 @@
         "kinds": {
           "refold": {
             "title": "Przelicz pliki",
-            "description": "Przechowywane pliki jeszcze raz, z obecnymi blokadami i wagami"
+            "description": "Przelicza przechowywane pliki z obecnymi blokadami i wagami"
           },
           "reestimate": {
             "title": "Oszacuj stacje ponownie",
-            "description": "Każda szacowana stacja dostanie nowe położenie"
+            "description": "Wyznacza od nowa położenie każdej szacowanej stacji"
           },
           "recalibrate": {
             "title": "Skalibruj",
-            "description": "Ta sama kalibracja co w nocy, uruchomiona teraz"
+            "description": "Ta sama kalibracja co w nocy, tylko od razu"
           },
           "evaluate": {
             "title": "Oceń szacunki",
-            "description": "Porównanie z potwierdzonymi stacjami, takie samo jak co noc"
+            "description": "Porównuje szacunki z potwierdzonymi stacjami, tak jak co noc"
           },
           "rebuildTrails": {
             "title": "Odbuduj ślady",
-            "description": "Kafelki śladów na wybranym obszarze, przy każdym przybliżeniu"
+            "description": "Rysuje od nowa ślady na wybranym obszarze, przy każdym przybliżeniu"
           },
           "rebuildReadModels": {
             "title": "Odśwież zestawienia",
-            "description": "Gotowe dane, z których korzystają mapa i API"
+            "description": "Odświeża dane widoczne na mapie i w API"
           }
         },
         "scopeLabel": "Pliki do przeliczenia",
@@ -1580,7 +1580,7 @@
         "samples": "Odczyty",
         "discoveries": "Nowe w pliku",
         "size": "Rozmiar",
-        "fileExpiresAt": "Usunięcie",
+        "fileExpiresAt": "Usunięcie pliku",
         "actions": "Działania"
       },
       "noSoc": "{{manufacturer}}, bez danych o SoC",
@@ -1595,14 +1595,14 @@
       },
       "exclude": {
         "action": "Wyklucz",
-        "title": "Wyklucz plik",
-        "description": "Plik przesłany {{date}} z telefonu {{device}}. Jego odczyty przestaną się liczyć w ciągu kilku minut. Sam plik zostanie zachowany jako dowód do końca okresu przechowywania",
+        "title": "Wykluczyć plik?",
+        "description": "Plik przesłany {{date}} z telefonu {{device}}. Jego odczyty przestaną się liczyć w ciągu kilku minut, a sam plik zostanie jako dowód do końca okresu przechowywania",
         "reasonHint": "Zobaczy go osoba, która przesłała plik",
         "success": "Plik wykluczony"
       },
       "restore": {
         "title": "Przywrócić plik?",
-        "description": "Jego odczyty znów będą się liczyć. Silnik przeliczy plik w ciągu kilku minut",
+        "description": "Jego odczyty znów zaczną się liczyć w ciągu kilku minut",
         "success": "Plik przywrócony"
       }
     },
@@ -1613,14 +1613,14 @@
       "effective": "obowiązuje {{weight}}",
       "effectiveFromVouch": "obowiązuje {{weight}} z poręczenia",
       "terms": "warunki w wersji {{version}}",
-      "termsOutdated": "warunki w wersji {{version}}, obecna to {{current}}",
-      "termsNone": "bez zaakceptowanych warunków",
-      "noUploads": "bez przesłanych plików",
+      "termsOutdated": "warunki w wersji {{version}}, aktualna to {{current}}",
+      "termsNone": "warunki niezaakceptowane",
+      "noUploads": "jeszcze bez plików",
       "firstUploadOn": "pierwszy plik {{date}}",
       "confirmsAlone": "{{until}}, potwierdza bez drugiej osoby",
       "columns": {
         "timingAdvance": "Zgodność TA",
-        "dropped": "Odrzucone",
+        "dropped": "Pominięte",
         "mock": "Fałszywa lokalizacja",
         "phantom": "Fikcyjne komórki",
         "trust": "Poręczenie i blokada",
@@ -1628,13 +1628,13 @@
       },
       "empty": {
         "title": "Nikt jeszcze nie przesłał pomiarów",
-        "description": "Osoby pojawią się tu, gdy prześlą pierwszy plik z aplikacji BTSearch"
+        "description": "Osoby pojawią się tu, gdy aplikacja BTSearch prześle ich pierwszy plik"
       },
       "mobile": {
         "noTimingAdvance": "brak TA przy potwierdzonych stacjach",
         "timingAdvance": "zgodność TA {{share}}",
         "phantom": "fikcyjne komórki {{cells, number}}",
-        "dropped": "odrzucone {{share}}",
+        "dropped": "pominięte {{share}}",
         "detail": "{{first}}, {{second}}"
       }
     },
@@ -1643,7 +1643,7 @@
       "userAccount": "Konto użytkownika",
       "notFound": {
         "title": "Nie znaleziono współtwórcy",
-        "description": "Ta osoba nie przesłała jeszcze pomiarów albo jej konto zostało usunięte"
+        "description": "Ta osoba nie przesłała jeszcze pomiarów albo nie ma już konta"
       },
       "trust": "Zaufanie",
       "weightValue": "Waga {{weight}}",
@@ -1651,7 +1651,7 @@
       "auditReasonHint": "Administratorzy zobaczą go w dzienniku zdarzeń",
       "change": "Zmień",
       "confirmsAlone": "Potwierdza bez drugiej osoby",
-      "excludeHint": "Ich odczyty przestaną się liczyć w ciągu kilku minut. Pliki zostaną zachowane jako dowód do końca okresu przechowywania",
+      "excludeHint": "Ich odczyty przestaną się liczyć w ciągu kilku minut. Pliki zostaną jako dowód do końca okresu przechowywania",
       "hero": {
         "activeDevices_one": "{{count, number}} aktywne urządzenie",
         "activeDevices_few": "{{count, number}} aktywne urządzenia",
@@ -1667,9 +1667,9 @@
         "uploads_other": "{{count, number}} przesłanego pliku"
       },
       "weight": {
-        "description": "Z taką wagą liczą się kolejne pliki tej osoby",
+        "description": "Tyle ważą kolejne pliki tej osoby",
         "computed": "Wyliczona",
-        "effective": "Obowiązuje",
+        "effective": "Obowiązująca",
         "basis": {
           "computed": "taka jak wyliczona",
           "vouch": "z poręczenia",
@@ -1677,55 +1677,55 @@
           "vouchAndDevice": "z poręczenia i własnych wag urządzeń"
         },
         "timingAdvance": "Zgodność TA na potwierdzonych stacjach",
-        "dropped": "Odrzucone jako nieprawdopodobne",
-        "note": "Liczona co noc dla każdego urządzenia. Waga osoby to średnia wag jej urządzeń, ważona liczbą odczytów"
+        "dropped": "Pominięte jako nieprawdopodobne",
+        "note": "Liczona co noc dla każdego urządzenia. Waga osoby to średnia z jej urządzeń, ważona liczbą odczytów"
       },
       "vouch": {
         "title": "Poręczenie",
-        "description": "Zastępuje wyliczoną wagę na urządzeniach bez własnej wagi. Może też pozwolić potwierdzać stacje bez drugiej osoby",
-        "needsSecond": "Potrzebuje drugiej osoby",
+        "description": "Zastępuje wyliczoną wagę na urządzeniach bez własnej wagi. Może też pozwolić tej osobie samodzielnie potwierdzać stacje",
+        "needsSecond": "Potwierdza tylko z drugą osobą",
         "action": "Poręcz",
         "withdraw": "Wycofaj",
         "saved": "Poręczenie zapisane",
         "withdrawn": "Poręczenie wycofane",
         "withdrawTitle": "Wycofać poręczenie?",
-        "withdrawDescription": "Urządzenia tej osoby wrócą do wyliczonej wagi ({{weight}}) w kolejnych plikach"
+        "withdrawDescription": "Kolejne pliki tej osoby znów będą się liczyć z wyliczoną wagą ({{weight}})"
       },
       "vouchDialog": {
         "title": "Poręcz za współtwórcę",
         "changeTitle": "Zmień poręczenie",
-        "description": "Poręczenie zastąpi wyliczoną wagę ({{weight}}) na urządzeniach tej osoby, które nie mają własnej wagi",
-        "weightHint": "Od 0 do 2. Powyżej 1 odczyty tej osoby ważą więcej niż odczyty ze zweryfikowanego telefonu",
-        "confirmsAloneHint": "To, co zmierzy tylko ta osoba, liczy się jako potwierdzone i może trafić na publiczną mapę",
+        "description": "Zastąpi wyliczoną wagę ({{weight}}) na urządzeniach bez własnej wagi",
+        "weightHint": "Od 0 do 2. Powyżej 1 odczyty tej osoby ważą więcej niż te ze zweryfikowanego telefonu",
+        "confirmsAloneHint": "Dane zmierzone tylko przez tę osobę liczą się jako potwierdzone i mogą trafić na publiczną mapę",
         "quarter": "90 dni",
         "year": "1 rok",
         "expiresAt": "Poręczenie wygaśnie {{date}}",
-        "noExpiry": "Poręczenie obowiązuje do wycofania",
+        "noExpiry": "Poręczenie obowiązuje, dopóki go nie wycofasz",
         "refold": "Przelicz też wcześniejsze pliki",
-        "refoldHint": "Przechowywane pliki tej osoby zostaną przeliczone z nową wagą"
+        "refoldHint": "Nowa waga obejmie też przechowywane pliki tej osoby"
       },
       "block": {
         "title": "Blokada przesyłania",
         "blockedTitle": "Przesyłanie zablokowane",
-        "description": "Aplikacja nie prześle nowych plików tej osoby. Przesłane już pliki liczą się dalej, dopóki ich nie wykluczysz",
+        "description": "Aplikacja nie prześle nowych plików tej osoby. Te już przesłane będą się liczyć, dopóki ich nie wykluczysz",
         "blockedBy": "Zablokowane przez <user>{{name}}</user>",
         "changed": "Blokada zmieniona",
         "unblocked": "Przesyłanie odblokowane",
         "unblockTitle": "Odblokować przesyłanie?",
-        "unblockDescription": "Aplikacja znów prześle nowe pliki tej osoby"
+        "unblockDescription": "Aplikacja znów zacznie przesyłać pliki tej osoby"
       },
       "blockDialog": {
         "title": "Zablokuj przesyłanie",
         "changeTitle": "Zmień blokadę",
-        "description": "Ta osoba nie prześle nowych plików do końca blokady. Przesłane już pliki liczą się dalej, dopóki ich nie wykluczysz",
+        "description": "Ta osoba nie prześle nowych plików do końca blokady. Te już przesłane będą się liczyć, dopóki ich nie wykluczysz",
         "reasonHintWithExclusion": "Administratorzy zobaczą go w dzienniku zdarzeń, a ta osoba przy wykluczonych plikach",
         "expiresAt": "Blokada wygaśnie {{date}}",
-        "noExpiry": "Blokada obowiązuje do odblokowania",
-        "excludeUploads": "Wyklucz też wszystkie przesłane pliki"
+        "noExpiry": "Blokada obowiązuje, dopóki jej nie zdejmiesz",
+        "excludeUploads": "Wyklucz też wszystkie dotąd przesłane pliki"
       },
       "devices": {
         "cardTitle": "Telefony tej osoby",
-        "description": "Waga każdego telefonu i wynik weryfikacji jego klucza",
+        "description": "Waga i weryfikacja klucza każdego telefonu",
         "setWeight": "Ustaw wagę",
         "lastUpload": "ostatni plik {{time}}",
         "revokedNoReason": "unieważnione {{date}}, bez powodu",
@@ -1756,22 +1756,22 @@
       },
       "deviceWeightDialog": {
         "title": "Waga urządzenia",
-        "description": "{{name}}. Własna waga zastępuje poręczenie i wyliczoną wagę ({{weight}}) w kolejnych plikach z tego telefonu",
+        "description": "{{name}}. Zastąpi poręczenie i wyliczoną wagę ({{weight}}) w kolejnych plikach z tego telefonu",
         "weightHint": "Od 0 do 2",
         "refold": "Przelicz pliki tej osoby",
-        "refoldHint": "Przechowywane pliki ze wszystkich jej urządzeń zostaną przeliczone",
+        "refoldHint": "Obejmie przechowywane pliki ze wszystkich jej urządzeń",
         "remove": "Usuń wagę",
         "saved": "Waga urządzenia zapisana",
         "removed": "Waga urządzenia usunięta"
       },
       "revokeDialog": {
-        "title": "Unieważnij urządzenie",
-        "description": "Aplikacja na urządzeniu {{name}} przestanie przesyłać pomiary. Przesłane pliki zostają. Urządzenie możesz później przywrócić",
-        "reasonHint": "Właściciel zobaczy powód w ustawieniach"
+        "title": "Unieważnić urządzenie?",
+        "description": "Aplikacja na urządzeniu {{name}} przestanie przesyłać pomiary. Przesłane pliki zostaną, a urządzenie możesz później przywrócić",
+        "reasonHint": "Właściciel zobaczy go w swoich ustawieniach"
       },
       "restoreDialog": {
         "title": "Przywrócić urządzenie?",
-        "description": "{{name}} znów będzie mogło przesyłać pomiary",
+        "description": "Aplikacja na urządzeniu {{name}} znów będzie mogła przesyłać pomiary",
         "success": "Urządzenie przywrócone"
       },
       "uploads": {
@@ -1783,8 +1783,8 @@
       },
       "excludeAll": {
         "action": "Wyklucz wszystkie",
-        "title": "Wyklucz wszystkie pliki",
-        "description": "Odczyty ze wszystkich plików tej osoby przestaną się liczyć w ciągu kilku minut. Pliki zostaną zachowane jako dowód do końca okresu przechowywania",
+        "title": "Wykluczyć wszystkie pliki?",
+        "description": "Odczyty ze wszystkich plików tej osoby przestaną się liczyć w ciągu kilku minut. Pliki zostaną jako dowód do końca okresu przechowywania",
         "reasonHint": "Zobaczy go osoba, która przesłała pliki",
         "success_one": "Wykluczono {{count, number}} plik",
         "success_few": "Wykluczono {{count, number}} pliki",
@@ -1796,18 +1796,18 @@
       "blocked": "Zablokowana",
       "modes": {
         "corroborate": "Potwierdzanie",
-        "drop": "Odrzucanie"
+        "drop": "Pomijanie"
       },
       "flags": {
         "title": "Telefony z powtarzalnym błędem",
-        "source": "Wykryte w kolejce flag",
+        "source": "Z kolejki flag",
         "createBlock": "Utwórz blokadę",
         "titles": {
-          "bytesSwapped": "{{subject}} podaje {{field}} z zamienionymi bajtami",
-          "multiplied": "{{subject}} podaje {{field}} pomnożony przez {{parameter}}",
-          "divided": "{{subject}} podaje {{field}} podzielony przez {{parameter}}",
-          "offset": "{{subject}} podaje {{field}} przesunięty o {{parameter}}",
-          "constant": "{{subject}} podaje zawsze {{field}} {{parameter}}"
+          "bytesSwapped": "{{subject}} podaje {{field}} z odwróconymi bajtami",
+          "multiplied": "{{subject}} mnoży {{field}} przez {{parameter}}",
+          "divided": "{{subject}} dzieli {{field}} przez {{parameter}}",
+          "offset": "{{subject}} przesuwa {{field}} o {{parameter}}",
+          "constant": "{{subject}} zawsze podaje {{field}} {{parameter}}"
         },
         "meta": "{{values}} w {{cells}}, {{uploads}}, flaga nr {{id}}",
         "values_one": "{{count, number}} wartość",
@@ -1825,7 +1825,7 @@
       },
       "list": {
         "title": "Blokady odczytów",
-        "description": "Wartości z wybranych telefonów są pomijane albo czekają na potwierdzenie z innych telefonów. Zakresu blokady nie zmienisz, ale możesz ją wyłączyć i dodać nową",
+        "description": "Wartości z wybranych telefonów są pomijane albo czekają na potwierdzenie z innych telefonów. Nie zmienisz zakresu blokady, ale możesz ją wyłączyć i dodać nową",
         "add": "Dodaj blokadę",
         "empty": "Nie ma jeszcze żadnej blokady",
         "loadFailed": "Nie udało się wczytać blokad odczytów",
@@ -1834,7 +1834,7 @@
         "addedBy": "Dodana {{date}} przez <user>{{name}}</user>",
         "disabledOn": "wyłączona {{date}}",
         "refold": "Przelicz pliki, których dotyczy",
-        "refoldQueued": "Przeliczenie w kolejce",
+        "refoldQueued": "Pliki czekają na przeliczenie",
         "editReason": "Zmień powód",
         "switchOff": "Wyłącz blokadę",
         "switchOn": "Włącz blokadę",
@@ -1880,7 +1880,7 @@
         "sdkRange": "API Androida od {{min}} do {{max}}",
         "sdkFrom": "API Androida od {{min}}",
         "sdkTo": "API Androida do {{max}}",
-        "radioVersion": "oprogramowanie modemu zaczynające się od {{prefix}}"
+        "radioVersion": "firmware modemu zaczynający się od {{prefix}}"
       },
       "fieldNames": {
         "pci": "PCI",
@@ -1897,7 +1897,7 @@
       },
       "readers": {
         "title": "Wersje czytników",
-        "description": "Wersje podane w przesłanych plikach",
+        "description": "Wersje z przesłanych plików",
         "since": "{{source}}, od {{date}}",
         "blockNumber": "blokada nr {{id}}",
         "empty": "Nie ma jeszcze żadnej wersji czytnika"
@@ -1912,16 +1912,16 @@
         "blockedToast": "Reguła zablokowana",
         "unblockedToast": "Reguła odblokowana",
         "blockDialog": {
-          "title": "Zablokuj regułę korekty",
-          "description": "Wartości poprawione przez regułę {{id}} zostaną pominięte we wszystkich plikach przetwarzanych od teraz",
-          "refoldDescription": "Przechowywane pliki, w których reguła poprawiła wartości, zostaną przeliczone bez nich"
+          "title": "Zablokować regułę korekty?",
+          "description": "Wartości poprawione przez regułę {{id}} będą pomijane w plikach przetwarzanych od teraz",
+          "refoldDescription": "Przechowywane pliki z wartościami poprawionymi przez tę regułę zostaną przeliczone bez nich"
         }
       },
       "dialog": {
         "title": "Nowa blokada odczytów",
-        "description": "Obejmie pliki przetwarzane od teraz. Po dodaniu zakresu nie zmienisz",
-        "fromFlag": "Na podstawie flagi nr {{id}}. Dopisz powód i sprawdź zakres. Po dodaniu blokady flaga zamknie się sama",
-        "fromReader": "Blokada całych odczytów wyłącza tę wersję czytnika we wszystkich nowych plikach",
+        "description": "Obejmie pliki przetwarzane od teraz. Później nie zmienisz jej zakresu",
+        "fromFlag": "Na podstawie flagi nr {{id}}, która zamknie się po dodaniu blokady. Podaj powód i sprawdź zakres",
+        "fromReader": "Blokada całych odczytów wyłączy tę wersję czytnika w każdym nowym pliku",
         "phones": "Telefony",
         "phoneKinds": {
           "modemFamily": "Rodzina modemów",
@@ -1945,10 +1945,10 @@
           "timingAdvance": "TA",
           "signal": "Sygnał"
         },
-        "wholeNote": "Pominięty zostanie cały odczyt, z każdą komórką i wartością",
-        "fieldsNote": "Tylko wybrane wartości. Komórka sąsiednia albo NSA bez pewnego kanału i PCI zostanie pominięta w całości",
+        "wholeNote": "Pomija cały odczyt, z każdą komórką i wartością",
+        "fieldsNote": "Tylko wybrane wartości. Komórka sąsiednia albo NSA bez pewnego kanału i PCI jest pomijana w całości",
         "mode": "Tryb",
-        "corroborateNote": "Wartość liczy się dopiero wtedy, gdy potwierdzi ją telefon spoza blokady albo komórka w bazie. Dotyczy PCI, kanału, kodu obszaru i szerokości pasma",
+        "corroborateNote": "Wartość liczy się dopiero wtedy, gdy potwierdzi ją telefon spoza blokady albo komórka w bazie. Działa dla PCI, kanału, kodu obszaru i szerokości pasma",
         "dropNote": "Wybrane wartości z tych telefonów są pomijane",
         "access": "Czytniki",
         "accessLabels": {
@@ -1957,7 +1957,7 @@
           "both": "Wszystkie"
         },
         "accessNotes": {
-          "nonRoot": "Odczyty z czytników korzystających z API Androida, z Shizuku lub bez niego",
+          "nonRoot": "Odczyty przez API Androida, z Shizuku lub bez",
           "root": "Odczyty z logu modemu i z odpytywania modemu",
           "both": "Odczyty ze wszystkich czytników"
         },
@@ -1968,13 +1968,13 @@
           "neighbour": "Sąsiednia",
           "nsa": "NSA"
         },
-        "scopeNote": "Bez wyboru blokada obejmuje wszystkie. Wersję Androida i oprogramowanie modemu zawęzisz w dodatkowych warunkach",
+        "scopeNote": "Jeśli nic nie wybierzesz, blokada obejmie wszystkie. Wersję Androida i firmware modemu ustawisz w sekcji Dodatkowe warunki",
         "moreConditions": "Dodatkowe warunki",
         "sdkMin": "API Androida od",
         "sdkMax": "API Androida do",
         "sdkRangeError": "Podaj liczbę od 1 do 1000",
-        "sdkOrderError": "Nie może być niższe od dolnej granicy",
-        "radioVersionPrefix": "Oprogramowanie modemu",
+        "sdkOrderError": "Nie może być poniżej dolnej granicy",
+        "radioVersionPrefix": "Firmware modemu",
         "radioVersionHint": "Początek wersji, na przykład MOLY.LR13",
         "refoldDescription": "Przechowywane pliki tych telefonów zostaną przeliczone bez zablokowanych wartości",
         "created": "Blokada dodana"
@@ -2008,14 +2008,14 @@
       "report": {
         "title": "Noc {{date}}",
         "runAt": "oceniono {{date}}",
-        "meta_one": "Oceniono {{count, number}} stację o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji",
-        "meta_few": "Oceniono {{count, number}} stacje o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji",
-        "meta_many": "Oceniono {{count, number}} stacji o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji",
-        "meta_other": "Oceniono {{count, number}} stacji o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji",
-        "metaWithGnbTest_one": "Oceniono {{count, number}} stację o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji. W niedzielę dochodzi test długości gNBID",
-        "metaWithGnbTest_few": "Oceniono {{count, number}} stacje o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji. W niedzielę dochodzi test długości gNBID",
-        "metaWithGnbTest_many": "Oceniono {{count, number}} stacji o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji. W niedzielę dochodzi test długości gNBID",
-        "metaWithGnbTest_other": "Oceniono {{count, number}} stacji o {{half}} ID, z czego szacunek z pomiarów ma {{sites, number}}. Kalibracja tej nocy korzystała z drugiej połowy stacji. W niedzielę dochodzi test długości gNBID",
+        "meta_one": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji",
+        "meta_few": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji",
+        "meta_many": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji",
+        "meta_other": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji",
+        "metaWithGnbTest_one": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji. Odbył się też test długości gNBID",
+        "metaWithGnbTest_few": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji. Odbył się też test długości gNBID",
+        "metaWithGnbTest_many": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji. Odbył się też test długości gNBID",
+        "metaWithGnbTest_other": "Ocenione stacje o {{half}} ID: {{count, number}}, w tym z szacunkiem z pomiarów: {{sites, number}}. Druga połowa stacji posłużyła do kalibracji. Odbył się też test długości gNBID",
         "half": {
           "odd": "nieparzystych",
           "even": "parzystych"
@@ -2046,18 +2046,18 @@
         "noCountries": "żaden kraj nie ma wyników obu wersji"
       },
       "footer": {
-        "allMet": "Wersja {{version}} spełnia tej nocy wszystkie warunki publikacji",
-        "notAllMet": "Wersja {{version}} nie spełnia tej nocy wszystkich warunków. Możesz ją mimo to opublikować",
-        "publishedMissing": "Tej nocy silnik nie liczył opublikowanej wersji {{version}}, więc nie ma porównania",
-        "onlyVersion": "Tej nocy silnik liczył tylko wersję {{version}}, więc nie ma porównania"
+        "allMet": "Wersja {{version}} spełniła tej nocy wszystkie warunki publikacji",
+        "notAllMet": "Wersja {{version}} nie spełniła tej nocy wszystkich warunków, ale możesz ją opublikować",
+        "publishedMissing": "Nie ma porównania, bo silnik nie liczył tej nocy opublikowanej wersji {{version}}",
+        "onlyVersion": "Nie ma porównania, bo silnik liczył tej nocy tylko wersję {{version}}"
       },
       "publish": {
         "action": "Opublikuj wersję {{version}}",
         "confirmTitle": "Opublikować wersję {{version}}?",
-        "confirmDescription": "Mapa, dopasowania do stacji i flagi zaczną używać szacunków wersji {{version}}. Do wersji {{published}} wrócisz, dopóki silnik ją liczy",
+        "confirmDescription": "Mapa, dopasowania do stacji i flagi przejdą na wersję {{version}}. Do wersji {{published}} możesz wrócić, dopóki silnik ją liczy",
         "confirmAction": "Opublikuj",
         "failedTitle": "Nie udało się opublikować wersji {{version}}",
-        "noEstimate": "Żadna stacja nie ma jeszcze szacunku w tej wersji. Spróbuj ponownie po najbliższym szacowaniu stacji",
+        "noEstimate": "Żadna stacja nie ma jeszcze szacunku w tej wersji. Spróbuj ponownie po najbliższym szacowaniu",
         "done": "Opublikowano wersję {{version}}"
       },
       "rats": {
@@ -2065,13 +2065,13 @@
         "headEnd": "mediana / 80. / 95. percentyl, m",
         "technology": "Technologia",
         "unknown": "Nieznana",
-        "note": "Odległość od szacunku, jeszcze przed przypięciem do znanej lokalizacji, do prawdziwej lokalizacji stacji. Odniesienie to środek miejsc, w których stacja obsługiwała telefony"
+        "note": "Odległość szacunku od prawdziwej lokalizacji stacji, jeszcze przed przypięciem do znanej. Odniesienie to środek miejsc, w których stacja obsługiwała telefony"
       },
       "coverage": {
         "title": "Promień 95%",
         "headEnd": "stacje w promieniu, cel 93-97%",
         "evidence": "Dane",
-        "note": "Zgrubne TA pochodzi z GSM. Wynik poza zakresem znaczy, że promień jest za mały albo za duży",
+        "note": "Zgrubne TA pochodzi z GSM. Wynik poza celem oznacza, że promień jest za mały albo za duży",
         "classes": {
           "littleTaOnePerson": "Mało TA, jedna osoba",
           "littleTaPeople": "Mało TA, kilka osób",
@@ -2082,12 +2082,12 @@
         }
       },
       "grouping": {
-        "title": "Kilka stacji bazowych na jednym maszcie",
+        "title": "Kilka stacji na jednym maszcie",
         "groups": "Grupy",
         "right": "Trafne",
         "wrong": "Błędne",
         "missed": "Rozbite stacje",
-        "note": "Błędna grupa łączy stacje z różnych lokalizacji i ukrywa maszt, więc jest gorsza niż stacja rozbita na dwie grupy"
+        "note": "Błędna grupa łączy stacje z różnych lokalizacji i ukrywa maszt, a to gorsze niż rozbicie jednej stacji na dwie grupy"
       },
       "snapping": {
         "title": "Przypinanie do znanych lokalizacji",
@@ -2100,7 +2100,7 @@
         "kinds": {
           "location": "Nasze lokalizacje",
           "officialSite": "Stacje z rejestru",
-          "officialSiteByIdentity": "Rejestr po identyfikatorze",
+          "officialSiteByIdentity": "Rejestr, po ID",
           "observedSite": "Inne szacowane stacje",
           "candidate": "Maszty z innych źródeł"
         }
@@ -2157,11 +2157,11 @@
         "title": "Brak {{field}} w bazie"
       },
       "cellMissing": {
-        "label": "Brakująca komórka",
-        "title": "Brakująca komórka"
+        "label": "Brak komórki w bazie",
+        "title": "Brak komórki w bazie"
       },
       "possiblyDecommissioned": {
-        "label": "Możliwe wyłączenie",
+        "label": "Może być wyłączona",
         "title": "Komórka mogła zostać wyłączona"
       },
       "bearingDiffers": {
@@ -2199,7 +2199,7 @@
       },
       "siteIdKnown": {
         "label": "ID stacji z rejestru",
-        "title": "Rejestr podaje ID stacji"
+        "title": "ID stacji jest w rejestrze"
       },
       "bandNotInPlan": {
         "label": "Pasmo spoza planu",
@@ -2214,8 +2214,8 @@
         "title": "Unieważnione urządzenie"
       },
       "untrustedContributor": {
-        "label": "Niska zgodność pomiarów",
-        "title": "Niska zgodność pomiarów"
+        "label": "Pomiary często się nie zgadzają",
+        "title": "Pomiary często nie zgadzają się ze stacjami"
       },
       "nodeSpansPlaces": {
         "label": "Komórki jednego eNBID daleko od siebie",
@@ -2228,7 +2228,7 @@
     },
     "subjects": {
       "reader": "Czytnik",
-      "contributor": "Osoba przesyłająca pomiary",
+      "contributor": "Współtwórca",
       "device": "Urządzenie"
     },
     "patterns": {
@@ -2239,7 +2239,7 @@
     },
     "summary": {
       "measuredValue": "{{field}} z pomiarów: {{value}}",
-      "snapped": "przy znanej lokalizacji",
+      "snapped": "w znanej lokalizacji",
       "withinRadius": "w promieniu {{distance}}",
       "values_one": "{{count, number}} wartość",
       "values_few": "{{count, number}} wartości",
@@ -2250,7 +2250,7 @@
       "uploads_many": "{{count, number}} plików",
       "uploads_other": "{{count, number}} pliku",
       "alsoBroadcasts": "nadaje też {{network}}",
-      "notListed": "{{network}} poza listą sieci",
+      "notListed": "brak {{network}} na liście sieci",
       "shifts": "szacunek przesuwa się o {{distance}}",
       "radius": "promień {{distance}}",
       "fromStation": "{{distance}} od stacji {{station}}",
@@ -2265,7 +2265,7 @@
         "revoked": "certyfikat {{serial}} unieważniony",
         "suspended": "certyfikat {{serial}} zawieszony"
       },
-      "agreement": "{{share}} zgodnych odległości z TA",
+      "agreement": "zgadza się {{share}} odległości z TA",
       "readings_one": "{{count, number}} odczyt",
       "readings_few": "{{count, number}} odczyty",
       "readings_many": "{{count, number}} odczytów",
@@ -2274,7 +2274,7 @@
       "places_few": "komórki w {{count, number}} punktach",
       "places_many": "komórki w {{count, number}} punktach",
       "places_other": "komórki w {{count, number}} punktu",
-      "gnbLength": "długość {{length}} → {{suggested}} bitów",
+      "gnbLength": "długość {{length}} -> {{suggested}} bitów",
       "nodeCount_one": "{{count, number}} {{node}}",
       "nodeCount_few": "{{count, number}} {{node}}",
       "nodeCount_many": "{{count, number}} {{node}}",
@@ -2327,22 +2327,22 @@
     },
     "dismiss": {
       "title": "Odrzucić flagę?",
-      "description": "Flaga wróci, gdy pomiary pokażą coś nowego: inną wartość, kolejną osobę albo inne położenie stacji",
+      "description": "Flaga wróci, jeśli pomiary pokażą coś nowego, np. inną wartość, kolejną osobę albo inne położenie",
       "reasonLabel": "Powód odrzucenia",
       "noteLabel": "Notatka dla innych redaktorów",
       "confirm": "Odrzuć flagę"
     },
     "ignore": {
       "title": "Pominąć szacowaną stację?",
-      "description": "Stacja zniknie z kolejki i nie trafi do bazy. Wróci, gdy pojawią się nowe komórki albo szacunek przesunie się o więcej niż swój promień",
+      "description": "Zniknie z kolejki i nie trafi do bazy. Wróci, gdy pojawią się nowe komórki albo szacunek przesunie się o więcej niż swój promień",
       "reasonLabel": "Powód",
       "reasonPlaceholder": "Np. femtokomórka w galerii handlowej albo maszt na czas imprezy",
-      "hint": "Powód zobaczą inni redaktorzy przy tej szacowanej stacji",
-      "groupHint": "Pominięcie obejmuje cały maszt"
+      "hint": "Inni redaktorzy zobaczą ten powód przy szacowanej stacji",
+      "groupHint": "Pominiesz cały maszt"
     },
     "link": {
       "title": "Powiązać ze stacją z bazy?",
-      "description": "Automatyczne dopasowanie nie zmieni tego powiązania. Komórki z pomiarów, których ta stacja nie ma, trafią do kolejki jako brakujące",
+      "description": "Automatyczne dopasowanie nie zmieni tego powiązania. Zmierzone komórki, których stacja nie ma w bazie, trafią do kolejki",
       "searchPlaceholder": "ID stacji, eNBID albo adres",
       "nearest": "Najbliższa stacja {{operator}}",
       "suggested": "Proponowana stacja",
@@ -2361,57 +2361,57 @@
       "openStation": "Otwórz stację",
       "flagClosed": {
         "title": "Ta flaga jest już zamknięta",
-        "applied": "ktoś przed chwilą ją zastosował. Twoje zmiany nie zostały zapisane",
-        "dismissed": "ktoś przed chwilą ją odrzucił. Twoje zmiany nie zostały zapisane",
-        "fixedElsewhere": "baza zgadza się już z pomiarami. Twoje zmiany nie zostały zapisane",
-        "evidenceGone": "pomiary już tego nie potwierdzają. Twoje zmiany nie zostały zapisane"
+        "applied": "Ktoś przed chwilą ją zastosował. Twoich zmian nie zapisano",
+        "dismissed": "Ktoś przed chwilą ją odrzucił. Twoich zmian nie zapisano",
+        "fixedElsewhere": "Baza zgadza się już z pomiarami. Twoich zmian nie zapisano",
+        "evidenceGone": "Pomiary już tego nie potwierdzają. Twoich zmian nie zapisano"
       },
       "resolved": {
         "title": "Flaga jest już rozwiązana",
-        "text": "zmiana trafiła już do bazy albo pomiary przestały ją potwierdzać, więc nie trzeba jej odrzucać"
+        "text": "Zmiana jest już w bazie albo pomiary przestały ją potwierdzać, więc nie ma czego odrzucać"
       },
       "openFlag": {
         "title": "Jest już otwarta flaga tego samego rodzaju",
-        "text": "zamiast otwierać tę ponownie, zajmij się flagą #{{id}}"
+        "text": "Zajmij się flagą #{{id}} zamiast otwierać tę ponownie"
       },
       "madeFromSite": {
-        "title": "Stacja z tego szacunku już istnieje",
-        "text": "ktoś utworzył ją wcześniej, więc druga nie powstała"
+        "title": "Z tego szacunku powstała już stacja",
+        "text": "Ktoś utworzył ją wcześniej, więc druga nie powstała"
       },
       "matched": {
         "title": "Szacunek pasuje już do stacji z bazy",
-        "text": "w międzyczasie jego komórki trafiły do istniejącej stacji, więc nowa nie jest potrzebna"
+        "text": "Jego komórki trafiły w międzyczasie do istniejącej stacji, więc nowa nie jest potrzebna"
       },
       "copy": {
         "title": "To ta sama stacja widziana w innej sieci",
-        "text": "pomiń ją albo powiąż przez jej główny szacunek",
-        "station": "utwórz stację z jej głównego szacunku",
+        "text": "Pomiń ją albo powiąż przez jej główny szacunek",
+        "station": "Utwórz stację z jej głównego szacunku",
         "action": "Przejdź do głównego szacunku"
       },
       "replaced": {
         "title": "Tego szacunku już nie ma",
-        "text_one": "po przeliczeniu zastąpiła go {{count, number}} nowa szacowana stacja",
-        "text_few": "po przeliczeniu zastąpiły go {{count, number}} nowe szacowane stacje",
-        "text_many": "po przeliczeniu zastąpiło go {{count, number}} nowych szacowanych stacji",
-        "text_other": "po przeliczeniu zastąpiło go {{count, number}} nowej szacowanej stacji",
+        "text_one": "Po przeliczeniu zastąpiła go {{count, number}} nowa szacowana stacja",
+        "text_few": "Po przeliczeniu zastąpiły go {{count, number}} nowe szacowane stacje",
+        "text_many": "Po przeliczeniu zastąpiło go {{count, number}} nowych szacowanych stacji",
+        "text_other": "Po przeliczeniu zastąpiło go {{count, number}} nowej szacowanej stacji",
         "action": "Pokaż nowe szacunki"
       },
       "stationSite": {
         "title": "Te komórki należą do stacji z bazy",
-        "text": "to jej komórki GSM lub UMTS w tej sieci, więc szacunku nie da się osobno pominąć ani powiązać",
-        "station": "to jej komórki GSM lub UMTS w tej sieci. Popraw tamtą stację zamiast tworzyć nową"
+        "text": "To jej komórki GSM lub UMTS w tej sieci, więc szacunku nie można osobno pominąć ani powiązać",
+        "station": "To jej komórki GSM lub UMTS w tej sieci. Popraw tamtą stację zamiast tworzyć nową"
       },
       "linkForbidden": {
-        "title": "Nie masz dostępu do tego województwa",
-        "text": "stacja, z którą chcesz powiązać szacunek, leży poza Twoim obszarem",
+        "title": "Nie masz dostępu do tego regionu",
+        "text": "Stacja, z którą chcesz powiązać szacunek, jest poza Twoim obszarem",
         "action": "Wybierz inną"
       }
     },
     "access": {
-      "noArea": "Flagi widzisz tylko w przydzielonych województwach. O dostęp poproś opiekuna kraju",
+      "noArea": "Widzisz tylko flagi z regionów, które możesz edytować. O dostęp poproś opiekuna kraju",
       "offTitle": "Dane z pomiarów są wyłączone",
-      "off": "Administrator wyłączył dane z pomiarów. Flagi wrócą, gdy je włączy",
-      "offAdmin": "Redaktorzy nie widzą flag, dopóki nie włączysz danych z pomiarów w ustawieniach systemowych"
+      "off": "Administrator wyłączył dane z pomiarów. Flagi wrócą, gdy znów je włączy",
+      "offAdmin": "Redaktorzy nie zobaczą flag, dopóki nie włączysz danych z pomiarów w ustawieniach systemowych"
     },
     "facts": {
       "title": "Co widzą telefony",
@@ -2460,8 +2460,8 @@
       "cells": "Komórki",
       "uploads": "Pliki",
       "agreement": "Zgodność TA",
-      "everyoneAgreement": "Zgodność u wszystkich",
-      "readingsOnConfirmed": "Odczyty na potwierdzonych stacjach",
+      "everyoneAgreement": "Zgodność TA u wszystkich",
+      "readingsOnConfirmed": "Odczyty z potwierdzonych stacji",
       "certificate": "Certyfikat",
       "certificateStatus": "Stan certyfikatu",
       "revocation": {
@@ -2489,11 +2489,11 @@
     "places": {
       "allPhones": "Wszystkie telefony",
       "allReaders": "Wszystkie wersje czytnika",
-      "device": "Urządzenie przesyłające pomiary",
+      "device": "Urządzenie, które wysyła pomiary",
       "bandPlan": "Plan pasm kraju",
       "network": "Sieć komórkowa",
       "fromStation": "{{distance}} od stacji {{station}}",
-      "group": "razem z {{names}} na jednym maszcie"
+      "group": "na jednym maszcie razem z {{names}}"
     },
     "cellLine": {
       "sector": "sektor {{azimuth}}"
@@ -2535,9 +2535,9 @@
         "single_many": "{{count, number}} osób widzi komórki {{operator}} ze wspólnym {{node}}. Żadna stacja w bazie do nich nie pasuje",
         "single_other": "{{count, number}} osoby widzi komórki {{operator}} ze wspólnym {{node}}. Żadna stacja w bazie do nich nie pasuje"
       },
-      "positionShifts": "Bez odczytów z jednej strony szacunek przesuwa się o {{distance}}, czyli o więcej niż jego promień. Przydadzą się pomiary z innych stron",
-      "suggestedSite": "Komórek tej szacowanej stacji nie ma w bazie, ale {{distance}} od niej stoi stacja {{station}}. To pewnie ta sama stacja z niewpisanym jeszcze {{node}}",
-      "positionDiffers": "Szacunek z pomiarów leży {{distance}} od lokalizacji stacji, a jego promień to {{radius}}. Lokalizacja w bazie może być błędna albo stację przeniesiono",
+      "positionShifts": "Bez odczytów z jednej strony szacunek przesuwa się o {{distance}}, czyli o więcej niż swój promień. Przydadzą się pomiary z innych stron",
+      "suggestedSite": "Komórek tej szacowanej stacji nie ma w bazie, ale {{distance}} od niej stoi stacja {{station}}. To pewnie ta sama stacja, tylko bez wpisanego {{node}}",
+      "positionDiffers": "Szacunek leży {{distance}} od lokalizacji stacji, a jego promień to {{radius}}. Lokalizacja w bazie może być błędna albo stację przeniesiono",
       "renumbered": {
         "known_one": "{{node}} {{previous}} zniknął. Zamiast niego pojawił się {{node}} {{next}} z tym samym kanałem i PCI w {{count, number}} komórce",
         "known_few": "{{node}} {{previous}} zniknął. Zamiast niego pojawił się {{node}} {{next}} z tymi samymi kanałami i PCI w {{count, number}} komórkach",
@@ -2548,7 +2548,7 @@
         "unknown_many": "{{count, number}} komórek tej stacji pojawiło się pod nowym numerem, z tymi samymi kanałami i PCI",
         "unknown_other": "{{count, number}} komórki tej stacji pojawiło się pod nowym numerem, z tymi samymi kanałami i PCI"
       },
-      "bearingDiffers": "Komórka obsługuje telefony głównie w kierunku {{bearing}}, a jej sektor ma w bazie azymut {{azimuth}}",
+      "bearingDiffers": "Komórka obsługuje telefony głównie w kierunku {{bearing}}, a w bazie jej sektor ma azymut {{azimuth}}",
       "possiblyDecommissioned": {
         "since": "Nikt nie widział tej komórki od {{lastSeenOn}}, choć {{measuredOn}} ktoś mierzył {{network}} w jej zasięgu",
         "never": "Nikt nigdy nie widział tej komórki, choć {{measuredOn}} ktoś mierzył {{network}} w jej zasięgu"
@@ -2570,26 +2570,26 @@
         "uploads_many": "{{count, number}} plikach",
         "uploads_other": "{{count, number}} pliku"
       },
-      "untrustedContributor": "Tylko {{share}} odległości z TA tej osoby zgadza się z potwierdzonymi stacjami. U wszystkich jest to {{everyone}}",
+      "untrustedContributor": "Tylko {{share}} odległości z TA tej osoby zgadza się z potwierdzonymi stacjami. U wszystkich to {{everyone}}",
       "deviceRevoked": {
-        "revoked": "Certyfikat {{serial}} tego urządzenia został unieważniony",
-        "suspended": "Certyfikat {{serial}} tego urządzenia został zawieszony"
+        "revoked": "Certyfikat {{serial}} tego urządzenia jest unieważniony",
+        "suspended": "Certyfikat {{serial}} tego urządzenia jest zawieszony"
       },
-      "nodeSpansPlaces_one": "Odległości z TA komórek tej szacowanej stacji nie zgadzają się z jej położeniem",
+      "nodeSpansPlaces_one": "Odległości z TA komórek tej szacowanej stacji nie pasują do jej położenia",
       "nodeSpansPlaces_few": "Komórki tej szacowanej stacji obsługują telefony w {{count, number}} punktach daleko od siebie. To pewnie kilka różnych stacji",
       "nodeSpansPlaces_many": "Komórki tej szacowanej stacji obsługują telefony w {{count, number}} punktach daleko od siebie. To pewnie kilka różnych stacji",
       "nodeSpansPlaces_other": "Komórki tej szacowanej stacji obsługują telefony w {{count, number}} punktu daleko od siebie. To pewnie kilka różnych stacji",
       "gnbLengthSuggestion": "Przy gNBID o długości {{length}} bitów komórki sieci {{network}} dzielą się na {{sites}} gNBID. Lepiej pasuje długość {{suggested}} bitów"
     },
     "evidence": {
-      "title": "Dowody szacunku",
-      "mapLabel": "Mapa dowodów",
+      "title": "Dowody z pomiarów",
+      "mapLabel": "Mapa z dowodami",
       "panelLabel": "Szacunek i decyzja",
       "flagChip": "Flaga #{{id}}",
       "seen": "Pierwszy pomiar: {{first}} · ostatni: {{last}}",
       "withGroup": "razem z {{names}}",
       "status": {
-        "unmatched": "Bez stacji w bazie",
+        "unmatched": "Brak w bazie",
         "suggested": "Pasuje do stacji z bazy",
         "matched": "Powiązana ze stacją",
         "ignored": "Pominięta",
@@ -2600,23 +2600,23 @@
         "title": "Położenie",
         "withinRadius": "W promieniu {{distance}}",
         "fitSub": "Pewność {{share}} · {{coordinates}}",
-        "fitNote": "Żadna znana lokalizacja nie pasuje na tyle, żeby przyciągnąć do niej stację",
+        "fitNote": "Żadna znana lokalizacja nie pasuje na tyle dobrze, żeby przypiąć do niej stację",
         "nearest": "Najbliżej jest lokalizacja {{id}}",
         "nearestWithStations": "Najbliżej jest lokalizacja {{id}}, w której stoją już stacje {{operators}}",
         "snappedLocation": "W lokalizacji {{id}}",
         "snappedSub": "Prawdopodobieństwo {{share}} · {{distance}} od szacunku",
         "snappedNote": {
           "location": "Pomiary pasują do tej lokalizacji prawie tak dobrze jak do samego szacunku",
-          "officialSite": "Pomiary pasują do tego miejsca z rejestru prawie tak dobrze jak do samego szacunku",
+          "officialSite": "Pomiary pasują do tej stacji z rejestru prawie tak dobrze jak do samego szacunku",
           "observedSite": "Pomiary pasują do tej szacowanej stacji prawie tak dobrze jak do samego szacunku"
         },
-        "stationsThere": "Stoją w niej już stacje {{operators}}",
+        "stationsThere": "Stoją tam już stacje {{operators}}",
         "ambiguousSub": "{{distance}} od siebie · promień {{radius}}",
-        "ambiguousNote": "Telefony mierzyły tę stację tylko z jednej drogi, więc pomiary pasują tak samo po obu jej stronach. Sprawdź na zdjęciu satelitarnym, po której stronie stoi maszt",
-        "noEstimate": "Jeszcze bez szacunku",
-        "noEstimateNote": "Pomiarów jest jeszcze za mało, żeby wskazać, gdzie stoi stacja",
+        "ambiguousNote": "Telefony mierzyły tę stację tylko z jednej drogi, więc pomiary pasują tak samo do obu jej stron. Sprawdź na zdjęciu satelitarnym, po której stronie stoi maszt",
+        "noEstimate": "Nie ma jeszcze szacunku",
+        "noEstimateNote": "Jest jeszcze za mało pomiarów, żeby wskazać, gdzie stoi stacja",
         "notPublic": "Niepubliczna",
-        "notPublicAmbiguous": "dopóki szacunek ma dwa możliwe położenia, stacji nie widać na publicznej mapie"
+        "notPublicAmbiguous": "Stacji nie widać na publicznej mapie, dopóki szacunek ma dwa możliwe położenia"
       },
       "choices": {
         "title": "Gdzie postawić stację",
@@ -2627,19 +2627,19 @@
         "secondLine": "{{coordinates}} · {{distance}} dalej",
         "location": "Lokalizacja {{id}}",
         "officialSite": "Rejestr: {{name}}",
-        "officialSiteHidden": "Miejsce z rejestru",
+        "officialSiteHidden": "Stacja z rejestru",
         "observedSite": "Szacowana stacja {{name}}",
         "observedSiteHidden": "Szacowana stacja poza Twoim obszarem",
         "otherEstimate": "Inna szacowana stacja",
         "otherEstimateUnmatched": "Inna szacowana stacja, też spoza bazy",
         "fromEstimate": "{{distance}} od szacunku",
-        "snapped": "Przyciągnięta"
+        "snapped": "Przypięta"
       },
       "create": {
         "point": "Utwórz stację w wybranym punkcie",
         "location": "Utwórz stację w lokalizacji {{id}}",
-        "officialSite": "Utwórz stację z rejestru {{siteId}}",
-        "officialSitePlace": "Utwórz stację w miejscu z rejestru",
+        "officialSite": "Utwórz stację {{siteId}} z rejestru",
+        "officialSitePlace": "Utwórz stację w lokalizacji z rejestru",
         "observedSite": "Utwórz stację przy szacowanej stacji {{operator}}",
         "observedSitePlace": "Utwórz stację przy innej szacowanej stacji"
       },
@@ -2665,20 +2665,20 @@
         "taUpTo": "do {{distance}}",
         "taBetween": "{{from}}-{{to}}",
         "taOver": "ponad {{distance}}",
-        "taPublicOnly": "Pokazane są tylko miejsca, które mogą być publiczne",
-        "taTruncated": "Pokazane są miejsca z największą liczbą odczytów",
+        "taPublicOnly": "Widzisz tylko miejsca, które mogą być publiczne",
+        "taTruncated": "Widzisz tylko miejsca z największą liczbą odczytów",
         "readings": "Sygnał (90% odczytów)",
-        "readingsCaption": "W każdym miejscu widać najsilniejszą z komórek szacunku",
-        "readingsZoomIn": "Przybliż mapę, aby zobaczyć odczyty",
-        "readingsEmpty": "W tym widoku nie ma odczytów",
+        "readingsCaption": "W każdym miejscu widać najsilniejszą komórkę tej stacji",
+        "readingsZoomIn": "Przybliż mapę, żeby zobaczyć odczyty",
+        "readingsEmpty": "Brak odczytów w tym widoku",
         "readingsError": "Nie udało się wczytać odczytów"
       },
       "marks": {
         "fit": "Szacunek",
-        "fitUnsnapped": "Szacunek bez przyciągania",
+        "fitUnsnapped": "Szacunek przed przypięciem",
         "here": "Tutaj",
         "label": "{{place}}, {{share}}",
-        "snappedLabel": "{{place}}, {{share}}, stacja jest tu pokazana"
+        "snappedLabel": "{{place}}, {{share}}, tu widać stację na mapie"
       },
       "ta": {
         "popupLabel": "Odległość z TA w tym miejscu",
@@ -2687,10 +2687,10 @@
       },
       "missing": {
         "title": "Tej szacowanej stacji już nie ma",
-        "description": "Usunięto ją albo stoi poza Twoim obszarem"
+        "description": "Usunięto ją albo jest poza Twoim obszarem"
       },
       "strips": {
-        "ignored": "Stacja jest pominięta",
+        "ignored": "Ta stacja jest pominięta",
         "restore": "Przywróć",
         "handLinked": "Powiązana ręcznie ze stacją {{station}}",
         "matched": "Pasuje do stacji {{station}} z bazy",
@@ -2706,14 +2706,14 @@
     "createStation": {
       "title": "Nowa stacja",
       "fromSite": "Z szacowanej stacji {{name}}",
-      "closesFlagAndLinksSites_one": "Po zapisaniu flaga #{{id}} się zamknie, a szacowana stacja {{names}} zostanie powiązana z tą stacją",
-      "closesFlagAndLinksSites_few": "Po zapisaniu flaga #{{id}} się zamknie, a szacowane stacje {{names}} zostaną powiązane z tą stacją",
-      "closesFlagAndLinksSites_many": "Po zapisaniu flaga #{{id}} się zamknie, a szacowane stacje {{names}} zostaną powiązane z tą stacją",
-      "closesFlagAndLinksSites_other": "Po zapisaniu flaga #{{id}} się zamknie, a szacowane stacje {{names}} zostaną powiązane z tą stacją",
-      "linksSites_one": "Po zapisaniu szacowana stacja {{names}} zostanie powiązana z tą stacją",
-      "linksSites_few": "Po zapisaniu szacowane stacje {{names}} zostaną powiązane z tą stacją",
-      "linksSites_many": "Po zapisaniu szacowane stacje {{names}} zostaną powiązane z tą stacją",
-      "linksSites_other": "Po zapisaniu szacowane stacje {{names}} zostaną powiązane z tą stacją",
+      "closesFlagAndLinksSites_one": "Zapis zamknie flagę #{{id}} i powiąże szacowaną stację {{names}} z tą stacją",
+      "closesFlagAndLinksSites_few": "Zapis zamknie flagę #{{id}} i powiąże szacowane stacje {{names}} z tą stacją",
+      "closesFlagAndLinksSites_many": "Zapis zamknie flagę #{{id}} i powiąże szacowane stacje {{names}} z tą stacją",
+      "closesFlagAndLinksSites_other": "Zapis zamknie flagę #{{id}} i powiąże szacowane stacje {{names}} z tą stacją",
+      "linksSites_one": "Zapis powiąże szacowaną stację {{names}} z tą stacją",
+      "linksSites_few": "Zapis powiąże szacowane stacje {{names}} z tą stacją",
+      "linksSites_many": "Zapis powiąże szacowane stacje {{names}} z tą stacją",
+      "linksSites_other": "Zapis powiąże szacowane stacje {{names}} z tą stacją",
       "siteIdHint": {
         "withId": "ID z rejestru albo od operatora",
         "withoutId": "Bez ID stacja będzie widoczna jako {{name}}, dopóki ktoś go nie wpisze"
@@ -2724,12 +2724,12 @@
       "cellsSource_few": "Komórki pochodzą z pomiarów szacowanych stacji na tym maszcie: {{names}}",
       "cellsSource_many": "Komórki pochodzą z pomiarów szacowanych stacji na tym maszcie: {{names}}",
       "cellsSource_other": "Komórki pochodzą z pomiarów szacowanych stacji na tym maszcie: {{names}}",
-      "azimuthsMeasured": "Azymuty pochodzą ze zmierzonych kierunków komórek, tam gdzie pomiary je pokazują. Brakujące dodasz, a resztę poprawisz w karcie Azymuty",
-      "azimuthsNone": "Pomiary nie pokazują kierunków tych komórek, więc azymuty dodasz w karcie Azymuty",
+      "azimuthsMeasured": "Azymuty pochodzą ze zmierzonych kierunków komórek. Brakujące dodasz, a błędne poprawisz w karcie Azymuty",
+      "azimuthsNone": "Z pomiarów nie wynikają kierunki tych komórek, więc dodaj azymuty w karcie Azymuty",
       "created": "Utworzono stację i zamknięto flagę #{{id}}",
       "missing": {
         "title": "Tego szacunku już nie ma",
-        "description": "Mógł zostać przeliczony na nowo albo leży poza Twoim obszarem"
+        "description": "Przeliczono go na nowo albo jest poza Twoim obszarem"
       }
     },
     "filters": {
@@ -2750,9 +2750,9 @@
     },
     "list": {
       "label": "Lista flag",
-      "filteredEmpty": "Brak flag pasujących do filtrów",
-      "emptyArea": "W Twoim obszarze nie ma otwartych flag z pomiarów",
-      "emptyEverywhere": "Nie ma otwartych flag z pomiarów",
+      "filteredEmpty": "Żadna flaga nie pasuje do filtrów",
+      "emptyArea": "W Twoim obszarze nie ma otwartych flag",
+      "emptyEverywhere": "Nie ma otwartych flag",
       "empty": {
         "resolved": "Brak rozwiązanych flag",
         "dismissed": "Brak odrzuconych flag"
@@ -2779,7 +2779,7 @@
     },
     "map": {
       "radius": "W promieniu {{radius}} (95%)",
-      "snapped": "Przy znanej lokalizacji",
+      "snapped": "W znanej lokalizacji",
       "station": "stacja {{station}}",
       "estimateAndStation": "Szacunek (95%) i lokalizacja stacji {{station}}"
     },
@@ -2789,7 +2789,7 @@
       "azimuth": "Azymut",
       "networks": "Sieci",
       "cellType": "Rodzaj",
-      "confirmed": "Komórka zostanie oznaczona jako potwierdzona",
+      "confirmed": "Komórka będzie oznaczona jako potwierdzona",
       "confirmedShort": "Potwierdzona",
       "fieldLabel": "{{field}}, wiersz {{row}}",
       "rowLabel": "Komórka {{row}}: {{rat}}",
@@ -2803,7 +2803,7 @@
       "changedCells_other": "{{count, number}} zmienionej"
     },
     "notes": {
-      "newCell": "Nowa komórka - na stacji nie ma jeszcze komórki o tym {{code}}",
+      "newCell": "Nowa komórka, na stacji nie ma jeszcze żadnej o tym {{code}}",
       "siteCells_one": "{{count, number}} nowa komórka na stacji {{station}}",
       "siteCells_few": "{{count, number}} nowe komórki na stacji {{station}}",
       "siteCells_many": "{{count, number}} nowych komórek na stacji {{station}}",
@@ -2816,16 +2816,16 @@
       "newStation": "Nowa stacja",
       "newStationSubtitle": "propozycja z pomiarów",
       "siteId": "ID stacji",
-      "noSiteIdHint": "Nie ma go w propozycji. Stacja będzie widoczna jako {{name}}",
+      "noSiteIdHint": "Propozycja nie ma ID, więc stacja będzie widoczna jako {{name}}",
       "fromRegister": "z rejestru",
       "position": "Położenie",
       "positionHint": "punkt z szacunku",
       "cells": "Komórki",
       "azimuths": "Azymuty",
       "azimuthsHint": "z kierunków zmierzonych przez telefony",
-      "noAzimuthsHint": "pomiary nie pokazują kierunków komórek",
+      "noAzimuthsHint": "z pomiarów nie wynikają kierunki komórek",
       "yes": "Tak",
-      "confirmedHint": "stacja i komórki, jak przy zwykłym tworzeniu stacji",
+      "confirmedHint": "stacja i komórki, tak jak przy każdej nowej stacji",
       "now": "Teraz",
       "after": "Po zmianie",
       "temporary": "tymczasowe",
@@ -2834,7 +2834,7 @@
       "phones": "Telefony",
       "reader": "Czytnik",
       "blockMode": {
-        "drop": "odrzucane",
+        "drop": "pomijane",
         "corroborate": "liczone tylko z potwierdzeniem"
       },
       "reasonHint": "powód podasz przy dodawaniu blokady",
@@ -2843,17 +2843,17 @@
       "fromNodes": "z {{nodes}}"
     },
     "none": {
-      "resolved": "Zamknięta flaga nie ma już proponowanej zmiany",
-      "dismissed": "Odrzucona flaga nie ma już proponowanej zmiany. Wróci sama, gdy pomiary pokażą coś nowego",
-      "noSuggestion": "Ta flaga nie ma gotowej zmiany. Popraw stację w edytorze albo odrzuć flagę",
-      "positionDiffers": "Ta flaga nie ma gotowej zmiany. Popraw lokalizację w edytorze stacji albo odrzuć flagę",
-      "bearingDiffers": "Ta flaga nie ma gotowej zmiany. Popraw sektor w edytorze stacji albo odrzuć flagę",
-      "possiblyDecommissioned": "Ta flaga nie ma gotowej zmiany. Sprawdź komórkę w edytorze stacji albo odrzuć flagę",
-      "positionShifts": "Ta flaga nie ma gotowej zmiany. Jeśli znasz maszt, utwórz stację i wskaż go na mapie",
-      "untrustedContributor": "Ta flaga nie ma gotowej zmiany. Zablokuj osobę albo zmień jej wagę na stronie pomiarów",
-      "deviceRevoked": "Ta flaga nie ma gotowej zmiany. Odrzuć ją, gdy sprawdzisz urządzenie",
-      "nodeSpansPlaces": "Ta flaga nie ma gotowej zmiany. Pomiń szacowaną stację, jeśli jej komórki należą do różnych masztów",
-      "gnbLengthSuggestion": "Ta flaga nie ma gotowej zmiany. Długość gNBID sieci ustala się w danych kraju"
+      "resolved": "Flaga jest zamknięta, więc nie ma już czego zmieniać",
+      "dismissed": "Flaga jest odrzucona. Wróci sama, gdy pomiary pokażą coś nowego",
+      "noSuggestion": "Nie ma gotowej zmiany. Popraw stację w edytorze albo odrzuć flagę",
+      "positionDiffers": "Nie ma gotowej zmiany. Popraw lokalizację w edytorze stacji albo odrzuć flagę",
+      "bearingDiffers": "Nie ma gotowej zmiany. Popraw azymut w edytorze stacji albo odrzuć flagę",
+      "possiblyDecommissioned": "Nie ma gotowej zmiany. Sprawdź komórkę w edytorze stacji albo odrzuć flagę",
+      "positionShifts": "Nie ma gotowej zmiany. Jeśli znasz ten maszt, utwórz stację i wskaż go na mapie",
+      "untrustedContributor": "Nie ma gotowej zmiany. Zablokuj osobę albo zmień jej wagę na stronie pomiarów",
+      "deviceRevoked": "Nie ma gotowej zmiany. Odrzuć flagę, gdy sprawdzisz urządzenie",
+      "nodeSpansPlaces": "Nie ma gotowej zmiany. Pomiń szacowaną stację, jeśli jej komórki należą do różnych masztów",
+      "gnbLengthSuggestion": "Tego nie zmienisz w panelu. Długość gNBID sieci jest ustawiona w kodzie serwisu"
     },
     "others": {
       "title_one": "Na tej stacji jest jeszcze {{count, number}} flaga tego rodzaju",
@@ -2877,23 +2877,23 @@
       },
       "cells": {
         "title": "Zastosować zmiany?",
-        "changes_one": "{{count, number}} zmiana na stacji {{station}} zostanie zapisana w bazie od razu, bez zgłoszenia",
-        "changes_few": "{{count, number}} zmiany na stacji {{station}} zostaną zapisane w bazie od razu, bez zgłoszenia",
-        "changes_many": "{{count, number}} zmian na stacji {{station}} zostanie zapisanych w bazie od razu, bez zgłoszenia",
-        "changes_other": "{{count, number}} zmiany na stacji {{station}} zostanie zapisanej w bazie od razu, bez zgłoszenia",
-        "closesOne": "Ta komórka będzie oznaczona jako potwierdzona, a flaga się zamknie",
-        "closesCells": "Te komórki będą oznaczone jako potwierdzone, a flaga się zamknie",
-        "closesFlags": "Te komórki będą oznaczone jako potwierdzone, a flagi się zamkną",
+        "changes_one": "{{count, number}} zmiana na stacji {{station}} trafi od razu do bazy, bez zgłoszenia",
+        "changes_few": "{{count, number}} zmiany na stacji {{station}} trafią od razu do bazy, bez zgłoszenia",
+        "changes_many": "{{count, number}} zmian na stacji {{station}} trafi od razu do bazy, bez zgłoszenia",
+        "changes_other": "{{count, number}} zmiany na stacji {{station}} trafi od razu do bazy, bez zgłoszenia",
+        "closesOne": "Komórka będzie oznaczona jako potwierdzona, a flaga się zamknie",
+        "closesCells": "Komórki będą oznaczone jako potwierdzone, a flaga się zamknie",
+        "closesFlags": "Komórki będą oznaczone jako potwierdzone, a flagi się zamkną",
         "confirm": "Zastosuj zmiany"
       },
       "siteId": {
         "title": "Ustawić ID stacji?",
-        "description": "ID stacji {{siteId}} zostanie zapisane od razu, bez zgłoszenia. Flaga zamknie się w ciągu minuty",
+        "description": "ID stacji {{siteId}} trafi od razu do bazy, bez zgłoszenia. Flaga zamknie się w ciągu minuty",
         "confirm": "Ustaw ID stacji"
       },
       "band": {
         "title": "Dodać pasmo do planu?",
-        "description": "Pasmo {{band}} od razu trafi do planu pasm tego kraju. Flaga zamknie się najpóźniej za godzinę",
+        "description": "Pasmo {{band}} od razu trafi do planu pasm tego kraju. Flaga zamknie się w ciągu godziny",
         "confirm": "Dodaj pasmo"
       },
       "readingBlock": {
@@ -2926,14 +2926,14 @@
     "errors": {
       "country": {
         "exists": "Ten kraj już istnieje",
-        "inUse": "Kraj ma jeszcze regiony, operatorów, właścicieli obiektów albo uprawnienia redaktorów",
+        "inUse": "Kraj ma jeszcze regiony, operatorów, właścicieli obiektów albo redaktorów",
         "notFound": "Ten kraj nie istnieje",
         "codeFormat": "Kod kraju to dwie wielkie litery",
-        "viewNorthBelowSouth": "Północ musi być większa niż południe"
+        "viewNorthBelowSouth": "Północna krawędź musi być wyżej niż południowa"
       },
       "bandPlan": {
         "bandInUse": "Tego pasma używają jeszcze komórki w tym kraju",
-        "bandHasHoldings": "Zakresy częstotliwości w tym kraju nadal używają tego pasma"
+        "bandHasHoldings": "W tym paśmie są jeszcze zakresy częstotliwości z tego kraju"
       },
       "region": {
         "taken": "W tym kraju jest już region o tym kodzie albo tej nazwie",
@@ -2941,12 +2941,12 @@
         "isoCodePrefix": "Kod ISO musi zaczynać się od {{value}}",
         "isoCodeFormat": "Kod ISO to kod kraju, myślnik i od 1 do 3 liter albo cyfr, na przykład PL-14",
         "hasLocations": "Do tego regionu należą jeszcze lokalizacje, także te z rejestru pozwoleń albo ze zgłoszeń",
-        "hasGrants": "Jedno z uprawnień redaktorów jest ograniczone do tego regionu"
+        "hasGrants": "Dostęp co najmniej jednego redaktora jest ograniczony do tego regionu"
       },
       "band": {
         "codeUnknown": "Tego kodu nie ma w katalogu 3GPP",
-        "uplinkOnly": "Pasmo, które ma tylko uplink, nie może mieć komórek",
-        "otherTechnology": "Technologii pasma nie da się zmienić. Wybierz kod tej samej technologii",
+        "uplinkOnly": "Pasmo z samym uplinkiem nie może mieć komórek",
+        "otherTechnology": "Nie można zmienić technologii pasma. Wybierz kod tej samej technologii",
         "exists": "To pasmo już istnieje jako {{value}}",
         "nameTaken": "Ta nazwa pasma jest już zajęta",
         "inUse": "Tego pasma używają jeszcze komórki albo zgłoszenia"
@@ -2956,7 +2956,7 @@
         "inUse": "Tej marki używają jeszcze operatorzy, posiadacze pozwoleń albo właściciele obiektów",
         "notFound": "Ta marka już nie istnieje",
         "slugFormat": "Slug to małe litery i cyfry, słowa rozdzielone myślnikiem",
-        "colorFormat": "Kolor zapisuje się jako #RRGGBB"
+        "colorFormat": "Wpisz kolor w formacie #RRGGBB"
       },
       "logo": {
         "notSent": "Serwer nie dostał pliku z logo",
@@ -2971,13 +2971,13 @@
         "hasStations": "Operator ma jeszcze stacje",
         "hasOfficialSites": "Operator ma jeszcze wpisy w rejestrze pozwoleń",
         "hasMembers": "Ta wspólna sieć ma jeszcze członków",
-        "inPendingSubmission": "Tego operatora wskazuje jeszcze oczekujące zgłoszenie"
+        "inPendingSubmission": "Ten operator jest jeszcze w oczekującym zgłoszeniu"
       },
       "plmn": {
         "taken": "Jeden z tych kodów PLMN należy już do innego operatora",
         "format": "Kod PLMN to trzycyfrowy MCC i dwu- albo trzycyfrowy MNC",
         "repeated": "Każdy kod PLMN może wystąpić tylko raz",
-        "severalPrimary": "Operator ma najwyżej jeden kod główny"
+        "severalPrimary": "Operator może mieć tylko jeden kod główny"
       },
       "link": {
         "notFound": "Wybrana wspólna sieć już nie istnieje",
@@ -2987,13 +2987,13 @@
         "repeated": "Każda wspólna sieć może wystąpić tylko raz"
       },
       "owner": {
-        "operatorOtherCountry": "Operator jest z innego kraju niż właściciel obiektów",
-        "nameTaken": "W tym kraju jest już właściciel obiektów o tej nazwie",
-        "nameTakenWithoutCountry": "Właściciel obiektów o tej nazwie i bez kraju już istnieje",
-        "operatorTaken": "Ten operator ma już wpis wśród właścicieli obiektów",
-        "usedInOtherCountries": "Tego właściciela używają lokalizacje w innych krajach, więc nie można przypisać go do jednego kraju",
+        "operatorOtherCountry": "Operator i właściciel obiektu są z różnych krajów",
+        "nameTaken": "W tym kraju jest już właściciel obiektu o tej nazwie",
+        "nameTakenWithoutCountry": "Jest już właściciel obiektu o tej nazwie bez kraju",
+        "operatorTaken": "Ten operator jest już na liście właścicieli obiektów",
+        "usedInOtherCountries": "Tego właściciela używają lokalizacje w innych krajach, więc nie można go przypisać do jednego kraju",
         "hasLocations": "Tego właściciela używają jeszcze lokalizacje",
-        "inPendingSubmission": "Tego właściciela wskazuje jeszcze oczekujące zgłoszenie"
+        "inPendingSubmission": "Ten właściciel jest jeszcze w oczekującym zgłoszeniu"
       },
       "spectrum": {
         "bandNotInPlan": "Tego pasma nie ma w planie pasm kraju",
@@ -3001,27 +3001,27 @@
         "otherCountry": "Zakresy tego kraju może zmieniać tylko administrator albo opiekun kraju"
       },
       "team": {
-        "maintainerAdminOnly": "Opiekuna powołuje i odwołuje tylko administrator",
+        "maintainerAdminOnly": "Opiekuna dodaje i odwołuje tylko administrator",
         "otherCountry": "Redaktorami tego kraju zarządza tylko jego opiekun albo administrator",
         "grantExists": "To konto ma już takie uprawnienie w tym kraju",
         "grantForAdministrator": "Administrator ma już dostęp we wszystkich krajach",
-        "regionsOtherCountry": "Każdy region musi należeć do kraju, którego dotyczy uprawnienie"
+        "regionsOtherCountry": "Każdy region musi należeć do kraju, do którego dajesz dostęp"
       },
       "general": {
-        "recordInUse": "Nie można usunąć wpisu, którego używają jeszcze inne dane",
+        "recordInUse": "Nie można tego usunąć, bo używają tego jeszcze inne dane",
         "duplicate": "Taki wpis już istnieje",
-        "notFound": "Ten wpis już nie istnieje",
-        "forbidden": "Nie masz uprawnień do tej operacji",
-        "invalid": "Serwer odrzucił te dane jako nieprawidłowe"
+        "notFound": "Tego wpisu już nie ma",
+        "forbidden": "Nie masz do tego uprawnień",
+        "invalid": "Serwer odrzucił te dane. Sprawdź je i spróbuj ponownie"
       }
     },
     "country": {
       "regions": {
         "title": "Regiony",
-        "description": "Jednostki podziału kraju. Każda lokalizacja należy do jednego regionu",
+        "description": "Podział kraju. Każda lokalizacja należy do jednego regionu",
         "add": "Dodaj region",
         "loadFailed": "Nie udało się wczytać regionów",
-        "outlineNote": "Lokalizacja trafia do regionu, w którego obrysie leży",
+        "outlineNote": "Lokalizacja trafia do regionu, w którego granicach leży",
         "columns": {
           "code": "Kod",
           "isoCode": "Kod ISO",
@@ -3051,52 +3051,52 @@
           "codeHint": "Od 1 do 3 znaków",
           "isoCodeHint": "Opcjonalny",
           "isoCodeInvalid": "Od 1 do 3 liter (A-Z) albo cyfr",
-          "isoCodeNote": "Po kodzie ISO import granic rozpoznaje, do którego regionu należy obrys",
-          "addSuccess": "Region dodany",
-          "saveSuccess": "Region zapisany",
+          "isoCodeNote": "Po kodzie ISO import dopasowuje granice do regionu",
+          "addSuccess": "Dodano region",
+          "saveSuccess": "Zapisano region",
           "saveFailed": "Nie udało się zapisać regionu"
         },
         "remove": {
           "title": "Usunąć region?",
-          "description": "Region {{name}} zniknie razem ze swoim obrysem. Zmianę można cofnąć w dzienniku zdarzeń, ale obrys trzeba będzie wgrać ponownie",
+          "description": "Region {{name}} zniknie razem ze swoimi granicami. Zmianę cofniesz w dzienniku zdarzeń, ale granice trzeba będzie wgrać ponownie",
           "confirm": "Usuń region",
-          "success": "Region usunięty",
+          "success": "Usunięto region",
           "failed": "Nie udało się usunąć regionu",
-          "refusedTitle": "Nie można usunąć regionu"
+          "refusedTitle": "Nie można usunąć tego regionu"
         }
       },
       "bandPlan": {
         "title": "Plan pasm",
-        "description": "Pasma, na których stacje w tym kraju mogą mieć komórki. Kliknięcie od razu dodaje pasmo do planu albo je z niego usuwa",
-        "descriptionTouch": "Pasma, na których stacje w tym kraju mogą mieć komórki. Dotknięcie od razu dodaje pasmo albo je usuwa",
-        "descriptionReadOnly": "Pasma, na których stacje w tym kraju mogą mieć komórki",
+        "description": "Pasma, których mogą używać stacje w tym kraju. Kliknij pasmo, żeby od razu je dodać albo usunąć",
+        "descriptionTouch": "Pasma, których mogą używać stacje w tym kraju. Dotknij pasma, żeby od razu je dodać albo usunąć",
+        "descriptionReadOnly": "Pasma, których mogą używać stacje w tym kraju",
         "planCount": "{{inPlan}} z {{total}}",
-        "note": "Pasmo, na którym w tym kraju są komórki, zostaje w planie",
+        "note": "Pasma, które mają komórki w tym kraju, zostają w planie",
         "add": "Dodaj do planu",
         "remove": "Usuń z planu",
-        "locked_one": "{{count, number}} komórka w tym kraju - pasmo zostaje w planie",
-        "locked_few": "{{count, number}} komórki w tym kraju - pasmo zostaje w planie",
-        "locked_many": "{{count, number}} komórek w tym kraju - pasmo zostaje w planie",
-        "locked_other": "{{count, number}} komórki w tym kraju - pasmo zostaje w planie",
+        "locked_one": "{{count, number}} komórka w tym kraju używa tego pasma, więc zostaje ono w planie",
+        "locked_few": "{{count, number}} komórki w tym kraju używają tego pasma, więc zostaje ono w planie",
+        "locked_many": "{{count, number}} komórek w tym kraju używa tego pasma, więc zostaje ono w planie",
+        "locked_other": "{{count, number}} komórki w tym kraju używa tego pasma, więc zostaje ono w planie",
         "loadFailed": "Nie udało się wczytać planu pasm",
         "addFailed": "Nie udało się dodać pasma do planu",
         "removeFailed": "Nie udało się usunąć pasma z planu",
         "empty": {
           "title": "Plan pasm jest pusty",
-          "description": "Dopóki plan pasm jest pusty, stacje w tym kraju nie przyjmą żadnej komórki"
+          "description": "Stacje w tym kraju nie mogą mieć komórek, dopóki w planie nie ma pasm"
         },
         "noBands": {
           "title": "Nie ma jeszcze żadnych pasm",
-          "description": "Dodaj pasma na stronie Pasma, a potem włącz je do planu tego kraju",
+          "description": "Dodaj pasma na stronie Pasma, a potem do planu tego kraju",
           "readOnlyDescription": "Pasma dodaje administrator"
         }
       },
       "spectrum": {
-        "title": "Widmo operatorów",
+        "title": "Zakresy częstotliwości",
         "description": "Częstotliwości operatorów w tym kraju. Każdy widzi je na stronie Pasma częstotliwości",
         "add": "Dodaj zakres",
         "loadFailed": "Nie udało się wczytać zakresów częstotliwości",
-        "bandPlanNote": "Do wyboru są tylko pasma z planu pasm tego kraju",
+        "bandPlanNote": "Możesz wybrać tylko pasma z planu pasm tego kraju",
         "columns": {
           "region": "Region"
         },
@@ -3108,33 +3108,33 @@
         "empty": {
           "title": "Brak zakresów częstotliwości",
           "description": "Dodaj częstotliwości, które ma operator",
-          "readOnlyDescription": "Zakresy dodaje administrator albo opiekun tego kraju"
+          "readOnlyDescription": "Dodaje je administrator albo opiekun tego kraju"
         },
         "dialog": {
           "editTitle": "Edytuj zakres",
           "jointOperator": "Licencja wspólna z",
-          "jointOperatorHint": "Tylko gdy dwóch operatorów ma licencję wspólnie",
+          "jointOperatorHint": "Tylko gdy dwóch operatorów ma wspólną licencję",
           "band": "Pasmo",
           "from": "{{label}} od (MHz)",
           "to": "{{label}} do (MHz)",
-          "rangeInvalid": "Wpisz oba końce w MHz",
+          "rangeInvalid": "Wpisz początek i koniec w MHz",
           "rangeOrder": "Początek musi być niższy niż koniec",
           "outsideBand": "Poza pasmem ({{range}})",
-          "overlaps": "Nachodzi na zakres operatora {{name}}: {{range}}",
-          "uplinkFromSpacing": "Wyliczone z odstępu dupleksowego {{spacing}} MHz. Można zmienić",
+          "overlaps": "Nakłada się na zakres operatora {{name}}: {{range}}",
+          "uplinkFromSpacing": "Wyliczone z odstępu dupleksowego {{spacing}} MHz. Możesz to zmienić",
           "validityOrder": "Data końca jest przed datą początku",
           "sourcePlaceholder": "Link do decyzji albo krótka notatka",
-          "addSuccess": "Zakres dodany",
-          "saveSuccess": "Zakres zapisany",
+          "addSuccess": "Dodano zakres",
+          "saveSuccess": "Zapisano zakres",
           "saveFailed": "Nie udało się zapisać zakresu"
         },
         "remove": {
           "title": "Usunąć zakres?",
           "description": "Zakres {{range}} operatora {{name}} zniknie ze strony Pasma częstotliwości",
           "confirm": "Usuń zakres",
-          "success": "Zakres usunięty",
+          "success": "Usunięto zakres",
           "failed": "Nie udało się usunąć zakresu",
-          "refusedTitle": "Nie można usunąć zakresu"
+          "refusedTitle": "Nie można usunąć tego zakresu"
         }
       },
       "networks": {
@@ -3147,7 +3147,7 @@
           "empty": {
             "title": "Ten kraj nie ma jeszcze operatorów",
             "description": "Dodaj pierwszego operatora, żeby można było tworzyć stacje",
-            "readOnlyDescription": "Stacje można tworzyć dopiero wtedy, gdy administrator doda operatora"
+            "readOnlyDescription": "Stacje będzie można tworzyć, gdy administrator doda operatora"
           }
         },
         "owners": {
@@ -3157,7 +3157,7 @@
           "all": "Wszyscy właściciele ({{total, number}})",
           "empty": {
             "title": "Ten kraj nie ma jeszcze właścicieli obiektów",
-            "description": "Dodaj pierwszego właściciela, żeby można było wybierać go przy lokalizacjach",
+            "description": "Dodaj pierwszego właściciela, żeby można go było wybrać przy lokalizacjach",
             "readOnlyDescription": "Właścicieli obiektów dodaje administrator"
           }
         }
@@ -3167,14 +3167,14 @@
         "loadFailed": "Nie udało się wczytać zespołu",
         "maintainers": {
           "title": "Opiekunowie kraju",
-          "description": "Nadają i odbierają uprawnienia redaktorom tego kraju, czytają jego dziennik zdarzeń",
+          "description": "Zarządzają redaktorami tego kraju i mają wgląd w jego dziennik zdarzeń",
           "add": "Dodaj opiekuna",
-          "note": "Opiekuna powołuje i odwołuje tylko administrator. Administratorzy mają dostęp do każdego kraju i nie ma ich na tych listach",
+          "note": "Opiekunów dodaje i odwołuje tylko administrator. Administratorzy mają dostęp do każdego kraju i nie ma ich na tych listach",
           "grantedBy": "Nadane przez <user>{{name}}</user>, {{date}}",
           "remove": "Odwołaj opiekuna: {{name}}",
           "empty": {
-            "title": "Ten kraj nie ma opiekuna",
-            "description": "Redaktorami zarządzają administratorzy"
+            "title": "Ten kraj nie ma jeszcze opiekuna",
+            "description": "Na razie jego redaktorami zarządzają administratorzy"
           }
         },
         "editors": {
@@ -3182,10 +3182,10 @@
           "description": "Edytują stacje i rozpatrują zgłoszenia w całym kraju albo w wybranych regionach",
           "add": "Dodaj redaktora",
           "changeScope": "Zmień zakres: {{name}}",
-          "remove": "Odbierz uprawnienie: {{name}}",
+          "remove": "Usuń uprawnienie: {{name}}",
           "empty": {
             "title": "Ten kraj nie ma jeszcze redaktorów",
-            "description": "Dane w tym kraju edytują tylko jego opiekunowie i administratorzy"
+            "description": "Dane w tym kraju mogą edytować tylko jego opiekunowie i administratorzy"
           }
         },
         "dialog": {
@@ -3195,18 +3195,18 @@
           "chosenPerson": "Wybrano: {{name}}",
           "alreadyHolds": "Ma już to uprawnienie",
           "noRegions": "Ten kraj nie ma jeszcze regionów",
-          "addFailed": "Nie udało się dodać uprawnienia"
+          "addFailed": "Nie udało się nadać uprawnienia"
         },
         "scope": {
           "saveFailed": "Nie udało się zmienić zakresu"
         },
         "remove": {
-          "editorTitle": "Odebrać uprawnienie redaktora?",
-          "editorConfirm": "Odbierz uprawnienie",
+          "editorTitle": "Usunąć uprawnienie redaktora?",
+          "editorConfirm": "Usuń uprawnienie",
           "maintainerTitle": "Odwołać opiekuna kraju?",
           "maintainerConfirm": "Odwołaj opiekuna",
-          "description": "Konto {{name}} straci uprawnienie: {{country}}, {{role}}. Jeśli to ostatnie uprawnienie tego konta, wróci ono do roli użytkownika",
-          "failed": "Nie udało się odebrać uprawnienia"
+          "description": "{{name}} straci uprawnienie: {{country}}, {{role}}. Jeśli to ostatnie uprawnienie, konto wróci do roli użytkownika",
+          "failed": "Nie udało się usunąć uprawnienia"
         }
       },
       "hero": {
@@ -3243,25 +3243,25 @@
         "readOnlyNote": "Te ustawienia zmienia tylko administrator",
         "features": {
           "title": "Dane i zgłoszenia",
-          "description": "Jakie szczegóły można zgłaszać i wyświetlać w tym kraju",
+          "description": "Co można zgłaszać i wyświetlać w tym kraju",
           "structureOwnerProposals": {
-            "title": "Zezwalaj na nowe nazwy właścicieli konstrukcji",
-            "description": "Zgłaszający mogą zaproponować nowego właściciela. Istniejących właścicieli nadal można wybrać"
+            "title": "Zezwalaj na nowych właścicieli obiektów",
+            "description": "W zgłoszeniu można zaproponować właściciela spoza listy"
           },
           "psc": {
             "title": "UMTS PSC",
-            "description": "Zbieraj i wyświetlaj kody PSC komórek UMTS"
+            "description": "Zbieraj i pokazuj PSC komórek UMTS"
           },
           "bsic": {
             "title": "GSM BSIC",
-            "description": "Zbieraj i wyświetlaj kody BSIC komórek GSM"
+            "description": "Zbieraj i pokazuj BSIC komórek GSM"
           },
           "observationsPublic": {
             "title": "Publiczne pomiary",
-            "description": "Zaobserwowane komórki, szacowane stacje, zasięg i ślady z tego kraju są widoczne dla wszystkich. Po wyłączeniu komórki i stacje zobaczą tylko administratorzy i redaktorzy z uprawnieniami w tym kraju, a zasięg i ślady tylko administratorzy"
+            "description": "Każdy widzi zaobserwowane komórki, szacowane stacje, zasięg i ślady z tego kraju. Po wyłączeniu wszystko widzą tylko administratorzy, a redaktorzy z uprawnieniami w tym kraju tylko komórki i stacje"
           },
-          "note": "Każde ustawienie jest niezależne i zapisuje się od razu. Wyłączenie PSC lub BSIC ukrywa istniejące wartości bez ich usuwania",
-          "savedToast": "Ustawienia danych kraju zapisane",
+          "note": "Zmiany zapisują się od razu. Wyłączenie PSC lub BSIC ukrywa wartości, ale ich nie usuwa",
+          "savedToast": "Zapisano ustawienia danych kraju",
           "saveFailed": "Nie udało się zapisać ustawień danych kraju"
         },
         "tools": {
@@ -3269,35 +3269,35 @@
           "description": "Co strona i aplikacja BTSearch oferują w tym kraju",
           "analyzer": {
             "title": "Analizator",
-            "description": "Komórki z plików są porównywane z bazą. Po wyłączeniu analizator niczego w tym kraju nie sprawdza ani nie zmienia"
+            "description": "Porównuje komórki z plików z bazą. Po wyłączeniu niczego w tym kraju nie sprawdza ani nie zmienia"
           },
           "measurements": {
             "title": "Pomiary",
-            "description": "Aplikacja BTSearch zbiera tu odczyty radiowe i GPS. Po wyłączeniu przestaje je zbierać, a odczyty z tego kraju są odrzucane",
+            "description": "Aplikacja BTSearch zbiera tu odczyty radiowe i GPS. Po wyłączeniu przestaje je zbierać, a odczyty z tego kraju są pomijane",
             "offConfirm": {
               "title": "Wyłączyć pomiary?",
-              "description": "Aplikacja BTSearch przestanie zbierać odczyty w kraju {{name}}. Odczyty z tego kraju, które dotrą, zanim znów włączysz pomiary, zostaną odrzucone i nie da się ich odzyskać",
+              "description": "Aplikacja BTSearch przestanie zbierać odczyty w kraju {{name}}. Odczyty, które dotrą stamtąd, zanim znów włączysz pomiary, przepadną i nie da się ich odzyskać",
               "confirm": "Wyłącz pomiary"
             }
           },
           "note": "Zmiany zapisują się od razu. Pomiary wymagają też włączonego przesyłania pomiarów w ustawieniach systemowych",
-          "savedToast": "Narzędzia kraju zapisane",
+          "savedToast": "Zapisano narzędzia kraju",
           "saveFailed": "Nie udało się zapisać narzędzi kraju"
         },
         "availability": {
           "title": "Dostępność",
-          "description": "Kto widzi kraj i czy można wysyłać do niego zgłoszenia",
+          "description": "Kto widzi kraj i czy można wysyłać dla niego zgłoszenia",
           "visible": {
             "title": "Kraj widoczny",
             "description": "Ukryty kraj i jego stacje widzą tylko administratorzy oraz redaktorzy z uprawnieniami w tym kraju"
           },
           "contributions": {
-            "description": "Przy zamkniętych nikt nie wyśle zgłoszenia dla tego kraju. Redaktorzy edytują dane jak zwykle"
+            "description": "Gdy są zamknięte, nikt nie wyśle zgłoszenia dla tego kraju. Redaktorzy nadal mogą edytować dane"
           },
-          "note": "Oba ustawienia są niezależne i zapisują się od razu. Nowy kraj zaczyna jako ukryty, z zamkniętymi zgłoszeniami",
+          "note": "Zmiany zapisują się od razu. Nowy kraj jest na początku ukryty i ma zamknięte zgłoszenia",
           "hideConfirm": {
             "title": "Ukryć kraj?",
-            "description": "Kraj {{name}} oraz jego stacje, lokalizacje i statystyki znikną z serwisu dla wszystkich poza administratorami i redaktorami z uprawnieniami w tym kraju. Edycja działa dalej",
+            "description": "Kraj {{name}} oraz jego stacje, lokalizacje i statystyki znikną z serwisu dla wszystkich poza administratorami i redaktorami z uprawnieniami w tym kraju. Edycja będzie działać dalej",
             "confirm": "Ukryj kraj"
           },
           "shownToast": "Kraj jest teraz widoczny",
@@ -3308,7 +3308,7 @@
         },
         "defaultView": {
           "title": "Domyślny widok mapy",
-          "description": "Obszar, który mapa pokazuje po wybraniu tego kraju",
+          "description": "Co pokazuje mapa po wybraniu tego kraju",
           "setFromMap": "Ustaw z mapy",
           "edges": {
             "west": "Zachód",
@@ -3316,19 +3316,19 @@
             "south": "Południe",
             "north": "Północ"
           },
-          "longitudeRange": "Podaj liczbę od -180 do 180",
-          "latitudeRange": "Podaj liczbę od -90 do 90",
+          "longitudeRange": "Wpisz liczbę od -180 do 180",
+          "latitudeRange": "Wpisz liczbę od -90 do 90",
           "remove": "Usuń widok",
           "save": "Zapisz widok",
           "notSet": "Nie ustawiono",
-          "notSetDescription": "Dla tego kraju nie zapisano obszaru mapy",
-          "saveSuccess": "Domyślny widok zapisany",
-          "removeSuccess": "Domyślny widok usunięty",
+          "notSetDescription": "Ten kraj nie ma zapisanego widoku mapy",
+          "saveSuccess": "Zapisano domyślny widok",
+          "removeSuccess": "Usunięto domyślny widok",
           "saveFailed": "Nie udało się zapisać domyślnego widoku",
           "preview": {
             "label": "Podgląd domyślnego widoku mapy",
             "empty": "Wpisz cztery współrzędne albo ustaw widok z mapy",
-            "unavailable": "Tego obszaru nie da się pokazać na podglądzie",
+            "unavailable": "Podgląd nie może pokazać tego obszaru",
             "failed": "Nie udało się wczytać mapy"
           },
           "mapDialog": {
@@ -3342,35 +3342,35 @@
           "description": "Widzą go tylko administratorzy i redaktorzy z uprawnieniami w tym kraju",
           "show": "Pokaż kraj",
           "loadFailed": "Nie udało się wczytać tych danych",
-          "planEmpty": "Pusty - stacje nie przyjmą komórek",
+          "planEmpty": "Pusty, więc stacje nie mogą mieć komórek",
           "addBands": "Dodaj pasma",
           "viewSet": "Ustawiony",
           "setView": "Ustaw",
-          "noMaintainer": "Brak - redaktorami zarządzają administratorzy"
+          "noMaintainer": "Brak, redaktorami zarządzają administratorzy"
         }
       },
       "closing": {
         "title": "Historia i usuwanie",
         "audit": {
           "title": "Dziennik zdarzeń",
-          "description": "Zmiany regionów, operatorów, planu pasm i uprawnień zapisują się w dzienniku zdarzeń",
+          "description": "Zmiany regionów, operatorów, planu pasm i uprawnień w tym kraju",
           "open": "Otwórz"
         },
         "delete": {
           "title": "Usuń kraj",
-          "description": "Możliwe dopiero, gdy kraj nie ma regionów, operatorów, właścicieli obiektów ani uprawnień redaktorów",
+          "description": "Kraj można usunąć dopiero, gdy nie ma regionów, operatorów, właścicieli obiektów ani redaktorów",
           "confirmTitle": "Usunąć kraj?",
-          "confirmDescription": "Kraj {{name}} zniknie razem z planem pasm i historią statystyk. Tej zmiany nie da się cofnąć",
-          "success": "Kraj usunięty",
+          "confirmDescription": "Kraj {{name}} zniknie razem z planem pasm i historią statystyk. Tego nie da się cofnąć",
+          "success": "Usunięto kraj",
           "failed": "Nie udało się usunąć kraju",
-          "refusedTitle": "Nie można usunąć kraju",
+          "refusedTitle": "Nie można usunąć tego kraju",
           "refusedDescription": "Kraj {{name}} ma jeszcze dane. Usuń je albo przenieś, a potem spróbuj ponownie"
         }
       },
       "states": {
         "notFound": {
           "title": "Nie znaleziono kraju",
-          "description": "Ten kraj nie istnieje albo został usunięty"
+          "description": "Ten kraj nie istnieje albo już go usunięto"
         }
       }
     },
@@ -3406,9 +3406,9 @@
       "cellsNoun_many": "komórek",
       "cellsNoun_other": "komórki",
       "list": {
-        "description": "Pasma, na których mogą być komórki, wspólne dla wszystkich krajów",
+        "description": "Pasma, których mogą używać komórki, wspólne dla wszystkich krajów",
         "searchPlaceholder": "Nazwa albo kod 3GPP",
-        "detailsFailed": "Nie udało się wczytać planów pasm albo liczby komórek",
+        "detailsFailed": "Nie udało się wczytać planów pasm lub liczby komórek",
         "noMatches": "Brak pasujących pasm",
         "noBands": "Nie ma jeszcze żadnego pasma",
         "noBandsHint": "Dodaj pierwsze pasmo z katalogu 3GPP"
@@ -3424,32 +3424,32 @@
         "cannotHoldCells": "Nie może mieć komórek",
         "downlinkOnly": "{{band}}, tylko downlink",
         "uplinkOnly": "{{band}}, tylko uplink",
-        "uplinkNote": "Pasm, które mają tylko uplink, nie da się dodać - nie mogą mieć komórek",
+        "uplinkNote": "Nie można dodać pasma z samym uplinkiem, bo nie ma w nim komórek",
         "loading": "Wczytywanie katalogu 3GPP...",
         "loadFailed": "Nie udało się wczytać katalogu 3GPP"
       },
       "dialog": {
-        "addDescription": "Pasmo powstaje z kodu w katalogu 3GPP. Technologia, duplex i zakresy wynikają z kodu",
-        "codelessNotice": "To pasmo nie ma kodu 3GPP, więc nie zna swoich zakresów. Nadanego kodu nie da się potem usunąć",
+        "addDescription": "Wybierz kod z katalogu 3GPP. Wynikają z niego technologia, duplex i zakresy",
+        "codelessNotice": "To pasmo nie ma kodu 3GPP, więc jego zakresy są nieznane. Nadanego kodu nie da się potem usunąć",
         "technologyFixed": "Technologii pasma nie da się zmienić",
         "nameLength": "{{length}} z {{max}} znaków",
-        "labelFromCatalog": "Z katalogu, można zmienić",
-        "labelInvalid": "Liczba całkowita od 1 do {{max}}",
+        "labelFromCatalog": "Z katalogu, możesz ją zmienić",
+        "labelInvalid": "Wpisz liczbę całkowitą od 1 do {{max}}",
         "plans": "Dodaj do planu pasm",
         "plansHint": "Nowe pasmo nie należy do żadnego planu, dopóki go nie dodasz",
-        "created": "Pasmo dodane",
-        "createdOutsidePlans": "Pasmo dodane, ale nie do wszystkich planów",
-        "plansFailed": "Nie udało się dodać go do planu pasm w krajach: {{countries}}",
+        "created": "Dodano pasmo",
+        "createdOutsidePlans": "Dodano pasmo, ale nie do wszystkich planów",
+        "plansFailed": "Nie udało się dodać pasma do planu w krajach: {{countries}}",
         "createFailed": "Nie udało się dodać pasma",
-        "saved": "Pasmo zapisane",
+        "saved": "Zapisano pasmo",
         "saveFailed": "Nie udało się zapisać pasma"
       },
       "removal": {
         "title": "Usunąć pasmo?",
-        "description": "Pasmo {{name}} zniknie z bazy i z planów pasm wszystkich krajów. Zmianę można cofnąć w dzienniku zdarzeń",
-        "success": "Pasmo usunięte",
+        "description": "Pasmo {{name}} zniknie z bazy i z planów pasm wszystkich krajów. Zmianę cofniesz w dzienniku zdarzeń",
+        "success": "Usunięto pasmo",
         "failed": "Nie udało się usunąć pasma",
-        "refusedTitle": "Nie można usunąć pasma",
+        "refusedTitle": "Nie można usunąć tego pasma",
         "refusedDescription": "{{reason}}. Pasmo {{name}} zostaje w bazie"
       }
     },
@@ -3472,7 +3472,7 @@
       },
       "empty": {
         "noMatch": "Brak pasujących operatorów",
-        "none": "Nie ma jeszcze żadnego operatora",
+        "none": "Nie ma jeszcze operatorów",
         "country": "Ten kraj nie ma jeszcze operatorów",
         "addFirst": "Dodaj pierwszego operatora, żeby można było tworzyć stacje"
       },
@@ -3482,7 +3482,7 @@
     "operator": {
       "notFound": {
         "title": "Nie znaleziono operatora",
-        "description": "Ten operator nie istnieje lub został usunięty"
+        "description": "Ten operator nie istnieje albo już go usunięto"
       },
       "actions": {
         "open": "Otwórz"
@@ -3525,13 +3525,13 @@
       "details": {
         "title": "Dane operatora",
         "description": "Nazwy widoczne w serwisie, marka i miejsce na listach",
-        "nameHint": "Jedna nazwa na kraj",
-        "shortCodeHint": "Do 16 znaków, do ciasnych miejsc",
+        "nameHint": "Nie może się powtarzać w kraju",
+        "shortCodeHint": "Do 16 znaków, używany tam, gdzie brakuje miejsca",
         "brandHint": "Logo i kolor operatora pochodzą z marki",
-        "countryHint": "Kraju nie da się zmienić po utworzeniu",
-        "listPositionHint": "Od 1, niższa liczba to wyższe miejsce. Puste pole: operator poza główną listą",
-        "listPositionInvalid": "Podaj liczbę całkowitą od 1 do 1000",
-        "saved": "Dane operatora zapisane",
+        "countryHint": "Kraju nie da się później zmienić",
+        "listPositionHint": "1 to pierwsze miejsce. Zostaw puste, żeby operatora nie było na głównej liście",
+        "listPositionInvalid": "Wpisz liczbę całkowitą od 1 do 1000",
+        "saved": "Zapisano dane operatora",
         "saveFailed": "Nie udało się zapisać danych operatora"
       },
       "plmn": {
@@ -3540,7 +3540,7 @@
         "add": "Dodaj kod",
         "edit": "Edytuj kod {{plmn}}",
         "remove": "Usuń kod {{plmn}}",
-        "note": "Operator ma najwyżej jeden kod główny. Każdy kod należy do jednego operatora, we wszystkich krajach",
+        "note": "Operator może mieć tylko jeden kod główny. Jeden kod należy tylko do jednego operatora, także w innych krajach",
         "roles": {
           "primary": "Główny",
           "secondary": "Dodatkowy"
@@ -3555,23 +3555,23 @@
           "description": "Operator {{name}}",
           "mccHint": "3 cyfry",
           "mncHint": "2 albo 3 cyfry",
-          "roleHint": "Operator ma najwyżej jeden kod główny",
+          "roleHint": "Operator może mieć tylko jeden kod główny",
           "primaryMoves": "Dotychczasowy kod główny {{plmn}} stanie się dodatkowym",
           "takenBy": "Kod {{plmn}} należy już do operatora {{name}}",
           "alreadyAdded": "Operator ma już kod {{plmn}}",
-          "incomplete": "Podaj MCC i MNC",
-          "mccFormat": "MCC to trzy cyfry, pierwsza inna niż 0",
+          "incomplete": "Wpisz MCC i MNC",
+          "mccFormat": "MCC to trzy cyfry i nie zaczyna się od 0",
           "mncFormat": "MNC to dwie albo trzy cyfry",
-          "added": "Kod PLMN dodany",
-          "saved": "Kod PLMN zapisany",
+          "added": "Dodano kod PLMN",
+          "saved": "Zapisano kod PLMN",
           "saveFailed": "Nie udało się zapisać kodu PLMN"
         },
         "removeDialog": {
           "title": "Usunąć kod PLMN?",
           "description": "Kod {{plmn}} przestanie należeć do operatora {{name}}",
-          "primaryDescription": "Kod {{plmn}} jest kodem głównym operatora {{name}}. Po usunięciu operator nie będzie miał kodu głównego",
+          "primaryDescription": "Kod {{plmn}} jest kodem głównym operatora {{name}}. Bez niego operator nie będzie miał kodu głównego",
           "confirm": "Usuń kod",
-          "success": "Kod PLMN usunięty",
+          "success": "Usunięto kod PLMN",
           "failed": "Nie udało się usunąć kodu PLMN"
         }
       },
@@ -3579,13 +3579,13 @@
         "title": "Wspólne sieci",
         "description": "Sieci budowane razem z innymi operatorami tego kraju",
         "add": "Dodaj sieć",
-        "note": "Filtr stacji po wspólnej sieci pokazuje też stacje jej członków",
+        "note": "Gdy filtrujesz stacje po wspólnej sieci, widzisz też stacje jej członków",
         "members": "Członkowie: {{names}}",
         "remove": "Usuń wspólną sieć: {{name}}",
         "loadFailed": "Nie udało się wczytać operatorów",
         "empty": {
           "title": "Brak wspólnych sieci",
-          "description": "Operator nie jest członkiem żadnej wspólnej sieci"
+          "description": "Ten operator nie jest członkiem żadnej wspólnej sieci"
         },
         "removeDialog": {
           "title": "Usunąć ze wspólnej sieci?",
@@ -3598,7 +3598,7 @@
         "title": "Członkowie",
         "description": "Operatorzy, którzy współtworzą tę sieć",
         "add": "Dodaj członka",
-        "note": "Sieci z członkami nie da się usunąć",
+        "note": "Nie można usunąć sieci, która ma członków",
         "remove": "Usuń członka: {{name}}"
       },
       "linkDialog": {
@@ -3607,27 +3607,27 @@
         "networkField": "Wspólna sieć",
         "networkPlaceholder": "Wybierz sieć",
         "memberDescription": "Wybrany operator zostanie członkiem sieci {{name}}",
-        "hint": "Do wyboru są operatorzy z tego samego kraju",
-        "noChoices": "W tym kraju nie ma operatorów, których można dodać",
+        "hint": "Możesz wybrać operatora z tego samego kraju",
+        "noChoices": "W tym kraju nie ma już operatorów do dodania",
         "success": "Dodano do wspólnej sieci",
         "failed": "Nie udało się dodać do wspólnej sieci"
       },
       "usage": {
         "title": "Gdzie występuje",
-        "description": "Dane, które wskazują tego operatora",
+        "description": "Jego stacje i wpis na liście właścicieli obiektów",
         "stationsLink": "Lista stacji tego operatora",
         "owner": {
-          "title": "Właściciel obiektów",
-          "none": "Operator nie ma wpisu wśród właścicieli obiektów",
+          "title": "Właściciel obiektu",
+          "none": "Tego operatora nie ma na liście właścicieli obiektów",
           "loadFailed": "Nie udało się wczytać właścicieli obiektów"
         }
       },
       "audit": {
-        "description": "Zmiany tego operatora, z możliwością cofnięcia"
+        "description": "Zmiany tego operatora. Możesz je tam cofnąć"
       },
       "delete": {
         "title": "Usuń operatora",
-        "description": "Możliwe dopiero, gdy operator nie ma stacji, pozwoleń ani oczekujących zgłoszeń",
+        "description": "Operatora można usunąć dopiero, gdy nie ma stacji, pozwoleń ani oczekujących zgłoszeń",
         "hasStations_one": "Nie można usunąć operatora, który ma {{count, number}} aktywną stację",
         "hasStations_few": "Nie można usunąć operatora, który ma {{count, number}} aktywne stacje",
         "hasStations_many": "Nie można usunąć operatora, który ma {{count, number}} aktywnych stacji",
@@ -3637,23 +3637,23 @@
         "hasMembers_many": "Nie można usunąć wspólnej sieci, która ma {{count, number}} członków",
         "hasMembers_other": "Nie można usunąć wspólnej sieci, która ma {{count, number}} członka",
         "confirmTitle": "Usunąć operatora?",
-        "confirmDescription": "Operator {{name}} zniknie razem z kodami PLMN i przynależnością do wspólnych sieci. Zmianę można cofnąć w dzienniku zdarzeń",
-        "refusedTitle": "Nie można usunąć operatora",
-        "success": "Operator usunięty",
+        "confirmDescription": "Operator {{name}} zniknie razem z kodami PLMN i przynależnością do wspólnych sieci. Zmianę cofniesz w dzienniku zdarzeń",
+        "refusedTitle": "Nie można usunąć tego operatora",
+        "success": "Usunięto operatora",
         "failed": "Nie udało się usunąć operatora"
       },
       "create": {
-        "description": "Po dodaniu otworzy się strona operatora z kodami PLMN i wspólnymi sieciami",
+        "description": "Po dodaniu zobaczysz stronę operatora z kodami PLMN i wspólnymi sieciami",
         "countryHint": "Nie da się go potem zmienić",
         "shortCodeHint": "Opcjonalny, do 16 znaków",
-        "plmnIncomplete": "Podaj MCC i MNC albo zostaw oba pola puste",
-        "success": "Operator dodany",
+        "plmnIncomplete": "Wpisz MCC i MNC albo zostaw oba pola puste",
+        "success": "Dodano operatora",
         "failed": "Nie udało się dodać operatora"
       }
     },
     "brands": {
       "brand": "Marka",
-      "description": "Logo i kolor, którymi serwis oznacza operatorów i właścicieli obiektów",
+      "description": "Logo i kolory operatorów i właścicieli obiektów",
       "add": "Dodaj markę",
       "edit": "Edytuj markę",
       "delete": "Usuń markę",
@@ -3666,24 +3666,24 @@
         "noLogo": "Brak logo",
         "usageLoadFailed": "Nie udało się wczytać operatorów i właścicieli obiektów",
         "empty": {
-          "title": "Nie ma jeszcze żadnej marki",
+          "title": "Nie ma jeszcze marek",
           "description": "Dodaj pierwszą markę, żeby nadać operatorom logo i kolor"
         }
       },
       "dialog": {
-        "addDescription": "Markę można potem przypisać operatorom i właścicielom obiektów",
-        "editDescription": "Zmiana od razu obejmuje operatorów i właścicieli obiektów tej marki",
+        "addDescription": "Po dodaniu przypiszesz ją operatorom i właścicielom obiektów",
+        "editDescription": "Zmiany od razu zobaczysz u operatorów i właścicieli obiektów tej marki",
         "newBrand": "Nowa marka",
         "slugPreview": "slug",
         "slugPlaceholder": "np. t-mobile",
         "slugHint": "Małe litery i cyfry, słowa rozdzielone myślnikiem",
         "pickColor": "Wybierz kolor",
-        "colorValue": "Kolor w zapisie #RRGGBB",
+        "colorValue": "Kolor w formacie #RRGGBB",
         "presetColors": "Gotowe kolory",
-        "colorHint": "Kolor operatora na mapie, wykresach i w nagłówkach"
+        "colorHint": "Kolor operatora na mapie, na wykresach i w nagłówkach"
       },
       "logo": {
-        "drop": "Przeciągnij plik z logo albo wybierz go z dysku",
+        "drop": "Przeciągnij tu plik z logo albo wybierz go z urządzenia",
         "dropNow": "Upuść plik, żeby wgrać logo",
         "choose": "Wybierz plik",
         "chooseAnother": "Wybierz inny plik",
@@ -3692,16 +3692,16 @@
         "previewHint": "Podgląd na ciemnym i jasnym tle",
         "rules": "SVG, PNG albo WebP, do 512 KB. PNG i WebP co najmniej 48 px wysokości",
         "uploading": "Wgrywanie logo...",
-        "uploaded": "Logo wgrane",
-        "removed": "Logo usunięte",
+        "uploaded": "Wgrano logo",
+        "removed": "Usunięto logo",
         "uploadFailed": "Nie udało się wgrać logo",
         "removeFailed": "Nie udało się usunąć logo",
-        "createdWithoutLogo": "Marka została dodana, ale bez logo"
+        "createdWithoutLogo": "Dodano markę, ale bez logo"
       },
       "toasts": {
-        "created": "Marka dodana",
-        "saved": "Marka zapisana",
-        "deleted": "Marka usunięta"
+        "created": "Dodano markę",
+        "saved": "Zapisano markę",
+        "deleted": "Usunięto markę"
       },
       "errors": {
         "createFailed": "Nie udało się dodać marki",
@@ -3710,15 +3710,15 @@
       },
       "deleteConfirm": {
         "title": "Usunąć markę?",
-        "description": "Marka {{name}} zniknie razem z logo. Tej zmiany nie da się cofnąć"
+        "description": "Marka {{name}} zniknie razem z logo. Tego nie da się cofnąć"
       },
       "deleteRefused": {
-        "title": "Nie można usunąć marki"
+        "title": "Nie można usunąć tej marki"
       }
     },
     "owners": {
       "owner": "Właściciel",
-      "description": "Firmy, do których należą wieże, maszty i inne obiekty pod stacjami",
+      "description": "Firmy, do których należą wieże, maszty i inne obiekty ze stacjami",
       "add": "Dodaj właściciela",
       "noCountry": "Bez kraju",
       "notAnOperator": "Nie jest operatorem",
@@ -3729,43 +3729,43 @@
         "lookupsLoadFailed": "Nie udało się wczytać marek i operatorów",
         "noMatches": "Brak pasujących właścicieli",
         "empty": {
-          "title": "Nie ma jeszcze żadnego właściciela obiektów",
+          "title": "Nie ma jeszcze właścicieli obiektów",
           "description": "Dodaj pierwszego właściciela, żeby można go było wybrać przy lokalizacji"
         }
       },
       "dialog": {
-        "addTitle": "Dodaj właściciela obiektów",
-        "editTitle": "Edytuj właściciela obiektów",
-        "addDescription": "Właściciela wybiera się potem przy lokalizacji, obok rodzaju obiektu",
-        "editDescription": "Zmiana od razu obejmuje lokalizacje tego właściciela",
-        "countryHint": "Bez kraju właściciel pasuje do lokalizacji w każdym kraju",
+        "addTitle": "Dodaj właściciela obiektu",
+        "editTitle": "Edytuj właściciela obiektu",
+        "addDescription": "Właściciela wybierzesz potem przy lokalizacji, obok rodzaju obiektu",
+        "editDescription": "Zmiany od razu zobaczysz przy lokalizacjach tego właściciela",
+        "countryHint": "Właściciela bez kraju można wybrać w każdym kraju",
         "operatorHint": "Jeden wpis na operatora",
         "operatorTaken": "ma już wpis",
         "choicesLoadFailed": "Nie udało się wczytać listy",
-        "addForCountryDescription": "Zostanie dodany dla kraju {{country}} i od razu wybrany przy tej lokalizacji",
+        "addForCountryDescription": "Nowy właściciel w kraju {{country}}. Od razu będzie wybrany przy tej lokalizacji",
         "adminFieldsHint": "Markę i operatora ustawia administrator"
       },
       "toasts": {
-        "created": "Właściciel dodany",
-        "saved": "Właściciel zapisany",
-        "deleted": "Właściciel usunięty"
+        "created": "Dodano właściciela",
+        "saved": "Zapisano właściciela",
+        "deleted": "Usunięto właściciela"
       },
       "errors": {
-        "createFailed": "Nie udało się dodać właściciela obiektów",
-        "saveFailed": "Nie udało się zapisać właściciela obiektów",
-        "deleteFailed": "Nie udało się usunąć właściciela obiektów"
+        "createFailed": "Nie udało się dodać właściciela obiektu",
+        "saveFailed": "Nie udało się zapisać właściciela obiektu",
+        "deleteFailed": "Nie udało się usunąć właściciela obiektu"
       },
       "deleteConfirm": {
-        "title": "Usunąć właściciela obiektów?",
-        "description": "Właściciel {{name}} zniknie z listy. Tej zmiany nie da się cofnąć",
+        "title": "Usunąć właściciela obiektu?",
+        "description": "Właściciel {{name}} zniknie z listy. Tego nie da się cofnąć",
         "confirm": "Usuń właściciela"
       },
       "deleteRefused": {
-        "title": "Nie można usunąć właściciela obiektów"
+        "title": "Nie można usunąć tego właściciela obiektu"
       }
     },
     "countries": {
-      "description": "Widoczność krajów, przyjmowanie zgłoszeń, regiony, plany pasm i zespoły",
+      "description": "Widoczność, zgłoszenia, regiony, plany pasm i zespoły krajów",
       "add": "Dodaj kraj",
       "detailTitle": "Szczegóły kraju",
       "detailsLoadFailed": "Nie udało się wczytać części danych",
@@ -3792,15 +3792,15 @@
         "editors_other": "{{count, number}} redaktora"
       },
       "empty": {
-        "title": "Brak krajów",
+        "title": "Nie ma jeszcze krajów",
         "description": "Dodaj pierwszy kraj, a potem jego regiony, operatorów i plan pasm"
       },
       "addDialog": {
-        "description": "Kraj powstaje pusty: bez regionów, operatorów i planu pasm",
+        "description": "Nowy kraj jest pusty, bez regionów, operatorów i planu pasm",
         "codeHint": "Kodu kraju nie da się później zmienić",
-        "startsHidden": "Zaczyna jako ukryty, z zamkniętymi zgłoszeniami",
-        "emptyPlanNote": "Dopóki plan pasm jest pusty, stacje w tym kraju nie przyjmą żadnej komórki",
-        "success": "Kraj dodany",
+        "startsHidden": "Na początku jest ukryty i ma zamknięte zgłoszenia",
+        "emptyPlanNote": "Jego stacje nie mogą mieć komórek, dopóki w planie nie ma pasm",
+        "success": "Dodano kraj",
         "failed": "Nie udało się dodać kraju"
       }
     }

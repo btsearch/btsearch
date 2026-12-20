@@ -525,7 +525,7 @@ export async function notifyOfficialDataUpdate(sourceName: string): Promise<void
       const strings = t("officialDataUpdate", sub.locale);
       const payload = JSON.stringify({
         title: strings.title.replace("{source}", sourceName),
-        body: strings.body.replace("{source}", sourceName),
+        body: strings.body,
         actionUrl: "/",
       });
       return deliverPush([sub], payload);

@@ -12,7 +12,7 @@
   "openOriginal": "Otwórz oryginał",
   "copyFailed": "Nie udało się skopiować linku",
   "fullscreen": "Pełny ekran",
-  "exitFullscreen": "Zamknij pełny ekran",
+  "exitFullscreen": "Wyłącz pełny ekran",
   "shortcuts": "Skróty klawiszowe",
   "goToPhoto": "Przejdź do zdjęcia {{number}}",
   "resolution": "Rozdzielczość",
@@ -22,6 +22,6 @@
     "firstLast": "Pierwsze lub ostatnie zdjęcie",
     "zoom": "Powiększ lub pomniejsz",
     "fit": "Dopasuj do ekranu",
-    "pan": "Przesuwanie powiększonego zdjęcia"
+    "pan": "Przesuń powiększone zdjęcie"
   }
 }

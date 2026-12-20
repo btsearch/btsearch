@@ -192,14 +192,14 @@
     "added": "Added"
   },
   "stationNumber": {
-    "enb": "No station number is known. The station is named after its eNBID",
-    "gnb": "No station number is known. The station is named after its gNBID",
-    "cell": "No station number is known. The station is named after one of its cells",
-    "none": "No station number is know."
+    "enb": "The station number isn't known, so the name comes from the eNBID",
+    "gnb": "The station number isn't known, so the name comes from the gNBID",
+    "cell": "The station number isn't known, so the name comes from one of its cells",
+    "none": "The station number isn't known"
   },
   "placeholder": {
     "search": "Search...",
-    "notes": "Additional information (optional)...",
+    "notes": "Additional information (optional)",
     "selectBand": "Select band...",
     "selectOperator": "Select operator...",
     "selectOperators": "Select operators...",
@@ -212,10 +212,10 @@
   },
   "password": {
     "new": "New password",
-    "newPlaceholder": "Enter new password",
+    "newPlaceholder": "Enter a new password",
     "confirm": "Confirm password",
     "tooShort": "Password must be at least 8 characters",
-    "mismatch": "Passwords do not match",
+    "mismatch": "Passwords don't match",
     "placeholder": "Enter your password"
   },
   "status": {
@@ -248,7 +248,7 @@
   },
   "time": {
     "justNow": "just now",
-    "completedIn": "Completed in {{duration}}",
+    "completedIn": "Done in {{duration}}",
     "minutesAgo_one": "{{count, number}} minute ago",
     "minutesAgo_few": "{{count, number}} minutes ago",
     "minutesAgo_many": "{{count, number}} minutes ago",
@@ -275,23 +275,23 @@
     "yearsAgo_other": "{{count, number}} years ago"
   },
   "validation": {
-    "required": "This field is required",
+    "required": "Fill in this field",
     "invalid": "Invalid value",
-    "addressOwnWordForbidden": "Use the real address instead of variants of \"własna\", e.g. \"wieża T-Mobile\"",
-    "invalidCode": "Invalid code. Try again"
+    "addressOwnWordForbidden": "Enter the actual address without the word \"własna\", e.g. \"wieża T-Mobile\"",
+    "invalidCode": "That code isn't right. Try again"
   },
   "duplicateStation": {
-    "exists": "Station <mono>{{stationId}}</mono> already exists in the database",
+    "exists": "Station <mono>{{stationId}}</mono> is already in the database",
     "edit": "Edit the existing station"
   },
   "error": {
     "loadTitle": "Couldn't load data",
     "loadDescription": "Check your connection and try again",
     "refreshFailed": "Couldn't refresh the data",
-    "actionFailed": "The action couldn't be completed",
+    "actionFailed": "That didn't work",
     "serverUnreachable": "Couldn't reach the server",
     "tryLater": "Try again in a moment",
-    "reloadOrTryLater": "Refresh the page or try again in a moment",
+    "reloadOrTryLater": "Reload the page or try again in a moment",
     "rateLimited": "Too many requests",
     "quotaExceeded": "You've used up this week's request quota",
     "details": "Technical details",
@@ -305,34 +305,34 @@
     "browseStations": "Browse stations",
     "notFound": {
       "title": "No signal",
-      "description": "There's no page at this address. It may have moved, or the link has a typo"
+      "description": "There's nothing at this address. The page may have moved, or the link has a typo"
     },
     "crash": {
       "title": "Connection dropped",
-      "description": "This page ran into an unexpected error. Reconnect, and if it happens again, reload the page",
+      "description": "Something went wrong on this page. Reconnect, and if that doesn't help, reload the page",
       "retry": "Reconnect"
     },
     "forbidden": {
       "title": "Cell barred",
-      "description": "This part of the site is limited to authorized accounts. If that's a mistake, check that you're using the right account"
+      "description": "Your account doesn't have access to this page. If that's a mistake, check that you're signed in to the right account"
     },
     "signInRequired": {
       "title": "Sign in to continue",
-      "description": "This part of the site is only available to signed-in users"
+      "description": "This page is only for signed-in users"
     },
     "maintenance": {
       "title": "Maintenance in progress",
-      "description": "We're working on the site. Please check back in a little while",
+      "description": "We're working on the site. Check back in a little while",
       "retry": "Check again",
       "signIn": "Administrator sign-in",
       "settings": "System settings"
     }
   },
   "toast": {
-    "closeStationDialogFirst": "Close one first to open another"
+    "closeStationDialogFirst": "Close one of the open windows first"
   },
   "backendUnavailable": {
-    "description": "The server is currently unavailable. Please try again later"
+    "description": "The server isn't responding. Try again in a moment"
   },
   "notFound": {
     "address": "No address"
@@ -340,15 +340,15 @@
   "empty": {
     "comments": "No comments",
     "data": "No data",
-    "changes": "No recorded changes"
+    "changes": "No changes"
   },
   "pwa": {
     "updateAvailable": "A new version is available",
-    "updateDescription": "Reload to get the latest features and fixes"
+    "updateDescription": "Update to get the latest features and fixes"
   },
   "cookieConsent": {
     "title": "We use cookies",
-    "description": "This site uses advertising cookies to serve relevant ads that help keep it free. You can change this at any time in Preferences",
+    "description": "Advertising cookies let us show relevant ads, which help keep this site free. You can change this anytime in Preferences",
     "learnMore": "Learn more",
     "accept": "Accept",
     "decline": "Decline"
@@ -361,11 +361,11 @@
     "start": "Sign in as",
     "confirm": {
       "title": "Sign in as {{name}}?",
-      "description": "You'll see the site the way this account sees it. Everything you do is recorded as an action of this account. The session lasts one hour"
+      "description": "You'll see the site the way this person does, and everything you do will be recorded as theirs. The session lasts one hour"
     },
     "unavailable": {
-      "admin": "You cannot sign in as an administrator",
-      "banned": "A banned account cannot have a session",
+      "admin": "You can't sign in as an administrator",
+      "banned": "You can't sign in as a banned user",
       "pendingApproval": "Approve the account first"
     },
     "actingAs": "Acting as",
@@ -403,9 +403,9 @@
   },
   "sharedNetworks": {
     "cellTitle": "Cell shared with other networks",
-    "cellHint": "Besides the station's operator, this cell also broadcasts for the networks below. Their phones use it as their own network's cell via <mocnLink>MOCN</mocnLink>",
-    "tableHint": "Besides the station's operator, every {{rat}} cell of this station also broadcasts for the networks below. Their phones use these cells as their own network's cells via <mocnLink>MOCN</mocnLink>",
+    "cellHint": "Through <mocnLink>MOCN</mocnLink>, this cell also serves phones of the networks below",
+    "tableHint": "Through <mocnLink>MOCN</mocnLink>, every {{rat}} cell of this station also serves phones of the networks below",
     "stationTitle": "Station shared with other networks",
-    "stationHint": "At least one cell of this station also broadcasts for the networks below. Their phones use it as their own network's cell via <mocnLink>MOCN</mocnLink>"
+    "stationHint": "Through <mocnLink>MOCN</mocnLink>, at least one cell of this station also serves phones of the networks below"
   }
 }

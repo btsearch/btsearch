@@ -27,7 +27,7 @@ export function StatusStrip({ tone, title, children, action, icon = Alert02Icon 
       <HugeiconsIcon icon={icon} aria-hidden="true" className="size-4 shrink-0" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">{title}</span>
-        {children === undefined || children === null ? null : <> - {children}</>}
+        {children === undefined || children === null ? null : <>. {children}</>}
       </p>
       {action}
     </div>

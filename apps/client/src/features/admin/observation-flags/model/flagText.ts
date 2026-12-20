@@ -48,7 +48,7 @@ type QuirkEvidence = FlagOfKind<"readerQuirk">["evidence"];
 type CreatedCell = Extract<CellApplyChange, { action: "create" }>;
 type CellLike = Pick<Cell, "rat" | "bandId">;
 
-const ARROW = " → ";
+const ARROW = " -> ";
 
 export function findFlagRat(flag: ObservationFlag): CellRat | null {
   const site = flag.observedSite ?? null;

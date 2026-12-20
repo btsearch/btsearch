@@ -2,24 +2,24 @@
   "header": {
     "deleteStation": "Delete station",
     "deleteLocation": "Delete location",
-    "confirmDeleteLocation": "Are you sure you want to delete this location?",
-    "confirmDeleteLocationDesc": "This action cannot be undone. The location and its data will be permanently removed"
+    "confirmDeleteLocation": "Delete this location?",
+    "confirmDeleteLocationDesc": "Its photos will be deleted too, and you can't get them back"
   },
   "actions": {
-    "newStation": "Create new station"
+    "newStation": "Create station"
   },
   "database": {
     "title": "Base station database"
   },
   "status": {
     "published": "Active",
-    "pending": "Awaiting",
+    "pending": "Pending",
     "inactive": "Inactive"
   },
   "statusTooltip": {
-    "published": "The station is active",
-    "pending": "The station is under construction, being prepared for activation or is awaiting for cells in our database",
-    "inactive": "The station has been disabled indefinitely, was decommissioned or replaced with another station",
+    "published": "The station is up and running",
+    "pending": "The station is being built, waiting to be switched on or has no cells in our database yet",
+    "inactive": "The station is switched off until further notice, taken down or replaced by another one",
     "changedAt": "Status changed: {{date}}"
   },
   "officialStatus": {
@@ -28,7 +28,7 @@
   },
   "officialStatusTooltip": {
     "inService": "According to the register, the station's antennas are in service",
-    "approved": "According to the register, the station is approved but its antennas are not in service yet"
+    "approved": "According to the register, the station is approved but its antennas aren't in service yet"
   },
   "cells": {
     "notesPlaceholder": "e.g. building B2",
@@ -41,33 +41,33 @@
     "cellTypeInfo": {
       "label": "About cell types",
       "title": "Choosing a cell type",
-      "macrocell": "Wide coverage; tower, mast, pole or rooftop",
-      "microcell": "Local coverage; between macro and pico",
-      "picocell": "Small area; often indoors or in public spaces",
-      "femtocell": "Very small, low-power; home or small office"
+      "macrocell": "Wide coverage: tower, mast, pole or rooftop",
+      "microcell": "Local coverage, between macro and pico",
+      "picocell": "Small area, often indoors or in public spaces",
+      "femtocell": "Very small and low-power, for a home or small office"
     },
     "addCell": "Add cell",
     "fillEarfcn": "Fill EARFCN",
-    "addRemainingCells": "Add remaining cells",
+    "addRemainingCells": "Add missing cells",
     "confirmCells": "Confirm cells",
-    "syncSectorsByPci": "Sync azimuths by PCI",
-    "noStationCells": "No cells found for this station",
-    "noCells": "No cells yet. Click \"Add cell\" to add one",
+    "syncSectorsByPci": "Set azimuths by PCI",
+    "noStationCells": "This station has no cells",
+    "noCells": "No cells yet. Click \"Add cell\"",
     "diffAdded": "new",
     "diffModified": "modified",
     "diffDeleted": "deleted",
-    "cellNotConfirmed": "This cell is not confirmed",
+    "cellNotConfirmed": "This cell isn't confirmed",
     "unknownBand": "Unknown"
   },
   "inactiveBanner": {
     "title": "Inactive station"
   },
   "toast": {
-    "locationSaved": "Location has been saved",
-    "locationDeleted": "Location has been deleted",
-    "created": "Station has been created",
-    "saved": "Station has been saved",
-    "photoUploadFailed": "Station created but photo upload failed"
+    "locationSaved": "Location saved",
+    "locationDeleted": "Location deleted",
+    "created": "Station created",
+    "saved": "Station saved",
+    "photoUploadFailed": "Station created, but the photos couldn't be uploaded"
   },
   "list": {
     "byRelevance": "by relevance",
@@ -129,13 +129,13 @@
       "photosHidden_other": "The station will stop showing {{count, number}} photos",
       "mainPhoto": "New main photo"
     },
-    "siteIdRemoval": "Station ID {{siteId}} will be removed. The station will be shown as {{nodeName}}",
+    "siteIdRemoval": "Station ID {{siteId}} will be removed and the station will show as {{nodeName}}",
     "errors": {
       "siteIdRequiredWithoutNode": "Station ID: required unless a cell has an eNBID, gNBID, RNC or LAC",
-      "siteIdReserved": "Station ID: cannot start with {{prefix}}",
+      "siteIdReserved": "Station ID: can't start with {{prefix}}",
       "siteIdTooLong": "Station ID: at most {{max}} characters",
       "operatorRequired": "Operator: required",
-      "networksIdInvalid": "N! ID: at most {{max}} digits and nothing else",
+      "networksIdInvalid": "N! ID: digits only, at most {{max}}",
       "identifierTooLong": "Name: at most {{max}} characters",
       "backhaulMediumRequired": "Backhaul: pick a type before you enter a speed",
       "backhaulSpeedRange": "Speed: value from 1 to {{max}}",
@@ -146,22 +146,22 @@
       "longitudeRange": "Longitude: value from -180 to 180",
       "cityTooLong": "City: at most {{max}} characters",
       "structureNoteTooLong": "Structure note: at most {{max}} characters",
-      "ownerNameLength": "Structure owner: a name of 1 to {{max}} characters",
+      "ownerNameLength": "Structure owner: the name needs 1 to {{max}} characters",
       "ownerMustBeListed": "Structure owner: pick one from the list or add a new one",
       "azimuthEmpty": "Enter an azimuth or remove the empty field",
       "azimuthRange": "Azimuth from 0 to 359 (360 = omnidirectional)",
-      "azimuthDuplicate": "Azimuth {{degrees}}° is repeated",
+      "azimuthDuplicate": "Azimuth {{degrees}}° appears more than once",
       "tooManyAzimuths": "At most {{max}} azimuths per station",
       "required": "{{field}}: required",
       "range": "{{field}}: value from 0 to {{max}}",
       "gnbidLengthRange": "gNBID length: an integer from {{min}} to {{max}} bits",
       "bandRequired": "Band: required",
       "modeRequired": "Mode: required",
-      "nsaField": "{{field}}: an NSA cell does not have this field",
+      "nsaField": "{{field}}: NSA cells don't have this field",
       "codeDisabled": "{{field}}: this field is turned off",
-      "cellIdentityDuplicate": "{{fields}} is repeated on this station",
-      "pciDuplicate": "PCI {{pci}} is repeated on this band",
-      "channelBandMismatch": "{{field}}: the channel does not fit the band",
+      "cellIdentityDuplicate": "{{fields}} appears more than once on this station",
+      "pciDuplicate": "PCI {{pci}} appears more than once on this band",
+      "channelBandMismatch": "{{field}}: the channel doesn't fit the band",
       "bandNotInPlan": "Band: not in this country's band plan",
       "tooManyCellChanges": "At most {{max}} cell changes in one save",
       "noteTooLong": "Note: at most {{max}} characters",
@@ -169,58 +169,58 @@
       "tooManyPicks": "At most {{max}} picked photos",
       "mainPhotoNotPicked": "The main photo must be one of the picked photos",
       "tooManyNetworks": "{{rat}}: at most {{max}} networks besides the owner's",
-      "networkOtherCountry": "Network {{code}} is not in the station's country",
-      "operatorOtherCountry": "This operator belongs to another country than the location",
+      "networkOtherCountry": "Network {{code}} isn't in the station's country",
+      "operatorOtherCountry": "The operator and the location are in different countries",
       "hostElsewhere": "Host station: must be at the same location",
       "hostSameOperator": "Host station: must belong to another operator",
-      "hostIsHosted": "Host station: the chosen station is a virtual station itself",
-      "hostingStation": "Host station: other stations run on this station's hardware, so it cannot be a virtual station"
+      "hostIsHosted": "Host station: the station you chose is virtual itself",
+      "hostingStation": "Host station: other stations run on this station's hardware, so it can't be virtual"
     },
     "refusals": {
-      "unknown": "The server refused the save: {{message}}",
-      "invalidField": "The server refused this value: {{message}}",
-      "sectorGone": "An azimuth in this change no longer belongs to the station",
-      "cellGone": "This cell is no longer on the station",
-      "fieldNotForRat": "{{field}}: this field does not apply to {{rat}} cells",
-      "cellNotEditable": "This cell cannot be changed through a submission",
-      "unknownTogether": "A cell with a known {{node}} needs a {{cell}}",
-      "operatorGone": "The chosen operator does not exist",
-      "regionGone": "The chosen region does not exist",
-      "bandGone": "The chosen band does not exist",
-      "regionUnknown": "No region could be worked out from the coordinates - pick it by hand",
-      "ownerGone": "The chosen structure owner does not exist",
-      "ownerOtherCountry": "This structure owner belongs to another country than the location",
+      "unknown": "Couldn't save: {{message}}",
+      "invalidField": "The server rejected this value: {{message}}",
+      "sectorGone": "An azimuth in this change isn't on the station anymore",
+      "cellGone": "This cell isn't on the station anymore",
+      "fieldNotForRat": "{{field}}: {{rat}} cells don't have this field",
+      "cellNotEditable": "You can't change this cell in a submission",
+      "unknownTogether": "A cell with a known {{node}} also needs a {{cell}}",
+      "operatorGone": "The operator you chose doesn't exist",
+      "regionGone": "The region you chose doesn't exist",
+      "bandGone": "The band you chose doesn't exist",
+      "regionUnknown": "Couldn't work out the region from the coordinates. Pick it by hand",
+      "ownerGone": "The structure owner you chose doesn't exist",
+      "ownerOtherCountry": "The structure owner and the location are in different countries",
       "locationIncomplete": "The location needs coordinates and a region",
       "siteIdTaken": "This operator already has a station with this ID",
-      "alreadyAtLocation": "A station with this ID is already at exactly these coordinates",
-      "azimuthsNotUnique": "The azimuths of a station must be different",
-      "sectorHasCells": "An azimuth that still has cells cannot be removed",
-      "cellSectorInvalid": "A cell points at an azimuth that is not on this station",
-      "sectorsRefused": "The server refused the azimuth changes: {{message}}",
-      "bandWrongRat": "Band: does not fit the cell's technology",
+      "alreadyAtLocation": "There already is a station with this ID at exactly these coordinates",
+      "azimuthsNotUnique": "A station can't have the same azimuth twice",
+      "sectorHasCells": "You can't remove an azimuth that still has cells",
+      "cellSectorInvalid": "A cell uses an azimuth this station doesn't have",
+      "sectorsRefused": "The server rejected the azimuth changes: {{message}}",
+      "bandWrongRat": "Band: doesn't fit the cell's technology",
       "cellIdentityTaken": "{{fields}} {{values}}: one of the cell's networks already has such a cell",
       "pciTaken": "PCI {{pci}}: the station already has such a cell on this band",
       "cellListedTwice": "The same cell is changed twice",
-      "noChanges": "The server found no changes",
-      "cellMoved": "This cell is on another station now",
-      "cellRatChanged": "A cell's technology cannot be changed",
-      "identifiersNotTaken": "This operator's stations do not take these identifiers",
-      "alreadyReviewed": "This submission has already been reviewed",
-      "stationGone": "The station does not exist or is inactive",
-      "countryClosed": "This country is not accepting submissions",
-      "outsideGrant": "Your editor access does not cover this region",
-      "forbidden": "You are not allowed to do this",
+      "noChanges": "Nothing has changed",
+      "cellMoved": "This cell is now on another station",
+      "cellRatChanged": "You can't change a cell's technology",
+      "identifiersNotTaken": "This operator's stations don't use these identifiers",
+      "alreadyReviewed": "Someone has already reviewed this submission",
+      "stationGone": "The station doesn't exist or is inactive",
+      "countryClosed": "This country isn't accepting submissions right now",
+      "outsideGrant": "Your editor access doesn't cover this region",
+      "forbidden": "You don't have permission to do this",
       "featureDisabled": "This feature is turned off",
-      "duplicateEntry": "Such an entry already exists",
-      "photosGone": "One of the picked photos no longer exists",
-      "photosOtherLocation": "One of the picked photos does not belong to this station's location",
-      "photosNotShown": "The station does not show one of the photos to remove",
-      "deleteOnlyNote": "A removal submission can only carry a note",
-      "networkGone": "One of the chosen networks no longer exists",
-      "ownerNetworkMissing": "The networks must include the station owner's main code",
-      "networksNotTaken": "GSM cells do not broadcast other networks",
-      "hostComputed": "Host station: in this country it comes from the register and cannot be set",
-      "hostSelf": "Host station: a station cannot be its own host"
+      "duplicateEntry": "This entry already exists",
+      "photosGone": "One of the photos you picked no longer exists",
+      "photosOtherLocation": "One of the photos you picked isn't from this station's location",
+      "photosNotShown": "One of the photos to remove isn't shown on the station",
+      "deleteOnlyNote": "A submission that removes a station can only have a note",
+      "networkGone": "One of the networks you chose no longer exists",
+      "ownerNetworkMissing": "The networks must include the station owner's main PLMN",
+      "networksNotTaken": "GSM cells don't broadcast other networks",
+      "hostComputed": "Host station: in this country it comes from the register, so you can't set it",
+      "hostSelf": "Host station: a station can't be its own host"
     },
     "frame": {
       "tabs": "Parts of the station",
@@ -244,10 +244,10 @@
       "summaryEdit": "Edit azimuths",
       "sources": {
         "emfHint": "The latest report at these coordinates",
-        "registerHint": "Sectors from this station's permits",
+        "registerHint": "Azimuths from this station's permits",
         "partner": "{{brand}} station",
-        "partnerHint": "The partner's station at the same place",
-        "note": "Before anything changes, you will see what is added and what is changed"
+        "partnerHint": "The partner's station at the same location",
+        "note": "You'll see the changes before you apply them"
       },
       "preview": {
         "emfTitle": "Azimuths from the EMF report",
@@ -272,43 +272,43 @@
     },
     "location": {
       "regionFromCoordinates": "set from the coordinates",
-      "regionFromCoordinatesHint": "The server works out the region from the coordinates",
+      "regionFromCoordinatesHint": "Set automatically from the coordinates",
       "movedTitle": "New position, {{distance}} away",
       "moveQuestion": "what should move?",
       "moveLabel": "What to move",
       "moveStation": "Only this station",
       "moveLocation": "The whole location",
-      "stationToNew": "This station will move to a new location. The other stations and the photos of the place stay",
-      "stationToExisting": "This station will move to an existing location. The other stations and the photos of the place stay",
-      "stationAloneToNew": "This station will move to a new location together with the photos. The old place will be deleted",
-      "stationAloneToExisting": "This station will move to an existing location together with the photos. The old place will be deleted",
-      "locationWithStations_one": "The place will move together with {{count, number}} station and the photos",
-      "locationWithStations_other": "The place will move together with {{count, number}} stations and the photos",
-      "locationAlone": "The place will move together with the photos",
-      "mergeWithStations_one": "The place will merge with the location that is already there, together with {{count, number}} station and the photos",
-      "mergeWithStations_other": "The place will merge with the location that is already there, together with {{count, number}} stations and the photos",
-      "mergeAlone": "The place will merge with the location that is already there, together with the photos",
-      "structureNotePlaceholder": "e.g. chimney of a heating plant",
-      "sharedByStations": "City, address and structure belong to the place: {{total, number}} stations share them",
-      "stationsHere": "Stations at this place"
+      "stationToNew": "This station will move to a new location. The other stations and the photos will stay where they are",
+      "stationToExisting": "This station will move to an existing location. The other stations and the photos will stay where they are",
+      "stationAloneToNew": "This station and its photos will move to a new location. The old one will be deleted",
+      "stationAloneToExisting": "This station and its photos will move to an existing location. The old one will be deleted",
+      "locationWithStations_one": "The whole location will move, with {{count, number}} other station and the photos",
+      "locationWithStations_other": "The whole location will move, with {{count, number}} other stations and the photos",
+      "locationAlone": "The location will move with its photos",
+      "mergeWithStations_one": "The location will merge with the one already there, with {{count, number}} other station and the photos",
+      "mergeWithStations_other": "The location will merge with the one already there, with {{count, number}} other stations and the photos",
+      "mergeAlone": "The location and its photos will merge with the one already there",
+      "structureNotePlaceholder": "e.g. power plant chimney",
+      "sharedByStations": "The city, address and structure are the same for every station at this location ({{total, number}})",
+      "stationsHere": "Stations at this location"
     },
     "owner": {
       "newTag": "new",
       "search": "Search owners",
       "addNamed": "Add \"{{name}}\"",
-      "propose": "Propose owner",
+      "propose": "Propose an owner",
       "proposeNamed": "Propose \"{{name}}\"",
-      "proposedHint": "This owner is not on the list yet. An editor will add it when they accept the submission",
-      "proposeTitle": "Propose structure owner",
-      "proposeDescription": "An editor will check the name when they review the submission",
+      "proposedHint": "This owner isn't on the list yet. An editor will add it when they approve the submission",
+      "proposeTitle": "Propose a structure owner",
+      "proposeDescription": "An editor will check the name during the review",
       "proposeSubmit": "Propose"
     },
     "cells": {
       "cardLabel": "{{rat}} cells",
       "note": "Note",
       "addNote": "Add a note",
-      "resetUnavailableCodes": "Reset unavailable codes",
-      "savedCodesUnchanged": "Saved codes stay unchanged",
+      "resetUnavailableCodes": "Clear unavailable codes",
+      "savedCodesUnchanged": "Saved codes won't change",
       "duplicate": "Duplicate",
       "refuseDeletion": "Reject the deletion",
       "newSector": "New...",
@@ -343,9 +343,9 @@
       "tools": {
         "button": "Tools",
         "fillChannelsHint": "Fills empty fields by band and operator",
-        "addMissingCellsHint": "Completes the sectors of each band",
-        "assignSectorsHint": "Cells without an azimuth take it from the cell with the same PCI",
-        "assignSectorsHintNr": "NR cells take the azimuth of the NR or LTE cell with the same PCI",
+        "addMissingCellsHint": "Adds the missing CLIDs on each band",
+        "assignSectorsHint": "Cells without an azimuth get it from the cell with the same PCI",
+        "assignSectorsHintNr": "NR cells get the azimuth of the NR or LTE cell with the same PCI",
         "sharedNetworks": "Shared networks...",
         "sharedNetworksHint": "Sets the networks of the cells in chosen bands"
       },
@@ -356,7 +356,7 @@
       },
       "empty": {
         "title": "This station has no cells yet",
-        "description": "Pick a technology and its table appears with the first row",
+        "description": "Pick a technology to add the first cell",
         "addTechnology": "Add a technology"
       },
       "shortcuts": {
@@ -374,7 +374,7 @@
       },
       "sheet": {
         "title": "{{rat}} · cell {{position}} of {{total}}",
-        "computed": "{{name}} - computed from {{node}} and {{cell}}",
+        "computed": "{{name}}, computed from {{node}} and {{cell}}",
         "previous": "Previous cell",
         "next": "Next cell"
       },
@@ -399,30 +399,30 @@
       "restore": "Restore station",
       "delete": {
         "title": "Delete this station?",
-        "description": "The station will be marked as inactive and will disappear from the map. Its cells, photos and history stay. After 6 months without changes the server deletes it for good - until then you can restore it"
+        "description": "The station will become inactive and disappear from the map. Its cells, photos and history stay, so you can still restore it. After 6 months without changes it's deleted for good"
       },
       "removeSiteId": {
         "title": "Remove station ID {{siteId}}?",
-        "description": "The station will be shown as {{nodeName}}, after one of its cells, until someone enters an ID again. Searching for {{siteId}} will no longer find it",
+        "description": "Until someone enters an ID again, the station will show as {{nodeName}}, after one of its cells. Searching for {{siteId}} won't find it anymore",
         "confirm": "Remove and save"
       },
       "inactiveStrip": {
-        "description": "it is not shown on the map. After 6 months without changes the server deletes it together with its cells"
+        "description": "It isn't shown on the map. After 6 months without changes it's deleted for good, along with its cells"
       },
       "awaitingStrip": {
         "title": "The station is waiting for cells",
-        "description": "it is publicly visible. It becomes active once its first cell is saved"
+        "description": "Everyone can see it. It becomes active once its first cell is saved"
       },
       "toast": {
-        "deactivated": "The station was marked as inactive",
-        "restored": "The station was restored"
+        "deactivated": "Station marked as inactive",
+        "restored": "Station restored"
       },
       "saveRefused": {
-        "title": "Not saved - nothing was changed",
-        "fields_one": "The server refused {{count, number}} field. We marked it on the page",
-        "fields_other": "The server refused {{count, number}} fields. We marked them on the page",
-        "fieldsInTable_one": "The server refused {{count, number}} field. We marked it in the {{table}} table",
-        "fieldsInTable_other": "The server refused {{count, number}} fields. We marked them in the {{table}} table",
+        "title": "Not saved. Nothing was changed",
+        "fields_one": "The server rejected {{count, number}} field. We marked it on the page",
+        "fields_other": "The server rejected {{count, number}} fields. We marked them on the page",
+        "fieldsInTable_one": "The server rejected {{count, number}} field. We marked it in the {{table}} table",
+        "fieldsInTable_other": "The server rejected {{count, number}} fields. We marked them in the {{table}} table",
         "show": "Show"
       }
     }

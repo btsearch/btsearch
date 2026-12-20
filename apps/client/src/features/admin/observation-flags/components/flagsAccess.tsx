@@ -95,7 +95,7 @@ export function MeasurementsOffNotice() {
     <div role="status" className="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
       <HugeiconsIcon icon={InformationCircleIcon} aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="font-semibold text-foreground">{t("observationFlags.access.offTitle")}</span> - {t("observationFlags.access.offAdmin")}
+        <span className="font-semibold text-foreground">{t("observationFlags.access.offTitle")}</span>. {t("observationFlags.access.offAdmin")}
       </span>
       <SystemSettingsLink />
     </div>

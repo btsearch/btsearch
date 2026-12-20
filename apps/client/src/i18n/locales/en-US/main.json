@@ -2,21 +2,21 @@
   "search": {
     "placeholderAddMore": "Add more...",
     "accessibleLabel": "Search stations, locations, and coordinates",
-    "modeLabel": "Search destination",
+    "modeLabel": "Where to show results",
     "modeShow": "Show:",
     "modeResults": "Results",
     "addFilter": "Add filter",
     "resultsLabel": "Search results",
     "searching": "Searching...",
     "noResults": "No results",
-    "noResultsHint": "Try other keywords or filters",
-    "errorTitle": "Could not load search results",
-    "partialError": "Some result sources could not be loaded",
+    "noResultsHint": "Try different words or filters",
+    "errorTitle": "Couldn't load search results",
+    "partialError": "Couldn't load some of the results",
     "showingTop": "Showing <num>{{shown, number}}</num> of <num>{{total, number}}</num> stations",
-    "queryRejected": "The query has an error. Check the filters you typed.",
+    "queryRejected": "There's an error in your search. Check the filters you typed",
     "editFilter": "Edit filter {{filter}}",
-    "unknownKeyword": "Unknown filter <code>{{typed}}</code>. Did you mean <code>{{suggestion}}</code>?",
-    "invalidValue": "The <code>{{key}}</code> filter does not accept \"{{value}}\".",
+    "unknownKeyword": "There's no <code>{{typed}}</code> filter. Did you mean <code>{{suggestion}}</code>?",
+    "invalidValue": "The <code>{{key}}</code> filter doesn't accept \"{{value}}\"",
     "fix": "Fix"
   },
   "autocomplete": {
@@ -26,12 +26,12 @@
     "forgetRecent": "Remove from history",
     "insert": "Insert",
     "removeFilter": "Remove filter",
-    "noValues": "No values match \"{{text}}\"",
+    "noValues": "Nothing matches \"{{text}}\"",
     "example": "Example",
     "hints": {
-      "number": "A decimal or hexadecimal number (0x1A2B). Separate several values with commas.",
-      "text": "Part of the name. Separate several values with commas.",
-      "gps": "Latitude and longitude, separated by a comma."
+      "number": "Decimal or hexadecimal number (0x1A2B). Separate several values with commas",
+      "text": "Part of the text is enough. Separate several values with commas",
+      "gps": "Latitude and longitude, separated by a comma"
     },
     "presets": {
       "today": "Today",
@@ -54,66 +54,66 @@
       "umts": "UMTS",
       "lte": "LTE",
       "nr": "5G NR",
-      "identifiers": "Additional identifiers",
+      "identifiers": "Other identifiers",
       "date": "Dates"
     },
     "filters": {
       "btsId": "Station ID",
       "status": "Station status (published, pending, inactive)",
       "hasPhoto": "Has a photo (true, false)",
-      "hasAzimuth": "Has at least one azimuth (true, false)",
+      "hasAzimuth": "Has an azimuth (true, false)",
       "uplink": "Backhaul type (fiber, microwave, satellite, xdsl)",
-      "createdAfter": "Created after date (YYYY-MM-DD)",
-      "createdBefore": "Created before date (YYYY-MM-DD)",
-      "updatedAfter": "Updated after date (YYYY-MM-DD)",
-      "updatedBefore": "Updated before date (YYYY-MM-DD)",
+      "createdAfter": "Created after (YYYY-MM-DD)",
+      "createdBefore": "Created before (YYYY-MM-DD)",
+      "updatedAfter": "Updated after (YYYY-MM-DD)",
+      "updatedBefore": "Updated before (YYYY-MM-DD)",
       "gps": "GPS coordinates (lat,lng)",
       "city": "City name",
       "address": "Address",
       "structureType": "Structure type",
       "structureNote": "Structure note",
-      "region": "Region code (for example MAZ, SL, WP)",
-      "band": "Frequency in MHz (for example 800, 1800, 2100)",
-      "duplex": "Band duplex (FDD, TDD, null/false)",
+      "region": "Region code (e.g. MAZ, SL, WP)",
+      "band": "Band in MHz (e.g. 800, 1800, 2100)",
+      "duplex": "Duplex (FDD, TDD, null/false)",
       "rat": "Standard (GSM, UMTS, LTE, NR)",
-      "isConfirmed": "Confirmation status (true, false)",
+      "isConfirmed": "Confirmed cell (true, false)",
       "cellNotes": "Cell notes",
       "cellType": "Cell type (macro, micro, pico, femto)",
       "iotRat": "IoT technology (LTE, NR)",
-      "lac": "GSM location area code",
-      "cid": "GSM cell ID",
-      "rnc": "UMTS radio network controller ID",
-      "umtsCid": "UMTS cell ID",
-      "cidLong": "UMTS long cell ID",
-      "umtsLac": "UMTS location area code",
-      "uarfcn": "UMTS UARFCN value",
-      "enbid": "LTE eNodeB ID",
-      "ecid": "LTE E-UTRAN cell ID",
-      "lteClid": "LTE cell local ID",
-      "tac": "LTE tracking area code",
-      "ltePci": "LTE physical cell ID",
-      "earfcn": "LTE EARFCN value",
-      "gnbid": "5G gNodeB ID",
-      "nci": "5G NR cell identity",
-      "nrClid": "5G cell local ID",
-      "nrtac": "5G tracking area code",
-      "nrPci": "5G physical cell ID",
-      "arfcn": "5G NR ARFCN value",
+      "lac": "LAC in GSM",
+      "cid": "CID of a GSM cell",
+      "rnc": "RNC in UMTS",
+      "umtsCid": "CID of a UMTS cell",
+      "cidLong": "Long CID of a UMTS cell",
+      "umtsLac": "LAC in UMTS",
+      "uarfcn": "UARFCN of a UMTS cell",
+      "enbid": "eNBID of an LTE station",
+      "ecid": "ECI of an LTE cell",
+      "lteClid": "CLID of an LTE cell",
+      "tac": "TAC in LTE",
+      "ltePci": "PCI of an LTE cell",
+      "earfcn": "EARFCN of an LTE cell",
+      "gnbid": "gNBID of a 5G station",
+      "nci": "NCI of a 5G cell",
+      "nrClid": "CLID of a 5G cell",
+      "nrtac": "TAC in 5G",
+      "nrPci": "PCI of a 5G cell",
+      "arfcn": "ARFCN of a 5G cell",
       "nrMode": "5G NR mode (SA, NSA)",
       "networksId": "NetWorks ID",
       "networksName": "NetWorks name",
       "mnoName": "MNO name",
-      "plmn": "Any of the operator's PLMN codes (MCC and MNC together, 5 or 6 digits)",
+      "plmn": "Any of the operator's PLMNs (5 or 6 digits)",
       "country": "Two-letter country code (ISO 3166-1)"
     }
   },
   "searchResults": {
     "gps": "GPS coordinates",
-    "locations": "Geographic locations",
+    "locations": "Places and addresses",
     "stations": "Base stations",
-    "permits": "Register stations",
-    "resolvingAddress": "Resolving address...",
-    "unknownEndpoint": "Unknown endpoint",
+    "permits": "Stations from the register",
+    "resolvingAddress": "Looking up the address...",
+    "unknownEndpoint": "Unknown link end",
     "kinds": {
       "country": "Country",
       "region": "Region",
@@ -162,8 +162,8 @@
     "moreEstimatedSites": "Showing {{shown, number}} of {{total, number}} estimated stations. Zoom in to see all"
   },
   "ads": {
-    "dismiss": "Dismiss advertisement",
-    "bunnylock": "bunnylock - lock LTE/5G bands and cells. Download from GitHub"
+    "dismiss": "Hide ad",
+    "bunnylock": "bunnylock locks LTE/5G bands and cells. Get it on GitHub"
   },
   "about": {
     "ads": {
@@ -171,7 +171,7 @@
       "bunnylock": "Open-source Android app that locks LTE/5G bands, network type and cells. Works on phones with Qualcomm, MediaTek or Unisoc chips and on Pixels with Tensor. Requires root or Shizuku."
     },
     "legal": {
-      "trademarks": "Logos, names and trademarks shown on {{app}} belong to their respective owners. We use them only to identify those owners, which does not imply any affiliation with or endorsement by them."
+      "trademarks": "Logos, names and trademarks shown on {{app}} belong to their respective owners. We use them only to identify those owners. This doesn't mean that we're affiliated with them or that they endorse us."
     }
   },
   "stats": {
@@ -199,19 +199,19 @@
       "updatedAt": "Updated"
     },
     "country": "Country",
-    "registerOnly": "The permit register doesn't cover every country on the map.",
+    "registerOnly": "The permit register doesn't cover every country on the map",
     "offScreen": "off screen",
     "collapse": "Collapse",
     "collapseOperators": "Collapse the operator list",
-    "registerLayerOnly": "Not available in the countries on the map",
-    "registerLayersNote": "Microwave links and planned EMF don't cover every country on the map.",
-    "registerLayersUnavailable": "Microwave links and planned EMF aren't available in the countries on the map.",
+    "registerLayerOnly": "No data for the countries on the map",
+    "registerLayersNote": "Microwave links and planned EMF don't cover every country on the map",
+    "registerLayersUnavailable": "No microwave link or planned EMF data for the countries on the map",
     "bandMhz": "{{value}} MHz",
     "bandOnlyIn": "{{value}} MHz, {{country}} only",
     "unknownBand": "Unknown band",
-    "radiolinesLayerNote": "Microwave links don't cover every country on the map.",
-    "radiolinesLayerUnavailable": "Microwave links aren't available in the countries on the map.",
-    "plannedPemLayerUnavailable": "Planned EMF isn't available in the countries on the map.",
+    "radiolinesLayerNote": "Microwave links don't cover every country on the map",
+    "radiolinesLayerUnavailable": "No microwave link data for the countries on the map",
+    "plannedPemLayerUnavailable": "No planned EMF data for the countries on the map",
     "otherCountries_one": "{{count, number}} other country",
     "otherCountries_other": "{{count, number}} other countries",
     "collapseCountries": "Collapse the country list",
@@ -235,16 +235,16 @@
   "unknownOperator": "Unknown operator",
   "crowd": {
     "estimated": "Estimated",
-    "estimatedHint": "Position worked out from measurements collected in the {{appName}} app",
-    "estimatedAtStationHint": "Cells measured in the {{appName}} app, shown at the matched station's location",
+    "estimatedHint": "Position worked out from measurements made in the {{appName}} app",
+    "estimatedAtStationHint": "Cells measured in the {{appName}} app, shown at the matched station",
     "unknownBand": "Unknown band",
     "collapseLegend": "Collapse legend",
     "expandLegend": "Expand legend",
     "layers": {
       "estimated": "Estimated",
-      "switchedOff": "Measurements are switched off for now",
-      "privateCountries": "Trails and estimated stations leave out countries that do not share measurements publicly",
-      "trailsPrivate": "The countries in view do not share measurements publicly"
+      "switchedOff": "Measurements are off for now",
+      "privateCountries": "Some countries don't share measurements publicly, so their trails and estimated stations aren't shown",
+      "trailsPrivate": "The countries on the map don't share measurements publicly"
     },
     "filters": {
       "title": "Estimated stations",
@@ -254,8 +254,8 @@
         "matched": "Matched",
         "ignored": "Ignored"
       },
-      "seenByEveryone": "Everyone sees",
-      "seenByStaff": "Only editors and administrators see"
+      "seenByEveryone": "Visible to everyone",
+      "seenByStaff": "Visible only to editors and administrators"
     },
     "legend": {
       "signal": "Signal",
@@ -263,7 +263,7 @@
       "between": "{{from}} to {{to}} {{unit}}",
       "above": "{{value}} {{unit}} and above",
       "noSinr": "none",
-      "sinrCaption": "SINR at the moments someone measured. It changes with network load"
+      "sinrCaption": "SINR at the time of measurement. It changes with network load"
     },
     "trails": {
       "title": "Trails",
@@ -271,40 +271,40 @@
       "mine": "My trails",
       "mineTitle": "Your measurements",
       "readings": "readings",
-      "mineCaption": "Stops and trip ends included. Only you can see them",
-      "levelCaption": "The color shows the signal level that 9 in 10 measurements reach at a place",
+      "mineCaption": "Includes stops and trip ends. Only you can see them",
+      "levelCaption": "The color shows the signal level that 9 in 10 measurements reach in a place",
       "bandsFromFilters": "Bands from filters:",
       "empty": "Nobody has measured the {{operator}} network here yet",
-      "mineEmpty": "You have no measurements of the {{operator}} network here",
+      "mineEmpty": "You haven't measured the {{operator}} network here yet",
       "zoomIn": "Zoom in to see trails",
-      "privateGuest": "This country does not share measurements publicly, so trails are not shown here",
-      "privateAdmin": "This country does not share measurements publicly. You see these trails as an administrator",
-      "loadError": "Could not load trails"
+      "privateGuest": "This country doesn't share measurements publicly, so there are no trails to show",
+      "privateAdmin": "This country doesn't share measurements publicly. You see these trails as an administrator",
+      "loadError": "Couldn't load trails"
     },
     "coverage": {
       "title": "Measured coverage",
       "turnOff": "Turn off measured coverage",
       "band": "Band",
-      "loadError": "Could not load coverage",
+      "loadError": "Couldn't load the coverage",
       "noCells": "Nobody has measured this station's cells yet",
-      "noEstimatedCells": "There are no cells to show yet",
-      "notPublic": "This country does not share measurements publicly",
+      "noEstimatedCells": "No cells to show yet",
+      "notPublic": "This country doesn't share measurements publicly",
       "zoomIn": "Zoom in to see the coverage",
       "cells": "Cells",
       "showCell": "Show the signal of cell {{cell}}",
       "outsideDatabase": "not in the database",
-      "outsideDatabaseByNode": "not in the database, matched by {{node}} only",
+      "outsideDatabaseByNode": "not in the database, only the {{node}} matches",
       "noShape": "too few measurements to draw its shape",
-      "cellsCaption": "The color shows the cell that served a place most often. The stronger the signal, the fuller the color. Each outline shows how far one cell reaches. Pick one to see that cell alone",
+      "cellsCaption": "The color shows the cell that served a place most often. The stronger the signal, the fuller the color. The outlines show how far each cell reaches. Pick one to see only that cell",
       "allCells": "All cells",
       "colorBySinr": "Color by SINR",
-      "oneCellCaption": "The color shows this cell's signal level wherever it was measured, also where another cell served",
-      "edges": "Edges",
+      "oneCellCaption": "The color shows this cell's signal level wherever it was measured, even where another cell served the phone",
+      "edges": "Where the coverage ends",
       "edgeKinds": {
-        "handedOver": "Here another cell took over the phones",
-        "faded": "Here the signal faded",
-        "otherLayer": "Here the network moved phones to another band",
-        "unmeasured": "Here nobody measured further"
+        "handedOver": "Another cell takes over",
+        "faded": "The signal fades",
+        "otherLayer": "The network moves phones to another band",
+        "unmeasured": "Nobody measured further"
       },
       "edgesCaptionCell": "The outline runs from the station to every place where phones used this cell",
       "edgesCaptionShort": "The outline runs from the station to where phones used this cell",
@@ -314,25 +314,25 @@
     "popup": {
       "share": "Share station",
       "radius": "Within {{radius}} ({{confidence}}%)",
-      "radiusHint": "There is a {{confidence}}% chance the station stands within this radius",
+      "radiusHint": "There's a {{confidence}}% chance the station is within this radius",
       "onLocation": "At location: {{address}} ({{probability}}%)",
-      "onNamedRegisterSite": "At a {{register}} register site: {{address}} ({{probability}}%)",
-      "onRegisterSite": "At a register site: {{address}} ({{probability}}%)",
+      "onNamedRegisterSite": "At a station from the {{register}} register: {{address}} ({{probability}}%)",
+      "onRegisterSite": "At a station from the register: {{address}} ({{probability}}%)",
       "onEstimatedSite": "At estimated station {{site}} ({{probability}}%)",
-      "snapHint": "How likely it is that the station stands right here",
+      "snapHint": "How likely it is that the station is right here",
       "onMatchedStation": "At the matched station",
       "measurementsPoint": "Measurements point to a spot {{distance}} away",
-      "suggested": "It may be this station, {{distance}} away:",
-      "suggestedHere": "It may be this station:",
+      "suggested": "This may be the station, {{distance}} away:",
+      "suggestedHere": "This may be the station:",
       "matchedHere": "Matched to this station:",
       "people_one": "{{count}} person",
       "people_few": "{{count}} people",
       "people_many": "{{count}} people",
       "people_other": "{{count}} people",
-      "measuredBy": "Measured by {{people}} · last on {{date}}",
-      "measuredByYou": "Measured only by you · last on {{date}}",
+      "measuredBy": "Measured by {{people}} · last {{date}}",
+      "measuredByYou": "Measured only by you · last {{date}}",
       "ignored": "Ignored: {{reason}} · {{date}}",
-      "ownNote": "Only you can see it until it is confirmed",
+      "ownNote": "Only you can see it until it's confirmed",
       "staffNote": "Only editors and administrators can see it",
       "staffNoteReasons": "Only editors and administrators can see it: {{reasons}}",
       "approximate": "approximate"
@@ -342,20 +342,20 @@
       "unconfirmed": "not confirmed",
       "looseFit": "uncertain position",
       "possibleSmallCell": "may be a small cell",
-      "privateCountry": "the country does not share measurements"
+      "privateCountry": "the country doesn't share measurements"
     }
   },
   "photos": {
     "loadedCount": "Showing {{count, number}} of {{total, number}} photos",
     "loadingMore": "Loading more photos...",
     "emptyTitle": "No station photos yet",
-    "emptySubtitle": "Photos selected for stations will appear here",
+    "emptySubtitle": "Photos picked for stations will show up here",
     "filteredEmptyTitle": "No photos match these filters",
-    "filteredEmptySubtitle": "Clear filters or widen the search to see more station photos",
-    "errorSubtitle": "Refresh the gallery or try again in a moment",
+    "filteredEmptySubtitle": "Clear the filters or widen your search",
+    "errorSubtitle": "Try again in a moment",
     "loadMoreError": "Couldn't load more photos",
     "mainOnly": "Main only",
-    "allLoaded": "All matching photos loaded",
+    "allLoaded": "That's all the photos",
     "stationPhotoCount_one": "{{count, number}} photo",
     "stationPhotoCount_other": "{{count, number}} photos",
     "scrollTop": "Scroll to top",
@@ -363,7 +363,7 @@
     "locationNumber": "Location #{{id}}",
     "title": "Base station photos",
     "searchFieldPlaceholder": "Search by station ID, city, address or note...",
-    "recentUploadsOnly": "Uploaded in the last 7 days"
+    "recentUploadsOnly": "Added in the last 7 days"
   },
   "radiolines": {
     "txSide": "Transmitting side (TX)",
@@ -385,13 +385,13 @@
     "specsAsOf": "as of {{date}}",
     "specsAsOfTooltip": "Modulation, data rate and equipment come from the {{source}} list of {{date}}",
     "specsMissing": "No technical data",
-    "specsMissingTooltip": "The latest {{source}} list doesn't include modulation, data rate or equipment for this link"
+    "specsMissingTooltip": "The latest {{source}} list has no modulation, data rate or equipment for this link"
   },
   "userProfile": {
     "breadcrumb": "User profile",
     "privateTitle": "This profile is private",
-    "privateSubtitle": "Only the user can see their full profile",
-    "ownerPrivateNotice": "Your profile is private. Others only see your photo, username and the date you joined.",
+    "privateSubtitle": "Only its owner can see the full profile",
+    "ownerPrivateNotice": "Your profile is private. Others only see your photo, username and the date you joined",
     "changeVisibility": "Change visibility",
     "editProfile": "Edit profile",
     "copyLinkLabel": "Copy profile link",
@@ -410,8 +410,8 @@
       "sendEmail": "Send an email",
       "copyEmail": "Copy email address",
       "emailCopied": "Email address copied",
-      "lockedTitle": "Sign in to see contact details",
-      "lockedDescription": "Contact details are only visible to signed-in users"
+      "lockedTitle": "Contact details are hidden",
+      "lockedDescription": "Sign in to see them"
     },
     "hunter": {
       "title": "BTS hunter",
@@ -424,18 +424,18 @@
       "openStation": "Open station {{station}}",
       "loadMore": "Show more comments",
       "latestOnly": "Latest {{shown}} of {{total}} comments",
-      "emptyDescription": "This user's comments will appear here"
+      "emptyDescription": "This user's comments will show up here"
     },
     "empty": {
       "title": "Nothing here yet",
-      "description": "This profile has no description, contact details or comments yet"
+      "description": "No description, contact details or comments on this profile yet"
     },
     "ownerPrompts": {
       "bioTitle": "Add a few words about yourself",
-      "bioDescription": "For example where you look for stations or what you can help with. Up to 500 characters, no links.",
-      "bioAction": "Add description",
+      "bioDescription": "For example, where you look for stations or what you can help with. Up to 500 characters, no links",
+      "bioAction": "Add a description",
       "contactTitle": "Add contact details",
-      "contactDescription": "Instagram, Facebook or email, so others can get in touch with you.",
+      "contactDescription": "Instagram, Facebook or email, so others can reach you",
       "contactAction": "Add contact"
     }
   },
@@ -450,12 +450,12 @@
     "emptyTitle": "The directory is still empty",
     "emptySubtitle": "Join the directory so other hunters can find you",
     "joinCta": "Join the directory",
-    "errorTitle": "Could not load hunters",
+    "errorTitle": "Couldn't load hunters",
     "count_one": "{{count, number}} hunter",
     "count_other": "{{count, number}} hunters"
   },
   "webgl": {
-    "title": "Map unavailable",
-    "description": "Your device does not support WebGL2 or has it disabled. Enable it in your browser settings to use the map"
+    "title": "Can't show the map",
+    "description": "Your device doesn't support WebGL2 or has it turned off. Turn it on in your browser settings to use the map"
   }
 }

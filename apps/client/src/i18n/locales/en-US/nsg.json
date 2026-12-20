@@ -1,14 +1,14 @@
 {
   "import": {
     "select": "Open log",
-    "drop": "Drop an NSG log or Cellrec recording here",
-    "hint": "Choose a log to browse its recorded measurements",
+    "drop": "Drop an NSG log or a Cellrec recording here",
+    "hint": "Or choose a file to see the measurements it holds",
     "formats": "Accepts .log and .gz (NSG) and .crec (Cellreader / BTSearch)",
     "clear": "Close log",
     "parsing": "Reading log...",
     "progress": "Log import progress",
-    "failed": "Could not read this log",
-    "retry": "Make sure it is a valid NSG log (.log or .gz) or Cellrec recording (.crec), then try again"
+    "failed": "Couldn't read this log",
+    "retry": "Check that it's an NSG log (.log or .gz) or a Cellrec recording (.crec) and try again"
   },
   "filters": {
     "sim": "SIM card",
@@ -26,26 +26,26 @@
   },
   "export": {
     "csv": "Export filtered data to CSV",
-    "failed": "The CSV could not be created. Narrow the filters and try again"
+    "failed": "Couldn't create the CSV file. Narrow the filters and try again"
   },
   "analysis": {
     "run": "Analyze stations",
     "running": "Analyzing stations...",
-    "retry": "Retry station analysis"
+    "retry": "Analyze stations again"
   },
   "chart": {
     "title": "Signal history",
-    "hint": "The chart includes serving cells and decoded other primary cells. Select a point to inspect the measurements recorded at that time",
-    "select": "Select this point to inspect its measurements",
+    "hint": "Shows serving cells and other decoded primary cells. Select a point to see the measurements from that moment",
+    "select": "Select this point to see its measurements",
     "metric": "Signal metric",
     "signal": "Signal (dBm)",
     "time": "Time",
-    "empty": "No primary-cell data matches this metric and the current filters. Choose another metric or adjust the filters",
-    "count_one": "{{count, number}} signal measurement recorded. The point shows the sample without interpolation",
-    "count_other": "{{count, number}} signal measurements recorded. Points show samples without interpolation",
+    "empty": "No data for this metric and the current filters. Choose another metric or change the filters",
+    "count_one": "{{count, number}} signal measurement recorded. The point shows it without interpolation",
+    "count_other": "{{count, number}} signal measurements recorded. Points show the readings without interpolation",
     "sampled_one": "Showing {{plotted, number}} of {{count, number}} measurement",
     "sampled_other": "Showing {{plotted, number}} of {{count, number}} measurements",
-    "sinrHint": "SINR is shown exactly as recorded; its scale and units are not converted"
+    "sinrHint": "SINR is shown exactly as recorded, without converting its scale or units"
   },
   "replay": {
     "play": "Play",
@@ -68,9 +68,9 @@
     "nrCell": "NR {{mode}} cell",
     "neighboringCells_one": "{{count, number}} neighboring cell",
     "neighboringCells_other": "{{count, number}} neighboring cells",
-    "title": "Measurement snapshot",
+    "title": "Measurements at this moment",
     "empty": "No measurements match the current filters",
-    "scrub": "Browse measurement snapshots"
+    "scrub": "Browse measurements over time"
   },
   "history": {
     "title": "Measurement history",
@@ -87,15 +87,15 @@
     "title": "Modem signaling",
     "layer": "Layer",
     "allLayers": "All layers",
-    "empty": "No supported signaling messages match these filters",
-    "truncated": "Showing {{shown, number}} of {{count, number}} decoded messages retained from this log",
+    "empty": "No supported signaling messages match the filters",
+    "truncated": "Showing {{shown, number}} of {{count, number}} decoded messages from this log",
     "channel": "Channel",
     "bytes": "{{count, number}} B",
     "logCode": "Log code",
     "version": "Version",
     "recordOffset": "Record offset",
     "transportMessage": "{{rat}} {{layer}} message",
-    "transportFallback": "Full protocol decoding is unavailable for this message. Transport metadata and the raw PDU are shown below.",
+    "transportFallback": "This message can't be fully decoded. Below are its transport metadata and raw PDU",
     "direction": {
       "unknown": "Unknown direction"
     },
@@ -109,12 +109,12 @@
     "signalLegend": "Color scale",
     "fit": "Show entire route",
     "title": "Route from log",
-    "empty": "This log contains no valid location data",
+    "empty": "This log has no valid location data",
     "selected": "Location closest to the selected time"
   },
   "metadata": {
-    "records_one": "{{count, number}} Android event decoded. Total records: {{records, number}}. Other record types include undecoded modem data",
-    "records_other": "{{count, number}} Android events decoded. Total records: {{records, number}}. Other record types include undecoded modem data",
+    "records_one": "{{count, number}} Android event decoded. Total records: {{records, number}}. The rest includes undecoded modem data",
+    "records_other": "{{count, number}} Android events decoded. Total records: {{records, number}}. The rest includes undecoded modem data",
     "timeRegressions_one": "{{count, number}} record has a timestamp earlier than the previous record",
     "timeRegressions_other": "{{count, number}} records have timestamps earlier than the previous record",
     "cellrecRecords_one": "{{count, number}} Cellrec record read",

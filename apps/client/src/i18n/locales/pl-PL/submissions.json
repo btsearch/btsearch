@@ -1,85 +1,85 @@
 {
   "userPage": {
-    "description": "Stacje i komórki, które zgłosiłeś do weryfikacji"
+    "description": "Twoje zgłoszenia stacji i komórek"
   },
   "detail": {
     "title": "Rozpatrywanie zgłoszenia",
-    "readOnly": "To zgłoszenie zostało rozpatrzone i nie można go już edytować",
+    "readOnly": "Zgłoszenie jest już rozpatrzone i nie można go edytować",
     "submitter": "Zgłaszający",
     "createdAt": "Data zgłoszenia",
     "noSubmitterNote": "Brak notatki od zgłaszającego",
-    "submitterNotes": "Notka zgłaszającego",
+    "submitterNotes": "Notatka zgłaszającego",
     "reviewer": "Sprawdzający",
-    "noReviewerResponse": "Brak odpowiedzi od sprawdzającego",
-    "reviewNotes": "Notka sprawdzającego",
+    "noReviewerResponse": "Brak notatki od sprawdzającego",
+    "reviewNotes": "Notatka sprawdzającego",
     "reviewNotesPlaceholder": "Dodaj notatkę dla zgłaszającego (opcjonalnie)...",
     "reviewedAt": "Data rozpatrzenia",
     "reviewerResponse": "Odpowiedź sprawdzającego",
-    "staleWarning": "To zgłoszenie zostało zmodyfikowane od momentu otwarcia. Przejrzyj zaktualizowaną wersję przed kontynuowaniem",
+    "staleWarning": "Zgłoszenie zmieniło się w międzyczasie. Sprawdź nową wersję, zanim przejdziesz dalej",
     "deletedUser": "Usunięty użytkownik",
     "notFoundTitle": "Nie znaleziono zgłoszenia",
     "notFoundDescription": "To zgłoszenie nie istnieje lub zostało usunięte"
   },
   "locationPicker": {
-    "fetchAddress": "Uzupełnij adres automatycznie",
+    "fetchAddress": "Uzupełnij adres",
     "regionPlaceholder": "Wybierz województwo",
     "cityPlaceholder": "Wpisz miasto...",
     "addressPlaceholder": "Wpisz adres...",
     "nearbyLocations": "Pobliskie stacje",
-    "createNewLocation": "Utwórz tutaj nową lokalizację",
-    "showSourceLocations": "Pokaż lokalizacje {{source}}",
+    "createNewLocation": "Utwórz tu nową lokalizację",
+    "showSourceLocations": "Pokaż lokalizacje z {{source}}",
     "showRegisterLocations": "Pokaż lokalizacje z rejestru",
     "selectStation": "Wybierz stację do importu",
     "existingLocation": "Istniejąca lokalizacja",
-    "useExistingAddress": "Użyj istniejącego adresu"
+    "useExistingAddress": "Użyj adresu tej lokalizacji"
   },
   "header": {
     "reject": "Odrzuć zgłoszenie",
     "approve": "Zatwierdź zgłoszenie"
   },
-  "deletionBanner": "To zgłoszenie dotyczy usunięcia stacji {{stationId}}. Po zatwierdzeniu stacja zostanie oznaczona jako nieaktywna",
-  "adminTitle": "Zarządzanie zgłoszeniami",
-  "adminDescription": "Zarządzaj zgłoszeniami dotyczącymi stacji bazowych",
-  "submitNew": "Utwórz nowe zgłoszenie",
+  "deletionBanner": "To zgłoszenie usunięcia stacji {{stationId}}. Po zatwierdzeniu stacja stanie się nieaktywna",
+  "adminTitle": "Zgłoszenia",
+  "adminDescription": "Sprawdzaj zmiany zgłaszane przez użytkowników",
+  "submitNew": "Utwórz zgłoszenie",
   "stationInfo": {
     "title": "Informacje o stacji",
-    "stationIdHint": "Unikalny identyfikator stacji, np. E12345"
+    "stationIdHint": "Unikalne ID stacji, np. E12345"
   },
   "submissionSelector": {
     "new": "Nowa",
     "existing": "Istniejąca",
-    "newStationHint": "Zacznij od zaznaczenia lokalizacji stacji na mapie poniżej"
+    "newStationHint": "Zacznij od wskazania stacji na mapie poniżej"
   },
   "actionSelector": {
     "title": "Typ zgłoszenia"
   },
   "ratSelector": {
     "title": "Technologie radiowe",
-    "iotHint": "Komórki IoT można oznaczyć w tabelach LTE i NR odpowiednio jako IoT (NB-IoT/LTE-M) i RedCap",
-    "intro": "Wybierz technologie radiowe (RAT) dostępne na tej stacji. Technologii, która ma komórki, nie da się tu wyłączyć: usuń jej komórki w tabeli"
+    "iotHint": "Komórki IoT oznaczysz w tabelach: IoT (NB-IoT/LTE-M) w LTE, RedCap w NR",
+    "intro": "Wybierz technologie, które są na tej stacji. Aby wyłączyć technologię z komórkami, najpierw usuń te komórki w tabeli"
   },
   "deleteStation": {
-    "warning": "Ta stacja zostanie oznaczona do usunięcia i zweryfikowana przez moderatora",
-    "reasonPlaceholder": "Dlaczego ta stacja powinna zostać usunięta?"
+    "warning": "Zgłaszasz usunięcie tej stacji. Najpierw sprawdzi to redaktor",
+    "reasonPlaceholder": "Dlaczego trzeba usunąć tę stację?"
   },
   "validation": {
-    "pendingStationPhotoRequired": "Dodaj co najmniej jedno zdjęcie, aby zgłosić nową stację bez komórek"
+    "pendingStationPhotoRequired": "Nowa stacja bez komórek musi mieć co najmniej jedno zdjęcie"
   },
   "form": {
-    "summaryPlaceholder": "Opisz co zmieniłeś (opcjonalnie)...",
+    "summaryPlaceholder": "Opisz, co się zmienia (opcjonalnie)...",
     "editingBanner": "Edycja zgłoszenia",
     "noteLabel": "Notatka dla redaktora",
     "changesToSend_one": "{{count, number}} zmiana do wysłania",
     "changesToSend_few": "{{count, number}} zmiany do wysłania",
     "changesToSend_many": "{{count, number}} zmian do wysłania",
     "changesToSend_other": "{{count, number}} zmiany do wysłania",
-    "nothingChanged": "Nie wykryto zmian",
-    "sentDescription": "Dostaniesz powiadomienie, gdy redaktor je rozpatrzy. Do tego czasu możesz je poprawić",
+    "nothingChanged": "Brak zmian do wysłania",
+    "sentDescription": "Dostaniesz powiadomienie, gdy redaktor je rozpatrzy. Do tego czasu możesz je edytować",
     "sendAnother": "Zgłoś kolejną zmianę",
-    "targetSwitch": "Nowa czy istniejąca stacja"
+    "targetSwitch": "Nowa lub istniejąca stacja"
   },
   "table": {
-    "cellCountsLabel": "Komórki - dodane: {{added}}, zaktualizowane: {{updated}}, usunięte: {{deleted}}",
+    "cellCountsLabel": "Komórki dodane: {{added}}, zaktualizowane: {{updated}}, usunięte: {{deleted}}",
     "cellCountsLegend": "Dodane / zaktualizowane / usunięte komórki",
     "review": "Rozpatrzenie",
     "statusQueue": "Status zgłoszeń",
@@ -88,9 +88,9 @@
     "openSubmission": "Otwórz zgłoszenie {{id}} dla {{stationId}}. Typ: {{type}}. Status: {{status}}",
     "searchPlaceholder": "Szukaj po ID stacji lub ID zgłoszenia...",
     "stationFilterClear": "Pokaż zgłoszenia wszystkich stacji, nie tylko {{station}}",
-    "empty": "Brak zgłoszeń do wyświetlenia",
-    "emptyHint": "Brak zgłoszeń pasujących do wybranych filtrów",
-    "emptyHintUser": "Nie złożyłeś jeszcze żadnych zgłoszeń. Zacznij od utworzenia nowego zgłoszenia"
+    "empty": "Brak zgłoszeń",
+    "emptyHint": "Nic nie pasuje do wybranych filtrów",
+    "emptyHintUser": "Nie masz jeszcze żadnych zgłoszeń. Utwórz pierwsze"
   },
   "diff": {
     "was": "Było"
@@ -104,29 +104,29 @@
     "rejected": "Zgłoszenie odrzucone"
   },
   "warnings": {
-    "photosTitle": "Wskazówka dotycząca zdjęć",
-    "photosDesc": "Jeśli planujesz dodać te zdjęcia do wielu stacji w tej lokalizacji, poczekaj na zatwierdzenie pierwszego zgłoszenia - po akceptacji będziesz mógł wybrać te zdjęcia dla pozostałych stacji bez ponownego wgrywania"
+    "photosTitle": "Te same zdjęcia na kilku stacjach",
+    "photosDesc": "Poczekaj na zatwierdzenie tego zgłoszenia. Potem wybierzesz te zdjęcia dla innych stacji w tej lokalizacji, bez ponownego przesyłania"
   },
   "photos": {
     "label": "Zdjęcia",
     "add": "Dodaj zdjęcie",
-    "empty": "Nie dodano jeszcze żadnych zdjęć",
+    "empty": "Nie ma jeszcze zdjęć",
     "uploadFirst": "Dodaj pierwsze zdjęcie",
     "removeFromStation": "Usuń ze stacji",
     "cancelRemoval": "Anuluj usunięcie",
-    "hint": "Do {{max}} zdjęć, maks. {{size}} każde",
-    "sending": "Wysyłanie zdjęcia {{current}} / {{total}}",
-    "uploading": "Wysyłanie zdjęć",
-    "uploaded": "Zdjęcia przesłane",
+    "hint": "Do {{max}} zdjęć, każde do {{size}}",
+    "sending": "Przesyłanie zdjęcia {{current}} / {{total}}",
+    "uploading": "Przesyłanie zdjęć",
+    "uploaded": "Przesłano zdjęcia",
     "deleted": "Zdjęcie usunięte",
     "uploadFailed": "Nie udało się przesłać zdjęć",
-    "tooSmall": "Zdjęcie ma za niską rozdzielczość. Użyj obrazu o wymiarach co najmniej 640 na 480 pikseli",
-    "tooBlurry": "Zdjęcie jest zbyt rozmazane. Użyj wyraźniejszego zdjęcia",
-    "fileTooLarge": "{{name}} jest za duże (maks. {{size}})",
+    "tooSmall": "Zdjęcie jest za małe. Wybierz takie, które ma co najmniej 640 x 480 px",
+    "tooBlurry": "Zdjęcie jest zbyt rozmazane. Wybierz ostrzejsze",
+    "fileTooLarge": "Plik {{name}} jest za duży (maks. {{size}})",
     "confirmDelete": "Usunąć to zdjęcie?",
-    "confirmDeleteDesc": "Ta akcja jest nieodwracalna. Zdjęcie zostanie trwale usunięte",
+    "confirmDeleteDesc": "Zdjęcie zniknie na stałe. Tego nie da się cofnąć",
     "deleteFailed": "Nie udało się usunąć zdjęcia",
-    "setMainFailed": "Nie udało się zaktualizować głównego zdjęcia",
+    "setMainFailed": "Nie udało się zmienić głównego zdjęcia",
     "note": "Notatka",
     "takenAt": "Data wykonania",
     "notePlaceholder": "Dodaj notatkę...",
@@ -136,89 +136,89 @@
     "selectionSaved": "Wybór zdjęć zapisany",
     "selectionFailed": "Nie udało się zapisać wyboru zdjęć",
     "emptyLocation": "Brak zdjęć w tej lokalizacji",
-    "locationPhotos": "Istniejące zdjęcia lokalizacji",
-    "uploadedPhotos": "Nowe zdjęcia do tego zgłoszenia",
-    "selectedLocationPhotos": "Wybrane zdjęcia przez zgłaszającego",
+    "locationPhotos": "Zdjęcia z tej lokalizacji",
+    "uploadedPhotos": "Nowe zdjęcia w tym zgłoszeniu",
+    "selectedLocationPhotos": "Zdjęcia wybrane przez zgłaszającego",
     "removalSelections": "Zdjęcia do usunięcia",
-    "pendingCount_one": "{{count, number}} zdjęcie może być jeszcze przesyłane",
-    "pendingCount_few": "{{count, number}} zdjęcia mogą być jeszcze przesyłane",
-    "pendingCount_many": "{{count, number}} zdjęć może być jeszcze przesyłanych",
-    "pendingCount_other": "{{count, number}} zdjęć może być jeszcze przesyłanych",
-    "pendingHint": "Pojawią się tu za kilka sekund lub minut",
-    "limitsHint": "Do {{max}} zdjęć, maks. {{size}} każde. Najmniej 640 x 480 px",
-    "currentMain": "Obecne zdjęcie główne"
+    "pendingCount_one": "{{count, number}} zdjęcie może się jeszcze przesyłać",
+    "pendingCount_few": "{{count, number}} zdjęcia mogą się jeszcze przesyłać",
+    "pendingCount_many": "{{count, number}} zdjęć może się jeszcze przesyłać",
+    "pendingCount_other": "{{count, number}} zdjęcia może się jeszcze przesyłać",
+    "pendingHint": "Powinny pojawić się tu za kilka sekund lub minut",
+    "limitsHint": "Do {{max}} zdjęć, każde do {{size}}. Co najmniej 640 x 480 px",
+    "currentMain": "Obecne główne zdjęcie"
   },
   "mySubmissions": {
     "reviewedBy": "Sprawdzone przez",
-    "openChanges": "Zobacz przesłane zmiany dla {{stationId}}",
+    "openChanges": "Zobacz zmiany zgłoszone dla {{stationId}}",
     "editTooltip": "Edytuj zgłoszenie",
     "deleteTooltip": "Usuń zgłoszenie",
-    "confirmDelete": "Czy na pewno chcesz usunąć to zgłoszenie?",
-    "confirmDeleteDesc": "Ta akcja jest nieodwracalna. Zgłoszenie zostanie trwale usunięte",
+    "confirmDelete": "Usunąć zgłoszenie?",
+    "confirmDeleteDesc": "Zgłoszenie zniknie na stałe. Tego nie da się cofnąć",
     "loadMoreError": "Nie udało się wczytać kolejnych zgłoszeń"
   },
   "changesSheet": {
     "title": "Zmiany w zgłoszeniu",
     "loading": "Wczytywanie zmian w zgłoszeniu",
     "stationAdd": "Dane nowej stacji",
-    "stationUpdate": "Zmiany stacji",
+    "stationUpdate": "Zmiany na stacji",
     "stationDelete": "Stacja do usunięcia",
     "sectors": "Układ azymutów",
     "cells": "Zmiany komórek",
     "cellId": "Komórka #{{id}}",
     "sector": "Azymut",
     "sectorId": "Azymut #{{id}}",
-    "deletedCell": "Ta komórka jest oznaczona do usunięcia ze stacji"
+    "deletedCell": "Ta komórka jest oznaczona do usunięcia"
   },
   "batch": {
     "fieldsToSend": "Pola do wysłania",
-    "fieldsToSendSummary": "Pola do wysłania: uwzględniono {{selected, number}} z {{total, number}} wartości",
+    "fieldsToSendSummary": "Pola do wysłania: {{selected, number}} z {{total, number}} wartości",
     "optionalFields": "Pola opcjonalne",
     "requiredField": "Wymagane",
     "requiredForNewCells": "Wymagane dla nowych komórek",
-    "requiredFieldsHint": "Pola wymagane do utworzenia nowych komórek zawsze pozostają uwzględnione",
-    "includeField": "Uwzględnij pole {{field}} ({{rat}}) z wiersza analizatora {{row}}",
+    "requiredFieldsHint": "Pola wymagane dla nowych komórek są zawsze dołączone",
+    "includeField": "Dołącz pole {{field}} ({{rat}}) z wiersza {{row}}",
     "notIncluded": "Nie zostanie wysłane",
     "nothingSelectedTitle": "Wybierz co najmniej jedną zmianę",
-    "nothingSelectedDescription": "Zaznacz pole w wierszu zmiany lub użyj opcji Pola do wysłania, aby kontynuować",
-    "includedCellCount": "Uwzględniono {{included}} z {{total}} zmian komórek",
+    "nothingSelectedDescription": "Zaznacz pole przy zmianie albo użyj opcji \"Pola do wysłania\"",
+    "includedCellCount": "Wybrano {{included}} z {{total}} zmian komórek",
     "currentValue": "Obecna wartość:",
     "newValue": "Nowa wartość:",
     "sourceFile": "Plik źródłowy",
     "unknownFile": "Import z analizatora",
     "submitterNotePlaceholder": "Dodaj notatkę dla sprawdzającego...",
-    "submitSuccess": "Paczka zgłoszeń została wysłana do weryfikacji",
+    "submitSuccess": "Wysłano zgłoszenia do sprawdzenia",
     "addOperation": "Dodanie",
-    "bandNotMatched": "Nie dopasowano pasma",
-    "removeCell": "Usuń wiersz analizatora {{row}} z tej paczki",
-    "removeStation": "Usuń stację {{stationId}} z tej paczki",
+    "bandNotMatched": "Brak pasującego pasma",
+    "removeCell": "Usuń wiersz {{row}} z listy",
+    "removeStation": "Usuń stację {{stationId}} z listy",
     "restoreRemoved": "Przywróć usunięte",
-    "noStations": "Brak zmian do wysłania",
+    "noStations": "Nie ma już zmian do wysłania",
     "backToAnalyzer": "Wróć do analizatora",
-    "loading": "Wczytywanie przeglądu zgłoszeń z analizatora",
-    "loadErrorTitle": "Nie udało się wczytać przeglądu",
-    "loadErrorDescription": "Ustawienia stacji lub dane pasm są niedostępne. Spróbuj wczytać je ponownie"
+    "loading": "Wczytywanie zmian z analizatora",
+    "loadErrorTitle": "Nie udało się wczytać zmian",
+    "loadErrorDescription": "Brakuje ustawień stacji albo danych o pasmach. Spróbuj ponownie"
   },
-  "unsavedChangesConfirm": "Masz niezapisane zmiany. Czy na pewno chcesz opuścić stronę?",
+  "unsavedChangesConfirm": "Masz niezapisane zmiany. Opuścić stronę?",
   "sibling": {
     "fetchFrom": "Pobierz z {{brand}}",
     "fetching": "Pobieranie...",
-    "notFound": "Nie znaleziono stacji siostrzanej",
-    "fetched": "Identyfikatory pobrane ze stacji siostrzanej",
+    "notFound": "Nie znaleziono identyfikatorów na stacji partnera",
+    "fetched": "Skopiowano identyfikatory ze stacji partnera",
     "fetchFailed": "Nie udało się pobrać identyfikatorów"
   },
   "siblingSectors": {
-    "notFound": "Nie znaleziono azymutów stacji siostrzanej",
+    "notFound": "Nie znaleziono azymutów na stacji partnera",
     "fetchFailed": "Nie udało się skopiować azymutów"
   },
   "azimuthFetch": {
     "fetch": "Pobierz azymuty",
     "si2pem": {
-      "notFound": "W najnowszym wygenerowanym raporcie laboratoryjnym SI2PEM nie znaleziono azymutów",
-      "fetchFailed": "Nie udało się pobrać azymutów z najnowszego wygenerowanego raportu laboratoryjnego SI2PEM"
+      "notFound": "W najnowszym raporcie SI2PEM nie ma azymutów",
+      "fetchFailed": "Nie udało się pobrać azymutów z najnowszego raportu SI2PEM"
     },
     "register": {
-      "notFound": "Nie znaleziono azymutów {{source}} dla tej stacji i operatora",
+      "notFound": "Brak azymutów z {{source}} dla tej stacji i tego operatora",
       "fetchFailed": "Nie udało się pobrać azymutów z {{source}}"
     }
   },
@@ -231,7 +231,7 @@
     },
     "reload": "Wczytaj ponownie",
     "partnerAzimuths": "Stacja partnera {{station}} dostanie te same azymuty",
-    "severalPartnerStations": "W tym miejscu jest kilka stacji partnera. Łącze dosyłowe, azymuty i zdjęcia trafią tylko do tej z pasującym eNBID. Jeśli nie pasuje żadna albo pasuje kilka, nic nie zostanie skopiowane",
+    "severalPartnerStations": "Partner ma w tej lokalizacji kilka stacji. Łącze dosyłowe, azymuty i zdjęcia trafią tylko do tej z pasującym eNBID. Jeśli nie pasuje żadna albo pasuje kilka, nic się nie skopiuje",
     "queue": {
       "place_one": "{{place, number}} z {{count, number}} oczekującego",
       "place_few": "{{place, number}} z {{count, number}} oczekujących",
@@ -246,43 +246,43 @@
     },
     "changes": {
       "corrections": "Twoje poprawki: {{count, number}} · zapiszą się przy zatwierdzeniu",
-      "empty": "Zgłoszenie nie zmienia danych stacji",
-      "applied": "Zgłoszenie zatwierdzone - stacja ma już te zmiany. Poniżej treść zgłoszenia, a to, co zapisano w bazie, pokazuje historia stacji"
+      "empty": "To zgłoszenie nie zmienia danych stacji",
+      "applied": "Zgłoszenie jest zatwierdzone, a stacja ma już te zmiany. Poniżej widzisz jego treść, a w historii stacji to, co zapisano w bazie"
     },
     "notices": {
       "stationChangedPlain": "Stacja zmieniła się po wysłaniu zgłoszenia",
       "stationChanged": "Stacja zmieniła się po wysłaniu zgłoszenia: {{summary}}",
       "latestChange": "ostatnia {{when}}",
       "showInHistory": "Pokaż w historii",
-      "placeField_one": "{{field}} należy do miejsca: zmieni się też dla {{count, number}} pozostałej stacji",
-      "placeField_few": "{{field}} należy do miejsca: zmieni się też dla {{count, number}} pozostałych stacji",
-      "placeField_many": "{{field}} należy do miejsca: zmieni się też dla {{count, number}} pozostałych stacji",
-      "placeField_other": "{{field}} należy do miejsca: zmieni się też dla {{count, number}} pozostałej stacji",
-      "placeFields_one": "{{fields}} należą do miejsca: zmienią się też dla {{count, number}} pozostałej stacji",
-      "placeFields_few": "{{fields}} należą do miejsca: zmienią się też dla {{count, number}} pozostałych stacji",
-      "placeFields_many": "{{fields}} należą do miejsca: zmienią się też dla {{count, number}} pozostałych stacji",
-      "placeFields_other": "{{fields}} należą do miejsca: zmienią się też dla {{count, number}} pozostałej stacji",
-      "placeMoved_one": "Przesunie się całe miejsce, razem z {{count, number}} pozostałą stacją",
-      "placeMoved_few": "Przesunie się całe miejsce, razem z {{count, number}} pozostałymi stacjami",
-      "placeMoved_many": "Przesunie się całe miejsce, razem z {{count, number}} pozostałymi stacjami",
-      "placeMoved_other": "Przesunie się całe miejsce, razem z {{count, number}} pozostałej stacji",
+      "placeField_one": "{{field}} dotyczy całej lokalizacji, więc zmieni się też na {{count, number}} innej stacji",
+      "placeField_few": "{{field}} dotyczy całej lokalizacji, więc zmieni się też na {{count, number}} innych stacjach",
+      "placeField_many": "{{field}} dotyczy całej lokalizacji, więc zmieni się też na {{count, number}} innych stacjach",
+      "placeField_other": "{{field}} dotyczy całej lokalizacji, więc zmieni się też na {{count, number}} innej stacji",
+      "placeFields_one": "{{fields}} dotyczą całej lokalizacji, więc zmienią się też na {{count, number}} innej stacji",
+      "placeFields_few": "{{fields}} dotyczą całej lokalizacji, więc zmienią się też na {{count, number}} innych stacjach",
+      "placeFields_many": "{{fields}} dotyczą całej lokalizacji, więc zmienią się też na {{count, number}} innych stacjach",
+      "placeFields_other": "{{fields}} dotyczą całej lokalizacji, więc zmienią się też na {{count, number}} innej stacji",
+      "placeMoved_one": "Przesunie się cała lokalizacja, razem z {{count, number}} inną stacją",
+      "placeMoved_few": "Przesunie się cała lokalizacja, razem z {{count, number}} innymi stacjami",
+      "placeMoved_many": "Przesunie się cała lokalizacja, razem z {{count, number}} innymi stacjami",
+      "placeMoved_other": "Przesunie się cała lokalizacja, razem z {{count, number}} innej stacji",
       "proposedOwner": "Zgłoszenie proponuje nowego właściciela obiektu: {{name}}",
-      "ownerCreatedOnApproval": "Powstanie przy zatwierdzeniu",
-      "similarOwner": "Podobny jest już na liście: {{name}}",
+      "ownerCreatedOnApproval": "Trafi na listę po zatwierdzeniu",
+      "similarOwner": "Na liście jest już podobny: {{name}}",
       "renameOwner": "Popraw nazwę",
       "useExistingOwner": "Użyj istniejącego",
-      "orphanCells_one": "Zgłoszenie zmienia {{count, number}} komórkę, której nie ma już na stacji. Taki wpis blokuje zatwierdzenie i zniknie, gdy zapiszesz poprawkę komórek",
-      "orphanCells_few": "Zgłoszenie zmienia {{count, number}} komórki, których nie ma już na stacji. Takie wpisy blokują zatwierdzenie i znikną, gdy zapiszesz poprawkę komórek",
-      "orphanCells_many": "Zgłoszenie zmienia {{count, number}} komórek, których nie ma już na stacji. Takie wpisy blokują zatwierdzenie i znikną, gdy zapiszesz poprawkę komórek",
-      "orphanCells_other": "Zgłoszenie zmienia {{count, number}} komórki, których nie ma już na stacji. Takie wpisy blokują zatwierdzenie i znikną, gdy zapiszesz poprawkę komórek",
-      "orphanSectors_one": "Zgłoszenie zmienia {{count, number}} azymut, którego nie ma już na stacji. Ten wpis zniknie ze zgłoszenia, gdy zapiszesz poprawkę azymutów",
-      "orphanSectors_few": "Zgłoszenie zmienia {{count, number}} azymuty, których nie ma już na stacji. Te wpisy znikną ze zgłoszenia, gdy zapiszesz poprawkę azymutów",
-      "orphanSectors_many": "Zgłoszenie zmienia {{count, number}} azymutów, których nie ma już na stacji. Te wpisy znikną ze zgłoszenia, gdy zapiszesz poprawkę azymutów",
-      "orphanSectors_other": "Zgłoszenie zmienia {{count, number}} azymutu, których nie ma już na stacji. Te wpisy znikną ze zgłoszenia, gdy zapiszesz poprawkę azymutów"
+      "orphanCells_one": "Zgłoszenie zmienia {{count, number}} komórkę, której nie ma już na stacji, i to blokuje zatwierdzenie. Zapisz poprawkę komórek, aby usunąć ten wpis",
+      "orphanCells_few": "Zgłoszenie zmienia {{count, number}} komórki, których nie ma już na stacji, i to blokuje zatwierdzenie. Zapisz poprawkę komórek, aby usunąć te wpisy",
+      "orphanCells_many": "Zgłoszenie zmienia {{count, number}} komórek, których nie ma już na stacji, i to blokuje zatwierdzenie. Zapisz poprawkę komórek, aby usunąć te wpisy",
+      "orphanCells_other": "Zgłoszenie zmienia {{count, number}} komórki, których nie ma już na stacji, i to blokuje zatwierdzenie. Zapisz poprawkę komórek, aby usunąć te wpisy",
+      "orphanSectors_one": "Zgłoszenie zmienia {{count, number}} azymut, którego nie ma już na stacji. Zapisz poprawkę azymutów, aby usunąć ten wpis",
+      "orphanSectors_few": "Zgłoszenie zmienia {{count, number}} azymuty, których nie ma już na stacji. Zapisz poprawkę azymutów, aby usunąć te wpisy",
+      "orphanSectors_many": "Zgłoszenie zmienia {{count, number}} azymutów, których nie ma już na stacji. Zapisz poprawkę azymutów, aby usunąć te wpisy",
+      "orphanSectors_other": "Zgłoszenie zmienia {{count, number}} azymutu, których nie ma już na stacji. Zapisz poprawkę azymutów, aby usunąć te wpisy"
     },
     "ownerName": {
-      "title": "Popraw nazwę właściciela obiektów",
-      "description": "Właściciel o tej nazwie powstanie, gdy zatwierdzisz zgłoszenie",
+      "title": "Popraw nazwę właściciela obiektu",
+      "description": "Ten właściciel trafi na listę, gdy zatwierdzisz zgłoszenie",
       "submit": "Popraw nazwę"
     },
     "approve": {
@@ -292,17 +292,17 @@
       "stationChanges_many": "Stacja {{station}}: {{count, number}} zmian w zgłoszeniu",
       "stationChanges_other": "Stacja {{station}}: {{count, number}} zmiany w zgłoszeniu",
       "stationCreated": "Powstanie stacja {{station}}",
-      "stationDeleted": "Stacja {{station}} zostanie oznaczona jako nieaktywna",
-      "siteIdRemoved": "ID stacji {{siteId}} zostanie usunięte: stacja będzie widoczna jako {{nodeName}}",
-      "newOwner": "Powstanie nowy właściciel obiektu: {{name}}",
-      "placeChanges_one": "Miejsce {{place}}: {{changes}}, także dla {{count, number}} pozostałej stacji",
-      "placeChanges_few": "Miejsce {{place}}: {{changes}}, także dla {{count, number}} pozostałych stacji",
-      "placeChanges_many": "Miejsce {{place}}: {{changes}}, także dla {{count, number}} pozostałych stacji",
-      "placeChanges_other": "Miejsce {{place}}: {{changes}}, także dla {{count, number}} pozostałej stacji",
-      "placeMoved_one": "Miejsce {{place}} przesunie się razem z {{count, number}} pozostałą stacją",
-      "placeMoved_few": "Miejsce {{place}} przesunie się razem z {{count, number}} pozostałymi stacjami",
-      "placeMoved_many": "Miejsce {{place}} przesunie się razem z {{count, number}} pozostałymi stacjami",
-      "placeMoved_other": "Miejsce {{place}} przesunie się razem z {{count, number}} pozostałej stacji",
+      "stationDeleted": "Stacja {{station}} stanie się nieaktywna",
+      "siteIdRemoved": "ID stacji {{siteId}} zniknie, a stacja będzie widoczna jako {{nodeName}}",
+      "newOwner": "Na listę trafi nowy właściciel obiektu: {{name}}",
+      "placeChanges_one": "Lokalizacja {{place}}: {{changes}}, także dla {{count, number}} innej stacji",
+      "placeChanges_few": "Lokalizacja {{place}}: {{changes}}, także dla {{count, number}} innych stacji",
+      "placeChanges_many": "Lokalizacja {{place}}: {{changes}}, także dla {{count, number}} innych stacji",
+      "placeChanges_other": "Lokalizacja {{place}}: {{changes}}, także dla {{count, number}} innej stacji",
+      "placeMoved_one": "Lokalizacja {{place}} przesunie się razem z {{count, number}} inną stacją",
+      "placeMoved_few": "Lokalizacja {{place}} przesunie się razem z {{count, number}} innymi stacjami",
+      "placeMoved_many": "Lokalizacja {{place}} przesunie się razem z {{count, number}} innymi stacjami",
+      "placeMoved_other": "Lokalizacja {{place}} przesunie się razem z {{count, number}} innej stacji",
       "placeFields": {
         "regionId": "nowy region",
         "city": "nowe miasto",
@@ -311,17 +311,17 @@
         "structureOwner": "nowy właściciel",
         "structureNote": "nowy opis obiektu"
       },
-      "photos_one": "{{count, number}} zdjęcie trafi do lokalizacji i na stację",
-      "photos_few": "{{count, number}} zdjęcia trafią do lokalizacji i na stację",
-      "photos_many": "{{count, number}} zdjęć trafi do lokalizacji i na stację",
-      "photos_other": "{{count, number}} zdjęcia trafi do lokalizacji i na stację",
-      "corrections": "Twoje poprawki: {{count, number}} - zapiszą się razem z zatwierdzeniem",
+      "photos_one": "{{count, number}} zdjęcie trafi do lokalizacji i do stacji",
+      "photos_few": "{{count, number}} zdjęcia trafią do lokalizacji i do stacji",
+      "photos_many": "{{count, number}} zdjęć trafi do lokalizacji i do stacji",
+      "photos_other": "{{count, number}} zdjęcia trafi do lokalizacji i do stacji",
+      "corrections": "Twoje poprawki: {{count, number}}, zapiszą się razem z zatwierdzeniem",
       "noteLabel": "Notatka dla zgłaszającego",
-      "notePlaceholder": "Opcjonalnie, np. podziękowanie albo co poprawiono"
+      "notePlaceholder": "Opcjonalnie, np. podziękowanie albo opis poprawek"
     },
     "reject": {
       "title": "Odrzucić zgłoszenie?",
-      "description": "W bazie nic się nie zmieni. Zdjęcia ze zgłoszenia zostaną usunięte po 30 dniach",
+      "description": "W bazie nic się nie zmieni. Zdjęcia ze zgłoszenia znikną po 30 dniach",
       "noteLabel": "Powód odrzucenia",
       "notePlaceholder": "Napisz zgłaszającemu, co jest nie tak",
       "submit": "Odrzuć"

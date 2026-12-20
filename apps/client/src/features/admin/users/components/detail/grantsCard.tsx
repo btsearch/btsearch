@@ -201,7 +201,7 @@ function GrantRemoveDialog({ user, grant, isLastGrant, open, onOpenChange }: Gra
       }}
       title={t("users.detail.grants.remove.title")}
       description={description}
-      confirmLabel={t("common:actions.delete")}
+      confirmLabel={t("common:actions.remove")}
       pending={removeMutation.isPending}
       onConfirm={() => removeMutation.mutate()}
     />

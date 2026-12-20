@@ -3,24 +3,24 @@
   "triggerUnread": "Notifications, {{count}} unread",
   "unread": "unread",
   "empty": "No notifications yet",
-  "emptyDescription": "Decisions on your submissions and changes to stations you watch will show up here.",
+  "emptyDescription": "Decisions on your submissions and changes to stations you watch will show up here",
   "markAllRead": "Mark all as read",
   "delete": "Delete notification",
   "clearConfirm": {
     "title": "Clear all notifications?",
-    "description": "All your notifications will be deleted, including unread ones. This can't be undone"
+    "description": "This deletes all your notifications, including unread ones. You can't undo this"
   },
   "loadOlder": "Load older",
   "allLoaded": "That's all your notifications",
   "pushTitle": "Push notifications",
-  "pushEnable": "Enable",
-  "enabling": "Enabling...",
-  "pushDescription": "Get notified about submission updates",
+  "pushEnable": "Turn on",
+  "enabling": "Turning on...",
+  "pushDescription": "We'll let you know about your submissions and watched stations",
   "registerStationDeleted": "Station removed from the register",
   "types": {
     "submissionAccepted": "Submission approved",
     "submissionRejected": "Submission rejected",
-    "submissionPhotoUploadFailed": "Submission deleted because photos were not uploaded",
+    "submissionPhotoUploadFailed": "Submission deleted because its photos didn't upload",
     "submissionCreated": "New submission",
     "stationCellsChanged": "Station cells changed",
     "stationPhotosAdded": "Station photos added",
@@ -43,10 +43,10 @@
     "events_one": "<n>{{count}}</n> event",
     "events_other": "<n>{{count}}</n> events"
   },
-  "permissionDenied": "Notification permission denied",
-  "pushEnabled": "Push notifications enabled",
-  "pushFailed": "Failed to enable notifications",
-  "pushDisableFailed": "Failed to disable notifications",
+  "permissionDenied": "Your browser blocks notifications. Allow them in its settings",
+  "pushEnabled": "Push notifications turned on",
+  "pushFailed": "Couldn't turn on notifications",
+  "pushDisableFailed": "Couldn't turn off notifications",
   "pushUnsupported": "This browser doesn't support push notifications",
-  "pushNotConfigured": "Push notifications aren't configured in this version of the app"
+  "pushNotConfigured": "Push notifications aren't available here"
 }

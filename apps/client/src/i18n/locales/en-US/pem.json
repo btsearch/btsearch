@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Browse planned, completed, and canceled electromagnetic field measurements from SI2PEM, along with inactive stations and installation filings"
+    "description": "Planned, completed and canceled EMF measurements from SI2PEM, along with inactive stations and installation filings"
   },
   "tabs": {
     "planned": "Planned",
@@ -11,7 +11,7 @@
     "installations": "Filings"
   },
   "table": {
-    "caption": "EMF measurement records",
+    "caption": "SI2PEM records",
     "measurementDate": "Measurement period",
     "disabledDate": "Deactivation date",
     "lab": "Laboratory",
@@ -26,12 +26,12 @@
     "referenceNo": "Reference no."
   },
   "filters": {
-    "controls": "EMF measurement filters"
+    "controls": "SI2PEM filters"
   },
   "states": {
-    "loading": "Loading EMF measurements...",
-    "errorTitle": "Couldn't load EMF measurements",
-    "emptyTitle": "No records to display",
-    "emptyFiltered": "No records match the selected filters"
+    "loading": "Loading SI2PEM data...",
+    "errorTitle": "Couldn't load SI2PEM data",
+    "emptyTitle": "No records",
+    "emptyFiltered": "Nothing matches the filters you picked"
   }
 }

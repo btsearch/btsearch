@@ -1,5 +1,5 @@
 {
-  "description": "Częstotliwości, które mają operatorzy komórkowi",
+  "description": "Częstotliwości poszczególnych operatorów komórkowych",
   "loadFailed": "Nie udało się wczytać danych o widmie",
   "sources": "Źródła:",
   "range": "{{low}}-{{high}} MHz",
@@ -9,7 +9,7 @@
     "mhz": "{{width}} MHz"
   },
   "empty": {
-    "title": "Brak danych o widmie",
+    "title": "Nie ma jeszcze danych o widmie",
     "description": "Nikt jeszcze nie dodał częstotliwości operatorów"
   },
   "summary": {
@@ -20,7 +20,7 @@
     "share": "Udział",
     "breakdown": "2x{{paired}} + {{unpaired}}",
     "joint": "w tym {{width}} MHz we wspólnej licencji",
-    "note": "Szerokości w MHz. 2x to ta sama szerokość w Downlink i Uplink",
+    "note": "Szerokości w MHz. 2x to ta sama szerokość w downlinku i uplinku",
     "highlight": "Wyróżnij {{name}}",
     "showAll": "Pokaż wszystkich operatorów"
   },
@@ -37,8 +37,8 @@
     "downlink": "Downlink",
     "uplink": "Uplink",
     "tdd": "TDD",
-    "later": "Zaczną obowiązywać później",
-    "regional": "Zakresy regionalne"
+    "later": "Od późniejszej daty",
+    "regional": "Licencje regionalne"
   },
   "holding": {
     "blockLabel": "{{name}}: {{width}} MHz, {{range}}",

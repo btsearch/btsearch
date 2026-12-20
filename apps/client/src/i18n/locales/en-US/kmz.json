@@ -1,6 +1,6 @@
 {
   "page": {
-    "subtitle": "Pre-generated Google Earth files from our register imports"
+    "subtitle": "Ready-made Google Earth files with register data"
   },
   "type": {
     "label": "File type",
@@ -27,17 +27,17 @@
     "count_one": "{{ count, number }} file",
     "count_other": "{{ count, number }} files",
     "downloading": "Downloading...",
-    "noDates": "No exports yet",
-    "noDatesSubtitle": "Nothing has been generated for this type and source yet",
+    "noDates": "No files yet",
+    "noDatesSubtitle": "Try another file type or source",
     "emptyTitle": "No files for this date",
-    "emptySubtitle": "Try a different date, source, or region",
+    "emptySubtitle": "Try another date, source or region",
     "filteredEmptyTitle": "No files match these filters",
-    "filteredEmptySubtitle": "Clear filters to see every file for this date",
-    "errorTitle": "Could not load KMZ files"
+    "filteredEmptySubtitle": "Clear the filters to see every file for this date",
+    "errorTitle": "Couldn't load KMZ files"
   },
   "file": {
     "new_stations": "New stations",
     "new_radiolines": "New microwave links"
   },
-  "downloadError": "Couldn't download the file. Please try again"
+  "downloadError": "Couldn't download the file. Try again"
 }

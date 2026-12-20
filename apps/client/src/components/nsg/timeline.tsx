@@ -218,7 +218,7 @@ export function Timeline({
           </ChartContainer>
           <p className="text-xs text-muted-foreground">
             {t(plottedCount < count ? "chart.sampled" : "chart.count", { count, plotted: plottedCount })}
-            {metric === "sinr" ? ` ${t("chart.sinrHint")}` : ""}
+            {metric === "sinr" ? `. ${t("chart.sinrHint")}` : ""}
           </p>
         </div>
       )}

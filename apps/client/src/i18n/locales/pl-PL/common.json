@@ -35,7 +35,7 @@
     "next": "Dalej",
     "previous": "Poprzedni",
     "done": "Gotowe",
-    "loading": "Ładowanie...",
+    "loading": "Wczytywanie...",
     "copy": "Kopiuj",
     "copyField": "Kopiuj {{field}}",
     "copied": "Skopiowano!",
@@ -149,8 +149,8 @@
     "mnoName": "Nazwa {{brand}}",
     "cells": "Komórki",
     "newStation": "Nowa stacja",
-    "submitted": "Zgłoszone",
-    "reviewed": "Przejrzane",
+    "submitted": "Zgłoszono",
+    "reviewed": "Rozpatrzono",
     "bands_one": "{{count, number}} pasmo",
     "bands_few": "{{count, number}} pasma",
     "bands_many": "{{count, number}} pasm",
@@ -193,14 +193,14 @@
     "added": "Dodano"
   },
   "stationNumber": {
-    "enb": "Numer stacji nie jest znany. Nazwa pochodzi od eNBID stacji",
-    "gnb": "Numer stacji nie jest znany. Nazwa pochodzi od gNBID stacji",
-    "cell": "Numer stacji nie jest znany. Nazwa pochodzi od jednej z komórek stacji",
-    "none": "Numer stacji nie jest znany"
+    "enb": "Nie znamy numeru tej stacji, więc jej nazwa pochodzi od eNBID",
+    "gnb": "Nie znamy numeru tej stacji, więc jej nazwa pochodzi od gNBID",
+    "cell": "Nie znamy numeru tej stacji, więc jej nazwa pochodzi od jednej z komórek",
+    "none": "Nie znamy numeru tej stacji"
   },
   "placeholder": {
     "search": "Szukaj...",
-    "notes": "Dodatkowe informacje (opcjonalnie)...",
+    "notes": "Dodatkowe informacje (opcjonalnie)",
     "selectBand": "Wybierz pasmo...",
     "selectOperator": "Wybierz operatora...",
     "selectOperators": "Wybierz operatorów...",
@@ -213,11 +213,11 @@
   },
   "password": {
     "new": "Nowe hasło",
-    "newPlaceholder": "Wprowadź nowe hasło",
-    "confirm": "Potwierdź hasło",
+    "newPlaceholder": "Wpisz nowe hasło",
+    "confirm": "Powtórz hasło",
     "tooShort": "Hasło musi mieć co najmniej 8 znaków",
     "mismatch": "Hasła nie są identyczne",
-    "placeholder": "Wprowadź hasło"
+    "placeholder": "Wpisz hasło"
   },
   "status": {
     "all": "Wszystkie",
@@ -244,12 +244,12 @@
     "previousPage": "Poprzednia strona",
     "nextPage": "Następna strona",
     "lastPage": "Ostatnia strona",
-    "rows": "Liczba wierszy",
+    "rows": "Wiersze",
     "rowsPerPage": "Wierszy na stronę"
   },
   "time": {
     "justNow": "przed chwilą",
-    "completedIn": "Ukończono w {{duration}}",
+    "completedIn": "Gotowe w {{duration}}",
     "minutesAgo_one": "{{count, number}} minutę temu",
     "minutesAgo_few": "{{count, number}} minuty temu",
     "minutesAgo_many": "{{count, number}} minut temu",
@@ -270,20 +270,20 @@
     "yearsAgo_many": "{{count, number}} lat temu"
   },
   "validation": {
-    "required": "To pole jest wymagane",
+    "required": "Wypełnij to pole",
     "invalid": "Nieprawidłowa wartość",
-    "addressOwnWordForbidden": "Wpisz rzeczywisty adres zamiast wariantów słowa \"własna\", np. \"wieża T-Mobile\"",
-    "invalidCode": "Nieprawidłowy kod. Spróbuj ponownie"
+    "addressOwnWordForbidden": "Wpisz rzeczywisty adres bez słowa \"własna\", np. \"wieża T-Mobile\"",
+    "invalidCode": "Kod się nie zgadza. Spróbuj ponownie"
   },
   "duplicateStation": {
-    "exists": "Stacja <mono>{{stationId}}</mono> już istnieje w bazie",
+    "exists": "Stacja <mono>{{stationId}}</mono> jest już w bazie",
     "edit": "Edytuj istniejącą stację"
   },
   "error": {
     "loadTitle": "Nie udało się wczytać danych",
     "loadDescription": "Sprawdź połączenie i spróbuj ponownie",
     "refreshFailed": "Nie udało się odświeżyć danych",
-    "actionFailed": "Nie udało się wykonać operacji",
+    "actionFailed": "Nie udało się tego zrobić",
     "serverUnreachable": "Nie udało się połączyć z serwerem",
     "tryLater": "Spróbuj ponownie za chwilę",
     "reloadOrTryLater": "Odśwież stronę lub spróbuj ponownie za chwilę",
@@ -300,34 +300,34 @@
     "browseStations": "Przeglądaj stacje",
     "notFound": {
       "title": "Brak zasięgu",
-      "description": "Pod tym adresem nie ma żadnej strony. Mogła zostać przeniesiona albo w linku jest literówka"
+      "description": "Pod tym adresem nic nie ma. Strona mogła zmienić adres albo w linku jest literówka"
     },
     "crash": {
       "title": "Połączenie zerwane",
-      "description": "Ta strona napotkała nieoczekiwany błąd. Połącz się ponownie, a jeśli problem wróci, odśwież stronę",
+      "description": "Coś poszło nie tak na tej stronie. Połącz ponownie, a jeśli to nie pomoże, odśwież stronę",
       "retry": "Połącz ponownie"
     },
     "forbidden": {
       "title": "Komórka zablokowana",
-      "description": "Ta część serwisu jest dostępna tylko dla uprawnionych kont. Jeśli to pomyłka, sprawdź, czy korzystasz z właściwego konta"
+      "description": "Twoje konto nie ma dostępu do tej strony. Jeśli to pomyłka, sprawdź, czy korzystasz z właściwego konta"
     },
     "signInRequired": {
       "title": "Zaloguj się, aby kontynuować",
-      "description": "Ta część serwisu jest dostępna tylko dla zalogowanych użytkowników"
+      "description": "Ta strona jest tylko dla zalogowanych"
     },
     "maintenance": {
       "title": "Przerwa techniczna",
-      "description": "Pracujemy nad serwisem. Spróbuj ponownie za chwilę",
+      "description": "Pracujemy nad serwisem. Zajrzyj tu za chwilę",
       "retry": "Sprawdź ponownie",
       "signIn": "Logowanie administratora",
-      "settings": "Ustawienia systemu"
+      "settings": "Ustawienia systemowe"
     }
   },
   "toast": {
-    "closeStationDialogFirst": "Zamknij najpierw jedno okno, aby otworzyć kolejne"
+    "closeStationDialogFirst": "Najpierw zamknij jedno z otwartych okien"
   },
   "backendUnavailable": {
-    "description": "Serwer jest obecnie niedostępny. Spróbuj ponownie później"
+    "description": "Serwer nie odpowiada. Spróbuj ponownie za chwilę"
   },
   "notFound": {
     "address": "Brak adresu"
@@ -335,15 +335,15 @@
   "empty": {
     "comments": "Brak komentarzy",
     "data": "Brak danych",
-    "changes": "Brak zarejestrowanych zmian"
+    "changes": "Brak zmian"
   },
   "pwa": {
     "updateAvailable": "Dostępna jest nowa wersja",
-    "updateDescription": "Odśwież, aby uzyskać najnowsze funkcje i poprawki"
+    "updateDescription": "Zaktualizuj, aby dostać najnowsze funkcje i poprawki"
   },
   "cookieConsent": {
     "title": "Używamy plików cookie",
-    "description": "Strona używa reklamowych plików cookie, aby wyświetlać trafne reklamy, które pomagają utrzymać ją bezpłatną. Możesz to zmienić w dowolnym momencie w Preferencjach",
+    "description": "Reklamowe pliki cookie pozwalają nam pokazywać trafne reklamy, które pomagają utrzymać darmowy serwis. W każdej chwili możesz to zmienić w Preferencjach",
     "learnMore": "Dowiedz się więcej",
     "accept": "Akceptuję",
     "decline": "Odrzucam"
@@ -353,14 +353,14 @@
     "admin": "Administrator"
   },
   "impersonation": {
-    "start": "Zaloguj jako",
+    "start": "Zaloguj się jako",
     "confirm": {
       "title": "Zalogować się jako {{name}}?",
-      "description": "Zobaczysz serwis tak, jak widzi go to konto. Wszystko, co zrobisz, zostanie zapisane jako działanie tego konta. Sesja trwa godzinę"
+      "description": "Zobaczysz serwis tak, jak widzi go ta osoba, a wszystko, co zrobisz, zapisze się na jej konto. Sesja trwa godzinę"
     },
     "unavailable": {
-      "admin": "Na konto administratora nie można się zalogować",
-      "banned": "Zablokowane konto nie może mieć sesji",
+      "admin": "Nie można zalogować się na konto administratora",
+      "banned": "Nie można zalogować się na zablokowane konto",
       "pendingApproval": "Najpierw zatwierdź konto"
     },
     "actingAs": "Działasz jako",
@@ -398,9 +398,9 @@
   },
   "sharedNetworks": {
     "cellTitle": "Komórka współdzielona z innymi sieciami",
-    "cellHint": "Poza operatorem stacji ta komórka nadaje też dla poniższych sieci. Telefony tych sieci korzystają z niej jak z komórki własnej sieci w ramach <mocnLink>MOCN</mocnLink>",
-    "tableHint": "Poza operatorem stacji każda komórka {{rat}} tej stacji nadaje też dla poniższych sieci. Telefony tych sieci korzystają z nich jak z komórek własnej sieci w ramach <mocnLink>MOCN</mocnLink>",
+    "cellHint": "W ramach <mocnLink>MOCN</mocnLink> ta komórka obsługuje też telefony poniższych sieci",
+    "tableHint": "W ramach <mocnLink>MOCN</mocnLink> każda komórka {{rat}} tej stacji obsługuje też telefony poniższych sieci",
     "stationTitle": "Stacja współdzielona z innymi sieciami",
-    "stationHint": "Co najmniej jedna komórka tej stacji nadaje też dla poniższych sieci. Telefony tych sieci korzystają z niej jak z komórki własnej sieci w ramach <mocnLink>MOCN</mocnLink>"
+    "stationHint": "W ramach <mocnLink>MOCN</mocnLink> co najmniej jedna komórka tej stacji obsługuje też telefony poniższych sieci"
   }
 }

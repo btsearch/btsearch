@@ -41,8 +41,8 @@
     "internalByRegion": "Stations per region",
     "photosPerOperator": "Photos per operator",
     "photosByRegion": "Photos per region",
-    "history": "Historical trends",
-    "noHistoryData": "No historical data yet"
+    "history": "Changes over time",
+    "noHistoryData": "No history yet"
   },
   "completeness": {
     "title": "Completeness",
@@ -76,7 +76,7 @@
     "readingsThisMonth": "Readings this month",
     "fewPeople": "Fewer than 3 people",
     "readingsTitle": "Readings in the last 12 months",
-    "readingsDescription": "Readings from months when fewer than 3 people measured are hidden",
+    "readingsDescription": "Readings are hidden for months when fewer than 3 people measured",
     "people": "People",
     "sitesDescription": "Public stations estimated from measurements",
     "matched": "Matched to a station in the database",
@@ -96,16 +96,16 @@
     "refreshedOn": "Refreshed {{date}}",
     "rankThisMonth": "Your position this month:",
     "rankAllTime": "Your all-time position:",
-    "notListed": "You're not on the leaderboard. You can turn this on in the measurement settings",
+    "notListed": "You're not on the leaderboard. You can change this in the measurement settings",
     "measurementSettings": "Measurement settings",
     "emptyMonth": "The leaderboard is empty for the selected month",
     "emptyAllTime": "Nobody is on the leaderboard yet"
   },
   "permitsByMonth": {
-    "description": "Select a month to inspect {{source}} station and permit counts",
-    "registerDescription": "Select a month to inspect register station and permit counts",
+    "description": "Pick a month to see how many {{source}} stations and permits there were",
+    "registerDescription": "Pick a month to see how many stations and permits the register had",
     "summary": "Stations and permits. {{dates}}",
-    "snapshotDate": "Data from {{date}} vs {{previousDate}}",
+    "snapshotDate": "Data from {{date}}, compared with {{previousDate}}",
     "views": {
       "stations": "Stations",
       "permits": "Permits"
@@ -113,13 +113,13 @@
     "export": {
       "button": "Download PNG",
       "generating": "Generating PNG...",
-      "error": "Couldn't generate the image. Please try again",
+      "error": "Couldn't generate the image. Try again",
       "imageTitle": "{{source}} in {{month}} {{year}}",
       "registerImageTitle": "Permit register in {{month}} {{year}}"
     }
   },
   "microwaveLinks": {
-    "description": "A link between two points counts once, however many channels it has",
+    "description": "A link between two points counts as one, however many channels it has",
     "registerEntries_one": "{{count, number}} register entry",
     "registerEntries_other": "{{count, number}} register entries",
     "change": "Change this month",
@@ -137,13 +137,13 @@
     "capacityDescription": "Calculated from channel width and modulation",
     "unknownCapacity": "Unknown",
     "vendors": "Equipment vendors",
-    "vendorsDescription": "The vendor is unknown for links added after this date",
+    "vendorsDescription": "We don't know the vendor of links added after this date",
     "otherVendors": "Others",
     "otherOperators": "Others",
     "specsAsOf": "Technical data from {{date}}",
     "history": "Microwave links over time",
     "historyStartsOn": "History starts on {{date}}",
-    "historyAfterImport": "The chart fills in after the next import"
+    "historyAfterImport": "The chart will fill in after the next import"
   },
   "filters": {
     "granularity": "Period",

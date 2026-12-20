@@ -2,13 +2,13 @@
   "import": {
     "select": "Otwórz log",
     "drop": "Upuść tutaj log NSG lub nagranie Cellrec",
-    "hint": "Wybierz log, aby przejrzeć zapisane pomiary",
+    "hint": "Albo wybierz plik, aby zobaczyć zapisane w nim pomiary",
     "formats": "Obsługiwane pliki: .log i .gz (NSG) oraz .crec (Cellreader / BTSearch)",
     "clear": "Zamknij log",
     "parsing": "Wczytywanie logu...",
     "progress": "Postęp wczytywania logu",
-    "failed": "Nie udało się wczytać logu",
-    "retry": "Upewnij się, że to prawidłowy log NSG (.log lub .gz) albo nagranie Cellrec (.crec), i spróbuj ponownie"
+    "failed": "Nie udało się wczytać tego logu",
+    "retry": "Sprawdź, czy to log NSG (.log lub .gz) albo nagranie Cellrec (.crec), i spróbuj ponownie"
   },
   "filters": {
     "sim": "Karta SIM",
@@ -31,25 +31,25 @@
   "analysis": {
     "run": "Analizuj stacje",
     "running": "Analizowanie stacji...",
-    "retry": "Ponów analizę stacji"
+    "retry": "Analizuj stacje ponownie"
   },
   "chart": {
     "title": "Historia sygnału",
-    "hint": "Wykres obejmuje komórki w eterze oraz odkodowane komórki. Wybierz punkt, aby zobaczyć pomiary z danego momentu",
-    "select": "Wybierz ten punkt, aby zobaczyć pomiary",
+    "hint": "Wykres pokazuje komórki obsługujące i inne odkodowane komórki główne. Wybierz punkt, aby zobaczyć pomiary z tego momentu",
+    "select": "Wybierz ten punkt, aby zobaczyć jego pomiary",
     "metric": "Parametr sygnału",
     "signal": "Sygnał (dBm)",
     "time": "Czas",
     "empty": "Brak danych dla wybranego parametru i filtrów. Wybierz inny parametr lub zmień filtry",
-    "count_one": "Zapisano {{count, number}} pomiar sygnału. Punkt pokazuje próbkę bez interpolacji",
-    "count_few": "Zapisano {{count, number}} pomiary sygnału. Punkty pokazują próbki bez interpolacji",
-    "count_many": "Zapisano {{count, number}} pomiarów sygnału. Punkty pokazują próbki bez interpolacji",
-    "count_other": "Zapisano {{count, number}} pomiaru sygnału. Punkty pokazują próbki bez interpolacji",
+    "count_one": "Zapisano {{count, number}} pomiar sygnału. Punkt pokazuje go bez interpolacji",
+    "count_few": "Zapisano {{count, number}} pomiary sygnału. Punkty pokazują odczyty bez interpolacji",
+    "count_many": "Zapisano {{count, number}} pomiarów sygnału. Punkty pokazują odczyty bez interpolacji",
+    "count_other": "Zapisano {{count, number}} pomiaru sygnału. Punkty pokazują odczyty bez interpolacji",
     "sampled_one": "Wyświetlono {{plotted, number}} z {{count, number}} pomiaru",
     "sampled_few": "Wyświetlono {{plotted, number}} z {{count, number}} pomiarów",
     "sampled_many": "Wyświetlono {{plotted, number}} z {{count, number}} pomiarów",
     "sampled_other": "Wyświetlono {{plotted, number}} z {{count, number}} pomiaru",
-    "sinrHint": "SINR jest pokazany w oryginalnej postaci; skala i jednostki nie są przeliczane"
+    "sinrHint": "SINR jest pokazany tak, jak zapisano go w logu, bez przeliczania skali i jednostek"
   },
   "replay": {
     "play": "Odtwórz",
@@ -63,26 +63,26 @@
   },
   "snapshot": {
     "serving": "Główna komórka (PC)",
-    "registeredCells_one": "{{count, number}} komórka główna",
-    "registeredCells_few": "{{count, number}} komórki główne",
-    "registeredCells_many": "{{count, number}} komórek głównych",
-    "registeredCells_other": "{{count, number}} komórki głównej",
+    "registeredCells_one": "{{count, number}} główna komórka",
+    "registeredCells_few": "{{count, number}} główne komórki",
+    "registeredCells_many": "{{count, number}} głównych komórek",
+    "registeredCells_other": "{{count, number}} głównej komórki",
     "noServing": "Brak głównej komórki w tym momencie",
     "ltePrimaryCell": "Główna komórka LTE (PC)",
     "nrPrimaryCell": "Główna komórka NR {{mode}} (PC)",
     "nrSecondaryCell": "Dodatkowa komórka NR {{mode}} (SC)",
     "nrCell": "Komórka NR {{mode}}",
-    "neighboringCells_one": "{{count, number}} komórka sąsiednia",
-    "neighboringCells_few": "{{count, number}} komórki sąsiednie",
-    "neighboringCells_many": "{{count, number}} komórek sąsiednich",
-    "neighboringCells_other": "{{count, number}} komórki sąsiedniej",
-    "title": "Zestaw pomiarów",
+    "neighboringCells_one": "{{count, number}} sąsiednia komórka",
+    "neighboringCells_few": "{{count, number}} sąsiednie komórki",
+    "neighboringCells_many": "{{count, number}} sąsiednich komórek",
+    "neighboringCells_other": "{{count, number}} sąsiedniej komórki",
+    "title": "Pomiary z tego momentu",
     "empty": "Brak pomiarów pasujących do wybranych filtrów",
-    "scrub": "Przeglądaj zestawy pomiarów"
+    "scrub": "Przeglądaj pomiary w czasie"
   },
   "history": {
     "title": "Historia pomiarów",
-    "empty": "Żadne pomiary komórek nie pasują do wybranych filtrów"
+    "empty": "Brak pomiarów komórek pasujących do wybranych filtrów"
   },
   "events": {
     "title": "Historia zdarzeń",
@@ -95,15 +95,15 @@
     "title": "Sygnalizacja modemu",
     "layer": "Warstwa",
     "allLayers": "Wszystkie warstwy",
-    "empty": "Brak obsługiwanych komunikatów sygnalizacyjnych pasujących do filtrów",
-    "truncated": "Wyświetlono {{shown, number}} z {{count, number}} odkodowanych komunikatów zachowanych z tego logu",
+    "empty": "Żadne obsługiwane komunikaty sygnalizacyjne nie pasują do filtrów",
+    "truncated": "Wyświetlono {{shown, number}} z {{count, number}} odkodowanych komunikatów z tego logu",
     "channel": "Kanał",
     "bytes": "{{count, number}} B",
     "logCode": "Kod logu",
     "version": "Wersja",
     "recordOffset": "Pozycja rekordu",
     "transportMessage": "Komunikat {{rat}} {{layer}}",
-    "transportFallback": "Pełne dekodowanie protokołu jest niedostępne dla tego komunikatu. Poniżej pokazano metadane transportowe i surowy PDU.",
+    "transportFallback": "Tego komunikatu nie da się w pełni odkodować. Poniżej są metadane transportowe i surowy PDU",
     "direction": {
       "unknown": "Nieznany kierunek"
     },
@@ -121,10 +121,10 @@
     "selected": "Pozycja najbliższa wybranemu momentowi"
   },
   "metadata": {
-    "records_one": "Odczytano {{count, number}} zdarzenie Androida. Łączna liczba rekordów: {{records, number}}. Pozostałe typy rekordów obejmują nieodkodowane dane modemu",
-    "records_few": "Odczytano {{count, number}} zdarzenia Androida. Łączna liczba rekordów: {{records, number}}. Pozostałe typy rekordów obejmują nieodkodowane dane modemu",
-    "records_many": "Odczytano {{count, number}} zdarzeń Androida. Łączna liczba rekordów: {{records, number}}. Pozostałe typy rekordów obejmują nieodkodowane dane modemu",
-    "records_other": "Odczytano {{count, number}} zdarzenia Androida. Łączna liczba rekordów: {{records, number}}. Pozostałe typy rekordów obejmują nieodkodowane dane modemu",
+    "records_one": "Odczytano {{count, number}} zdarzenie Androida. Wszystkich rekordów: {{records, number}}. Reszta to między innymi nieodkodowane dane modemu",
+    "records_few": "Odczytano {{count, number}} zdarzenia Androida. Wszystkich rekordów: {{records, number}}. Reszta to między innymi nieodkodowane dane modemu",
+    "records_many": "Odczytano {{count, number}} zdarzeń Androida. Wszystkich rekordów: {{records, number}}. Reszta to między innymi nieodkodowane dane modemu",
+    "records_other": "Odczytano {{count, number}} zdarzenia Androida. Wszystkich rekordów: {{records, number}}. Reszta to między innymi nieodkodowane dane modemu",
     "timeRegressions_one": "W {{count, number}} rekordzie znacznik czasu jest wcześniejszy niż w poprzednim rekordzie",
     "timeRegressions_few": "W {{count, number}} rekordach znacznik czasu jest wcześniejszy niż w poprzednim rekordzie",
     "timeRegressions_many": "W {{count, number}} rekordach znacznik czasu jest wcześniejszy niż w poprzednim rekordzie",

@@ -1,49 +1,49 @@
 {
   "userPage": {
-    "description": "Stations and cells you have submitted for verification"
+    "description": "Stations and cells you've sent for review"
   },
   "detail": {
     "title": "Submission review",
-    "readOnly": "This submission has been reviewed and can no longer be edited",
+    "readOnly": "This submission has been reviewed, so you can't edit it anymore",
     "submitter": "Submitter",
     "createdAt": "Submission date",
-    "noSubmitterNote": "No note from submitter",
-    "submitterNotes": "Submitter notes",
+    "noSubmitterNote": "No note from the submitter",
+    "submitterNotes": "Submitter's note",
     "reviewer": "Reviewer",
-    "noReviewerResponse": "No response from reviewer",
-    "reviewNotes": "Reviewer notes",
+    "noReviewerResponse": "No note from the reviewer",
+    "reviewNotes": "Reviewer's note",
     "reviewNotesPlaceholder": "Add a note for the submitter (optional)...",
     "reviewedAt": "Review date",
-    "reviewerResponse": "Reviewer response",
-    "staleWarning": "This submission was modified since you opened it. Please review the updated version before proceeding",
+    "reviewerResponse": "Reviewer's response",
+    "staleWarning": "This submission has changed since you opened it. Check the new version before you go on",
     "deletedUser": "Deleted user",
     "notFoundTitle": "Submission not found",
     "notFoundDescription": "This submission doesn't exist or has been deleted"
   },
   "locationPicker": {
-    "fetchAddress": "Auto-fill address",
-    "regionPlaceholder": "Select region",
+    "fetchAddress": "Fill in the address",
+    "regionPlaceholder": "Select a region",
     "cityPlaceholder": "Enter city...",
     "addressPlaceholder": "Enter address...",
     "nearbyLocations": "Nearby stations",
-    "createNewLocation": "Create new location here",
-    "showSourceLocations": "Show {{source}} locations",
-    "showRegisterLocations": "Show register locations",
+    "createNewLocation": "Create a new location here",
+    "showSourceLocations": "Show locations from {{source}}",
+    "showRegisterLocations": "Show locations from the register",
     "selectStation": "Select a station to import",
     "existingLocation": "Existing location",
-    "useExistingAddress": "Use existing address"
+    "useExistingAddress": "Use this location's address"
   },
   "header": {
     "reject": "Reject submission",
     "approve": "Approve submission"
   },
-  "deletionBanner": "This submission requests deletion of station {{stationId}}. If approved, the station will be marked as inactive",
-  "adminTitle": "Submission management",
-  "adminDescription": "Manage submissions regarding base stations",
-  "submitNew": "Create new submission",
+  "deletionBanner": "This submission asks to delete station {{stationId}}. Once approved, the station will be marked as inactive",
+  "adminTitle": "Submissions",
+  "adminDescription": "Review the changes users submit",
+  "submitNew": "Create a submission",
   "stationInfo": {
     "title": "Station information",
-    "stationIdHint": "Unique station identifier, e.g. E12345"
+    "stationIdHint": "Unique station ID, e.g. E12345"
   },
   "submissionSelector": {
     "new": "New",
@@ -55,15 +55,15 @@
   },
   "ratSelector": {
     "title": "Radio technologies",
-    "iotHint": "IoT cells can be marked in LTE and NR tables as IoT (NB-IoT/LTE-M) and RedCap respectively",
-    "intro": "Select radio technologies (RAT) available at this station. A technology that has cells cannot be switched off here: remove its cells in the table"
+    "iotHint": "Mark IoT cells in the tables: IoT (NB-IoT/LTE-M) in LTE, RedCap in NR",
+    "intro": "Choose the technologies this station has. To turn off one that has cells, first remove its cells in the table"
   },
   "deleteStation": {
-    "warning": "This station will be flagged for deletion and reviewed by a moderator",
+    "warning": "You're asking to delete this station. An editor will check it first",
     "reasonPlaceholder": "Why should this station be deleted?"
   },
   "validation": {
-    "pendingStationPhotoRequired": "Add at least one photo when submitting a new station without cells"
+    "pendingStationPhotoRequired": "A new station without cells needs at least one photo"
   },
   "form": {
     "summaryPlaceholder": "Describe what you changed (optional)...",
@@ -71,13 +71,13 @@
     "noteLabel": "Note for the editor",
     "changesToSend_one": "{{count, number}} change to send",
     "changesToSend_other": "{{count, number}} changes to send",
-    "nothingChanged": "No changes detected",
-    "sentDescription": "You will get a notification when an editor reviews it. Until then you can still edit it",
+    "nothingChanged": "No changes to send",
+    "sentDescription": "You'll get a notification when an editor reviews it. Until then you can still edit it",
     "sendAnother": "Submit another change",
     "targetSwitch": "New or existing station"
   },
   "table": {
-    "cellCountsLabel": "Cells - added: {{added}}, updated: {{updated}}, deleted: {{deleted}}",
+    "cellCountsLabel": "Cells added: {{added}}, updated: {{updated}}, deleted: {{deleted}}",
     "cellCountsLegend": "Added / updated / deleted cells",
     "review": "Review",
     "statusQueue": "Submission status",
@@ -86,9 +86,9 @@
     "openSubmission": "Open submission {{id}} for {{stationId}}. Type: {{type}}. Status: {{status}}",
     "searchPlaceholder": "Search by station ID or submission ID...",
     "stationFilterClear": "Show submissions for all stations, not only {{station}}",
-    "empty": "No submissions to display",
-    "emptyHint": "No submissions matching selected filters",
-    "emptyHintUser": "You haven't submitted any stations yet. Start by creating a new submission"
+    "empty": "No submissions",
+    "emptyHint": "Nothing matches the selected filters",
+    "emptyHintUser": "You haven't submitted anything yet. Create your first submission"
   },
   "diff": {
     "was": "Was"
@@ -102,14 +102,14 @@
     "rejected": "Submission rejected"
   },
   "warnings": {
-    "photosTitle": "Note about photos",
-    "photosDesc": "If you plan to add these photos to multiple stations at this location, wait for the first submission to be approved - once accepted, you can select those photos for other stations without re-uploading them"
+    "photosTitle": "Same photos for several stations",
+    "photosDesc": "Wait until this submission is approved. Then you can pick these photos for other stations at this location without uploading them again"
   },
   "photos": {
     "label": "Photos",
     "add": "Add photo",
-    "empty": "No photos added yet",
-    "uploadFirst": "Upload first photo",
+    "empty": "No photos yet",
+    "uploadFirst": "Add the first photo",
     "removeFromStation": "Remove from station",
     "cancelRemoval": "Cancel removal",
     "hint": "Up to {{max}} photos, max {{size}} each",
@@ -117,40 +117,40 @@
     "uploading": "Uploading photos",
     "uploaded": "Photos uploaded",
     "deleted": "Photo deleted",
-    "uploadFailed": "Failed to upload photos",
-    "tooSmall": "Photo is too small. Use an image at least 640 by 480 pixels",
-    "tooBlurry": "Photo is too blurry. Please use a clearer image",
+    "uploadFailed": "Couldn't upload the photos",
+    "tooSmall": "This photo is too small. Use one that's at least 640 x 480 px",
+    "tooBlurry": "This photo is too blurry. Use a sharper one",
     "fileTooLarge": "{{name}} is too large (max {{size}})",
     "confirmDelete": "Delete this photo?",
-    "confirmDeleteDesc": "This can't be undone. The photo will be permanently deleted",
-    "deleteFailed": "Failed to delete photo",
-    "setMainFailed": "Failed to update main photo",
+    "confirmDeleteDesc": "The photo will be deleted for good. You can't undo this",
+    "deleteFailed": "Couldn't delete the photo",
+    "setMainFailed": "Couldn't change the main photo",
     "note": "Note",
     "takenAt": "Date taken",
-    "notePlaceholder": "Add note...",
-    "noteFailed": "Failed to save note",
+    "notePlaceholder": "Add a note...",
+    "noteFailed": "Couldn't save the note",
     "selectionCount": "({{selected}}/{{total}} selected)",
     "saveSelection": "Save selection",
     "selectionSaved": "Photo selection saved",
-    "selectionFailed": "Failed to save photo selection",
+    "selectionFailed": "Couldn't save the photo selection",
     "emptyLocation": "No photos at this location yet",
-    "locationPhotos": "Existing location photos",
-    "uploadedPhotos": "New photos for this submission",
-    "selectedLocationPhotos": "Photos selected by submitter",
+    "locationPhotos": "Photos already at this location",
+    "uploadedPhotos": "New photos in this submission",
+    "selectedLocationPhotos": "Photos picked by the submitter",
     "removalSelections": "Photos to remove",
     "pendingCount_one": "{{count, number}} photo may still be uploading",
     "pendingCount_other": "{{count, number}} photos may still be uploading",
-    "pendingHint": "They should appear here in a few seconds or minutes",
+    "pendingHint": "They should show up here in a few seconds or minutes",
     "limitsHint": "Up to {{max}} photos, max {{size}} each. At least 640 x 480 px",
     "currentMain": "Current main photo"
   },
   "mySubmissions": {
     "reviewedBy": "Reviewed by",
-    "openChanges": "View submitted changes for {{stationId}}",
+    "openChanges": "Show the changes submitted for {{stationId}}",
     "editTooltip": "Edit submission",
     "deleteTooltip": "Delete submission",
-    "confirmDelete": "Are you sure you want to delete this submission?",
-    "confirmDeleteDesc": "This can't be undone. The submission will be permanently deleted",
+    "confirmDelete": "Delete this submission?",
+    "confirmDeleteDesc": "The submission will be deleted for good. You can't undo this",
     "loadMoreError": "Couldn't load more submissions"
   },
   "changesSheet": {
@@ -164,58 +164,58 @@
     "cellId": "Cell #{{id}}",
     "sector": "Azimuth",
     "sectorId": "Azimuth #{{id}}",
-    "deletedCell": "This cell is marked for removal from the station"
+    "deletedCell": "This cell is marked for removal"
   },
   "batch": {
     "fieldsToSend": "Fields to send",
-    "fieldsToSendSummary": "Fields to send: {{selected, number}} of {{total, number}} values included",
+    "fieldsToSendSummary": "Fields to send: {{selected, number}} of {{total, number}} values",
     "optionalFields": "Optional fields",
     "requiredField": "Required",
     "requiredForNewCells": "Required for new cells",
-    "requiredFieldsHint": "Fields required to create new cells always stay included",
-    "includeField": "Include {{rat}} {{field}} from analyzer row {{row}}",
-    "notIncluded": "Not sent",
+    "requiredFieldsHint": "Fields that new cells need are always included",
+    "includeField": "Include {{rat}} {{field}} from row {{row}}",
+    "notIncluded": "Won't be sent",
     "nothingSelectedTitle": "Choose at least one change",
-    "nothingSelectedDescription": "Select a field in a change row or use Fields to send before continuing",
-    "includedCellCount": "Included {{included}} of {{total}} cell changes",
+    "nothingSelectedDescription": "Tick a field next to a change or use \"Fields to send\"",
+    "includedCellCount": "{{included}} of {{total}} cell changes selected",
     "currentValue": "Current value:",
     "newValue": "New value:",
     "sourceFile": "Source file",
     "unknownFile": "Analyzer import",
     "submitterNotePlaceholder": "Add a note for the reviewer...",
-    "submitSuccess": "Batch submitted for review",
+    "submitSuccess": "Submissions sent for review",
     "addOperation": "Add",
-    "bandNotMatched": "Band not matched",
-    "removeCell": "Remove analyzer row {{row}} from this batch",
-    "removeStation": "Remove station {{stationId}} from this batch",
+    "bandNotMatched": "No matching band",
+    "removeCell": "Remove row {{row}} from the list",
+    "removeStation": "Remove station {{stationId}} from the list",
     "restoreRemoved": "Restore removed",
-    "noStations": "No changes left to submit",
+    "noStations": "No changes left to send",
     "backToAnalyzer": "Back to analyzer",
-    "loading": "Loading analyzer submission review",
-    "loadErrorTitle": "The review could not be loaded",
-    "loadErrorDescription": "Station settings or band data are unavailable. Try loading them again"
+    "loading": "Loading changes from the analyzer",
+    "loadErrorTitle": "Couldn't load the changes",
+    "loadErrorDescription": "Station settings or band data are missing. Try again"
   },
-  "unsavedChangesConfirm": "You have unsaved changes. Are you sure you want to leave?",
+  "unsavedChangesConfirm": "You have unsaved changes. Leave this page?",
   "sibling": {
     "fetchFrom": "Fetch from {{brand}}",
     "fetching": "Fetching...",
-    "notFound": "No sibling station found",
-    "fetched": "Identifiers fetched from sibling station",
-    "fetchFailed": "Failed to fetch identifiers"
+    "notFound": "No identifiers found at the partner's station",
+    "fetched": "Identifiers copied from the partner's station",
+    "fetchFailed": "Couldn't fetch the identifiers"
   },
   "siblingSectors": {
-    "notFound": "No sibling azimuths found",
-    "fetchFailed": "Failed to copy azimuths"
+    "notFound": "No azimuths found at the partner's station",
+    "fetchFailed": "Couldn't copy the azimuths"
   },
   "azimuthFetch": {
     "fetch": "Fetch azimuths",
     "si2pem": {
-      "notFound": "No azimuths found in the latest SI2PEM laboratory report",
-      "fetchFailed": "Failed to fetch azimuths from the latest SI2PEM laboratory report"
+      "notFound": "No azimuths in the latest SI2PEM report",
+      "fetchFailed": "Couldn't fetch azimuths from the latest SI2PEM report"
     },
     "register": {
-      "notFound": "No {{source}} azimuths found for this station and operator",
-      "fetchFailed": "Failed to fetch azimuths from {{source}}"
+      "notFound": "No azimuths from {{source}} for this station and operator",
+      "fetchFailed": "Couldn't fetch azimuths from {{source}}"
     }
   },
   "review": {
@@ -227,7 +227,7 @@
     },
     "reload": "Reload",
     "partnerAzimuths": "The partner's station {{station}} will get the same azimuths",
-    "severalPartnerStations": "Several partner stations share this place. The backhaul, azimuths and photos go only to the one with a matching eNBID. If none or more than one matches, nothing is copied",
+    "severalPartnerStations": "The partner has several stations at this location. The backhaul, azimuths and photos go only to the one with a matching eNBID. If none or more than one matches, nothing is copied",
     "queue": {
       "place_one": "{{place, number}} of {{count, number}} pending",
       "place_other": "{{place, number}} of {{count, number}} pending",
@@ -238,33 +238,33 @@
     },
     "changes": {
       "corrections": "Your corrections: {{count, number}} · saved when you approve",
-      "empty": "The submission does not change the station's data",
-      "applied": "Approved - the station already has these changes. Below is what the submission held, and the station's history shows what was written to the database"
+      "empty": "This submission doesn't change the station's data",
+      "applied": "This submission is approved and the station already has its changes. Below is what it contained, and the station's history shows what was saved to the database"
     },
     "notices": {
       "stationChangedPlain": "The station changed after the submission was sent",
       "stationChanged": "The station changed after the submission was sent: {{summary}}",
       "latestChange": "the latest {{when}}",
       "showInHistory": "Show in history",
-      "placeField_one": "{{field}} belongs to the place: it will also change for {{count, number}} other station",
-      "placeField_other": "{{field}} belongs to the place: it will also change for {{count, number}} other stations",
-      "placeFields_one": "{{fields}} belong to the place: they will also change for {{count, number}} other station",
-      "placeFields_other": "{{fields}} belong to the place: they will also change for {{count, number}} other stations",
-      "placeMoved_one": "The whole place will move, together with {{count, number}} other station",
-      "placeMoved_other": "The whole place will move, together with {{count, number}} other stations",
+      "placeField_one": "{{field}} belongs to the location, so it will also change for {{count, number}} other station",
+      "placeField_other": "{{field}} belongs to the location, so it will also change for {{count, number}} other stations",
+      "placeFields_one": "{{fields}} belong to the location, so they will also change for {{count, number}} other station",
+      "placeFields_other": "{{fields}} belong to the location, so they will also change for {{count, number}} other stations",
+      "placeMoved_one": "The whole location will move, together with {{count, number}} other station",
+      "placeMoved_other": "The whole location will move, together with {{count, number}} other stations",
       "proposedOwner": "The submission proposes a new structure owner: {{name}}",
-      "ownerCreatedOnApproval": "It will be created on approval",
-      "similarOwner": "A similar one is already on the list: {{name}}",
+      "ownerCreatedOnApproval": "It will be added to the list when you approve",
+      "similarOwner": "There's already a similar one on the list: {{name}}",
       "renameOwner": "Correct the name",
       "useExistingOwner": "Use the existing one",
-      "orphanCells_one": "The submission changes {{count, number}} cell that is no longer on the station. This entry blocks the approval and goes away when you save a correction to the cells",
-      "orphanCells_other": "The submission changes {{count, number}} cells that are no longer on the station. These entries block the approval and go away when you save a correction to the cells",
-      "orphanSectors_one": "The submission changes {{count, number}} azimuth that is no longer on the station. This entry leaves the submission when you save a correction to the azimuths",
-      "orphanSectors_other": "The submission changes {{count, number}} azimuths that are no longer on the station. These entries leave the submission when you save a correction to the azimuths"
+      "orphanCells_one": "The submission changes {{count, number}} cell that's no longer on the station, and this blocks the approval. Save a correction to the cells to remove this entry",
+      "orphanCells_other": "The submission changes {{count, number}} cells that are no longer on the station, and this blocks the approval. Save a correction to the cells to remove these entries",
+      "orphanSectors_one": "The submission changes {{count, number}} azimuth that's no longer on the station. Save a correction to the azimuths to remove this entry",
+      "orphanSectors_other": "The submission changes {{count, number}} azimuths that are no longer on the station. Save a correction to the azimuths to remove these entries"
     },
     "ownerName": {
       "title": "Correct the structure owner's name",
-      "description": "An owner with this name will be created when you approve the submission",
+      "description": "This owner will be added to the list when you approve the submission",
       "submit": "Correct the name"
     },
     "approve": {
@@ -273,12 +273,12 @@
       "stationChanges_other": "Station {{station}}: {{count, number}} changes in the submission",
       "stationCreated": "Station {{station}} will be created",
       "stationDeleted": "Station {{station}} will be marked as inactive",
-      "siteIdRemoved": "Station ID {{siteId}} will be removed: the station will be shown as {{nodeName}}",
-      "newOwner": "A new structure owner will be created: {{name}}",
-      "placeChanges_one": "Place {{place}}: {{changes}}, also for {{count, number}} other station",
-      "placeChanges_other": "Place {{place}}: {{changes}}, also for {{count, number}} other stations",
-      "placeMoved_one": "Place {{place}} will move together with {{count, number}} other station",
-      "placeMoved_other": "Place {{place}} will move together with {{count, number}} other stations",
+      "siteIdRemoved": "Station ID {{siteId}} will be removed, and the station will be shown as {{nodeName}}",
+      "newOwner": "A new structure owner will be added: {{name}}",
+      "placeChanges_one": "Location {{place}}: {{changes}}, also for {{count, number}} other station",
+      "placeChanges_other": "Location {{place}}: {{changes}}, also for {{count, number}} other stations",
+      "placeMoved_one": "Location {{place}} will move together with {{count, number}} other station",
+      "placeMoved_other": "Location {{place}} will move together with {{count, number}} other stations",
       "placeFields": {
         "regionId": "new region",
         "city": "new city",
@@ -287,17 +287,17 @@
         "structureOwner": "new owner",
         "structureNote": "new structure note"
       },
-      "photos_one": "{{count, number}} photo will go to the location and the station",
-      "photos_other": "{{count, number}} photos will go to the location and the station",
-      "corrections": "Your corrections: {{count, number}} - saved together with the approval",
+      "photos_one": "{{count, number}} photo will be added to the location and the station",
+      "photos_other": "{{count, number}} photos will be added to the location and the station",
+      "corrections": "Your corrections: {{count, number}}, saved together with the approval",
       "noteLabel": "Note for the submitter",
-      "notePlaceholder": "Optional, e.g. a thank-you or what you corrected"
+      "notePlaceholder": "Optional, e.g. a thank-you or what you fixed"
     },
     "reject": {
       "title": "Reject this submission?",
-      "description": "Nothing changes in the database. The submission's photos are deleted after 30 days",
+      "description": "Nothing will change in the database. Photos from the submission are deleted after 30 days",
       "noteLabel": "Reason for rejection",
-      "notePlaceholder": "Tell the submitter what is wrong",
+      "notePlaceholder": "Tell the submitter what's wrong",
       "submit": "Reject"
     }
   }

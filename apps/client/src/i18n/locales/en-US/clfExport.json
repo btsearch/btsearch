@@ -1,32 +1,32 @@
 {
   "page": {
-    "description": "Export cell data to CLF (Cell List File) format. These files can be used in cellular network monitoring applications to identify base stations serving the phone"
+    "description": "Export cells to CLF (Cell List File) or another format. Load the file into a network monitoring app to see which station your phone is using"
   },
   "workflow": {
     "dataset": {
-      "title": "Dataset",
-      "description": "Choose the data scope. Leaving a group empty includes every available value"
+      "title": "Data",
+      "description": "Choose what to export. If you select nothing in a group, everything in it is exported"
     },
     "format": {
       "title": "Format",
-      "description": "Choose the format supported by the app you will import the data into"
+      "description": "Choose the format your app supports"
     }
   },
   "info": {
-    "iosNote": "There is no such application for iOS/iPadOS/watchOS because Apple does not allow monitoring such things from the application level"
+    "iosNote": "There are no apps like this for iOS, iPadOS or watchOS, because Apple doesn't give apps access to this data"
   },
   "form": {
-    "operatorsHint": "Select one or more operators. If none selected, all operators will be exported",
-    "singleCountryHint": "Choose operators from one country. An empty selection includes all operators in that country. Cells shared by other operators are exported under the chosen operator's code.",
-    "standardHint": "Optional, all standards are exported by default",
-    "bandsHint": "Optional, all bands are exported by default",
-    "outputFormat": "Output format",
+    "operatorsHint": "Choose one or more operators. If you choose none, all of them are exported",
+    "singleCountryHint": "Choose operators from one country. If you choose none, all of its operators are exported. Cells shared by other operators get the chosen operator's code",
+    "standardHint": "If you choose none, all standards are exported",
+    "bandsHint": "If you choose none, all bands are exported",
+    "outputFormat": "File format",
     "compatibility": "compatible with {{app}}",
     "displayNRSeparately": {
-      "title": "Display 5G NSA separately",
-      "description": "For NetMonster only, 5G NSA cells will be exported as separate NR entries using the linked LTE cell TAC and NCI 1. Not recommended for Snapdragon users due to Snapdragon showing LTE PCI on NR"
+      "title": "Export 5G NSA separately",
+      "description": "NetMonster only. 5G NSA cells become separate NR entries with the station's LTE TAC and NCI 1. Not recommended for Snapdragon phones, because they show the LTE PCI on NR"
     },
-    "formatInfo": "Detailed information about formats:",
+    "formatInfo": "More about the formats:",
     "export": "Export",
     "exporting": "Exporting...",
     "copyApiUrl": "Copy API URL",
@@ -39,20 +39,20 @@
     "regions": "regions",
     "bands": "bands",
     "loading": "Loading {{source}}...",
-    "errorTitle": "Could not load {{source}}",
-    "errorDescription": "The remaining settings are still available"
+    "errorTitle": "Couldn't load {{source}}",
+    "errorDescription": "You can still change the other settings"
   },
   "templates": {
     "title": "Description templates (advanced)",
-    "description": "Empty fields use the default description templates. Insert variables with the plus button",
-    "defaultSummary": "Default templates are in use",
+    "description": "Empty fields use the default templates. Add variables with the plus button",
+    "defaultSummary": "Default templates",
     "editedSummary": "Edited templates: {{count}}",
     "autoSave": "Autosave",
-    "insertPlaceholder": "Insert placeholder",
+    "insertPlaceholder": "Insert variable",
     "preview": "Preview",
-    "toggleHint": "Click to simulate missing values",
+    "toggleHint": "Click to see the description without this value",
     "placeholders": {
-      "unconfirmed_prefix": "Unconfirmed prefix",
+      "unconfirmed_prefix": "Prefix of an unconfirmed cell",
       "sector_prefix": "Azimuth prefix",
       "sector_tag": "Azimuth tag",
       "sector_label": "Azimuth label",
@@ -98,8 +98,8 @@
       "structure_details": "Structure, owner and note"
     }
   },
-  "exportSuccess": "CLF file exported successfully!",
-  "exportError": "Failed to export CLF file. Please try again",
+  "exportSuccess": "File exported",
+  "exportError": "Couldn't export the file. Try again",
   "copySuccess": "API URL copied",
-  "copyError": "Failed to copy API URL. Please try again"
+  "copyError": "Couldn't copy the API URL. Try again"
 }

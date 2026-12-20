@@ -1,31 +1,31 @@
 export default {
   officialDataUpdate: {
-    title: "Zaktualizowano dane {source}",
-    body: "Dostępne są nowe dane z {source}",
+    title: "Nowe dane: {source}",
+    body: "Zaimportowaliśmy najnowsze dane z rejestru",
   },
   submissionApproved: {
     title: "Zgłoszenie zatwierdzone",
-    body: "Twoje zgłoszenie zostało zatwierdzone",
+    body: "Twoje zmiany są już w bazie",
   },
   submissionApprovalsGrouped: {
-    title: "Zatwierdzono zgłoszenia",
-    body: "{count} zgłoszeń zostało zatwierdzonych",
+    title: "Zgłoszenia zatwierdzone",
+    body: "Zatwierdzone zgłoszenia: {count}",
   },
   submissionRejected: {
     title: "Zgłoszenie odrzucone",
-    body: "Twoje zgłoszenie zostało odrzucone",
+    body: "Twoje zmiany nie trafiły do bazy",
   },
   submissionPhotoUploadFailed: {
-    title: "Zgłoszenie usunięte, ponieważ zdjęcia nie zostały przesłane",
-    body: "Wybrane zdjęcia nie zostały przesłane, dlatego Twoje zgłoszenie zostało usunięte",
+    title: "Zgłoszenie usunięte, bo nie udało się przesłać zdjęć",
+    body: "Wyślij je ponownie razem ze zdjęciami",
   },
   newSubmission: {
     title: "Nowe zgłoszenie",
-    body: "Nowe zgłoszenie oczekuje na rozpatrzenie",
+    body: "Nowe zgłoszenie czeka na rozpatrzenie",
   },
   stationCellsChanged: {
     title: "Zmieniono komórki stacji",
-    body: "Obserwowana stacja ma zmiany w komórkach",
+    body: "Na obserwowanej stacji zmieniły się komórki",
   },
   stationPhotosAdded: {
     title: "Dodano zdjęcia stacji",
@@ -37,12 +37,12 @@ export default {
   },
   stationOfficialPermitAdded: {
     title: "Zmieniono pozwolenia stacji",
-    body: "Obserwowana stacja ma zmiany w pozwoleniach",
+    body: "Na obserwowanej stacji zmieniły się pozwolenia",
   },
   labels: {
     station: "Stacja",
     submittedBy: "Od",
-    reviewerName: "Sprawdzający",
+    reviewerName: "Sprawdzone przez",
     reviewerNote: "Notatka",
     cellsAdded: "Dodane komórki",
     cellsRemoved: "Usunięte komórki",
@@ -51,6 +51,6 @@ export default {
     permitsDeleted: "Usunięte pozwolenia",
     officialSitesAdded: "Dodane stacje z rejestru",
     officialSiteDeleted: "Stacja usunięta z rejestru",
-    count: "Liczba",
+    count: "Zdarzenia",
   },
 } as const;

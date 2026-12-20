@@ -2,29 +2,29 @@
   "title": "Terrain profile",
   "actions": {
     "analyze": "Analyze terrain profile",
-    "retry": "Run again"
+    "retry": "Try again"
   },
   "receiver": {
     "height": "Receiver height",
     "useGps": "Use GPS",
     "locating": "Locating...",
     "gpsErrors": {
-      "unsupported": "This browser cannot access your location. Drag the marker on the map instead",
-      "permissionDenied": "Location access was denied. Allow it in your browser settings or drag the marker on the map",
-      "unavailable": "Your location is currently unavailable. Try again or drag the marker on the map",
-      "timeout": "The GPS request timed out. Try again or drag the marker on the map",
-      "unknown": "Your location could not be read. Try again or drag the marker on the map"
+      "unsupported": "This browser can't read your location. Drag the marker on the map instead",
+      "permissionDenied": "Access to your location is blocked. Allow it in your browser settings or drag the marker on the map",
+      "unavailable": "Your location isn't available right now. Try again or drag the marker on the map",
+      "timeout": "GPS took too long to respond. Try again or drag the marker on the map",
+      "unknown": "Couldn't read your location. Try again or drag the marker on the map"
     },
     "title": "Receiver",
     "changePoint": "Change point"
   },
   "states": {
-    "processing": "Reading LiDAR terrain and running analysis...",
-    "failed": "The profile could not be calculated",
+    "processing": "Reading LiDAR terrain and running the analysis...",
+    "failed": "Couldn't calculate the profile",
     "failureCodes": {
       "PATH_DISTANCE_OUT_OF_RANGE": "The receiver is too close to or too far from the station. Move the marker and try again",
-      "ANTENNA_DATA_UNAVAILABLE": "This station has no usable antenna height and frequency data",
-      "TERRAIN_DATA_UNAVAILABLE": "GUGiK did not return enough terrain data for this path"
+      "ANTENNA_DATA_UNAVAILABLE": "There's no usable antenna height and frequency data for this station",
+      "TERRAIN_DATA_UNAVAILABLE": "GUGiK didn't return enough terrain data for this path"
     },
     "calculating": "Calculating the profile",
     "recalculating": "Calculating the new profile..."
@@ -33,21 +33,21 @@
     "tilt": "tilt {{value}}°"
   },
   "verdict": {
-    "clear": "Modeled path is unobstructed",
-    "blocked": "Modeled path is obstructed",
-    "unavailable": "Path assessment is inconclusive",
-    "pending": "Terrain is clear, checking buildings and vegetation...",
+    "clear": "The modeled path is clear",
+    "blocked": "The modeled path is obstructed",
+    "unavailable": "The path can't be assessed for certain",
+    "pending": "The terrain is clear. Checking buildings and vegetation...",
     "summary": "{{distance}} km · azimuth {{bearing}}°",
-    "surfaceOnly": "The terrain itself is clear. Buildings or vegetation constrain the path",
+    "surfaceOnly": "The terrain itself is clear, but buildings or vegetation are in the way",
     "description": {
-      "blocked": "Terrain, buildings or vegetation obstruct the modeled path. Reception may be weaker or less stable",
-      "unavailable": "Building and vegetation coverage is incomplete, so reception conditions cannot be assessed reliably",
+      "blocked": "Terrain, buildings or vegetation are in the way. Reception may be weaker or less stable",
+      "unavailable": "Some building and vegetation data is missing, so reception can't be judged reliably",
       "pending": "Building and vegetation heights are still loading from GUGiK. On long paths this can take a few minutes"
     },
     "short": {
-      "clear": "Path unobstructed",
+      "clear": "Path clear",
       "blocked": "Path obstructed",
-      "unavailable": "Assessment inconclusive",
+      "unavailable": "No clear result",
       "pending": "Checking buildings and vegetation"
     },
     "minimumClearance": "Smallest clearance",
@@ -55,12 +55,12 @@
   },
   "metrics": {
     "pathLoss": "Path loss",
-    "pathLossDescription": "Signal attenuation along the modeled path according to ITU-R P.1812. Lower values mean less loss. This estimate does not include the station's actual transmit power or directional antenna pattern",
+    "pathLossDescription": "How much the signal weakens along the modeled path, according to ITU-R P.1812. Lower is better. It doesn't include the station's actual transmit power or directional antenna pattern",
     "beamOffset": "Beam offset (est.)",
-    "beamOffsetDescription": "Vertical angle between the receiver direction and the estimated beam center. Closer to 0° means the receiver is closer to the beam axis, \"+\" means above it and \"-\" means below it",
-    "beamOffsetUnavailableDescription": "The offset cannot be calculated because this data source does not provide a reliable antenna tilt",
+    "beamOffsetDescription": "How far the receiver is from the estimated beam center. The closer to 0°, the closer to the beam axis. In the vertical value, \"+\" means above the axis and \"-\" below it",
+    "beamOffsetUnavailableDescription": "The vertical offset can't be calculated, because this source has no reliable antenna tilt",
     "fieldStrength": "Reference field strength (1 kW ERP)",
-    "fieldStrengthDescription": "Field strength describes how strong the electromagnetic field is at the receiver location and is expressed in dBµV/m. Here it is calculated by ITU-R P.1812 for 1 kW ERP. Higher values mean a stronger reference field. It is not the phone's actual signal level and does not predict data speed",
+    "fieldStrengthDescription": "How strong the field is at the receiver, calculated with ITU-R P.1812 for 1 kW ERP. Higher means a stronger field. It isn't your phone's actual signal level and doesn't predict data speed",
     "beamOffsetVertical": "vertical {{value}}",
     "beamOffsetHorizontal": "horizontal {{value}}",
     "explain": "About: {{label}}"
@@ -85,21 +85,21 @@
     "si2pem": "SI2PEM report · {{date}}",
     "latest": "latest",
     "noReport": "No matching SI2PEM report",
-    "elevation": "Terrain: LiDAR {{source}}, samples every {{spacing}} m"
+    "elevation": "Terrain: LiDAR {{source}}, every {{spacing}} m"
   },
   "warnings": {
     "codes": {
-      "ANTENNA_SELECTION_INVALID": "The selected antenna is no longer available",
-      "SI2PEM_REPORT_UNAVAILABLE": "No matching SI2PEM report was available",
-      "SI2PEM_REPORT_PARSE_FAILED": "The latest SI2PEM report could not be read reliably",
-      "PERMIT_ANTENNA_FALLBACK": "The antenna height from the permit was used because SI2PEM data was unavailable",
-      "NETWORKS_SHARING_DATA": "Antenna data comes from the co-located partner network station (T-Mobile/Orange RAN sharing)",
-      "SURFACE_MODEL_UNAVAILABLE": "Surface and vegetation data was unavailable",
-      "SURFACE_MODEL_PARTIAL": "Surface and vegetation coverage is incomplete along this path",
-      "TERRAIN_MODEL_PARTIAL": "Terrain coverage is incomplete along this path",
-      "TERRAIN_CACHE_STALE": "Cached terrain data may be older than the current GUGiK model"
+      "ANTENNA_SELECTION_INVALID": "The selected antenna isn't available anymore",
+      "SI2PEM_REPORT_UNAVAILABLE": "No matching SI2PEM report",
+      "SI2PEM_REPORT_PARSE_FAILED": "Couldn't read the latest SI2PEM report reliably",
+      "PERMIT_ANTENNA_FALLBACK": "There's no SI2PEM data, so the antenna height comes from the permit",
+      "NETWORKS_SHARING_DATA": "Antenna data comes from the partner's station at this location (T-Mobile/Orange RAN sharing)",
+      "SURFACE_MODEL_UNAVAILABLE": "There's no data on buildings and vegetation",
+      "SURFACE_MODEL_PARTIAL": "Building and vegetation data is incomplete along this path",
+      "TERRAIN_MODEL_PARTIAL": "Terrain data is incomplete along this path",
+      "TERRAIN_CACHE_STALE": "Terrain data may be older than the current GUGiK model"
     },
-    "outsideMainBeam": "The receiver is {{degrees}}° off this antenna's axis. The result describes the path, not the antenna's direction."
+    "outsideMainBeam": "The receiver is {{degrees}}° off this antenna's axis. The result describes the path, not the antenna's direction"
   },
   "distanceFromStation": "{{value}} km from the station",
   "header": {
@@ -108,29 +108,29 @@
     "expand": "Expand the panel"
   },
   "placing": {
-    "title": "Place the receive point",
-    "description": "Click the map where you want to check whether the station is visible. The analysis covers points from {{minMeters}} m to {{maxKilometers}} km from the station.",
+    "title": "Place the receiver",
+    "description": "Click the map where you want to check if the station is visible. The point has to be {{minMeters}} m to {{maxKilometers}} km from the station",
     "gpsErrors": {
-      "unsupported": "This browser cannot access your location. Click the map to set the receive point instead",
-      "permissionDenied": "Location access was denied. Allow it in your browser settings or click the map to set the receive point",
-      "unavailable": "Your location is currently unavailable. Try again or click the map to set the receive point",
-      "timeout": "The GPS request timed out. Try again or click the map to set the receive point",
-      "unknown": "Your location could not be read. Try again or click the map to set the receive point"
+      "unsupported": "This browser can't read your location. Click the map to place the receiver instead",
+      "permissionDenied": "Access to your location is blocked. Allow it in your browser settings or click the map to place the receiver",
+      "unavailable": "Your location isn't available right now. Try again or click the map to place the receiver",
+      "timeout": "GPS took too long to respond. Try again or click the map to place the receiver",
+      "unknown": "Couldn't read your location. Try again or click the map to place the receiver"
     }
   },
   "placeholder": {
-    "placing": "The profile appears once you place the receive point",
-    "calculating": "The profile is being calculated",
+    "placing": "The profile will show up once you place the receiver",
+    "calculating": "Calculating the profile",
     "failed": "No profile to show",
     "range": "Analysis range: {{minMeters}} m to {{maxKilometers}} km from the station, in Poland only"
   },
   "failures": {
-    "tooFar": "The receiver is more than {{maxKilometers}} km from the station. Move the point closer.",
-    "tooClose": "The receiver is less than {{minMeters}} m from the station. Choose a point farther away.",
-    "outsideCoverage": "The receive point is outside the terrain data. The analysis covers Poland only.",
-    "rateLimited": "You have used the limit of 15 analyses per 5 minutes. Try again in a moment.",
-    "sourceUnavailable": "A data source is temporarily unavailable. Try again in a moment.",
-    "unknown": "The profile could not be calculated. Try again."
+    "tooFar": "The receiver is more than {{maxKilometers}} km from the station. Move it closer",
+    "tooClose": "The receiver is less than {{minMeters}} m from the station. Move it farther away",
+    "outsideCoverage": "There's no terrain data for this point. The analysis covers Poland only",
+    "rateLimited": "You've used all 15 analyses allowed per 5 minutes. Try again in a moment",
+    "sourceUnavailable": "A data source isn't available right now. Try again in a moment",
+    "unknown": "Something went wrong. Try again"
   },
   "antenna": {
     "title": "Antenna",
@@ -139,10 +139,10 @@
     "showOthers": "Show the other antennas: {{total}}",
     "collapseList": "Collapse the antenna list",
     "source": {
-      "permit": "Permit"
+      "permit": "from the permit"
     }
   },
   "marker": {
-    "label": "Receive point, drag to move"
+    "label": "Receiver, drag to move"
   }
 }
