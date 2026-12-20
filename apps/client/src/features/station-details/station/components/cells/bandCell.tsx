@@ -1,5 +1,6 @@
 import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -7,7 +8,7 @@ import { CellMeasurementsPopover } from "../../measurements/cellMeasurementsPopo
 import type { StationMeasurements } from "../../measurements/useStationMeasurements";
 import type { NrMode, StationCell } from "../../types";
 import { type DuplexMark, getBandCode, getBandDuplexMark, getBandLabel } from "../../utils/bands";
-import { getCellIdentifier, getCellTypeNameKey, getNrMode, isEGsmCell } from "../../utils/cells";
+import { getCellIdentifier, getCellTypeNameKey, getNrMode } from "../../utils/cells";
 import { type SectorInfo, formatSectorAzimuth } from "../../utils/sectors";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -60,16 +61,7 @@ export function BandCell({ cell, sector, measurements, showsCellType }: BandCell
         {mode !== null ? <TextMark label={mode.toUpperCase()} name={NR_MODE_NAMES[mode]} isHighlighted={mode === "sa"} /> : null}
         {hasMarkBeforeSize && cellType !== null ? <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" /> : null}
         {cellType !== null ? <TextMark label={cellType} name={t(getCellTypeNameKey(cellType))} /> : null}
-        {isEGsmCell(cell) ? (
-          <Tooltip>
-            <TooltipTrigger aria-label="E-GSM">
-              <span className={E_GSM_MARK_CLASS}>E</span>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <p>E-GSM</p>
-            </TooltipContent>
-          </Tooltip>
-        ) : null}
+        {isEGsmBand(cell.band) ? <EGsmMark /> : null}
         {cell.isConfirmed ? null : (
           <Tooltip>
             <TooltipTrigger aria-label={t("cells.cellNotConfirmed")}>
@@ -104,6 +96,19 @@ export function BandCell({ cell, sector, measurements, showsCellType }: BandCell
         )}
       </div>
     </td>
+  );
+}
+
+export function EGsmMark() {
+  return (
+    <Tooltip>
+      <TooltipTrigger aria-label="E-GSM">
+        <span className={E_GSM_MARK_CLASS}>E</span>
+      </TooltipTrigger>
+      <TooltipContent side="top">
+        <p>E-GSM</p>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 

@@ -152,7 +152,10 @@ export const stationHistoryCellSchema = z.object({
   mode: z.enum(NR_MODES).nullable().describe("Only set for NR cells. The mode after the change, or for a removed cell, the mode it had"),
   fields: z
     .array(z.union([valueChangeSchema(STATION_HISTORY_CELL_FIELDS), sectorRefChangeSchema, extraPlmnsChangeSchema]))
-    .describe("The fields that changed on the cell. For a new or removed cell, every value it has"),
+    .describe(
+      "The fields that changed on the cell. For a new or removed cell, every value it has. " +
+        "Only older changes have `isEGsm`: they show an E-GSM 900 cell as the GSM 900 band with `isEGsm` `true`",
+    ),
 });
 export type StationHistoryCell = z.infer<typeof stationHistoryCellSchema>;
 

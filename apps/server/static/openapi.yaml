@@ -3216,7 +3216,7 @@ components:
         name: { type: string }
         duplex: { type: string, enum: [FDD, TDD, SDL], nullable: true }
         variant: { type: string, enum: [commercial, railway] }
-        code: { type: string, nullable: true, description: "3GPP band, for example B3, n78, VIII or E-GSM900" }
+        code: { type: string, nullable: true, description: "3GPP band, for example B3, n78, VIII or P-GSM900" }
     BandCreate:
       type: object
       required: [rat, name]

@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useMapLookups } from "@/features/map/data/mapLookups";
 import { CELL_TYPES_BY_LEGACY, LEGACY_CELL_TYPES } from "@/features/shared/cellTypes";
 import { CellTypeSelect } from "@/features/shared/CellTypeSelect";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import { getFieldClass } from "@/features/station-editing/components/frame/fieldLook";
 import { FieldMarks } from "@/features/station-editing/components/frame/wasLine";
 import { NO_AUTOFILL_PROPS } from "@/lib/autofill";
@@ -119,7 +119,7 @@ function ChangeTableRow({ row, rowNumber, columns, showsNetworks, isReadOnly, on
   const { t, i18n } = useTranslation("admin");
   const { lookups } = useMapLookups();
   const band = findBand(row.bandId, lookups);
-  const bandLabel = getBandLabel(band, i18n.language);
+  const bandLabel = getDistinctBandLabel(band, i18n.language);
   const bandCode = getBandCode(band);
   const style: CSSProperties = { gridTemplateColumns: columns };
   const networks = row.plmns.join(", ");

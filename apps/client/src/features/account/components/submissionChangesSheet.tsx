@@ -14,6 +14,7 @@ import type {
   Submission,
   SubmissionAction,
 } from "@openbts/shared/contract";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { useQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,7 @@ import { SubmissionLocationPhotoSelectionsSection } from "@/features/admin/submi
 import { SubmissionPhotosSection } from "@/features/admin/submissions/components/submissionPhotosSection";
 import { TechnologySummary } from "@/features/map/components/technologySummary";
 import { bandsQueryOptions, regionsQueryOptions } from "@/features/shared/lookups";
-import { getBandDuplexMark, getBandLabel, isBandLabelInGhz } from "@/features/station-details/station/utils/bands";
+import { E_GSM_MARK, getBandDuplexMark, getBandLabel, isBandLabelInGhz } from "@/features/station-details/station/utils/bands";
 import { getStationNumber } from "@/features/station-details/station/utils/stations";
 import { getStructureTypeKey } from "@/features/station-details/station/utils/structure";
 import { submissionQueryOptions } from "@/features/station-editing/data/submissions";
@@ -157,7 +158,9 @@ function listLocationPairs(
 function getBandText(band: Band | undefined, bandId: number | null, language: string): string {
   if (band === undefined) return bandId === null ? EMPTY_VALUE : `#${bandId}`;
 
-  const label = band.labelMhz === null || isBandLabelInGhz(band.labelMhz) ? (getBandLabel(band, language) ?? EMPTY_VALUE) : `${band.labelMhz} MHz`;
+  const name = getBandLabel(band, language) ?? EMPTY_VALUE;
+  const withUnit = band.labelMhz === null || isBandLabelInGhz(band.labelMhz) ? name : `${name} MHz`;
+  const label = isEGsmBand(band) ? `${withUnit} ${E_GSM_MARK}` : withUnit;
   const duplex = band.rat === "lte" || band.rat === "nr" ? getBandDuplexMark(band) : null;
   return duplex === null ? label : `${label} · ${duplex}`;
 }

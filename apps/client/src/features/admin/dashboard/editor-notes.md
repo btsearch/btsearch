@@ -9,7 +9,3 @@ Zmienione i nowe komórki domyślnie nie są potwierdzone. Trzeba je potwierdzi�
 Proszę **uważnie** patrzeć na zgłoszenia z zdjęciami. Proszę nie akceptować zgłoszeń z zdjęciami które zostały dodane przed chwilą (na tej samej lokalizacji), tylko pokierować użytkownika w notatkach, że po zaakceptowaniu może wybrać zdjęcia dostępne na lokalizacji do danej stacji
 
 Przy zgłoszeniach które dodają PCI do NR NSA, proszę uważnie sprawdzać czy PCI jest poprawne
-
-## Stacje
-
-Jest całkowity zakaz dodawania `NetWorks` w notatkach komórek. Tego samo się tyczy `[E-GSM]` - do tego jest osobny checkbox

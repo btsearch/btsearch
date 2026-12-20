@@ -17,8 +17,8 @@ import { scriptCountryStamp, submissionId, submissionRow } from "./submissionFix
 export const draftRadios = [
   {
     rat: "gsm",
-    input: { action: "create", rat: "gsm", bandId: 1, lac: 65535, cid: 0, isEGsm: true },
-    details: { lac: 65535, cid: 0, e_gsm: true, bsic: null },
+    input: { action: "create", rat: "gsm", bandId: 1, lac: 65535, cid: 0 },
+    details: { lac: 65535, cid: 0, bsic: null },
     table: "proposed_gsm_cells",
     identityTable: "gsm_cells",
   },

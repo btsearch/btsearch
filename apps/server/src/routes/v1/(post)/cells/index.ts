@@ -1,4 +1,4 @@
-import { cells, gsmCells, lteCells, nrCells, stations, umtsCells } from "@openbts/drizzle";
+import { cells, lteCells, nrCells, stations, umtsCells } from "@openbts/drizzle";
 import { eq } from "drizzle-orm";
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
 import type { FastifyRequest } from "fastify/types/request.js";
@@ -16,6 +16,13 @@ import {
   getOperatorIdForStation,
   lockAndCheckStoredCells,
 } from "../../../../features/cells/duplicateCheck.js";
+import {
+  fromLegacyCell,
+  legacyGsmCellSchema,
+  legacyGsmInsertSchema,
+  loadLegacyGsmBands,
+  toLegacyCell,
+} from "../../../../features/cells/legacyGsm.js";
 import { NORMAL_RATS, type RATInsertDetails, insertRATCellDetailsReturning, isNormalRat } from "../../../../features/cells/ratCellPersistence.js";
 import { normalRatInsertSchemaMap } from "../../../../features/cells/ratCellSchemas.js";
 import { queueStationCellsChangedNotification } from "../../../../features/notifications/stationCellChanges.js";
@@ -26,11 +33,10 @@ import type { ReplyPayload } from "../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../interfaces/routes.interface.js";
 
 const cellsSelectSchema = createSelectSchema(cells);
-const gsmCellsSchema = createSelectSchema(gsmCells).omit({ cell_id: true });
 const umtsCellsSchema = createSelectSchema(umtsCells).omit({ cell_id: true });
 const lteCellsSchema = createSelectSchema(lteCells).omit({ cell_id: true });
 const nrCellsSchema = createSelectSchema(nrCells).omit({ cell_id: true });
-const cellDetailsSchema = z.union([gsmCellsSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
+const cellDetailsSchema = z.union([legacyGsmCellSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
 const cellsInsertSchema = createInsertSchema(cells)
   .omit({
     createdAt: true,
@@ -39,7 +45,9 @@ const cellsInsertSchema = createInsertSchema(cells)
   .extend({ rat: z.enum(NORMAL_RATS) })
   .strict();
 
-const requestSchema = cellsInsertSchema.extend({ details: z.unknown().optional() }).superRefine(makeDetailsRatRefine(normalRatInsertSchemaMap));
+const requestSchema = cellsInsertSchema
+  .extend({ details: z.unknown().optional() })
+  .superRefine(makeDetailsRatRefine({ ...normalRatInsertSchemaMap, GSM: legacyGsmInsertSchema }));
 
 type ReqWithDetails = { Body: z.infer<typeof requestSchema> };
 
@@ -54,28 +62,32 @@ const schemaRoute = {
 };
 
 async function handler(req: FastifyRequest<ReqWithDetails>, res: ReplyPayload<JSONBody<ResponseData>>) {
-  const station = await db.query.stations.findFirst({ where: { id: req.body.station_id } });
+  const [station, gsmBands] = await Promise.all([
+    db.query.stations.findFirst({ where: { id: req.body.station_id } }),
+    loadLegacyGsmBands([req.body]),
+  ]);
   if (!station) throw new ErrorResponse("NOT_FOUND");
   assertCanMutateStationCells(station);
+  const body = fromLegacyCell(req.body, gsmBands);
 
   try {
-    if (req.body.details && req.body.station_id) {
-      const operatorId = await getOperatorIdForStation(req.body.station_id);
-      if (operatorId) await checkCellDuplicate(db, { rat: req.body.rat, details: req.body.details as Record<string, unknown> }, operatorId);
+    if (body.details && body.station_id) {
+      const operatorId = await getOperatorIdForStation(body.station_id);
+      if (operatorId) await checkCellDuplicate(db, { rat: body.rat, details: body.details as Record<string, unknown> }, operatorId);
     }
 
-    if (req.body.details && req.body.station_id && req.body.band_id) {
-      await checkPciDuplicate(req.body.station_id, {
-        rat: req.body.rat,
-        bandId: req.body.band_id,
-        details: req.body.details as { pci?: number | null; earfcn?: number | null; arfcn?: number | null },
-        sectorId: req.body.sector_id,
+    if (body.details && body.station_id && body.band_id) {
+      await checkPciDuplicate(body.station_id, {
+        rat: body.rat,
+        bandId: body.band_id,
+        details: body.details as { pci?: number | null; earfcn?: number | null; arfcn?: number | null },
+        sectorId: body.sector_id,
       });
     }
 
-    await validateCellBandsInCountry([{ rat: req.body.rat, band_id: req.body.band_id, details: req.body.details }], LEGACY_COUNTRY_CODE);
+    await validateCellBandsInCountry([{ rat: body.rat, band_id: body.band_id, details: body.details }], LEGACY_COUNTRY_CODE);
 
-    const { details: requestedDetails, ...cellData } = req.body;
+    const { details: requestedDetails, ...cellData } = body;
     const created = await runAuditedOperation(auditContextFromRequest(req), { kind: "cells.create" }, async (tx, audit) => {
       const [inserted] = await tx.insert(cells).values(cellData).returning();
       if (!inserted) throw new ErrorResponse("FAILED_TO_CREATE");
@@ -98,7 +110,7 @@ async function handler(req: FastifyRequest<ReqWithDetails>, res: ReplyPayload<JS
         old: null,
         new: snapshot,
       });
-      return snapshot as ResponseData;
+      return toLegacyCell(snapshot, gsmBands) as ResponseData;
     });
 
     queueStationCellsChangedNotification({ stationId: created.station_id, counts: { added: 1 } });

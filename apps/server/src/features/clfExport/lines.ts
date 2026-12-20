@@ -79,7 +79,7 @@ type CommonCellRow = StationExportMetadata & {
 };
 export type ExportedCell = { stationPk: number; cellPk: number; countryCode: string | null; cell: CellExportData };
 export type ExportRows = {
-  gsmRows: (CommonCellRow & { gsm_lac: number | null; gsm_cid: number | null; gsm_e_gsm: boolean | null; gsm_bsic: number | null })[];
+  gsmRows: (CommonCellRow & { gsm_lac: number | null; gsm_cid: number | null; gsm_bsic: number | null })[];
   umtsRows: (CommonCellRow & {
     umts_lac: number | null;
     umts_rnc: number | null;
@@ -233,7 +233,7 @@ export async function loadExportLines(selection: ExportSelection, format: ClfFor
 
   const gsmQuery = rats.gsm
     ? db
-        .select({ ...commonSelect, gsm_lac: gsmCells.lac, gsm_cid: gsmCells.cid, gsm_e_gsm: gsmCells.e_gsm, gsm_bsic: gsmCells.bsic })
+        .select({ ...commonSelect, gsm_lac: gsmCells.lac, gsm_cid: gsmCells.cid, gsm_bsic: gsmCells.bsic })
         .from(cells)
         .innerJoin(gsmCells, eq(gsmCells.cell_id, cells.id))
         .innerJoin(stations, eq(cells.station_id, stations.id))
@@ -491,7 +491,6 @@ export async function renderExportLines(
         cid: row.gsm_cid ?? 0,
         lac: row.gsm_lac,
         rat: "GSM",
-        e_gsm: row.gsm_e_gsm ?? null,
         bsic: row.gsm_bsic,
       }),
     );

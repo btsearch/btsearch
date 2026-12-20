@@ -5,7 +5,7 @@ import type { FlagOfKind } from "./kinds";
 import { getEstimatedSiteName } from "@/features/map/crowd/sites/estimatedSites";
 import { type MapLookups, getOperatorLook } from "@/features/map/data/mapLookups";
 import { RAT_CELL_SPECS } from "@/features/shared/rat";
-import { getBandCode, getBandLabel, toRatType } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel, toRatType } from "@/features/station-details/station/utils/bands";
 import { TEXT_SEPARATOR } from "@/features/station-editing/model/changes";
 
 type MeasuredField = FlagOfKind<"valueDiffers">["evidence"]["field"];
@@ -70,7 +70,7 @@ export function findBand(bandId: number | null | undefined, lookups: MapLookups 
 
 export function formatBand(bandId: number | null | undefined, lookups: MapLookups | undefined, language: string): string | null {
   const band = findBand(bandId, lookups);
-  const label = getBandLabel(band, language);
+  const label = getDistinctBandLabel(band, language);
   if (label === null) return null;
   const code = getBandCode(band);
   return code === null ? label : `${label} ${code}`;

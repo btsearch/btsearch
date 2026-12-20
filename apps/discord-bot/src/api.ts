@@ -4,7 +4,7 @@ const API_V2_BASE = `${API_BASE.replace(/\/api\/v1$/, "")}/api/v2`;
 export type Band = { id: number; name: string };
 
 type CellBase = { id: number; bandId: number | null; band?: Band };
-export type GsmCell = CellBase & { rat: "gsm"; lac: number; cid: number; isEGsm: boolean };
+export type GsmCell = CellBase & { rat: "gsm"; lac: number; cid: number };
 export type UmtsCell = CellBase & { rat: "umts"; lac: number | null; rnc: number | null; cid: number | null; longCid: number | null };
 export type LteCell = CellBase & {
   rat: "lte";

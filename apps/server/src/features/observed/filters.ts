@@ -53,7 +53,7 @@ async function resolveBandFilter(bandIds: BandIdFilter): Promise<BandFilter> {
   const networksByCountry = Map.groupBy(networks, (network) => network.countryCode);
   const planned = [...plans].map(([countryCode, plan]) => ({
     networkCodes: (networksByCountry.get(countryCode) ?? []).map((network) => network.code),
-    bands: plan.flatMap(toPlannedBand),
+    bands: plan.flatMap((band) => toPlannedBand(band, plan)),
   }));
   const wanted = planned.map((plan) => ({ ...plan, bands: plan.bands.filter((band) => selection.bandIds.includes(band.id)) }));
   return { ...selection, unknownBandIds: [...unknownBandIds], wanted, planned };

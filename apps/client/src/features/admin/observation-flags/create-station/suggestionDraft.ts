@@ -49,7 +49,7 @@ function toSuggestedPlace(source: SuggestionSource, reference: EditReference): P
 
 function toSuggestedCell(cell: NewCellInput, sectorKeys: ReadonlyMap<string, DraftKey>, ownerPlmn: string | null): CellDraft {
   const numberSource: NumberSource = cell;
-  const flagSource: FlagSource = cell.rat === "umts" ? {} : cell;
+  const flagSource: FlagSource = cell.rat === "lte" || cell.rat === "nr" ? cell : {};
   const numbers: CellDraft["numbers"] = {};
   const flags: CellDraft["flags"] = {};
   for (const { field } of RAT_FIELDS[cell.rat].numbers) numbers[field] = numberSource[field] ?? null;

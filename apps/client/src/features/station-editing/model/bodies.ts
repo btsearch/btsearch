@@ -93,7 +93,7 @@ type SectorPartEntry =
 type SectorTarget = { id: number } | { key: string };
 type SectorRef = { sectorId?: number | null; sectorKey?: string };
 type CellCommon = SectorRef & { cellType?: CellType | null; notes?: string | null; isConfirmed?: boolean; plmns?: string[] };
-type NewGsmCell = CellCommon & { rat: "gsm"; bandId: number; lac: number; cid: number; isEGsm?: boolean; bsic?: number | null };
+type NewGsmCell = CellCommon & { rat: "gsm"; bandId: number; lac: number; cid: number; bsic?: number | null };
 type NewUmtsCell = CellCommon & {
   rat: "umts";
   bandId: number;
@@ -328,7 +328,6 @@ function buildNewGsmCell(cell: CellDraft, common: CellCommon, bandId: number, ar
   if (areaValue === null || cid === null) return null;
 
   const created: NewGsmCell = { ...common, rat: "gsm", bandId, lac: areaValue, cid };
-  if (getCellFlag(cell, "isEGsm")) created.isEGsm = true;
   if (bsic !== null) created.bsic = bsic;
   return created;
 }

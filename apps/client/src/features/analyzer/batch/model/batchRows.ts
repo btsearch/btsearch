@@ -3,7 +3,7 @@ import type { Band, Cell, CellType, Sector } from "@openbts/shared/contract";
 import type { AnalyzerDraft, DraftRow, DraftStation } from "../../model/draft";
 import { isNonStandaloneCell } from "../../model/observed";
 import { listNumberDifferences } from "../../model/rows";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import type { LockedValue } from "@/features/station-editing/components/cells/lockedCellRow";
 import { DEFAULT_CELL_TYPE, RAT_FIELDS } from "@/features/station-editing/model/ratFields";
 import type { CellNumberField, Rat } from "@/features/station-editing/model/types";
@@ -107,7 +107,7 @@ function toBandValue(bandId: number | null, context: RowValueContext): LockedVal
   const band = bandId === null ? undefined : context.bandsById.get(bandId);
   if (band === undefined) return { text: context.unknownBandText, look: "plain", isMuted: true };
 
-  const value: LockedValue = { text: getBandLabel(band, context.language) ?? band.name, look: "plain" };
+  const value: LockedValue = { text: getDistinctBandLabel(band, context.language) ?? band.name, look: "plain" };
   const code = getBandCode(band);
   if (code !== null) value.aside = code;
   return value;

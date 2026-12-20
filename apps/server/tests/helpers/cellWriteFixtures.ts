@@ -14,7 +14,7 @@ export const cellInputs = {
   nr: { rat: "nr", bandId: 4, mode: "nsa", gnbidLength: 24 },
 } satisfies Record<NewCellInput["rat"], NewCellInput>;
 export const cellBands = [
-  { id: 1, rat: "GSM", value: 900, duplex: "FDD", code: "E-GSM900", name: "GSM 900", variant: "commercial" },
+  { id: 1, rat: "GSM", value: 900, duplex: "FDD", code: "P-GSM900", name: "GSM 900", variant: "commercial" },
   { id: 2, rat: "UMTS", value: 2100, duplex: "FDD", code: "I", name: "UMTS 2100", variant: "commercial" },
   { id: 3, rat: "LTE", value: 1800, duplex: "FDD", code: "B3", name: "LTE 1800", variant: "commercial" },
   { id: 4, rat: "NR", value: 3500, duplex: "TDD", code: "n78", name: "NR 3500", variant: "commercial" },
@@ -37,7 +37,7 @@ export function storedCell(input: NewCellInput, id = 11, stationId = 1) {
   function createRadioRow() {
     switch (input.rat) {
       case "gsm":
-        return { ...common, lac: input.lac, cid: input.cid, e_gsm: input.isEGsm ?? false, bsic: input.bsic ?? null };
+        return { ...common, lac: input.lac, cid: input.cid, bsic: input.bsic ?? null };
       case "umts":
         return {
           ...common,

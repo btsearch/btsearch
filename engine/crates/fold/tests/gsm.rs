@@ -3,6 +3,7 @@ mod common;
 use std::collections::BTreeMap;
 
 use common::{fixture_document, inputs, no_outlines, read_batch};
+use engine_fold::deltas::ValueKind;
 use engine_fold::identity::{CellIdentity, Rat};
 use engine_fold::inputs::ConfirmedCell;
 use engine_fold::report::DropReason;
@@ -70,6 +71,22 @@ fn a_reading_with_timing_advance_and_no_level_is_kept_for_its_distance_and_not_c
     assert_eq!(during_a_call.report.distance_only_count, 1);
     assert_eq!(during_a_call.report.kept_samples(), 1, "an upload made only during calls is not rejected");
     assert_eq!(in_idle_mode_at(-113).report.distance_only_count, 0, "a reading with neither a level nor timing advance stays noLevel");
+}
+
+#[test]
+fn a_reading_during_a_call_still_names_the_channel_and_code_of_its_cell() {
+    let values_since = |fold_version: i16| {
+        let mut document = fixture_document("gsm.json");
+        document["snapshots"][0]["measurements"].as_array_mut().expect("the measurements").truncate(1);
+        let outlines = no_outlines();
+        let mut inputs = inputs(&outlines);
+        inputs.fold_version = fold_version;
+        fold(&read_batch(&document), &inputs).deltas.cell_values.into_keys().map(|key| (key.field, key.value)).collect::<Vec<_>>()
+    };
+
+    let values = values_since(5);
+    assert!(values.contains(&(ValueKind::Channel, 62)) && values.contains(&(ValueKind::Pci, 23)), "{values:?}");
+    assert!(values_since(4).is_empty(), "a withdrawal replays the version it was folded with");
 }
 
 fn agreement_with_our_station_at(meters: f64) -> (i64, i64) {

@@ -37,7 +37,6 @@ type DeferredPromise<T> = {
 const gsmExportRow = {
   gsm_lac: 45,
   gsm_cid: 123,
-  gsm_e_gsm: false,
   cell_type: "MACROCELL",
   notes: null,
   station_pk: 1,
@@ -99,9 +98,7 @@ function mixedExportRows(): { metadata: StationExportMetadata[]; rows: ExportRow
   return {
     metadata: [first, second],
     rows: {
-      gsmRows: [
-        { ...first, ...cell, cell_pk: 1, band_value: 900, band_name: "GSM 900", gsm_lac: 45, gsm_cid: 123, gsm_e_gsm: false, gsm_bsic: null },
-      ],
+      gsmRows: [{ ...first, ...cell, cell_pk: 1, band_value: 900, band_name: "GSM 900", gsm_lac: 45, gsm_cid: 123, gsm_bsic: null }],
       umtsRows: [
         {
           ...second,
@@ -947,12 +944,24 @@ describe("cell fields beyond the identity", () => {
 
   it.each([
     ["an outdoor macro sector", { cell_type: "MACROCELL", sector_azimuth: 120 }, "0", "120"],
-    ["a small cell facing north", { cell_type: "MICROCELL", sector_azimuth: 360 }, "1", "0"],
+    ["a small cell facing north", { cell_type: "MICROCELL", sector_azimuth: 0 }, "1", "0"],
+    ["an omnidirectional small cell", { cell_type: "MICROCELL", sector_azimuth: 360 }, "1", "360"],
     ["an indoor sector", { cell_type: "FEMTOCELL", sector_azimuth: 90 }, "2", "450"],
+    ["an omnidirectional indoor cell", { cell_type: "FEMTOCELL", sector_azimuth: 360 }, "2", "720"],
     ["a cell of unknown type without a sector", { cell_type: null }, "-1", "-1"],
   ])("writes the CLF 4.1 type and azimuth of %s", (_title, fields, type, azimuth) => {
     const line = convertToCLF({ ...gsm, ...fields }, "4.0", options);
     expect(line).toBe(`26002;00123;00045;${type};52;21;-1;SITE;1;SITE_123;${azimuth};-1;-1;-1;99;SITE`);
+  });
+
+  it.each([
+    ["E-GSM900", 900, "E900"],
+    ["P-GSM900", 900, "G900"],
+    ["DCS1800", 1800, "G1800"],
+    [null, 900, "G900"],
+  ])("names the GSM band of code %s at %i MHz %s", (band_code, band_value, name) => {
+    const line = convertToCLF({ ...gsm, band_code, band_value }, "2.1", { templates: { GSM: "{gsm_band}" } });
+    expect(line).toBe(`001230004526002\t${name}`);
   });
 
   it("writes a UMTS cell's 28-bit id with the RNC for Netmonitor", () => {
@@ -1191,7 +1200,7 @@ describe("Celldex export", () => {
     nr_type: "sa" as const,
   };
   const rows: ExportRows = {
-    gsmRows: [{ ...second, ...cell, cell_pk: 1, band_value: 1800, gsm_lac: 45, gsm_cid: 123, gsm_e_gsm: false, gsm_bsic: 12 }],
+    gsmRows: [{ ...second, ...cell, cell_pk: 1, band_value: 1800, gsm_lac: 45, gsm_cid: 123, gsm_bsic: 12 }],
     umtsRows: [umts, { ...umts, cell_pk: 6, umts_rnc: 0, umts_cid_long: 2817, umts_arfcn: null }],
     lteRows: [
       { ...lte, band_code: "B7", sector_id: 102 },

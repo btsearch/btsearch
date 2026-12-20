@@ -1,3 +1,5 @@
+import { isEGsmBand } from "@openbts/shared/contract/constants";
+
 import type { Band, CellRat, StationCell } from "../types";
 import type { RatType } from "@/features/shared/rat";
 
@@ -6,6 +8,7 @@ export type DuplexMark = "FDD" | "TDD" | "SDL";
 const RAT_TYPES: Record<CellRat, RatType> = { gsm: "GSM", umts: "UMTS", lte: "LTE", nr: "NR" };
 export const DUPLEX_MARKS: Record<NonNullable<Band["duplex"]>, DuplexMark> = { fdd: "FDD", tdd: "TDD", sdl: "SDL" };
 export const UNLABELLED_BAND_MHZ = 0;
+export const E_GSM_MARK = "(E)";
 const LOWEST_GHZ_LABEL_MHZ = 6000;
 const MHZ_PER_GHZ = 1000;
 const GHZ_LABEL_FORMAT: Intl.NumberFormatOptions = { maximumFractionDigits: 1 };
@@ -42,6 +45,11 @@ export function groupTechnologyBands(bands: readonly string[], language: string)
 export function getBandLabel(band: Band | undefined, language: string): string | null {
   if (band === undefined) return null;
   return band.labelMhz === null ? band.name : formatBandMhzLabel(band.labelMhz, language);
+}
+
+export function getDistinctBandLabel(band: Band | undefined, language: string): string | null {
+  const label = getBandLabel(band, language);
+  return label !== null && isEGsmBand(band) ? `${label} ${E_GSM_MARK}` : label;
 }
 
 export function getBandCode(band: Band | undefined): string | null {

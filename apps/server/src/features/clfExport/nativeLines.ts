@@ -81,7 +81,7 @@ export async function loadNativeExportLines(
     .where(inArray(stations.id, [...stationIds]));
   const gsmQuery = rats.gsm
     ? db
-        .select({ ...commonSelect, gsm_lac: gsmCells.lac, gsm_cid: gsmCells.cid, gsm_e_gsm: gsmCells.e_gsm, gsm_bsic: gsmCells.bsic })
+        .select({ ...commonSelect, gsm_lac: gsmCells.lac, gsm_cid: gsmCells.cid, gsm_bsic: gsmCells.bsic })
         .from(cells)
         .innerJoin(gsmCells, eq(gsmCells.cell_id, cells.id))
         .innerJoin(stations, eq(cells.station_id, stations.id))

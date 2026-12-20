@@ -1,10 +1,11 @@
-import { bands, cells, gsmCells, lteCells, nrCells, umtsCells } from "@openbts/drizzle";
+import { bands, cells, lteCells, nrCells, umtsCells } from "@openbts/drizzle";
 import { createSelectSchema } from "drizzle-orm/zod";
 import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
 
 import db from "../../../../../../database/psql.js";
 import { ErrorResponse } from "../../../../../../errors.js";
+import { legacyGsmCellSchema, loadLegacyGsmBands, toLegacyCell } from "../../../../../../features/cells/legacyGsm.js";
 import { disabledCountryFeatures, getStationCountryFeatures } from "../../../../../../features/stations/countryFeatures.js";
 import { toLegacyCellDetails } from "../../../../../../features/stations/serialize.js";
 import type { ReplyPayload } from "../../../../../../interfaces/fastify.interface.js";
@@ -12,20 +13,12 @@ import type { JSONBody, Route } from "../../../../../../interfaces/routes.interf
 
 const cellsSchema = createSelectSchema(cells).omit({ band_id: true });
 const bandsSchema = createSelectSchema(bands);
-const gsmCellsSchema = createSelectSchema(gsmCells).omit({ cell_id: true });
 const umtsCellsSchema = createSelectSchema(umtsCells).omit({ cell_id: true });
 const lteCellsSchema = createSelectSchema(lteCells).omit({ cell_id: true });
 const nrCellsSchema = createSelectSchema(nrCells).omit({ cell_id: true });
-const cellDetailsSchema = z.union([gsmCellsSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
+const cellDetailsSchema = z.union([legacyGsmCellSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
 type CellBase = z.infer<typeof cellsSchema>;
 type CellDetails = z.infer<typeof cellDetailsSchema>;
-type CellWithRats = CellBase & {
-  band: z.infer<typeof bandsSchema>;
-  gsm?: z.infer<typeof gsmCellsSchema>;
-  umts?: z.infer<typeof umtsCellsSchema>;
-  lte?: z.infer<typeof lteCellsSchema>;
-  nr?: z.infer<typeof nrCellsSchema>;
-};
 type Cell = CellBase & { band: z.infer<typeof bandsSchema>; details: CellDetails };
 const schemaRoute = {
   params: z.object({
@@ -61,8 +54,8 @@ async function handler(req: FastifyRequest<ReqParams>, res: ReplyPayload<JSONBod
   if (!cell) throw new ErrorResponse("NOT_FOUND");
   if (cell.station_id !== station_id) throw new ErrorResponse("INVALID_QUERY", { message: "Requested cell does not belong to this station" });
 
-  const { gsm, umts, lte, nr, ...rest } = cell as CellWithRats;
-  const featuresByStation = await getStationCountryFeatures([station_id]);
+  const [featuresByStation, gsmBands] = await Promise.all([getStationCountryFeatures([station_id]), loadLegacyGsmBands([cell])]);
+  const { gsm, umts, lte, nr, ...rest } = toLegacyCell(cell, gsmBands);
   const features = featuresByStation.get(station_id) ?? disabledCountryFeatures;
   const details: CellDetails = toLegacyCellDetails({ gsm, umts, lte, nr }, features);
   return res.send({ data: { ...rest, details } as Cell });

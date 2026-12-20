@@ -128,10 +128,7 @@ export async function insertRATCellDetailsReturning(
     case "GSM": {
       const details = cellDetails as GSMInsertDetails;
       const bsic = features.bsic ? details.bsic : undefined;
-      const [inserted] = await tx
-        .insert(gsmCells)
-        .values({ cell_id: cellId, lac: details.lac, cid: details.cid, e_gsm: details.e_gsm, bsic })
-        .returning();
+      const [inserted] = await tx.insert(gsmCells).values({ cell_id: cellId, lac: details.lac, cid: details.cid, bsic }).returning();
       return inserted ?? null;
     }
     case "UMTS": {

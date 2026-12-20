@@ -2,7 +2,6 @@ import {
   bands,
   cells,
   extraIdentificators,
-  gsmCells,
   locations,
   lteCells,
   nrCells,
@@ -19,6 +18,7 @@ import { z } from "zod/v4";
 
 import db from "../../../../database/psql.js";
 import { ErrorResponse } from "../../../../errors.js";
+import { legacyGsmCellSchema, loadLegacyGsmBands, toLegacyCell } from "../../../../features/cells/legacyGsm.js";
 import { HIDDEN_STRUCTURE_COLUMNS, STRUCTURE_COLUMNS } from "../../../../features/locations/structure.js";
 import { disabledCountryFeatures, getStationCountryFeatures } from "../../../../features/stations/countryFeatures.js";
 import { findPhysicalStation, physicalStationSchema } from "../../../../features/stations/physicalStations.js";
@@ -32,11 +32,10 @@ const stationSchema = createSelectSchema(stations)
 const cellsSchema = createSelectSchema(cells).omit({ band_id: true, station_id: true });
 const bandsSchema = createSelectSchema(bands);
 const regionSchema = createSelectSchema(regions);
-const gsmCellsSchema = createSelectSchema(gsmCells).omit({ cell_id: true });
 const umtsCellsSchema = createSelectSchema(umtsCells).omit({ cell_id: true });
 const lteCellsSchema = createSelectSchema(lteCells).omit({ cell_id: true });
 const nrCellsSchema = createSelectSchema(nrCells).omit({ cell_id: true });
-const cellDetailsSchema = z.union([gsmCellsSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
+const cellDetailsSchema = z.union([legacyGsmCellSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
 const locationSchema = createSelectSchema(locations).omit({ point: true, region_id: true, ...STRUCTURE_COLUMNS });
 const operatorSchema = createSelectSchema(operators);
 const extraIdentificatorsSchema = createSelectSchema(extraIdentificators).omit({ station_id: true });
@@ -44,13 +43,6 @@ const sectorsSchema = createSelectSchema(stationSectors).omit({ station_id: true
 const backhaulSchema = createSelectSchema(stationBackhauls).omit({ station_id: true });
 type StationBase = z.infer<typeof stationSchema>;
 type CellDetails = z.infer<typeof cellDetailsSchema>;
-type CellWithRats = z.infer<typeof cellsSchema> & {
-  band: z.infer<typeof bandsSchema>;
-  gsm?: z.infer<typeof gsmCellsSchema>;
-  umts?: z.infer<typeof umtsCellsSchema>;
-  lte?: z.infer<typeof lteCellsSchema>;
-  nr?: z.infer<typeof nrCellsSchema>;
-};
 type CellResponse = z.infer<typeof cellsSchema> & { band: z.infer<typeof bandsSchema>; details: CellDetails };
 type StationResponse = StationBase & {
   cells: CellResponse[];
@@ -99,14 +91,15 @@ async function handler(req: FastifyRequest<IdParams>, res: ReplyPayload<JSONBody
 
   if (!station) throw new ErrorResponse("NOT_FOUND");
 
-  const [physicalStation, featuresByStation] = await Promise.all([
+  const [physicalStation, featuresByStation, gsmBands] = await Promise.all([
     findPhysicalStation(station.id, station.location?.id, station.operator?.mnc),
     getStationCountryFeatures(station.cells.length > 0 ? [station.id] : []),
+    loadLegacyGsmBands(station.cells),
   ]);
   const features = featuresByStation.get(station.id) ?? disabledCountryFeatures;
 
-  const cells: CellResponse[] = (station.cells as CellWithRats[]).map((cell) => {
-    const { gsm, umts, lte, nr, band, ...rest } = cell;
+  const cells: CellResponse[] = station.cells.map((cell) => {
+    const { gsm, umts, lte, nr, band, ...rest } = toLegacyCell(cell, gsmBands);
     const details: CellDetails = toLegacyCellDetails({ gsm, umts, lte, nr }, features);
     return { ...rest, band, details };
   });

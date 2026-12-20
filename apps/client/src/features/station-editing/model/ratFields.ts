@@ -71,7 +71,6 @@ export const CELL_NUMBER_LABELS: Record<CellNumberField, string> = {
 };
 
 export const CELL_FLAG_LABELS: Record<CellFlagField, string> = {
-  isEGsm: "E-GSM",
   supportsIot: "IoT",
   supportsRedCap: "RedCap",
 };
@@ -151,7 +150,7 @@ export const RAT_FIELDS: Record<Rat, RatSpec> = {
     name: "GSM",
     generation: "2G",
     numbers: [numberField("lac", MAX_16_BIT), numberField("cid", MAX_16_BIT), switchedField("bsic", 63)],
-    flags: [{ field: "isEGsm", label: CELL_FLAG_LABELS.isEGsm, isSaOnly: false }],
+    flags: [],
     areaCodeField: "lac",
     nodeField: null,
     cellIdField: "cid",

@@ -1,5 +1,5 @@
 // oxlint-disable no-unused-vars
-import { cells, gsmCells, lteCells, nrCells, stations, umtsCells } from "@openbts/drizzle";
+import { cells, lteCells, nrCells, stations, umtsCells } from "@openbts/drizzle";
 import { eq } from "drizzle-orm";
 import { createInsertSchema, createSelectSchema } from "drizzle-orm/zod";
 import type { FastifyRequest } from "fastify/types/request.js";
@@ -12,14 +12,15 @@ import { stationParamScope } from "../../../../../../features/access/scope.js";
 import { auditContextFromRequest, loadCellSnapshots, runAuditedOperation } from "../../../../../../features/audit/index.js";
 import { validateCellBandsInCountry } from "../../../../../../features/cells/arfcnValidation.js";
 import { checkCellDuplicatesBatch, checkPciDuplicates, lockAndCheckStoredCells } from "../../../../../../features/cells/duplicateCheck.js";
-import { NORMAL_RATS, type RATInsertDetails, insertRATCellDetails, isNormalRat } from "../../../../../../features/cells/ratCellPersistence.js";
 import {
-  INSERT_OMIT,
-  gsmInsertSchema,
-  lteNullableFields,
-  nrInsertSchema,
-  umtsInsertSchema,
-} from "../../../../../../features/cells/ratCellSchemas.js";
+  fromLegacyCell,
+  legacyGsmCellSchema,
+  legacyGsmInsertSchema,
+  loadLegacyGsmBands,
+  toLegacyCell,
+} from "../../../../../../features/cells/legacyGsm.js";
+import { NORMAL_RATS, type RATInsertDetails, insertRATCellDetails, isNormalRat } from "../../../../../../features/cells/ratCellPersistence.js";
+import { INSERT_OMIT, lteNullableFields, nrInsertSchema, umtsInsertSchema } from "../../../../../../features/cells/ratCellSchemas.js";
 import { queueStationCellsChangedNotification } from "../../../../../../features/notifications/stationCellChanges.js";
 import { disabledCountryFeatures, getStationCountryFeatures } from "../../../../../../features/stations/countryFeatures.js";
 import { assertCanMutateStationCells } from "../../../../../../features/stations/status.js";
@@ -35,11 +36,10 @@ const cellsInsertSchema = createInsertSchema(cells)
   .extend({ rat: z.enum(NORMAL_RATS) })
   .strict();
 const cellsSelectSchema = createSelectSchema(cells);
-const gsmCellsSchema = createSelectSchema(gsmCells).omit({ cell_id: true });
 const umtsCellsSchema = createSelectSchema(umtsCells).omit({ cell_id: true });
 const lteCellsSchema = createSelectSchema(lteCells).omit({ cell_id: true });
 const nrCellsSchema = createSelectSchema(nrCells).omit({ cell_id: true });
-const cellDetailsSchema = z.union([gsmCellsSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
+const cellDetailsSchema = z.union([legacyGsmCellSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
 
 const lteInsertSchema = createInsertSchema(lteCells)
   .omit(INSERT_OMIT)
@@ -52,7 +52,7 @@ const lteInsertSchema = createInsertSchema(lteCells)
   .strict();
 const cellWithDetailsInsert = cellsInsertSchema
   .extend({ details: z.unknown().optional() })
-  .superRefine(makeDetailsRatRefine({ GSM: gsmInsertSchema, UMTS: umtsInsertSchema, LTE: lteInsertSchema, NR: nrInsertSchema }));
+  .superRefine(makeDetailsRatRefine({ GSM: legacyGsmInsertSchema, UMTS: umtsInsertSchema, LTE: lteInsertSchema, NR: nrInsertSchema }));
 const cellWithDetailsSelectSchema = cellsSelectSchema.extend({ details: cellDetailsSchema });
 
 const schemaRoute = {
@@ -79,17 +79,14 @@ type ResponseData = z.infer<typeof cellWithDetailsSelectSchema>[];
 
 async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONBody<ResponseData>>) {
   const { station_id } = req.params;
-  const { cells: cellsData } = req.body;
+  const { cells: sentCells } = req.body;
 
-  if (!cellsData || cellsData.length === 0) throw new ErrorResponse("INVALID_QUERY");
+  if (!sentCells || sentCells.length === 0) throw new ErrorResponse("INVALID_QUERY");
 
-  const station = await db.query.stations.findFirst({
-    where: {
-      id: station_id,
-    },
-  });
+  const [station, gsmBands] = await Promise.all([db.query.stations.findFirst({ where: { id: station_id } }), loadLegacyGsmBands(sentCells)]);
   if (!station) throw new ErrorResponse("NOT_FOUND");
   assertCanMutateStationCells(station);
+  const cellsData = sentCells.map((cell) => fromLegacyCell(cell, gsmBands));
 
   validateCellDuplicates(cellsData);
 
@@ -160,7 +157,7 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
           new: snapshot,
         })),
       );
-      return createdSnapshots as ResponseData;
+      return createdSnapshots.map((snapshot) => toLegacyCell(snapshot, gsmBands)) as ResponseData;
     });
 
     queueStationCellsChangedNotification({ stationId: station_id, counts: { added: response.length } });

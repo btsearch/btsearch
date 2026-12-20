@@ -61,6 +61,17 @@ describe("bandNotInPlan", () => {
     expect(raise([channel], new Map([["PL", [B3]]]))).toMatchObject([{ subjectKey: "country:PL:band:78", suggestion: { bandId: 78 } }]);
   });
 
+  it("takes an E-GSM channel for planned where the plan has only GSM 900, and for E-GSM 900 where it has neither", () => {
+    const plain: BandRow = { id: 90, value: 900, rat: "GSM", name: "GSM 900", duplex: null, variant: "commercial", code: "P-GSM900" };
+    const extended: BandRow = { ...plain, id: 91, name: "E-GSM 900", code: "E-GSM900" };
+    const raiseIn = (plan: BandRow[]) =>
+      raiseBandFlags({ channels: [sighting("26001", 975, { rat: "GSM" })], networks, plans: new Map([["PL", plan]]), bands: [plain, extended] });
+
+    expect(raiseIn([plain])).toEqual([]);
+    expect(raiseIn([plain, extended])).toEqual([]);
+    expect(raiseIn([B3])).toMatchObject([{ subjectKey: "country:PL:band:91", suggestion: { bandId: 91 } }]);
+  });
+
   it("opens nothing for a network missing from the network codes, as no plan can be named", () => {
     expect(raise([sighting("26099", 6300)])).toEqual([]);
   });

@@ -1,4 +1,4 @@
-import type { CellType, StationIdentifierKind, StationStatus } from "@openbts/shared/contract";
+import type { Band, CellType, StationIdentifierKind, StationStatus } from "@openbts/shared/contract";
 import type { BackhaulMedium } from "@openbts/shared/contract/constants";
 import { CID_RANGE, toNodeName } from "@openbts/shared/contract/nodeName";
 import { calculateDistance, formatDistance } from "@openbts/shared/geo";
@@ -941,11 +941,13 @@ export function getSectorCellCounts(snapshot: StationSnapshot): Map<DraftKey, nu
   return counts;
 }
 
-export function getSuggestedSectorCount(snapshot: StationSnapshot): number {
-  const counts = new Map<number, number>();
+export function getSuggestedSectorCount(snapshot: StationSnapshot, bandsById: ReadonlyMap<number, Band>): number {
+  const counts = new Map<number | string, number>();
   for (const cell of snapshot.cells) {
     if (cell.isDeleted || cell.bandId === null) continue;
-    counts.set(cell.bandId, (counts.get(cell.bandId) ?? 0) + 1);
+    const band = bandsById.get(cell.bandId);
+    const key = band?.rat === "gsm" && band.labelMhz !== null ? `gsm:${band.labelMhz}` : cell.bandId;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return Math.max(0, ...counts.values());
 }

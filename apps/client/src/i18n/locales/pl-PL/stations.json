@@ -364,7 +364,6 @@
         "longCid": "Wyliczane: RNC x 65536 + CID",
         "nci": "NR Cell Identity · wyliczane z gNBID i CLID",
         "iot": "NB-IoT lub LTE-M",
-        "eGsm": "Rozszerzone pasmo GSM 900",
         "redCap": "Reduced Capability NR, tylko komórki SA",
         "saOnly": "Tylko dla komórek SA",
         "networks": "Sieci nadawane przez komórkę oprócz sieci właściciela stacji"

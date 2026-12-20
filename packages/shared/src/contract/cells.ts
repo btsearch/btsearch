@@ -27,7 +27,6 @@ export const CELL_FIELD_NOTES = {
   earfcn: "EARFCN, the downlink channel number",
   arfcn: "NR-ARFCN, the downlink channel number",
   mode: "Whether the cell is non-standalone (`nsa`) or standalone (`sa`)",
-  isEGsm: "Whether the cell uses the extended GSM 900 band (E-GSM)",
   supportsIot: "Whether the cell supports IoT (NB-IoT or LTE-M)",
   supportsRedCap: "Whether the cell supports RedCap (reduced-capability NR devices)",
 } as const;
@@ -74,7 +73,6 @@ export const gsmCellSchema = z.object({
   rat: z.literal("gsm"),
   lac: z.number().int().describe(CELL_FIELD_NOTES.lac),
   cid: z.number().int().describe(CELL_FIELD_NOTES.cid),
-  isEGsm: z.boolean().describe(CELL_FIELD_NOTES.isEGsm),
   bsic: identifierSchema.describe(`Base station identity code, 0 to ${BSIC_MAX}. ${SWITCHED_OFF_NOTE}`),
 });
 

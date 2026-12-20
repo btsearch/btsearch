@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { getBandCode, getBandLabel, toRatType } from "../utils/bands";
+import { getBandCode, getDistinctBandLabel, toRatType } from "../utils/bands";
 import { formatSectorAzimuth } from "../utils/sectors";
 import { type CellMeasurementsStatus, NOT_IN_DATABASE_CLASS, ObservedCellMeasurementsPopover } from "./cellMeasurementsPopover";
 import { SECTOR_COLOR_CLASS, formatDayMonth, getSectorColorStyle } from "./measurementFormat";
@@ -99,7 +99,7 @@ export function CoverageCellList({ measurements, band, chosenCellId, mode, empty
               )}
             >
               {rat === undefined ? null : <RatGenerationLabel rat={toRatType(rat)} />}
-              <span className="font-mono">{getBandLabel(entry.band, i18n.language) ?? t("stations:cells.unknownBand")}</span>
+              <span className="font-mono">{getDistinctBandLabel(entry.band, i18n.language) ?? t("stations:cells.unknownBand")}</span>
               {code === null ? null : <span className="font-mono text-[11px] text-muted-foreground">{code}</span>}
             </button>
           );

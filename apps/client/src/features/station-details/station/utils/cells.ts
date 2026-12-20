@@ -110,10 +110,6 @@ export function getNrMode(cell: StationCell): NrMode | null {
   return cell.rat === "nr" ? cell.mode : null;
 }
 
-export function isEGsmCell(cell: StationCell): boolean {
-  return cell.rat === "gsm" && cell.isEGsm;
-}
-
 export function hasIotSupport(cell: StationCell): boolean {
   return cell.rat === "lte" && cell.supportsIot;
 }

@@ -16,6 +16,7 @@ import type { z } from "zod/v4";
 
 import { type BandRow, toBand } from "../bands/serialize.js";
 import { isUnknownBand } from "../bands/unknown.js";
+import type { legacyGsmCellSchema } from "../cells/legacyGsm.js";
 import { toStructure } from "../locations/structure.js";
 import type { LocationRow } from "../locations/write.js";
 import type { StructureOwnerRow } from "../structures/serialize.js";
@@ -44,8 +45,8 @@ export type CellRows = {
 };
 
 type LegacyRatRows = {
-  [Rat in CellRat]: Omit<NonNullable<CellRows[Rat]>, "cell_id"> | null | undefined;
-};
+  [Rat in Exclude<CellRat, "gsm">]: Omit<NonNullable<CellRows[Rat]>, "cell_id"> | null | undefined;
+} & { gsm: z.infer<typeof legacyGsmCellSchema> | null | undefined };
 
 const STATUSES = { published: "active", pending: "awaitingCells", inactive: "inactive" } as const;
 const OMNIDIRECTIONAL_AZIMUTH = 360;
@@ -138,7 +139,7 @@ export function toStationCell(
 
   if (cell.rat === "GSM" && gsm) {
     const bsic = features.bsic ? gsm.bsic : null;
-    return { ...base, rat: "gsm", lac: gsm.lac, cid: gsm.cid, isEGsm: gsm.e_gsm ?? false, bsic };
+    return { ...base, rat: "gsm", lac: gsm.lac, cid: gsm.cid, bsic };
   }
 
   if (cell.rat === "UMTS" && umts) {

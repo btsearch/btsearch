@@ -8,6 +8,8 @@ import { z } from "zod/v4";
 import { LEGACY_COUNTRY_CODE } from "../../../../constants.js";
 import db from "../../../../database/psql.js";
 import { ErrorResponse } from "../../../../errors.js";
+import { loadGsm900Bands } from "../../../../features/bands/gsm900.js";
+import { toLegacyCell } from "../../../../features/cells/legacyGsm.js";
 import { stationIdInLegacyCountry } from "../../../../features/countries/legacy.js";
 import { getUserListMembership, getVisibleUserList } from "../../../../features/lists/visibility.js";
 import { HIDDEN_STRUCTURE_COLUMNS, STRUCTURE_COLUMNS } from "../../../../features/locations/structure.js";
@@ -237,8 +239,9 @@ async function handler(req: FastifyRequest<ReqQuery>, res: ReplyPayload<JSONBody
     const countWhereClause = buildStationConditions(stations);
     const countWhere = countWhereClause.length ? and(...countWhereClause) : undefined;
 
-    const [countResult, btsStations] = await Promise.all([
+    const [countResult, gsmBands, btsStations] = await Promise.all([
       db.select({ count: count() }).from(stations).where(countWhere),
+      loadGsm900Bands(),
       db.query.stations.findMany({
         columns: {
           operator_id: false,
@@ -268,12 +271,7 @@ async function handler(req: FastifyRequest<ReqQuery>, res: ReplyPayload<JSONBody
     const totalCount = countResult[0]?.count ?? 0;
 
     const mappedStations: Station[] = btsStations.map((station: StationRaw) => {
-      const cellsWithoutDetails = station.cells.map((cell) => {
-        const { band, ...rest } = cell;
-        return { ...rest, band };
-      });
-
-      const stationWithNetworks = { ...station, cells: cellsWithoutDetails } as Station & {
+      const stationWithNetworks = { ...station, cells: station.cells.map((cell) => toLegacyCell(cell, gsmBands)) } as Station & {
         extra_identificators?: z.infer<typeof extraIdentificatorsSchema> | null;
       };
       if (!stationWithNetworks.extra_identificators) delete (stationWithNetworks as { extra_identificators?: unknown }).extra_identificators;

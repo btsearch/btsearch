@@ -291,7 +291,6 @@ export const newGsmCellSchema = z
     rat: z.literal("gsm"),
     lac: z.number().int().min(0).max(MAX_ID).describe(CELL_FIELD_NOTES.lac),
     cid: z.number().int().min(0).max(MAX_ID).describe(CELL_FIELD_NOTES.cid),
-    isEGsm: z.boolean().optional().describe(CELL_FIELD_NOTES.isEGsm),
     bsic: bsicSchema,
   })
   .strict();
@@ -361,7 +360,6 @@ const cellRadioUpdateShape = {
   uarfcn: identifierSchema.describe(CELL_FIELD_NOTES.uarfcn),
   earfcn: identifierSchema.describe(CELL_FIELD_NOTES.earfcn),
   arfcn: identifierSchema.describe(CELL_FIELD_NOTES.arfcn),
-  isEGsm: z.boolean().optional().describe(CELL_FIELD_NOTES.isEGsm),
   supportsIot: z.boolean().optional().describe(CELL_FIELD_NOTES.supportsIot),
   supportsRedCap: z.boolean().optional().describe(CELL_FIELD_NOTES.supportsRedCap),
 };
@@ -677,7 +675,6 @@ export const cellChangeSchema = z.object({
   uarfcn: z.number().int().nullable().optional().describe(CELL_FIELD_NOTES.uarfcn),
   earfcn: z.number().int().nullable().optional().describe(CELL_FIELD_NOTES.earfcn),
   arfcn: z.number().int().nullable().optional().describe(CELL_FIELD_NOTES.arfcn),
-  isEGsm: z.boolean().optional().describe(CELL_FIELD_NOTES.isEGsm),
   supportsIot: z.boolean().optional().describe(CELL_FIELD_NOTES.supportsIot),
   supportsRedCap: z.boolean().optional().describe(CELL_FIELD_NOTES.supportsRedCap),
 });

@@ -11,7 +11,7 @@ import type { WrittenResult } from "./useAnalyzerBatch";
 import { BrandMark } from "@/components/cellular/brandMark";
 import { Button } from "@/components/ui/button";
 import { GenerationTag } from "@/features/shared/RatGenerationLabel";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import { getOperatorBrand } from "@/features/station-details/station/utils/brands";
 import { EditCard } from "@/features/station-editing/components/frame/editCard";
 import { StatusStrip } from "@/features/station-editing/components/frame/statusStrip";
@@ -67,7 +67,7 @@ function WrittenRow({ line, reference }: WrittenRowProps) {
   return (
     <div className="flex min-h-9 items-center gap-2 border-t border-border/60 px-4 py-1.5 text-[13px] leading-[18px] first:border-t-0">
       <GenerationTag>{RAT_FIELDS[cell.rat].generation}</GenerationTag>
-      <span className="shrink-0 font-semibold">{getBandLabel(band, i18n.language) ?? t("stations:cells.unknownBand")}</span>
+      <span className="shrink-0 font-semibold">{getDistinctBandLabel(band, i18n.language) ?? t("stations:cells.unknownBand")}</span>
       {bandCode === null ? null : <span className="shrink-0 text-xs text-muted-foreground">{bandCode}</span>}
       <span className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-foreground/80">{identity}</span>
       {mark === "" ? null : <span className={cn("shrink-0 text-xs leading-4", kind === "spread" && "text-muted-foreground")}>{mark}</span>}

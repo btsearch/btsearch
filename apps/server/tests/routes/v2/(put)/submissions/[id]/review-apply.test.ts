@@ -24,13 +24,13 @@ import {
 const request = { method: "PUT" as const, url: `/submissions/${submissionId}/review`, payload: { decision: "approve" } };
 const options = { session: userSession(reviewReviewerId, "admin") };
 const reviewedInputs: NewCellInput[] = [
-  { rat: "gsm", bandId: 1, lac: 10, cid: 20, isEGsm: true, bsic: 63 },
+  { rat: "gsm", bandId: 1, lac: 10, cid: 20, bsic: 63 },
   { rat: "umts", bandId: 2, rnc: 10, cid: 20, lac: 30, psc: 511, uarfcn: 10612 },
   { rat: "lte", bandId: 3, enbid: 200, clid: 2, tac: 42, pci: 503, earfcn: 1650, supportsIot: true },
   { rat: "nr", bandId: 4, mode: "sa", gnbid: 100, clid: 2, tac: 42, pci: 1007, arfcn: 630000, supportsRedCap: true },
 ];
 const reviewedDetails = {
-  gsm: { lac: 10, cid: 20, e_gsm: true, bsic: 63 },
+  gsm: { lac: 10, cid: 20, bsic: 63 },
   umts: { rnc: 10, cid: 20, lac: 30, psc: 511, arfcn: 10612 },
   lte: { enbid: 200, clid: 2, tac: 42, pci: 503, earfcn: 1650, supports_iot: true },
   nr: { type: "sa", gnbid: 100, clid: 2, nrtac: 42, pci: 1007, arfcn: 630000, supports_nr_redcap: true, gnbid_length: undefined },

@@ -28,7 +28,7 @@ import { InlineError } from "@/components/ui/error-state";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ObservedCellMeasurementsPopover } from "@/features/station-details/station/measurements/cellMeasurementsPopover";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import { useHorizontalScroll } from "@/hooks/useHorizontalScroll";
 import { useIsMobile } from "@/hooks/useMobile";
 import { cn } from "@/lib/utils";
@@ -123,7 +123,7 @@ function BandTabs({ bands, chosen }: BandTabsProps) {
               onMouseDown={(event) => event.preventDefault()}
               className="cursor-pointer text-xs tabular-nums"
             >
-              <span>{getBandLabel(band.band, language) ?? t("crowd.unknownBand")}</span>
+              <span>{getDistinctBandLabel(band.band, language) ?? t("crowd.unknownBand")}</span>
               {code === null ? null : <span className="text-[11px] font-medium text-muted-foreground">{code}</span>}
             </TabsTrigger>
           );

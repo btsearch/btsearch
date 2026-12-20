@@ -10,7 +10,7 @@ import { FIELD_NETWORKS_CLASS, NetworkPicker } from "./networksField";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 
 type SharedNetworksDialogProps = {
   edit: StationDraftApi;
@@ -114,7 +114,7 @@ function DialogBody({ edit, rat, onDone }: DialogBodyProps) {
             return (
               <BandRow
                 key={bandId}
-                label={band === undefined ? t("stations:cells.unknownBand") : (getBandLabel(band, i18n.language) ?? band.name)}
+                label={band === undefined ? t("stations:cells.unknownBand") : (getDistinctBandLabel(band, i18n.language) ?? band.name)}
                 mark={getBandCode(band)}
                 cellCount={cells.filter((cell) => cell.bandId === bandId).length}
                 isPicked={pickedBandIds.has(bandId)}

@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { CELL_CONTROL_PROPS, cellFieldProps } from "../../hooks/useCellNavigation";
 import { useEditText } from "../../hooks/useStationDraft";
 import { TEXT_SEPARATOR, UNCHANGED_FIELD, parseDigits } from "../../model/changes";
-import { type CellPatch, type DraftDispatch, toNumberPatch } from "../../model/draftReducer";
+import { type DraftDispatch, toNumberPatch } from "../../model/draftReducer";
 import { GNBID_MAX_LENGTH, GNBID_MIN_LENGTH, MAX_SECTORS, OMNIDIRECTIONAL_DEGREES } from "../../model/ratFields";
 import { newDraftKey } from "../../model/snapshots";
 import type {
@@ -31,7 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RAILWAY_GSM_LABEL } from "@/features/admin/reference/utils/bands";
 import { CELL_TYPES_BY_LEGACY, LEGACY_CELL_TYPES } from "@/features/shared/cellTypes";
 import { CellTypeSelect } from "@/features/shared/CellTypeSelect";
-import { getBandCode, getBandDuplexMark, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getBandDuplexMark, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import { NO_AUTOFILL_PROPS } from "@/lib/autofill";
 import { cn } from "@/lib/utils";
 import type { CellType as LegacyCellType } from "@/types/station";
@@ -153,7 +153,6 @@ export const EMPTY_TEXT = "-";
 
 const NO_SECTOR_VALUE = "-";
 const NEW_SECTOR_VALUE = "+";
-const BAND_WITHOUT_E_GSM_MHZ = 1800;
 const NR_MODES: readonly NrMode[] = ["nsa", "sa"];
 const GNBID_LENGTHS = Array.from({ length: GNBID_MAX_LENGTH - GNBID_MIN_LENGTH + 1 }, (_, index) => GNBID_MIN_LENGTH + index);
 const NR_MODE_NAMES: Record<NrMode, string> = { nsa: "NSA (Non-Standalone)", sa: "SA (Standalone)" };
@@ -207,14 +206,6 @@ export function findSectorLabel(sectors: readonly SectorDraft[], sectorKey: Draf
   return sector === undefined ? null : getSectorLabel(sector, index);
 }
 
-export function isEGsmBlocked(band: Band | undefined): boolean {
-  return band !== undefined && band.rat === "gsm" && band.labelMhz === BAND_WITHOUT_E_GSM_MHZ;
-}
-
-function toBandPatch(band: Band): CellPatch {
-  return isEGsmBlocked(band) ? { bandId: band.id, flags: { isEGsm: false } } : { bandId: band.id };
-}
-
 function describeBandOption(band: Band, isLabelShared: boolean): string {
   const marks: string[] = [];
   const mark = getBandCode(band);
@@ -256,7 +247,7 @@ function BandValue({ bandId, band, isNewRow, texts }: BandValueProps) {
   const mark = getBandCode(band);
   return (
     <>
-      <span className="font-semibold">{getBandLabel(band, texts.language)}</span>
+      <span className="font-semibold">{getDistinctBandLabel(band, texts.language)}</span>
       {mark === null ? null : <span className="text-xs text-muted-foreground">{mark}</span>}
     </>
   );
@@ -264,7 +255,7 @@ function BandValue({ bandId, band, isNewRow, texts }: BandValueProps) {
 
 function BandItems({ bands, band, language }: BandItemsProps) {
   const options = band === undefined || bands.includes(band) ? bands : [...bands, band];
-  const entries = options.map((option) => ({ option, label: getBandLabel(option, language) ?? option.name }));
+  const entries = options.map((option) => ({ option, label: getDistinctBandLabel(option, language) ?? option.name }));
   const labelCounts = new Map<string, number>();
   for (const { label } of entries) labelCounts.set(label, (labelCounts.get(label) ?? 0) + 1);
 
@@ -286,7 +277,7 @@ function BandItems({ bands, band, language }: BandItemsProps) {
 export function BandField({ cellKey, bandId, band, bands, isNewRow, texts, className, isInvalid, isLocked, dispatch }: BandFieldProps) {
   function changeBand(value: string | null) {
     const nextBand = bands.find((option) => String(option.id) === value);
-    if (nextBand !== undefined) dispatch({ type: "setCell", key: cellKey, patch: toBandPatch(nextBand) });
+    if (nextBand !== undefined) dispatch({ type: "setCell", key: cellKey, patch: { bandId: nextBand.id } });
   }
 
   return (

@@ -34,7 +34,7 @@ import { IconAction } from "./ratCardHeader";
 import { ToolsMenu } from "./toolsMenu";
 import { UnchangedToggle } from "./unchangedToggle";
 import { GenerationTag } from "@/features/shared/RatGenerationLabel";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import { cn } from "@/lib/utils";
 
 type PhoneCellListProps = {
@@ -70,7 +70,7 @@ type SheetTarget = {
 const HEADLINE_FIELDS: Record<Rat, CellNumberField> = { nr: "pci", lte: "pci", umts: "cid", gsm: "cid" };
 
 function getBandText(cell: CellDraft, band: Band | undefined, texts: CellTexts): string {
-  if (band !== undefined) return getBandLabel(band, texts.language) ?? band.name;
+  if (band !== undefined) return getDistinctBandLabel(band, texts.language) ?? band.name;
   return cell.bandId === null ? texts.unknownBand : EMPTY_TEXT;
 }
 

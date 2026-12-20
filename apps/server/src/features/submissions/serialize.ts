@@ -149,7 +149,7 @@ function toSectorChange(row: ProposedSectorRow): SectorChange {
 }
 
 function toRadioFields({ gsm, umts, lte, nr }: ProposedCellRows, features: Readonly<CountryFeatures>): Partial<CellChange> {
-  if (gsm) return { lac: gsm.lac, cid: gsm.cid, isEGsm: gsm.e_gsm ?? false, bsic: features.bsic ? gsm.bsic : null };
+  if (gsm) return { lac: gsm.lac, cid: gsm.cid, bsic: features.bsic ? gsm.bsic : null };
 
   if (umts) {
     const rnc = umts.rnc === 0 ? null : umts.rnc;

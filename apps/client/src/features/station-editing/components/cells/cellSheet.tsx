@@ -22,7 +22,6 @@ import {
   TypeField,
   UNUSED_FIELD_CLASS,
   getCellFieldView,
-  isEGsmBlocked,
 } from "./cellFields";
 import type { CellColumn } from "./cellGrid";
 import { type CellErrorIndex, canEditCells, getNetworkChoice, listSheetColumns } from "./cellRules";
@@ -194,7 +193,7 @@ function SheetBody({ edit, cell, errorsByKey, texts, canConfirm, onOpenCell, onC
     }
     if (column.kind === "flag") {
       const { field, label } = column.spec;
-      const isUnused = !isFieldInUse(cell, column.spec) || (field === "isEGsm" && isEGsmBlocked(band));
+      const isUnused = !isFieldInUse(cell, column.spec);
       return (
         <SheetSwitch
           key={column.id}

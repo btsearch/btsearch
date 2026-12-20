@@ -27,7 +27,7 @@ import type { ChangeItem, EditError, EditSession, HostSite, Rat, RatCounters, Te
 import { getOperatorGnbidLength, listShownErrors, validateDraft } from "../model/validate";
 import { indexNetworkNames } from "@/features/shared/operatorMarks";
 import { locationRecordQueryOptions } from "@/features/station-details/station/api";
-import { getBandCode, getBandLabel } from "@/features/station-details/station/utils/bands";
+import { getBandCode, getDistinctBandLabel } from "@/features/station-details/station/utils/bands";
 import { getOperatorShortLabel, getStationNumber } from "@/features/station-details/station/utils/stations";
 
 type StationDraftInput = SessionInput & {
@@ -98,7 +98,7 @@ function createChangeContext(lookups: EditLookups, hostSite: HostSite | null, un
   return {
     bandText: (bandId) => {
       const band = bandId === null ? undefined : lookups.bandsById.get(bandId);
-      const label = getBandLabel(band, language);
+      const label = getDistinctBandLabel(band, language);
       const code = getBandCode(band);
       if (label === null) return unknownBandText;
       return code === null ? label : `${label} ${code}`;

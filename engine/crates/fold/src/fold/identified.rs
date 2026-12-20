@@ -9,7 +9,7 @@ use crate::deltas::{
     CellBin, CellBinKey, CellContributorKey, CellNetworkKey, CellReaderKey, CellTaBin, CellTaBinKey, CellValueKey, Contribution, Count, Handover,
     HandoverKey, Seen, Sighting, Transition, TransitionKey, ValueKind, absorb_into,
 };
-use crate::identity::CellIdentity;
+use crate::identity::{CellIdentity, Rat};
 use crate::report::DropReason;
 
 use super::checks::Checked;
@@ -19,6 +19,7 @@ use super::{Context, Output, Reading, ReadingUse, ServingReading};
 
 const HANDOVER_MILLIS: i64 = 5_000;
 const SIB1_LISTS_ONLY_SINCE_FOLD_VERSION: i16 = 3;
+const VALUES_WITHOUT_A_LEVEL_SINCE_FOLD_VERSION: i16 = 5;
 
 pub(super) fn fold_identified(
     context: &Context,
@@ -43,6 +44,10 @@ pub(super) fn fold_identified(
         if grouped_timing_advance.is_none() {
             output.report.drop(DropReason::NoLevel);
             return ReadingUse::Dropped;
+        }
+        if identity.rat == Rat::Gsm && context.inputs.fold_version >= VALUES_WITHOUT_A_LEVEL_SINCE_FOLD_VERSION {
+            add_cell_values(context, output, reading, identity, blocked, checked.day);
+            add_cell_networks(context, output, reading, identity, checked.day);
         }
         note_contribution(context, output, reading, identity, checked);
         return ReadingUse::DistanceOnly;

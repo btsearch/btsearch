@@ -13,6 +13,7 @@ import { defineScope } from "../../../../features/access/scope.js";
 import { auditContextFromRequest, loadCellSnapshots, runAuditedOperation } from "../../../../features/audit/index.js";
 import { validateCellBandsInCountry } from "../../../../features/cells/arfcnValidation.js";
 import { checkCellDuplicatesBatch, lockAndCheckStoredCells } from "../../../../features/cells/duplicateCheck.js";
+import { fromLegacyCell, legacyGsmCellSchema, legacyGsmFields, loadLegacyGsmBands, toLegacyCell } from "../../../../features/cells/legacyGsm.js";
 import { NORMAL_RATS, type RATInsertDetails, insertRATCellDetails, isNormalRat } from "../../../../features/cells/ratCellPersistence.js";
 import {
   INSERT_OMIT,
@@ -37,11 +38,10 @@ const stationsInsertSchema = createInsertSchema(stations, {
 const stationSchema = createSelectSchema(stations).omit({ ran_host_station_id: true });
 const cellsSchema = createSelectSchema(cells).omit({ band_id: true });
 const bandsSchema = createSelectSchema(bands);
-const gsmCellsSchema = createSelectSchema(gsmCells).omit({ cell_id: true });
 const umtsCellsSchema = createSelectSchema(umtsCells).omit({ cell_id: true });
 const lteCellsSchema = createSelectSchema(lteCells).omit({ cell_id: true });
 const nrCellsSchema = createSelectSchema(nrCells).omit({ cell_id: true });
-const cellDetailsSchema = z.union([gsmCellsSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
+const cellDetailsSchema = z.union([legacyGsmCellSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
 const locationSchema = createSelectSchema(locations).omit({ point: true, ...STRUCTURE_COLUMNS });
 const operatorSchema = createSelectSchema(operators);
 const STATION_IDENTITY_CONSTRAINT = "stations_station_id_operator_unique";
@@ -51,7 +51,7 @@ const baseCellsInsertSchema = createInsertSchema(cells)
   .strict();
 const gsmInsertSchema = createInsertSchema(gsmCells)
   .omit(INSERT_OMIT)
-  .extend({ ...gsmNullableFields, lac: z.number().int().min(0).max(65535), cid: z.number().int().min(0).max(65535) });
+  .extend({ ...gsmNullableFields, ...legacyGsmFields, lac: z.number().int().min(0).max(65535), cid: z.number().int().min(0).max(65535) });
 const umtsInsertSchema = createInsertSchema(umtsCells)
   .omit(INSERT_OMIT)
   .extend({ ...umtsNullableFields, rnc: z.number().int().min(0).max(65535), cid: z.number().int().min(0).max(65535) });
@@ -98,7 +98,9 @@ function isStationIdentityUniqueViolation(error: unknown): boolean {
 }
 
 async function handler(req: FastifyRequest<ReqBody>, res: ReplyPayload<JSONBody<ResponseData>>) {
-  const { cells: cellsData, ...stationData } = req.body;
+  const { cells: sentCells, ...stationData } = req.body;
+  const gsmBands = await loadLegacyGsmBands(sentCells);
+  const cellsData = sentCells.map((cell) => fromLegacyCell(cell, gsmBands));
 
   validateCellDuplicates(cellsData);
 
@@ -173,16 +175,8 @@ async function handler(req: FastifyRequest<ReqBody>, res: ReplyPayload<JSONBody<
         throw new ErrorResponse("NOT_FOUND");
       }
 
-      const cellsWithDetails = (
-        full.cells as (z.infer<typeof cellsSchema> & {
-          band: z.infer<typeof bandsSchema>;
-          gsm?: z.infer<typeof gsmCellsSchema>;
-          umts?: z.infer<typeof umtsCellsSchema>;
-          lte?: z.infer<typeof lteCellsSchema>;
-          nr?: z.infer<typeof nrCellsSchema>;
-        })[]
-      ).map((cell) => {
-        const { gsm, umts, lte, nr, band, ...rest } = cell;
+      const cellsWithDetails = full.cells.map((cell) => {
+        const { gsm, umts, lte, nr, band, ...rest } = toLegacyCell(cell, gsmBands);
         const details: z.infer<typeof cellDetailsSchema> = gsm ?? umts ?? lte ?? nr ?? null;
         return { ...rest, band, details } as CellResponse;
       });

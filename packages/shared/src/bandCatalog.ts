@@ -379,7 +379,7 @@ const DEFAULT_CODES: Record<CatalogRat, Record<number, readonly DefaultRule[]>> 
     850: [{ code: "GSM850" }],
     900: [
       { code: "R-GSM900", variant: "railway" },
-      { code: "E-GSM900", variant: "commercial" },
+      { code: "P-GSM900", variant: "commercial" },
     ],
     1800: [{ code: "DCS1800" }],
     1900: [{ code: "PCS1900" }],

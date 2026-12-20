@@ -109,7 +109,7 @@ describe("POST /stations", () => {
         op: "create",
         record_id: "11",
         station_id: 1,
-        new_values: expect.objectContaining({ sector_id: 5, details: expect.objectContaining({ lac: 1, cid: 2, e_gsm: false }) }),
+        new_values: expect.objectContaining({ sector_id: 5, details: expect.objectContaining({ lac: 1, cid: 2 }) }),
       }),
     );
   });

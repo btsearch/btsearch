@@ -1,4 +1,5 @@
 import { bands } from "@openbts/drizzle";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { createSelectSchema } from "drizzle-orm/zod";
 import type { RouteGenericInterface } from "fastify";
 import type { FastifyRequest } from "fastify/types/request.js";
@@ -23,7 +24,7 @@ const bandsQuery = db.query.bands.findMany().prepare("bands_all");
 
 async function handler(_req: FastifyRequest, res: ReplyPayload<JSONBody<Bands[]>>) {
   const bands = await bandsQuery.execute();
-  return res.send({ data: bands });
+  return res.send({ data: bands.filter((band) => !isEGsmBand(band)) });
 }
 
 const getBands: Route<RouteGenericInterface, Bands[]> = {

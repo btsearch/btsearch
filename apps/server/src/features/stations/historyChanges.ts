@@ -94,6 +94,7 @@ const CELL_FIELD_NAMES: Readonly<Partial<Record<string, CellValueField>>> = {
   notes: "notes",
   is_confirmed: "isConfirmed",
   cell_type: "cellType",
+  e_gsm: "isEGsm",
   ...RADIO_FIELD_NAMES.gsm,
   ...RADIO_FIELD_NAMES.umts,
   ...RADIO_FIELD_NAMES.lte,

@@ -19,6 +19,8 @@ import { z } from "zod/v4";
 
 import db from "../../../database/psql.js";
 import { ErrorResponse } from "../../../errors.js";
+import type { Gsm900Bands } from "../../../features/bands/gsm900.js";
+import { legacyGsmCellSchema, loadLegacyGsmBands, toLegacyCell } from "../../../features/cells/legacyGsm.js";
 import { stationIdInLegacyCountry } from "../../../features/countries/legacy.js";
 import { HIDDEN_STRUCTURE_COLUMNS, STRUCTURE_COLUMNS } from "../../../features/locations/structure.js";
 import { type GroupedFilters, groupFiltersByTable, hasFilters, parseFilterQuery } from "../../../features/search/filters.js";
@@ -28,11 +30,10 @@ import type { JSONBody, Route } from "../../../interfaces/routes.interface.js";
 const stationsSelectSchema = createSelectSchema(stations).omit({ operator_id: true, location_id: true, ran_host_station_id: true });
 const cellsSelectSchema = createSelectSchema(cells);
 const bandsSchema = createSelectSchema(bands);
-const gsmCellsSchema = createSelectSchema(gsmCells).omit({ cell_id: true });
 const umtsCellsSchema = createSelectSchema(umtsCells).omit({ cell_id: true });
 const lteCellsSchema = createSelectSchema(lteCells).omit({ cell_id: true });
 const nrCellsSchema = createSelectSchema(nrCells).omit({ cell_id: true });
-const cellDetailsSchema = z.union([gsmCellsSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
+const cellDetailsSchema = z.union([legacyGsmCellSchema, umtsCellsSchema, lteCellsSchema, nrCellsSchema]).nullable();
 const locationSelectSchema = createSelectSchema(locations).omit({ point: true, region_id: true, ...STRUCTURE_COLUMNS });
 const regionSelectSchema = createSelectSchema(regions);
 const operatorsSelectSchema = createSelectSchema(operators);
@@ -46,7 +47,7 @@ type ReqBody = {
 };
 type CellWithRat = z.infer<typeof cellsSelectSchema> & {
   band: z.infer<typeof bandsSchema>;
-  gsm?: z.infer<typeof gsmCellsSchema>;
+  gsm?: Omit<z.infer<typeof legacyGsmCellSchema>, "e_gsm">;
   umts?: z.infer<typeof umtsCellsSchema>;
   lte?: z.infer<typeof lteCellsSchema>;
   nr?: z.infer<typeof nrCellsSchema>;
@@ -112,15 +113,20 @@ const ratTables = [
   { table: nrCells, key: "nrCells" as const, joinCol: nrCells.cell_id, searchCols: [nrCells.gnbid, nrCells.nci] as const },
 ] as const;
 
-const withCellDetails = (station: StationWithRatCells): StationWithCells => {
-  const transformedCells = station.cells.map(({ gsm, umts, lte, nr, ...rest }) => ({
-    ...rest,
-    details: gsm ?? umts ?? lte ?? nr ?? null,
-  }));
+const withCellDetails = (station: StationWithRatCells, gsmBands: Gsm900Bands): StationWithCells => {
+  const transformedCells = station.cells.map((cell) => {
+    const { gsm, umts, lte, nr, ...rest } = toLegacyCell(cell, gsmBands);
+    return { ...rest, details: gsm ?? umts ?? lte ?? nr ?? null };
+  });
   const result = { ...station, cells: transformedCells } as StationWithCells & { extra_identificators?: unknown; uplink?: unknown };
   if (!result.extra_identificators) delete result.extra_identificators;
   if (!result.uplink) delete result.uplink;
   return result;
+};
+
+const withLegacyCells = async (found: StationWithRatCells[]): Promise<StationWithCells[]> => {
+  const gsmBands = await loadLegacyGsmBands(found.flatMap((station) => station.cells));
+  return found.map((station) => withCellDetails(station, gsmBands));
 };
 
 const sortStations = (
@@ -246,14 +252,14 @@ const fetchStations = async (where?: SQL, limit?: number, exactStationId?: strin
   });
 };
 
-const addMissingToMap = async (candidateIds: number[], map: Map<number, StationWithCells>, remaining: number) => {
+const addMissingToMap = async (candidateIds: number[], map: Map<number, StationWithRatCells>, remaining: number) => {
   const missing = [...new Set(candidateIds)].filter((id) => !map.has(id)).slice(0, remaining);
   if (missing.length === 0) return;
   const fetched = await fetchStations(inArray(stations.id, missing), remaining);
   const byId = new Map(fetched.map((s) => [s.id, s]));
   for (const id of missing) {
     const station = byId.get(id);
-    if (station) map.set(id, withCellDetails(station));
+    if (station) map.set(id, station);
   }
 };
 
@@ -323,14 +329,14 @@ async function handler(req: FastifyRequest<ReqBody>, res: ReplyPayload<JSONBody<
     }
 
     const filteredStations = await fetchStations(combineConditions(stationConditions), limit, sortBy === "relevance" ? remainingQuery : undefined);
-    return res.send({ data: sortStations(filteredStations.map(withCellDetails), sortBy, sort) });
+    return res.send({ data: sortStations(await withLegacyCells(filteredStations), sortBy, sort) });
   }
 
   const searchQuery = remainingQuery || query;
-  const stationMap = new Map<number, StationWithCells>();
+  const stationMap = new Map<number, StationWithRatCells>();
 
   const exactMatch = searchQuery.length > 3 ? await fetchStations(eq(stations.station_id, searchQuery.toUpperCase())) : [];
-  if (exactMatch.length > 0) return res.send({ data: exactMatch.map(withCellDetails) });
+  if (exactMatch.length > 0) return res.send({ data: await withLegacyCells(exactMatch) });
 
   const fuzzyIds = await db
     .select({ id: stations.id })
@@ -389,7 +395,7 @@ async function handler(req: FastifyRequest<ReqBody>, res: ReplyPayload<JSONBody<
     );
   }
 
-  const results = Array.from(stationMap.values()).slice(0, limit);
+  const results = await withLegacyCells(Array.from(stationMap.values()).slice(0, limit));
   return res.send({ data: sortBy === "relevance" ? results : sortStations(results, sortBy, sort) });
 }
 

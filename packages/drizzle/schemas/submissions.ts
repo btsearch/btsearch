@@ -149,7 +149,6 @@ export const proposedGSMCells = SubmissionsSchema.table(
       .references(() => proposedCells.id, { onDelete: "cascade", onUpdate: "cascade" }),
     lac: integer("lac").notNull(),
     cid: integer("cid").notNull(),
-    e_gsm: boolean("e_gsm").default(false),
     bsic: integer("bsic"),
   },
   (t) => [

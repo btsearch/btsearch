@@ -21,6 +21,7 @@ export type OperatorMetricKey = (typeof OPERATOR_METRICS)[number]["key"];
 
 const BAND_ORDER = [
   "GSM900",
+  "E-GSM900",
   "GSM1800",
   "UMTS900",
   "UMTS2100",

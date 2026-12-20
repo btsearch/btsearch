@@ -55,7 +55,7 @@ const NUMBER_WIDTHS: Record<Rat, Partial<Record<CellNumberField, number>>> = {
   gsm: { lac: 62, cid: 58, bsic: 46 },
 };
 const COMPUTED_WIDTHS: Record<ComputedIdSpec["kind"], number> = { eci: 76, longCid: 84, nci: 92 };
-const FLAG_WIDTHS: Record<CellFlagField, number> = { supportsIot: 30, isEGsm: 46, supportsRedCap: 44 };
+const FLAG_WIDTHS: Record<CellFlagField, number> = { supportsIot: 30, supportsRedCap: 44 };
 
 const NUMBER_HINTS: Record<CellNumberField, TextPart> = {
   lac: { text: "Location Area Code" },
@@ -79,7 +79,6 @@ const COMPUTED_HINTS: Record<ComputedIdSpec["kind"], TextPart> = {
 };
 const FLAG_HINTS: Record<CellFlagField, TextPart> = {
   supportsIot: { key: "stations:edit.cells.hints.iot" },
-  isEGsm: { key: "stations:edit.cells.hints.eGsm" },
   supportsRedCap: { key: "stations:edit.cells.hints.redCap" },
 };
 

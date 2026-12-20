@@ -124,7 +124,7 @@ export function buildStationView(station: Station, photos: Photo[], brands: read
 function formatCellDetails(cell: Cell): string {
   switch (cell.rat) {
     case "gsm":
-      return `CID: ${cell.cid} · LAC: ${cell.lac}${cell.isEGsm ? " · E-GSM" : ""}`;
+      return `CID: ${cell.cid} · LAC: ${cell.lac}`;
     case "umts": {
       const parts: string[] = [];
       if (cell.rnc !== null) parts.push(`RNC: ${cell.rnc}`);

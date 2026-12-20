@@ -1,4 +1,5 @@
 import type { Band, OfficialPermitLabel, OfficialSite, OfficialSiteLocation, OfficialSitePermit, Operator, Region } from "@openbts/shared/contract";
+import { P_GSM900_CODE } from "@openbts/shared/contract/constants";
 
 import { type DraftAction, createSession, draftReducer } from "./draftReducer";
 import { RAT_ORDER } from "./ratFields";
@@ -82,6 +83,10 @@ function getFallbackCellCount(sectorCounts: ReadonlyMap<string, number>): number
   return knownCounts.length === 0 ? FEWEST_CELLS_PER_BAND : Math.min(...knownCounts);
 }
 
+function pickCellBand(candidates: readonly Band[]): Band | undefined {
+  return candidates.length === 1 ? candidates[0] : candidates.find((band) => band.code === P_GSM900_CODE);
+}
+
 export function toRegisterCells(
   permits: readonly RegisterPermit[],
   bands: readonly Band[],
@@ -106,7 +111,7 @@ export function toRegisterCells(
     );
     if (candidates.length === 0) continue;
 
-    const bandId = candidates.length === 1 ? candidates[0].id : null;
+    const bandId = pickCellBand(candidates)?.id ?? null;
     const cellCount = Math.max(sectorCounts.get(band.key) ?? fallbackCount, FEWEST_CELLS_PER_BAND);
     cells.push(...Array.from({ length: cellCount }, () => createCellDraft(band.rat, { bandId })));
   }

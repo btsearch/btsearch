@@ -1,4 +1,5 @@
 import type { BandLike, CatalogBand, CatalogRat, KhzRange } from "@openbts/shared/bandCatalog";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { queryOptions } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 
@@ -71,7 +72,8 @@ export function getCatalogBandLabel(t: TFunction, entry: CatalogBand): string {
 
 export function getCatalogBandName(entry: CatalogBand, variant: BandVariant): string {
   if (entry.rat !== "GSM") return `${entry.rat} ${entry.labelMhz} (${entry.duplex})`;
-  return variant === "railway" ? `${RAILWAY_GSM_LABEL} ${entry.labelMhz}` : `${entry.rat} ${entry.labelMhz}`;
+  if (variant === "railway") return `${RAILWAY_GSM_LABEL} ${entry.labelMhz}`;
+  return `${isEGsmBand(entry) ? "E-GSM" : entry.rat} ${entry.labelMhz}`;
 }
 
 export function matchesCatalogQuery(entry: CatalogBand, query: string): boolean {

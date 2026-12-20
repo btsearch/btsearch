@@ -12,13 +12,14 @@ import type {
   StatisticsHistoryPoint,
   StatisticsInterval,
 } from "@openbts/shared/contract";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { formatPermitLabel } from "@openbts/shared/permitLabel";
 
 import { toPercent } from "./format";
 import { type OperatorLookup, type StatisticsOperator, compareOperators, operatorDataKey, operatorSeries } from "./operators";
 import { toPeriodKey } from "./periods";
 import { type OfficialLabelParts, toOfficialLabelKey, toOfficialRatOption } from "@/features/official/labels";
-import { getBandCode } from "@/features/station-details/station/utils/bands";
+import { E_GSM_MARK, getBandCode } from "@/features/station-details/station/utils/bands";
 
 export type Series = { key: string; label: string; color: string };
 export type ChartRow = Record<string, string | number>;
@@ -72,6 +73,11 @@ function compareBands(left: BandParts, right: BandParts): number {
     Number(left.variant === "railway") - Number(right.variant === "railway") ||
     (left.labelMhz ?? Number.MAX_SAFE_INTEGER) - (right.labelMhz ?? Number.MAX_SAFE_INTEGER)
   );
+}
+
+function getBandRowCode(band: Band): string | null {
+  if (isEGsmBand(band)) return E_GSM_MARK;
+  return getBandCode(band) ?? (band.variant === "railway" ? RAILWAY_CODE : null);
 }
 
 function sum<T>(rows: readonly T[], read: (row: T) => number): number {
@@ -212,7 +218,7 @@ export function listBandRows(rows: readonly StationBreakdownRow[], operators: Op
         group: band.rat.toUpperCase(),
         name: band.name,
         mhz: band.labelMhz,
-        code: getBandCode(band) ?? (band.variant === "railway" ? RAILWAY_CODE : null),
+        code: getBandRowCode(band),
         operator,
         value: row.stations,
       })),

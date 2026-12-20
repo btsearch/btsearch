@@ -1,4 +1,5 @@
 import { bands } from "@openbts/drizzle";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { createSelectSchema } from "drizzle-orm/zod";
 import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
@@ -30,7 +31,7 @@ async function handler(req: FastifyRequest<IdParams>, res: ReplyPayload<JSONBody
       id: id,
     },
   });
-  if (!band) throw new ErrorResponse("NOT_FOUND");
+  if (!band || isEGsmBand(band)) throw new ErrorResponse("NOT_FOUND");
 
   return res.send({ data: band });
 }

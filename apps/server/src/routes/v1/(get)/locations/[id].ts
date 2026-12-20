@@ -6,6 +6,7 @@ import { z } from "zod/v4";
 
 import db from "../../../../database/psql.js";
 import { ErrorResponse } from "../../../../errors.js";
+import { loadLegacyGsmBands, toLegacyCell } from "../../../../features/cells/legacyGsm.js";
 import { HIDDEN_STRUCTURE_COLUMNS, STRUCTURE_COLUMNS } from "../../../../features/locations/structure.js";
 import { parseBackhaulMediumsParam } from "../../../../features/stations/backhaul.js";
 import { buildStationFilterConditions, resolveStationFilter } from "../../../../features/stations/filter.js";
@@ -135,10 +136,15 @@ async function handler(req: FastifyRequest<ReqParams>, res: ReplyPayload<JSONBod
 
   if (!location) throw new ErrorResponse("NOT_FOUND");
 
-  const physicalStations = await findPhysicalStations([location.id]);
+  const [physicalStations, gsmBands] = await Promise.all([
+    findPhysicalStations([location.id]),
+    loadLegacyGsmBands(location.stations.flatMap((station) => station.cells)),
+  ]);
 
   const cleanedStations = location.stations.map((station) => {
-    const stationData = { ...station } as StationData & { extra_identificators?: unknown };
+    const stationData = { ...station, cells: station.cells.map((cell) => toLegacyCell(cell, gsmBands)) } as StationData & {
+      extra_identificators?: unknown;
+    };
     if (!stationData.extra_identificators) delete stationData.extra_identificators;
     const physicalStation = physicalStations.get(station.id);
     if (physicalStation) stationData.physicalStation = physicalStation;

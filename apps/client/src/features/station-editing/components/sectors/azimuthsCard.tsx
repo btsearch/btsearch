@@ -27,9 +27,9 @@ export function AzimuthsCard({ edit, stationId }: AzimuthsCardProps) {
   const [isOpen, setIsOpen] = useRevealedOpen("sector");
   const [preview, setPreview] = useState<AzimuthPreview | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const { session, dispatch, canEdit } = edit;
+  const { session, lookups, dispatch, canEdit } = edit;
   const { sectors } = session.draft;
-  const suggestedCount = getSuggestedSectorCount(session.draft);
+  const suggestedCount = getSuggestedSectorCount(session.draft, lookups.bandsById);
   const cardErrors = edit.errors.filter((error) => error.target.scope === "sector" && error.target.key === undefined);
   const countText = `${sectors.length}/${MAX_SECTORS}`;
 

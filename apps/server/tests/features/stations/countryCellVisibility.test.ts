@@ -30,7 +30,7 @@ function cellRows(rat: "GSM" | "UMTS", stationId = 1): CellRows {
       is_confirmed: true,
       ...timestamps,
     },
-    gsm: rat === "GSM" ? { cell_id: stationId, lac: 1, cid: 2, e_gsm: false, bsic: 0, ...timestamps } : null,
+    gsm: rat === "GSM" ? { cell_id: stationId, lac: 1, cid: 2, bsic: 0, ...timestamps } : null,
     umts: rat === "UMTS" ? { cell_id: stationId, lac: 1, rnc: 3, cid: 2, cid_long: 196610, arfcn: null, psc: 0, ...timestamps } : null,
     lte: null,
     nr: null,

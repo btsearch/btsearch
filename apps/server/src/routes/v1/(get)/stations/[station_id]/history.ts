@@ -9,6 +9,8 @@ import { ErrorResponse } from "../../../../../errors.js";
 import { type AuditReach, getAuditReach, isWithinReach } from "../../../../../features/audit/access.js";
 import { getEntryRevertibility } from "../../../../../features/audit/revert/revertibility.js";
 import type { AuditOperationRow } from "../../../../../features/audit/types.js";
+import { type Gsm900Bands, loadGsm900Bands } from "../../../../../features/bands/gsm900.js";
+import { toLegacyCell } from "../../../../../features/cells/legacyGsm.js";
 import { disabledCountryFeatures, getStationCountryFeatures } from "../../../../../features/stations/countryFeatures.js";
 import {
   NAMED_ENTITIES,
@@ -109,6 +111,13 @@ type NameSources = Record<NamedEntity, NameSource>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function withLegacyGsmCell(entry: AuditRow, gsmBands: Gsm900Bands): AuditRow {
+  if (entry.entity !== "cells") return entry;
+
+  const toLegacy = (values: unknown) => (isRecord(values) ? toLegacyCell(values, gsmBands) : values);
+  return { ...entry, old_values: toLegacy(entry.old_values), new_values: toLegacy(entry.new_values) };
 }
 
 async function loadCurrentNames(ids: NameIds): Promise<Record<NamedEntity, Map<number, string>>> {
@@ -249,8 +258,10 @@ async function loadShownOperations(
   liveAzimuths: ReadonlyMap<number, number>,
   viewer: HistoryViewer,
   countryFeatures: Readonly<CountryFeatures>,
+  gsmBands: Gsm900Bands,
 ): Promise<ShownOperation[]> {
-  const { operations, entries, sectorAzimuths, coverage } = await loadHistoryRows(station, operationIds, liveAzimuths);
+  const { operations, entries: storedEntries, sectorAzimuths, coverage } = await loadHistoryRows(station, operationIds, liveAzimuths);
+  const entries = storedEntries.map((entry) => withLegacyGsmCell(entry, gsmBands));
   const [nameSources, authors] = await Promise.all([
     loadNameSources(entries),
     viewer.canSeeAuthor ? fetchAuthors(operations) : Promise.resolve(new Map<string, StationHistoryAuthor>()),
@@ -297,15 +308,16 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
   const station = await db.query.stations.findFirst({ where: { id: station_id } });
   if (!station) throw new ErrorResponse("NOT_FOUND");
 
-  const [reach, liveSectors, featuresByStation] = await Promise.all([
+  const [reach, liveSectors, featuresByStation, gsmBands] = await Promise.all([
     getAuditReach(req, "revert"),
     db.query.stationSectors.findMany({ where: { station_id }, columns: { id: true, azimuth: true } }),
     getStationCountryFeatures([station_id]),
+    loadGsm900Bands(),
   ]);
   const liveAzimuths = new Map(liveSectors.map((sector) => [sector.id, sector.azimuth]));
   const viewer: HistoryViewer = { canSeeAuthor: ["admin", "editor"].includes(req.userSession?.user?.role ?? ""), reach };
   const countryFeatures = featuresByStation.get(station_id) ?? disabledCountryFeatures;
-  const loadItems = (operationIds: readonly number[]) => loadShownOperations(station, operationIds, liveAzimuths, viewer, countryFeatures);
+  const loadItems = (operationIds: readonly number[]) => loadShownOperations(station, operationIds, liveAzimuths, viewer, countryFeatures, gsmBands);
   const batch = { minSize: DEFAULT_LIMIT, toOperationId: (operation: ShownOperation) => operation.operationId };
 
   const page = await readHistoryPage(station, limit, cursor ?? null, loadItems, batch);

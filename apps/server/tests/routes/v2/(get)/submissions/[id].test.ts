@@ -48,7 +48,7 @@ describe("GET /submissions/11111111-1111-4111-8111-111111111111", () => {
           review_notes: "Accepted changes",
         },
       ]);
-      const gsm = { ...proposedCell(), gsm: { lac: 0, cid: 65535, e_gsm: null, bsic: 63 } };
+      const gsm = { ...proposedCell(), gsm: { lac: 0, cid: 65535, bsic: 63 } };
       const umts = {
         ...proposedCell({ id: 2, operation: "update", target_cell_id: 11, rat: "UMTS", notes: null }),
         umts: { lac: 0, rnc: 0, cid: 0, psc: 511, arfcn: 0 },
@@ -176,7 +176,7 @@ describe("GET /submissions/11111111-1111-4111-8111-111111111111", () => {
         { action: "delete", id: 10, key: "sector-10", azimuth: 90 },
       ]);
       expect(data.changes.cells).toMatchObject([
-        { action: "create", rat: "gsm", lac: 0, cid: 65535, isEGsm: false, bsic: bsicEnabled ? 63 : null, sectorKey: "north", isConfirmed: false },
+        { action: "create", rat: "gsm", lac: 0, cid: 65535, bsic: bsicEnabled ? 63 : null, sectorKey: "north", isConfirmed: false },
         { action: "update", rat: "umts", rnc: null, cid: null, psc: pscEnabled ? 511 : null, uarfcn: 0, notes: "Live note" },
         {
           action: "update",

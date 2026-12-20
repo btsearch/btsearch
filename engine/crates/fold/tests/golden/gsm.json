@@ -61,7 +61,68 @@
       ]
     ],
     "cell_transitions": [],
-    "cell_values": [],
+    "cell_values": [
+      [
+        {
+          "cell": {
+            "cell_key": 3284283449,
+            "plmn": "26001",
+            "rat": "Gsm"
+          },
+          "field": "AreaCode",
+          "held": false,
+          "value": 50114
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ],
+      [
+        {
+          "cell": {
+            "cell_key": 3284283449,
+            "plmn": "26001",
+            "rat": "Gsm"
+          },
+          "field": "Pci",
+          "held": true,
+          "value": 23
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ],
+      [
+        {
+          "cell": {
+            "cell_key": 3284283449,
+            "plmn": "26001",
+            "rat": "Gsm"
+          },
+          "field": "Channel",
+          "held": true,
+          "value": 62
+        },
+        {
+          "contributor_bits": 2199023255552,
+          "sample_count": 1,
+          "seen": {
+            "first": 20735,
+            "last": 20735
+          }
+        }
+      ]
+    ],
     "contributor_months": [],
     "handover_bins": [],
     "neighbour_bins": [

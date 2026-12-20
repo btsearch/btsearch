@@ -6,6 +6,7 @@ import type { z } from "zod/v4";
 
 import { DetailedErrorResponse, ErrorResponse } from "../../../../errors.js";
 import type { DbTx } from "../../../../types/global.js";
+import { type Gsm900Bands, loadGsm900Bands } from "../../../bands/gsm900.js";
 import { type StoredCellScope, assertStoredCellBandsFit } from "../../../cells/arfcnValidation.js";
 import { lockAndCheckStoredCells } from "../../../cells/duplicateCheck.js";
 import { loadKnownPlmns, loadStationNetworkOwner, withoutOwnerCode, writeExtraCodes } from "../../../cells/networkWrites.js";
@@ -51,6 +52,15 @@ function detailsSnapshot(snapshot: SnapshotRecord, rat: string): SnapshotRecord 
   if (isSnapshotRecord(snapshot.details)) return snapshot.details;
   const legacy = snapshot[rat.toLowerCase()];
   return isSnapshotRecord(legacy) ? legacy : null;
+}
+
+function isFlaggedEGsm(snapshot: SnapshotRecord | null): boolean {
+  return snapshot !== null && stringField(snapshot, "rat") === "GSM" && detailsSnapshot(snapshot, "GSM")?.e_gsm === true;
+}
+
+function withBandOfFlag(snapshot: SnapshotRecord | null, { pGsm, eGsm }: Gsm900Bands): SnapshotRecord | null {
+  if (snapshot === null || !isFlaggedEGsm(snapshot) || !pGsm || !eGsm || numberField(snapshot, "band_id") !== pGsm.id) return snapshot;
+  return { ...snapshot, band_id: eGsm.id };
 }
 
 function snapshotCodes(snapshot: SnapshotRecord): string[] | null {
@@ -227,8 +237,11 @@ export async function planCellRevert(context: StrategyContext, entry: AuditEntry
   if (id === null) return plan;
 
   const current = (await loadCellSnapshots(context.tx, [id])).get(id) ?? null;
-  const oldValues = entry.old_values === null ? null : requireSnapshot(entry.old_values, "old cell");
-  const newValues = entry.new_values === null ? null : requireSnapshot(entry.new_values, "new cell");
+  const recordedOld = entry.old_values === null ? null : requireSnapshot(entry.old_values, "old cell");
+  const recordedNew = entry.new_values === null ? null : requireSnapshot(entry.new_values, "new cell");
+  const gsm900Bands = isFlaggedEGsm(recordedOld) || isFlaggedEGsm(recordedNew) ? await loadGsm900Bands(context.tx) : {};
+  const oldValues = withBandOfFlag(recordedOld, gsm900Bands);
+  const newValues = withBandOfFlag(recordedNew, gsm900Bands);
   plan.effects = cellEffects(oldValues, newValues);
 
   if (entry.op === "create") {

@@ -19,7 +19,7 @@ export type EditKind = "editor" | "review" | "form";
 export type EditAction = "create" | "update" | "delete";
 
 export type CellNumberField = "lac" | "cid" | "rnc" | "enbid" | "gnbid" | "clid" | "tac" | "pci" | "psc" | "bsic" | "uarfcn" | "earfcn" | "arfcn";
-export type CellFlagField = "isEGsm" | "supportsIot" | "supportsRedCap";
+export type CellFlagField = "supportsIot" | "supportsRedCap";
 export type AreaCodeField = "lac" | "tac";
 
 export type StationField =

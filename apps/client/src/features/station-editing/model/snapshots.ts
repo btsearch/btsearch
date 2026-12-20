@@ -194,7 +194,7 @@ function readFlags(rat: Rat, source: FlagSource, fallback: CellFlags): CellFlags
 
 function toCellDraft(cell: StationCell, ownerPlmn: string | null): CellDraft {
   const numbers: NumberSource = cell;
-  const flags: FlagSource = cell.rat === "umts" ? {} : cell;
+  const flags: FlagSource = cell.rat === "lte" || cell.rat === "nr" ? cell : {};
 
   return {
     key: toCellKey(cell.id),

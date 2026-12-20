@@ -66,7 +66,7 @@ describe("insertRATCellDetailsReturning", () => {
   it("saves BSIC when enabled even though PSC is disabled", async () => {
     dbMock.enqueueFor("insert", "gsm_cells", [{ cell_id: 1, bsic: 0 }]);
 
-    await insertRATCellDetailsReturning(tx, "GSM", 1, { lac: 100, cid: 1, e_gsm: false, bsic: 0 }, bsicCountry);
+    await insertRATCellDetailsReturning(tx, "GSM", 1, { lac: 100, cid: 1, bsic: 0 }, bsicCountry);
 
     expect(dbMock.calls.find((call) => call.operation === "insert")?.values).toMatchObject({ bsic: 0 });
   });
@@ -74,7 +74,7 @@ describe("insertRATCellDetailsReturning", () => {
   it("omits BSIC when the station country disables it", async () => {
     dbMock.enqueueFor("insert", "gsm_cells", [{ cell_id: 1, bsic: null }]);
 
-    await insertRATCellDetailsReturning(tx, "GSM", 1, { lac: 100, cid: 1, e_gsm: false, bsic: 26 }, pscCountry);
+    await insertRATCellDetailsReturning(tx, "GSM", 1, { lac: 100, cid: 1, bsic: 26 }, pscCountry);
 
     expect(dbMock.calls.find((call) => call.operation === "insert")?.values).toMatchObject({ bsic: undefined });
   });

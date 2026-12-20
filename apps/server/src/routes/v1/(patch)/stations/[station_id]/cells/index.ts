@@ -11,6 +11,13 @@ import { defineScope } from "../../../../../../features/access/scope.js";
 import { auditContextFromRequest, loadCellSnapshots, runAuditedOperation } from "../../../../../../features/audit/index.js";
 import { validateCellBandsInCountry } from "../../../../../../features/cells/arfcnValidation.js";
 import { checkCellDuplicatesBatch, checkPciDuplicates, lockAndCheckStoredCells } from "../../../../../../features/cells/duplicateCheck.js";
+import {
+  fromLegacyCell,
+  legacyGsmCellSchema,
+  legacyGsmFields,
+  loadLegacyGsmBands,
+  toLegacyCell,
+} from "../../../../../../features/cells/legacyGsm.js";
 import { loadExtraCodes } from "../../../../../../features/cells/networkWrites.js";
 import {
   NORMAL_RATS,
@@ -42,13 +49,18 @@ const cellsUpdateSchema = createUpdateSchema(cells)
   .extend({ rat: z.enum(NORMAL_RATS).optional() })
   .strict();
 const cellsSelectSchema = createSelectSchema(cells);
-const gsmCellsSelectSchema = createSelectSchema(gsmCells).omit({ cell_id: true }).strict();
+const gsmCellsSelectSchema = legacyGsmCellSchema.strict();
 const umtsCellsSelectSchema = createSelectSchema(umtsCells).omit({ cell_id: true }).strict();
 const lteCellsSelectSchema = createSelectSchema(lteCells).omit({ cell_id: true }).strict();
 const nrCellsSelectSchema = createSelectSchema(nrCells).omit({ cell_id: true }).strict();
 const cellDetailsSchema = z.union([gsmCellsSelectSchema, umtsCellsSelectSchema, lteCellsSelectSchema, nrCellsSelectSchema]).optional();
 const gsmCellsUpdateSchema = createUpdateSchema(gsmCells)
-  .extend({ ...gsmNullableFields, lac: z.number().int().min(0).max(65535).optional(), cid: z.number().int().min(0).max(65535).optional() })
+  .extend({
+    ...gsmNullableFields,
+    ...legacyGsmFields,
+    lac: z.number().int().min(0).max(65535).optional(),
+    cid: z.number().int().min(0).max(65535).optional(),
+  })
   .strict();
 const umtsCellsUpdateSchema = createUpdateSchema(umtsCells)
   .extend({ ...umtsNullableFields, rnc: z.number().int().min(0).max(65535).optional(), cid: z.number().int().min(0).max(65535).optional() })
@@ -88,7 +100,7 @@ type ResponseData = (z.infer<typeof cellsSelectSchema> & { details: z.infer<type
 
 async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONBody<ResponseData>>) {
   const { station_id } = req.params;
-  const { cells: cellsData } = req.body;
+  const { cells: sentCells } = req.body;
 
   const station = await db.query.stations.findFirst({ where: { id: station_id } });
   if (!station) throw new ErrorResponse("NOT_FOUND");
@@ -99,7 +111,7 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
       RAW: (fields, { inArray }) =>
         inArray(
           fields.id,
-          cellsData.map((c) => c.cell_id),
+          sentCells.map((c) => c.cell_id),
         ),
     },
     with: {
@@ -109,6 +121,15 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
       nr: { columns: { cell_id: false } },
     },
   });
+
+  const gsmBands = await loadLegacyGsmBands(existingCells);
+  const cellsData = sentCells.map((cell) =>
+    fromLegacyCell(
+      cell,
+      gsmBands,
+      existingCells.find((existing) => existing.id === cell.cell_id),
+    ),
+  );
 
   for (const [index, cellData] of cellsData.entries()) {
     const existing = existingCells.find((c) => c.id === cellData.cell_id);
@@ -211,7 +232,7 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
       const response = results.map((cell) => {
         const snapshot = newSnapshots.get(cell.id);
         if (!snapshot) throw new ErrorResponse("FAILED_TO_UPDATE");
-        return { ...snapshot, details: snapshot.details ?? undefined } as ResponseData[number];
+        return toLegacyCell({ ...snapshot, details: snapshot.details ?? undefined }, gsmBands) as ResponseData[number];
       });
 
       await tx.update(stations).set({ updatedAt: new Date() }).where(eq(stations.id, station_id));

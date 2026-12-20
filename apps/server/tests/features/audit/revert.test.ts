@@ -215,6 +215,87 @@ describe("planCellRevert of a cell's networks", () => {
   });
 });
 
+describe("planCellRevert of an entry that recorded the E-GSM flag", () => {
+  const bandRow = { value: 900, rat: "GSM", duplex: null, variant: "commercial" };
+  const gsmBands = [
+    { ...bandRow, id: 1, name: "GSM 900", code: "P-GSM900" },
+    { ...bandRow, id: 9, name: "E-GSM 900", code: "E-GSM900" },
+  ];
+  const plain = storedCell(cellInputs.gsm, 12);
+  const extended = storedCell({ ...cellInputs.gsm, bandId: 9 }, 12);
+  const recorded = (e_gsm: boolean, lac = 1) => ({ ...plain.cell, details: { ...plain.radio, lac, e_gsm }, plmns: [] });
+  const contextOf = (entry: AuditEntry): StrategyContext => ({
+    tx: dbMock as unknown as DbTx,
+    pendingInserts: new Map(),
+    selectedEntries: [entry],
+    operationEntries: [entry],
+  });
+
+  it("restores a deleted E-GSM cell onto E-GSM 900", async () => {
+    const entry = auditEntry({ id: 301, entity: "cells", op: "delete", record_id: "12", old_values: recorded(true), new_values: null });
+    dbMock.query.cells.findMany.mockResolvedValueOnce([]);
+    dbMock.enqueueFor("select", "bands", gsmBands, [{ id: 9 }]);
+    dbMock.enqueueFor("select", "stations", [{ id: 1 }]);
+    dbMock.enqueueFor("insert", "cells", []);
+
+    const plan = await planCellRevert(contextOf(entry), entry);
+    expect(plan.conflicts).toEqual([]);
+    await plan.actions[0]!.run(dbMock as unknown as DbTx, emptyState());
+
+    expect(dbMock.calls.find((call) => call.operation === "insert" && call.table === "cells")?.values).toMatchObject({ id: 12, band_id: 9 });
+  });
+
+  it.each([
+    ["off", false, true, extended, 1],
+    ["onto", true, false, plain, 9],
+  ])("reverts an edit of only the flag by moving the cell %s E-GSM 900", async (_, before, after, current, bandId) => {
+    const entry = auditEntry({
+      id: 302,
+      entity: "cells",
+      op: "update",
+      record_id: "12",
+      old_values: recorded(before),
+      new_values: recorded(after),
+    });
+    dbMock.query.cells.findMany.mockResolvedValueOnce([flatCell(current)]);
+    dbMock.enqueueFor("select", "bands", gsmBands, [{ id: bandId }]);
+    dbMock.enqueueFor("update", "cells", []);
+
+    const plan = await planCellRevert(contextOf(entry), entry);
+    expect(plan.conflicts).toEqual([]);
+    await plan.actions[0]!.run(dbMock as unknown as DbTx, emptyState());
+
+    expect(dbMock.calls.find((call) => call.operation === "update" && call.table === "cells")?.values).toMatchObject({ band_id: bandId });
+    expect(dbMock.calls.some((call) => call.operation === "update" && call.table === "gsm_cells")).toBe(false);
+  });
+
+  it("finds no stale band in an edit recorded on GSM 900 with the flag, now on E-GSM 900", async () => {
+    const entry = auditEntry({
+      id: 303,
+      entity: "cells",
+      op: "update",
+      record_id: "12",
+      old_values: recorded(true, 5),
+      new_values: recorded(true),
+    });
+    dbMock.query.cells.findMany.mockResolvedValueOnce([flatCell(extended)]);
+    dbMock.enqueueFor("select", "bands", gsmBands);
+
+    expect((await planCellRevert(contextOf(entry), entry)).conflicts).toEqual([]);
+  });
+
+  it("finds no change since a create recorded on GSM 900 with the flag, now on E-GSM 900", async () => {
+    const { cell_id: _cellId, ...radio } = plain.radio;
+    const created = { ...plain.cell, details: { ...radio, e_gsm: true }, plmns: [] };
+    const entry = auditEntry({ id: 304, entity: "cells", op: "create", record_id: "12", old_values: null, new_values: created });
+    dbMock.query.cells.findMany.mockResolvedValueOnce([flatCell(extended)]);
+    dbMock.enqueueFor("select", "bands", gsmBands);
+    dbMock.enqueueFor("select", "proposed_cells", [{ value: 0 }]);
+
+    expect((await planCellRevert(contextOf(entry), entry)).conflicts).toEqual([]);
+  });
+});
+
 describe("planStationRevert of a deactivation", () => {
   const active = stationRow({ id: 1, status: "published" });
   const deactivated = stationRow({ id: 1, status: "inactive" });

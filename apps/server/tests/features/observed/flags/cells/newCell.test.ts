@@ -7,7 +7,8 @@ import { type NewCellSource, buildNewCell } from "../../../../../src/features/ob
 
 const PLUS = "26001";
 const BOTH = 0b11n;
-const E_GSM900: BandRow = { id: 1, value: 900, rat: "GSM", name: "GSM900", duplex: "FDD", variant: "commercial", code: "E-GSM900" };
+const E_GSM900: BandRow = { id: 1, value: 900, rat: "GSM", name: "E-GSM 900", duplex: null, variant: "commercial", code: "E-GSM900" };
+const GSM900: BandRow = { id: 2, value: 900, rat: "GSM", name: "GSM 900", duplex: null, variant: "commercial", code: "P-GSM900" };
 const UMTS2100: BandRow = { id: 11, value: 2100, rat: "UMTS", name: "UMTS2100", duplex: "FDD", variant: "commercial", code: "I" };
 const known: KnownPlmns = new Map([[PLUS, { id: 1, code: PLUS, countryCode: "PL" }]]);
 const context = { known, gnbidLengths: new Map<string, number>() };
@@ -32,6 +33,18 @@ describe("a new GSM or UMTS cell from an observed one", () => {
     expect(off).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, plmns: [PLUS], cellType: "macro" });
     expect(on).toEqual({ rat: "gsm", bandId: 1, lac: 58_120, cid: 4_411, bsic: 37, plmns: [PLUS], cellType: "macro" });
     expect(cellApplyChangeSchema.safeParse({ action: "create", ...on }).success).toBe(true);
+  });
+
+  it.each([
+    ["an E-GSM channel on E-GSM 900", 975, [GSM900, E_GSM900], 1],
+    ["a primary channel on GSM 900", 62, [GSM900, E_GSM900], 2],
+    ["an E-GSM channel on GSM 900 where the plan has nothing else", 975, [GSM900], 2],
+  ])("puts a GSM cell seen on %s", (_, channel, planBands, bandId) => {
+    const seenOnChannel = source("GSM", 58_120 * 65_536 + 4_411, [seen("channel", channel)]);
+    const created = buildNewCell(seenOnChannel, { ownerCode: PLUS, countryCode: "PL", planBands, cellTypes: [] }, context);
+
+    expect(created).toEqual({ rat: "gsm", bandId, lac: 58_120, cid: 4_411, plmns: [PLUS], cellType: "macro" });
+    expect(cellApplyChangeSchema.safeParse({ action: "create", ...created }).success).toBe(true);
   });
 
   it("takes the UMTS cell's RNC and CID from its identity and its LAC and UARFCN from the readings, and its PSC only where the switch is on", () => {

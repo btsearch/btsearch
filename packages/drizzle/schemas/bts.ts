@@ -618,7 +618,6 @@ export const gsmCells = pgTable(
       .notNull(),
     lac: integer("lac").notNull(),
     cid: integer("cid").notNull(),
-    e_gsm: boolean("e_gsm").default(false),
     bsic: integer("bsic"),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

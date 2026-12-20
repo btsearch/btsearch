@@ -1,5 +1,5 @@
 import { bands, cellMatches, cellShapes, cells, curatedCellSummaries, observationFlags, stations, trailSquares } from "@openbts/drizzle";
-import { type ChannelRange, channelRanges, resolveCatalogBand } from "@openbts/shared/bandCatalog";
+import type { ChannelRange } from "@openbts/shared/bandCatalog";
 import { type SQL, and, asc, between, desc, eq, exists, gt, gte, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -8,6 +8,8 @@ import { unique } from "../../../../lib/collections.js";
 import type { BandRow } from "../../../bands/serialize.js";
 import { cellNetworkCodes, loadOwnerCodes } from "../../../cells/networks.js";
 import { loadExtraCodes } from "../../../cells/networkWrites.js";
+import { stationCountries } from "../../../stations/country.js";
+import { channelRangesOf, loadBandPlans } from "../../bandPlans.js";
 import { CONFIRMING_PEOPLE, countPeople } from "../../cells/confirmation.js";
 import { withCodeVariants } from "../../networks.js";
 import { type Polygon, type QuadkeyRange, isInside, rangesCovering, squareCenter } from "../../tiles/squares.js";
@@ -168,29 +170,42 @@ async function loadMeasuredSquares(lookups: readonly SquareLookup[], measuredSin
   return Map.groupBy(rows, (row) => row.cellId);
 }
 
-async function raisePage(candidates: readonly Candidate[], measuredSince: string): Promise<RaisedFlag<"possiblyDecommissioned">[]> {
+async function loadStationCountries(stationIds: readonly number[]): Promise<Map<number, string | null>> {
+  const rows = await db
+    .select({ stationId: stationCountries.stationId, countryCode: stationCountries.countryCode })
+    .from(stationCountries.table)
+    .where(inArray(stationCountries.stationId, [...stationIds]));
+  return new Map(rows.map((row) => [row.stationId, row.countryCode]));
+}
+
+async function raisePage(
+  candidates: readonly Candidate[],
+  plans: ReadonlyMap<string, readonly BandRow[]>,
+  measuredSince: string,
+): Promise<RaisedFlag<"possiblyDecommissioned">[]> {
   const cellIds = candidates.map((candidate) => candidate.cellId);
-  const [footprints, matched, ownerCodes, extraCodes, bandRows] = await Promise.all([
+  const stationIds = unique(candidates.map((candidate) => candidate.stationId));
+  const [footprints, matched, ownerCodes, extraCodes, countryCodes, bandRows] = await Promise.all([
     loadFootprints(candidates),
     loadMatchedObservedCells(cellIds),
-    loadOwnerCodes(unique(candidates.map((candidate) => candidate.stationId))),
+    loadOwnerCodes(stationIds),
     loadExtraCodes(db, cellIds),
+    loadStationCountries(stationIds),
     db
       .select()
       .from(bands)
       .where(inArray(bands.id, unique(candidates.map((candidate) => candidate.bandId)))),
   ]);
-  const channelsOfBand = new Map(
-    bandRows.map((band) => {
-      const catalog = resolveCatalogBand(band);
-      return [band.id, catalog === null ? [] : channelRanges(catalog)];
-    }),
-  );
+  const bandsById = new Map(bandRows.map((band) => [band.id, band]));
+  const channelsOf = ({ stationId, bandId }: Candidate): ChannelRange[] => {
+    const band = bandsById.get(bandId);
+    return band ? channelRangesOf(band, plans.get(countryCodes.get(stationId) ?? "") ?? []) : [];
+  };
 
   const shaped = candidates.map((candidate) => ({ candidate, shapes: footprintsOf(candidate, footprints) }));
   const lookups = shaped.flatMap(({ candidate, shapes }) => {
     const networks = cellNetworkCodes(ownerCodes.get(candidate.stationId), extraCodes.get(candidate.cellId));
-    return squareLookups(candidate, networks, channelsOfBand.get(candidate.bandId) ?? [], rangesCovering(shapes, MEASURED_ZOOM));
+    return squareLookups(candidate, networks, channelsOf(candidate), rangesCovering(shapes, MEASURED_ZOOM));
   });
   const squaresByCell = await loadMeasuredSquares(lookups, measuredSince);
 
@@ -203,6 +218,7 @@ async function raisePage(candidates: readonly Candidate[], measuredSince: string
 export async function syncDecommissionedFlags(): Promise<FlagSyncCounts> {
   const unseenSince = daysAgo(UNSEEN_FOR_DAYS);
   const measuredSince = daysAgo(MEASURED_WITHIN_DAYS);
+  const plans = await loadBandPlans();
   const raised: RaisedFlag<"possiblyDecommissioned">[] = [];
   let afterId = 0;
   let page: Candidate[];
@@ -210,7 +226,7 @@ export async function syncDecommissionedFlags(): Promise<FlagSyncCounts> {
     // oxlint-disable-next-line no-await-in-loop
     page = await loadQuietCells(afterId, unseenSince);
     // oxlint-disable-next-line no-await-in-loop
-    if (page.length > 0) raised.push(...(await raisePage(page, measuredSince)));
+    if (page.length > 0) raised.push(...(await raisePage(page, plans, measuredSince)));
     afterId = page.at(-1)?.cellId ?? afterId;
   } while (page.length === CELLS_PER_PAGE);
 

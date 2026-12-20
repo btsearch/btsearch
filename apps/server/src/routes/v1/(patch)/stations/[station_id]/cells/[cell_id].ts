@@ -11,6 +11,13 @@ import { defineScope } from "../../../../../../features/access/scope.js";
 import { auditContextFromRequest, loadCellSnapshot, runAuditedOperation } from "../../../../../../features/audit/index.js";
 import { validateCellBandsInCountry } from "../../../../../../features/cells/arfcnValidation.js";
 import { checkCellDuplicate, checkPciDuplicate, lockAndCheckStoredCells } from "../../../../../../features/cells/duplicateCheck.js";
+import {
+  fromLegacyCell,
+  legacyGsmCellSchema,
+  legacyGsmFields,
+  loadLegacyGsmBands,
+  toLegacyCell,
+} from "../../../../../../features/cells/legacyGsm.js";
 import { loadExtraCodes } from "../../../../../../features/cells/networkWrites.js";
 import {
   NORMAL_RATS,
@@ -41,13 +48,18 @@ const cellsUpdateSchema = createUpdateSchema(cells)
   .extend({ rat: z.enum(NORMAL_RATS).optional() })
   .strict();
 const cellsSelectSchema = createSelectSchema(cells);
-const gsmCellsSelectSchema = createSelectSchema(gsmCells).omit({ cell_id: true }).strict();
+const gsmCellsSelectSchema = legacyGsmCellSchema.strict();
 const umtsCellsSelectSchema = createSelectSchema(umtsCells).omit({ cell_id: true }).strict();
 const lteCellsSelectSchema = createSelectSchema(lteCells).omit({ cell_id: true }).strict();
 const nrCellsSelectSchema = createSelectSchema(nrCells).omit({ cell_id: true }).strict();
 const cellDetailsSchema = z.union([gsmCellsSelectSchema, umtsCellsSelectSchema, lteCellsSelectSchema, nrCellsSelectSchema]).optional();
 const gsmCellsUpdateSchema = createUpdateSchema(gsmCells)
-  .extend({ ...gsmNullableFields, lac: z.number().int().min(0).max(65535).optional(), cid: z.number().int().min(0).max(65535).optional() })
+  .extend({
+    ...gsmNullableFields,
+    ...legacyGsmFields,
+    lac: z.number().int().min(0).max(65535).optional(),
+    cid: z.number().int().min(0).max(65535).optional(),
+  })
   .strict();
 const umtsCellsUpdateSchema = createUpdateSchema(umtsCells)
   .extend({
@@ -114,23 +126,25 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
     with: { lte: true, nr: true },
   });
   if (!cell) throw new ErrorResponse("NOT_FOUND");
-  assertCellUpdateFitsStoredRat(cell, req.body);
+  const gsmBands = await loadLegacyGsmBands([cell]);
+  const body = fromLegacyCell(req.body, gsmBands, cell);
+  assertCellUpdateFitsStoredRat(cell, body);
 
-  if (req.body.details) {
+  if (body.details) {
     const storedIdentity = cell.rat === "LTE" ? cell.lte : cell.rat === "NR" ? cell.nr : null;
-    const identityDetails = { ...storedIdentity, ...(req.body.details as object) } as Record<string, unknown>;
+    const identityDetails = { ...storedIdentity, ...(body.details as object) } as Record<string, unknown>;
     if (station.operator_id) {
       const extraCodes = (await loadExtraCodes(db, [cell_id])).get(cell_id) ?? [];
       await checkCellDuplicate(db, { rat: cell.rat, details: identityDetails, excludeCellId: cell_id, extraCodes }, station.operator_id);
     }
   }
 
-  assertCellUpdateSetsNoNsaFields(cell, req.body);
+  assertCellUpdateSetsNoNsaFields(cell, body);
 
-  if (req.body.details || req.body.band_id !== undefined || req.body.sector_id !== undefined) {
-    const effectiveBandId = req.body.band_id ?? cell.band_id;
-    const lteDetails = req.body.details as z.infer<typeof lteCellsUpdateSchema> | undefined;
-    const nrDetails = req.body.details as z.infer<typeof nrCellsUpdateSchema> | undefined;
+  if (body.details || body.band_id !== undefined || body.sector_id !== undefined) {
+    const effectiveBandId = body.band_id ?? cell.band_id;
+    const lteDetails = body.details as z.infer<typeof lteCellsUpdateSchema> | undefined;
+    const nrDetails = body.details as z.infer<typeof nrCellsUpdateSchema> | undefined;
     const effectiveDetails =
       cell.rat === "LTE"
         ? {
@@ -145,21 +159,21 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
               type: nrDetails?.type !== undefined ? nrDetails.type : cell.nr?.type,
             }
           : null;
-    const sectorId = req.body.sector_id !== undefined ? req.body.sector_id : cell.sector_id;
+    const sectorId = body.sector_id !== undefined ? body.sector_id : cell.sector_id;
     await checkPciDuplicate(station_id, { rat: cell.rat, bandId: effectiveBandId, details: effectiveDetails, sectorId, excludeCellId: cell_id });
   }
 
   {
-    const effectiveBandId = req.body.band_id ?? cell.band_id;
-    const lteDetails = req.body.details as z.infer<typeof lteCellsUpdateSchema> | undefined;
-    const nrDetails = req.body.details as z.infer<typeof nrCellsUpdateSchema> | undefined;
+    const effectiveBandId = body.band_id ?? cell.band_id;
+    const lteDetails = body.details as z.infer<typeof lteCellsUpdateSchema> | undefined;
+    const nrDetails = body.details as z.infer<typeof nrCellsUpdateSchema> | undefined;
     const effectiveDetails =
       cell.rat === "LTE"
         ? { earfcn: lteDetails?.earfcn !== undefined ? lteDetails.earfcn : cell.lte?.earfcn }
         : cell.rat === "NR"
           ? { arfcn: nrDetails?.arfcn !== undefined ? nrDetails.arfcn : cell.nr?.arfcn }
-          : req.body.details;
-    await validateCellBandsInCountry([{ rat: req.body.rat ?? cell.rat, band_id: effectiveBandId, details: effectiveDetails }], LEGACY_COUNTRY_CODE);
+          : body.details;
+    await validateCellBandsInCountry([{ rat: body.rat ?? cell.rat, band_id: effectiveBandId, details: effectiveDetails }], LEGACY_COUNTRY_CODE);
   }
 
   try {
@@ -167,7 +181,7 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
       const oldSnapshot = await loadCellSnapshot(tx, cell_id);
       if (!oldSnapshot) throw new ErrorResponse("NOT_FOUND");
 
-      const { details, ...patch } = req.body;
+      const { details, ...patch } = body;
       const [saved] = await tx
         .update(cells)
         .set({
@@ -207,7 +221,7 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
         old: oldSnapshot,
         new: newSnapshot,
       });
-      return { ...newSnapshot, details: newSnapshot.details ?? undefined } as ResponseData;
+      return toLegacyCell({ ...newSnapshot, details: newSnapshot.details ?? undefined }, gsmBands) as ResponseData;
     });
 
     queueStationCellsChangedNotification({ stationId: station_id, counts: { updated: 1 } });

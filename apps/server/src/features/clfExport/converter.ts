@@ -12,6 +12,7 @@ import {
   compileCLFDescriptionTemplate,
   renderCLFDescriptionTemplate,
 } from "@openbts/shared/clfExportTemplates";
+import { isEGsmBand } from "@openbts/shared/contract/constants";
 import { type StructureNoteLanguage, getFormerOwnerRemark, getStructurePhrase } from "@openbts/shared/structureNotes";
 
 import { type StoredStructureType, toStructureType } from "../structures/serialize.js";
@@ -125,7 +126,6 @@ export interface CellExportData {
   notes?: string | null;
   city?: string | null;
   address?: string | null;
-  e_gsm?: boolean | null;
   arfcn?: number | null; // UMTS UARFCN
   region_code?: string | null;
   country_code?: string | null;
@@ -196,13 +196,13 @@ function getSectorPrefix(cell: CellExportData): string {
   return sectorTag ? `[${sectorTag}]` : "";
 }
 
-function getBandCode(rat: "GSM" | "UMTS", bandValue: number | null | undefined, e_gsm?: boolean | null): string | null {
-  if (!bandValue) return null;
+function getBandCode(rat: "GSM" | "UMTS", { band_value, band_code }: CellExportData): string | null {
+  if (!band_value) return null;
   switch (rat) {
     case "GSM":
-      return `${e_gsm ? "E" : "G"}${bandValue}`;
+      return `${isEGsmBand({ code: band_code }) ? "E" : "G"}${band_value}`;
     case "UMTS":
-      return `U${bandValue}`;
+      return `U${band_value}`;
   }
 }
 
@@ -271,8 +271,7 @@ function getCLF4CellType(cell: CellExportData): number {
 
 function getCLF4Azimuth(cell: CellExportData, type: number): number {
   if (cell.sector_azimuth === undefined) return CLF4_UNKNOWN;
-  const azimuth = cell.sector_azimuth % 360;
-  return type === CLF4_INDOOR ? CLF4_INDOOR_AZIMUTH_OFFSET + azimuth : azimuth;
+  return type === CLF4_INDOOR ? CLF4_INDOOR_AZIMUTH_OFFSET + cell.sector_azimuth : cell.sector_azimuth;
 }
 
 export function toCLF41(cell: CellExportData, options?: ConvertOptions): string | null {
@@ -499,14 +498,14 @@ function buildTemplateVars(cell: CellExportData): CLFDescriptionTemplateValues {
     case "GSM":
       return {
         ...common,
-        gsm_band: getBandCode("GSM", cell.band_value, cell.e_gsm),
+        gsm_band: getBandCode("GSM", cell),
         gsm_lac: cell.lac,
         gsm_cid: cell.cid,
       };
     case "UMTS":
       return {
         ...common,
-        umts_band: getBandCode("UMTS", cell.band_value),
+        umts_band: getBandCode("UMTS", cell),
         umts_rnc: cell.rnc,
         umts_cid: cell.cid,
         umts_arfcn: cell.arfcn,
