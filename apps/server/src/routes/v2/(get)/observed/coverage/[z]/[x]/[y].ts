@@ -7,7 +7,7 @@ import { z } from "zod/v4";
 import { assertPublicObservationsOn } from "../../../../../../../features/observed/access.js";
 import { isPublicObservedCell } from "../../../../../../../features/observed/cells/visibility.js";
 import { loadCoverageTile } from "../../../../../../../features/observed/tiles/coverage.js";
-import { PUBLIC_TILE_CACHE, VECTOR_TILE_TYPE, tileOf, withTileHeaders } from "../../../../../../../features/observed/tiles/vectorTiles.js";
+import { VECTOR_TILE_TYPE, sendPublicTile, tileOf } from "../../../../../../../features/observed/tiles/vectorTiles.js";
 import type { Route } from "../../../../../../../interfaces/routes.interface.js";
 
 type RequestData = { Params: TileParams; Querystring: CoverageTileQuery };
@@ -34,7 +34,7 @@ const errorReasons = { 403: "Observed data is switched off." };
 async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
   assertPublicObservationsOn();
   const tile = await loadCoverageTile(tileOf(req.params), req.query.observedCellIds, isPublicObservedCell());
-  return withTileHeaders(res, PUBLIC_TILE_CACHE).send(tile);
+  return sendPublicTile(req, res, tile);
 }
 
 const getCoverageTile: Route<RequestData, Buffer> = {

@@ -38,7 +38,7 @@ async function mine(userId: string, tile: TileAddress, query = "") {
     { session: userSession(userId, "user") },
   );
   expect(response.statusCode, response.body).toBe(200);
-  expect(response.headers["cache-control"]).toBe("private, max-age=60");
+  expect(response.headers["cache-control"]).toBe("private, no-store");
   const features = decodeTile(response.rawPayload, tile).trails?.features ?? [];
   return features.toSorted((a, b) => extremes(a).top - extremes(b).top || extremes(a).left - extremes(b).left);
 }

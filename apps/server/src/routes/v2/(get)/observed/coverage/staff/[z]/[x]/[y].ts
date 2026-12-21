@@ -7,7 +7,7 @@ import { z } from "zod/v4";
 import { assertModeratesObservations, assertObservationsOn } from "../../../../../../../../features/observed/access.js";
 import { observedCellsVisibleTo } from "../../../../../../../../features/observed/cells/visibility.js";
 import { loadCoverageTile } from "../../../../../../../../features/observed/tiles/coverage.js";
-import { STAFF_TILE_CACHE, VECTOR_TILE_TYPE, tileOf, withTileHeaders } from "../../../../../../../../features/observed/tiles/vectorTiles.js";
+import { PRIVATE_TILE_CACHE, VECTOR_TILE_TYPE, tileOf, withTileHeaders } from "../../../../../../../../features/observed/tiles/vectorTiles.js";
 import type { Route } from "../../../../../../../../interfaces/routes.interface.js";
 
 type RequestData = { Params: TileParams; Querystring: CoverageTileQuery };
@@ -32,7 +32,7 @@ async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
   await assertModeratesObservations(req);
 
   const tile = await loadCoverageTile(tileOf(req.params), req.query.observedCellIds, await observedCellsVisibleTo(req));
-  return withTileHeaders(res, STAFF_TILE_CACHE).send(tile);
+  return withTileHeaders(res, PRIVATE_TILE_CACHE).send(tile);
 }
 
 const getStaffCoverageTile: Route<RequestData, Buffer> = {

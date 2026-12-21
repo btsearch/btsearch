@@ -63,6 +63,10 @@ describe("verifyOAuthAccessToken", () => {
     expect(result?.userSession.session).toMatchObject({ id: "token-id", userId: userId, token: "" });
     expect(dbMock.query.sessions.findFirst).not.toHaveBeenCalled();
   });
+  it("lets upload:observations grant read:observations", async () => {
+    dbMock.query.oauthAccessTokens.findFirst.mockResolvedValue(tokenRecord({ scopes: ["upload:observations"] }));
+    expect((await verifyOAuthAccessToken("oat_secret"))?.token.scopes).toEqual(["upload:observations", "read:observations"]);
+  });
   it("requires an access token suffix before querying the database", async () => {
     expect(await verifyOAuthAccessToken("oat_")).toBeNull();
     expect(dbMock.query.oauthAccessTokens.findFirst).not.toHaveBeenCalled();

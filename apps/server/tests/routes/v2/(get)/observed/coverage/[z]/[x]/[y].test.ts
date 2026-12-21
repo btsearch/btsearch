@@ -16,6 +16,7 @@ describe("GET /observed/coverage/:z/:x/:y", () => {
     expect(response.statusCode, response.body).toBe(200);
     expect(response.rawPayload).toHaveLength(0);
     expect(response.headers["cache-control"]).toBe("public, max-age=3600, stale-while-revalidate=86400");
+    expect(response.headers.etag).toMatch(/^W\/"/);
   });
 
   it("refuses everyone while observations are off, administrators too", async () => {

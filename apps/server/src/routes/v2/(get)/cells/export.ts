@@ -18,6 +18,7 @@ import {
 } from "../../../../features/clfExport/stream.js";
 import { loadHiddenCountryCodes } from "../../../../features/countries/visibility.js";
 import type { Route } from "../../../../interfaces/routes.interface.js";
+import { matchesEntityTag } from "../../../../lib/entityTags.js";
 import { setRetryAfter } from "../../../../lib/requestLimit.js";
 import { logger } from "../../../../utils/logger.js";
 
@@ -78,20 +79,13 @@ function exportTag(query: CellExportQuery, { cellCount, contentSum }: CellExport
   return `W/"${digest}"`;
 }
 
-function opaqueTag(tag: string): string {
-  return tag.trim().replace(/^W\//, "");
-}
-
 function isConditional(req: FastifyRequest<ReqQuery>): boolean {
   return req.headers["if-none-match"] !== undefined || req.headers["if-modified-since"] !== undefined;
 }
 
 function hasCurrentCopy(req: FastifyRequest<ReqQuery>, { etag, version }: DescribedExport): boolean {
   const ifNoneMatch = req.headers["if-none-match"];
-  if (ifNoneMatch !== undefined) {
-    const tags = new Set(ifNoneMatch.split(",").map(opaqueTag));
-    return tags.has("*") || tags.has(opaqueTag(etag));
-  }
+  if (ifNoneMatch !== undefined) return matchesEntityTag(ifNoneMatch, etag);
 
   const since = Date.parse(req.headers["if-modified-since"] ?? "");
   if (version.lastModified === null || Number.isNaN(since)) return false;

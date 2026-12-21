@@ -20,11 +20,11 @@ function signInAsUser() {
 }
 
 describe("GET /observed/coverage/mine/:z/:x/:y", () => {
-  it("answers a signed-in person privately, for a minute", async () => {
+  it("answers a signed-in person and lets nothing store the tile", async () => {
     const response = await injectMutation(getMyCoverageTile, request, signInAsUser());
 
     expect(response.statusCode, response.body).toBe(200);
-    expect(response.headers["cache-control"]).toBe("private, max-age=60");
+    expect(response.headers["cache-control"]).toBe("private, no-store");
   });
 
   it("refuses a guest and an API key", async () => {

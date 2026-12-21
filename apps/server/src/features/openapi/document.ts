@@ -62,7 +62,8 @@ const API_DESCRIPTION = [
     "An empty tile is a 200 with an empty body. " +
     "Each tile endpoint has a TileJSON document that map libraries read as it is, so it is not wrapped in `data`.",
   "Public tiles come from a cache shared by everyone and can be up to an hour old, and your browser may show a copy up to a day old " +
-    "while it fetches a new one. Requests with an API key always reach the server, so the key's quota and scope apply to them.",
+    "while it fetches a new one. Requests with an API key always reach the server, so the key's quota and scope apply to them. " +
+    "Public tiles have an `ETag`. Send it back in `If-None-Match` and, while the tile is the same, you get a 304 without the tile.",
   "## Rate limits",
   "Requests are rate limited. Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. " +
     "API keys also have a weekly quota, reported in `X-Quota-Limit`, `X-Quota-Remaining` and " +

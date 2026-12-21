@@ -1,7 +1,7 @@
 import type { FastifyContextConfig } from "fastify";
 
 import { API_KEY_PERMISSIONS } from "../../plugins/auth/permissions.js";
-import { APP_ONLY_SCOPES, OAUTH_SCOPES, OIDC_SCOPES } from "../../plugins/auth/scopes.js";
+import { APP_ONLY_SCOPES, OAUTH_SCOPES, OIDC_SCOPES, withImpliedScopes } from "../../plugins/auth/scopes.js";
 
 export type SecurityRequirement = Record<string, readonly string[]>;
 
@@ -72,8 +72,8 @@ export function buildSecuritySchemes(baseUrl: string) {
       type: "oauth2" as const,
       description:
         "An access token of the BTSearch app, sent as `Authorization: Bearer <token>`. Endpoints with this scheme refuse other applications' tokens. " +
-        "Only the app's own OAuth client can get `upload:observations`, and it also covers `read:observations`.",
-      flows: authorizationCodeFlow(baseUrl, [...APP_ONLY_SCOPES, "read:observations"]),
+        "Only the app's own OAuth client can get `upload:observations`, which also grants `read:observations`.",
+      flows: authorizationCodeFlow(baseUrl, withImpliedScopes(APP_ONLY_SCOPES)),
     },
   };
 }

@@ -9,8 +9,8 @@ function setObservations(isEnabled: boolean): void {
   Object.assign(getRuntimeSettings(), mergeRuntimeSettings(getRuntimeSettings(), { observationsEnabled: isEnabled }));
 }
 
-function requestTile(path: string, options: Parameters<typeof injectMutation>[2] = { runAuth: true }) {
-  return injectMutation(getTrailTile, { method: "GET", url: `/observed/trails/${path}` }, options);
+function requestTile(path: string, options: Parameters<typeof injectMutation>[2] = { runAuth: true }, headers: Record<string, string> = {}) {
+  return injectMutation(getTrailTile, { method: "GET", url: `/observed/trails/${path}`, headers }, options);
 }
 
 describe("GET /observed/trails/:z/:x/:y", () => {
@@ -21,6 +21,20 @@ describe("GET /observed/trails/:z/:x/:y", () => {
     expect(response.rawPayload).toHaveLength(0);
     expect(response.headers["content-type"]).toBe("application/vnd.mapbox-vector-tile");
     expect(response.headers["cache-control"]).toBe("public, max-age=3600, stale-while-revalidate=86400");
+  });
+
+  it("answers 304 to the tile's own ETag and the tile to any other", async () => {
+    const first = await requestTile("5/17/10?operatorIds=7");
+    const etag = String(first.headers.etag);
+    expect(etag).toMatch(/^W\/"/);
+
+    const unchanged = await requestTile("5/17/10?operatorIds=7", { runAuth: true }, { "if-none-match": etag });
+    expect(unchanged.statusCode).toBe(304);
+    expect(unchanged.rawPayload).toHaveLength(0);
+    expect(unchanged.headers["cache-control"]).toBe("public, max-age=3600, stale-while-revalidate=86400");
+
+    const changed = await requestTile("5/17/10?operatorIds=7", { runAuth: true }, { "if-none-match": 'W/"other"' });
+    expect(changed.statusCode).toBe(200);
   });
 
   it("refuses everyone while observations are off, administrators too", async () => {

@@ -5,7 +5,7 @@ import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
 
 import { loadTrailTile } from "../../../../../../../../features/observed/tiles/trails.js";
-import { STAFF_TILE_CACHE, VECTOR_TILE_TYPE, tileOf, withTileHeaders } from "../../../../../../../../features/observed/tiles/vectorTiles.js";
+import { PRIVATE_TILE_CACHE, VECTOR_TILE_TYPE, tileOf, withTileHeaders } from "../../../../../../../../features/observed/tiles/vectorTiles.js";
 import type { Route } from "../../../../../../../../interfaces/routes.interface.js";
 
 type RequestData = { Params: TileParams; Querystring: TrailTileQuery };
@@ -23,7 +23,7 @@ const schemaRoute = {
 
 async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
   const tile = await loadTrailTile(tileOf(req.params), req.query, "staff");
-  return withTileHeaders(res, STAFF_TILE_CACHE).send(tile);
+  return withTileHeaders(res, PRIVATE_TILE_CACHE).send(tile);
 }
 
 const getStaffTrailTile: Route<RequestData, Buffer> = {

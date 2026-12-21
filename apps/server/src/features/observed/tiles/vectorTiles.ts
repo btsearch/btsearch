@@ -1,8 +1,10 @@
 import type { TileParams } from "@openbts/shared/contract";
 import { type SQL, type SQLWrapper, sql } from "drizzle-orm";
-import type { FastifyReply } from "fastify";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { createHash } from "node:crypto";
 
 import db from "../../../database/psql.js";
+import { matchesEntityTag } from "../../../lib/entityTags.js";
 import { type Tile, childRange, quadkeyOf } from "./squares.js";
 
 export const VECTOR_TILE_TYPE = "application/vnd.mapbox-vector-tile";
@@ -16,9 +18,8 @@ export const TILE_JSON_MAX_ZOOM = TRAIL_ZOOM - SQUARE_DEPTH;
 export const PERSON_TRAIL_MAX_ZOOM = PERSON_TRAIL_ZOOM - SQUARE_DEPTH;
 export const EMPTY_TILE = Buffer.alloc(0);
 
-export const PUBLIC_TILE_CACHE = "public, max-age=3600, stale-while-revalidate=86400";
-export const PRIVATE_TILE_CACHE = "private, max-age=60";
-export const STAFF_TILE_CACHE = "private, no-store";
+const PUBLIC_TILE_CACHE = "public, max-age=3600, stale-while-revalidate=86400";
+export const PRIVATE_TILE_CACHE = "private, no-store";
 export const TILE_JSON_CACHE = "public, max-age=3600";
 export const PRIVATE_TILE_JSON_CACHE = "private, max-age=3600";
 
@@ -76,4 +77,10 @@ export async function buildTile(layer: string, features: SQL, featureIdColumn?: 
 
 export function withTileHeaders(res: FastifyReply, cacheControl: string): FastifyReply {
   return res.header("Content-Type", VECTOR_TILE_TYPE).header("Cache-Control", cacheControl);
+}
+
+export function sendPublicTile(req: FastifyRequest, res: FastifyReply, tile: Buffer): FastifyReply {
+  const etag = `W/"${createHash("sha256").update(tile).digest("base64url")}"`;
+  withTileHeaders(res, PUBLIC_TILE_CACHE).header("ETag", etag);
+  return matchesEntityTag(req.headers["if-none-match"], etag) ? res.status(304).send() : res.send(tile);
 }
