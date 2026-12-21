@@ -59,7 +59,7 @@
     "intro": "Choose the technologies this station has. To turn off one that has cells, first remove its cells in the table"
   },
   "deleteStation": {
-    "warning": "You're asking to delete this station. An editor will check it first",
+    "warning": "You're asking to delete this station. An editor reviews this before anything is deleted",
     "reasonPlaceholder": "Why should this station be deleted?"
   },
   "validation": {

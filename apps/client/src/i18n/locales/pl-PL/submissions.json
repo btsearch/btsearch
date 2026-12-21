@@ -59,7 +59,7 @@
     "intro": "Wybierz technologie, które są na tej stacji. Aby wyłączyć technologię z komórkami, najpierw usuń te komórki w tabeli"
   },
   "deleteStation": {
-    "warning": "Zgłaszasz usunięcie tej stacji. Najpierw sprawdzi to redaktor",
+    "warning": "Zgłaszasz usunięcie tej stacji. Zanim cokolwiek zniknie, sprawdzi to redaktor",
     "reasonPlaceholder": "Dlaczego trzeba usunąć tę stację?"
   },
   "validation": {

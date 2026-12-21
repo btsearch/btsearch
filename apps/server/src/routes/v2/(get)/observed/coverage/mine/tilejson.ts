@@ -26,7 +26,7 @@ async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
 const getMyCoverageTileJson: Route<RequestData, TileJson> = {
   url: "/observed/coverage/mine/tilejson",
   method: "GET",
-  config: { permissions: ["upload:observations"], callers: ["app", "session"], errorReasons },
+  config: { permissions: ["read:observations"], callers: ["app", "session"], errorReasons },
   schema: schemaRoute,
   handler,
 };

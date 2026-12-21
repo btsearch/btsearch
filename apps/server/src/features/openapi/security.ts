@@ -71,9 +71,9 @@ export function buildSecuritySchemes(baseUrl: string) {
     app: {
       type: "oauth2" as const,
       description:
-        "An access token of the BTSearch app, sent as `Authorization: Bearer <token>`. " +
-        "Its scopes are only granted to the app's own OAuth client, so other applications cannot get them.",
-      flows: authorizationCodeFlow(baseUrl, APP_ONLY_SCOPES),
+        "An access token of the BTSearch app, sent as `Authorization: Bearer <token>`. Endpoints with this scheme refuse other applications' tokens. " +
+        "Only the app's own OAuth client can get `upload:observations`, and it also covers `read:observations`.",
+      flows: authorizationCodeFlow(baseUrl, [...APP_ONLY_SCOPES, "read:observations"]),
     },
   };
 }

@@ -4,6 +4,7 @@ import { db } from "../../database/psql.js";
 import type { Session } from "../../interfaces/fastify.interface.js";
 import { isAppClient } from "./appClient.js";
 import type { RoutePermission } from "./permissions.js";
+import { IMPLIED_SCOPES } from "./scopes.js";
 
 export type OAuthTokenContext = {
   clientId: string;
@@ -69,5 +70,6 @@ export async function verifyOAuthAccessToken(bearerToken: string): Promise<{ use
 
 export function hasRequiredScopes(token: OAuthTokenContext, routePermissions: readonly RoutePermission[] | undefined) {
   if (!routePermissions?.length) return true;
-  return routePermissions.every((permission) => token.scopes.includes(permission));
+  const heldScopes = new Set(token.scopes.flatMap((scope) => [scope, ...(IMPLIED_SCOPES[scope] ?? [])]));
+  return routePermissions.every((permission) => heldScopes.has(permission));
 }

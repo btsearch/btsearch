@@ -1,5 +1,5 @@
 {
-  "subtitle": "Grupuj stacje i radiolinie, udostępniaj je i śledź zmiany",
+  "subtitle": "Grupuj stacje i radiolinie, udostępniaj je i obserwuj zmiany",
   "usage": "{{count}} z {{max}} list",
   "slotsLeft_one": "Możesz utworzyć jeszcze {{count, number}}",
   "slotsLeft_few": "Możesz utworzyć jeszcze {{count, number}}",

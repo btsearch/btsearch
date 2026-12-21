@@ -11,6 +11,7 @@ const userId = userSession().user.id;
 const APP_ONLY: FastifyContextConfig = { permissions: ["upload:observations"], callers: ["app"] };
 const APP_OR_SESSION: FastifyContextConfig = { permissions: ["upload:observations"], callers: ["app", "session"] };
 const SESSION_ONLY: FastifyContextConfig = { permissions: ["upload:observations"], callers: ["session"] };
+const OWN_DATA: FastifyContextConfig = { permissions: ["read:observations"], callers: ["app", "session"] };
 const BEARER = { authorization: "Bearer oat_secret" };
 
 type TokenRow = { clientId: string; scopes: string[]; sessionId: string | null };
@@ -120,6 +121,23 @@ describe("a route the app or a browser session may call", () => {
     vi.stubEnv("APP_OAUTH_CLIENT_IDS", "");
     authBoundary.getCurrentUser.mockResolvedValue(userSession());
     expect((await request(APP_OR_SESSION)).json().data.actor).toBe(userId);
+  });
+});
+
+describe("a route that reads the person's own measurements", () => {
+  it.each(["read:observations", "upload:observations"])("lets in the app's token with %s", async (scope) => {
+    token({ scopes: ["profile", scope] });
+    expect((await request(OWN_DATA, BEARER)).json().data.actor).toBe(userId);
+  });
+
+  it("refuses the app's token with neither", async () => {
+    token({ scopes: ["profile", "read:stations"] });
+    expectError(await request(OWN_DATA, BEARER), 403, "INSUFFICIENT_PERMISSIONS");
+  });
+
+  it("refuses another client's token with read:observations", async () => {
+    token({ clientId: "someone-else", scopes: ["profile", "read:observations"] });
+    expectError(await request(OWN_DATA, BEARER), 403, "INSUFFICIENT_PERMISSIONS");
   });
 });
 

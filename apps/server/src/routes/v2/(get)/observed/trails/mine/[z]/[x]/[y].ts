@@ -40,7 +40,7 @@ async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
 const getMyTrailTile: Route<RequestData, Buffer> = {
   url: "/observed/trails/mine/:z/:x/:y",
   method: "GET",
-  config: { permissions: ["upload:observations"], callers: ["app", "session"], errorReasons },
+  config: { permissions: ["read:observations"], callers: ["app", "session"], errorReasons },
   schema: schemaRoute,
   handler,
 };

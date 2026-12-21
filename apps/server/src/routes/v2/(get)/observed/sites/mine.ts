@@ -41,7 +41,7 @@ async function handler(req: FastifyRequest<ReqQuery>, res: ReplyPayload<JSONBody
 const getMyObservedSites: Route<ReqQuery, ObservedSiteList> = {
   url: "/observed/sites/mine",
   method: "GET",
-  config: { permissions: ["upload:observations"], callers: ["app", "session"], errorReasons },
+  config: { permissions: ["read:observations"], callers: ["app", "session"], errorReasons },
   schema: schemaRoute,
   handler,
 };
