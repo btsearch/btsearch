@@ -18,13 +18,16 @@ import {
   chooseMeasuredCoverageBand,
   chooseMeasuredCoverageCell,
   colorMeasuredCoverageBySinr,
+  getCoverageTargetKey,
   hideMeasuredCoverage,
+  switchMeasuredCoverageTarget,
 } from "./coverageStore";
 import { type MeasuredCoverageBand, type MeasuredCoverageCell, type MeasuredCoverageView, getNoCellsKey } from "./coverageView";
 import { BrandMark } from "@/components/cellular/brandMark";
 import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/ui/close-button";
 import { InlineError } from "@/components/ui/error-state";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ObservedCellMeasurementsPopover } from "@/features/station-details/station/measurements/cellMeasurementsPopover";
@@ -42,6 +45,17 @@ type MeasuredCoverageCardProps = {
   isZoomedOut: boolean;
   error: { onRetry: () => void; isRetrying: boolean } | null;
   isCountryPrivate: boolean;
+};
+
+type TargetSwitcherProps = {
+  coverage: MeasuredCoverage;
+  lookups: MapLookups | undefined;
+};
+
+type ChoiceLabelProps = {
+  choice: MeasuredCoverageTarget;
+  lookups: MapLookups | undefined;
+  showsTitle: boolean;
 };
 
 type BandTabsProps = {
@@ -63,6 +77,7 @@ type OneCellViewProps = {
 const ROW_BUTTON_CLASS =
   "flex min-h-7 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50";
 const CELL_NODE_NAMES: Record<CellRat, string | null> = { lte: "eNBID", nr: "gNBID", umts: null, gsm: null };
+const MAX_SEGMENTED_CHOICES = 4;
 
 function isMeasuredFromStation(target: MeasuredCoverageTarget, cell: MeasuredCoverageCell): boolean {
   const origin = cell.record.geometry?.origin ?? null;
@@ -94,6 +109,78 @@ function describeCell(cell: MeasuredCoverageCell, t: TFunction<"main">): string 
   if (cell.record.hasUnconfirmedValues) notes.push(t("crowd.coverage.unconfirmedValues"));
   if (cell.record.geometry === null) notes.push(t("crowd.coverage.noShape"));
   return notes.length > 0 ? notes.join(", ") : null;
+}
+
+function listSharedOperatorIds(choices: readonly MeasuredCoverageTarget[]): ReadonlySet<number | null> {
+  const seen = new Set<number | null>();
+  const shared = new Set<number | null>();
+  for (const { operatorId } of choices) {
+    if (seen.has(operatorId)) shared.add(operatorId);
+    seen.add(operatorId);
+  }
+  return shared;
+}
+
+function ChoiceLabel({ choice, lookups, showsTitle }: ChoiceLabelProps) {
+  const { t } = useTranslation("main");
+  const look = getOperatorLook(lookups, choice.operatorId);
+
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <BrandMark brand={toBrandLook(look)} size={14} />
+      <span className="truncate">{look.operator?.name ?? t("unknownOperator")}</span>
+      {showsTitle ? <span className="shrink-0 font-mono tabular-nums">{choice.title}</span> : null}
+    </span>
+  );
+}
+
+function TargetSwitcher({ coverage, lookups }: TargetSwitcherProps) {
+  const { t } = useTranslation("common");
+  const { choices } = coverage;
+  const sharedOperatorIds = listSharedOperatorIds(choices);
+  const value = getCoverageTargetKey(coverage.target);
+  const chooseTarget = (key: string | null) => {
+    const choice = choices.find((entry) => getCoverageTargetKey(entry) === key);
+    if (choice !== undefined) switchMeasuredCoverageTarget(choice);
+  };
+  const label = t(coverage.target.kind === "station" ? "labels.station" : "labels.operator");
+  const renderLabel = (choice: MeasuredCoverageTarget) => (
+    <ChoiceLabel choice={choice} lookups={lookups} showsTitle={sharedOperatorIds.has(choice.operatorId)} />
+  );
+
+  if (choices.length > MAX_SEGMENTED_CHOICES) {
+    return (
+      <Select value={value} onValueChange={chooseTarget}>
+        <SelectTrigger size="sm" aria-label={label} className="mt-2.5 w-full cursor-pointer text-xs">
+          <SelectValue>{renderLabel(coverage.target)}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {choices.map((choice) => (
+            <SelectItem key={getCoverageTargetKey(choice)} value={getCoverageTargetKey(choice)} className="text-xs">
+              {renderLabel(choice)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  }
+
+  return (
+    <Tabs value={value} onValueChange={chooseTarget} className="mt-2.5">
+      <TabsList aria-label={label} className="w-full">
+        {choices.map((choice) => (
+          <TabsTrigger
+            key={getCoverageTargetKey(choice)}
+            value={getCoverageTargetKey(choice)}
+            onMouseDown={(event) => event.preventDefault()}
+            className="min-w-0 cursor-pointer text-xs"
+          >
+            {renderLabel(choice)}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
 }
 
 function BandTabs({ bands, chosen }: BandTabsProps) {
@@ -245,6 +332,7 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
         <CloseButton size="xs" label={t("crowd.coverage.turnOff")} onClick={hideMeasuredCoverage} />
       </div>
 
+      {chosenCell === null && coverage.choices.length > 1 ? <TargetSwitcher coverage={coverage} lookups={lookups} /> : null}
       {view !== null && band !== null && error === null ? <BandTabs bands={view.bands} chosen={band} /> : null}
 
       <Reveal shown={!isCollapsed}>

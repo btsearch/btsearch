@@ -46,6 +46,7 @@ import { CELLS_PER_ENB, NCI_BITS } from "../observed/cells/identity.js";
 import { loadOperatorRefs } from "../operators/ref.js";
 import { stationCountryCode, stationPlacementMatches } from "../stations/country.js";
 import { disabledCountryFeatures, getStationCountryFeatures } from "../stations/countryFeatures.js";
+import { findHostStationIds } from "../stations/physicalStations.js";
 import { serializeStations, stationAreaConditions } from "../stations/read.js";
 import { type CellRows, DATABASE_RATS, toCell } from "../stations/serialize.js";
 import { DEFAULT_STATION_STATUSES, type StationStatus } from "../stations/status.js";
@@ -65,7 +66,13 @@ type Network = {
 type MatchScope = { hiddenCountryCodes: readonly string[]; skipsInactive: boolean; followsAnalyzerSwitch: boolean };
 export type SystemCellMatch = { result: CellMatchResult; officialSiteIds: number[] };
 type Point = { latitude: number; longitude: number };
-type StoredCell = CellRows & { operatorId: number | null; stationStatus: StationStatus; through?: "extraCode" | "missingCode" };
+type StoredCell = CellRows & {
+  operatorId: number | null;
+  stationStatus: StationStatus;
+  locationId: number | null;
+  ranHostStationId: number | null;
+  through?: "extraCode" | "missingCode";
+};
 type NodeStation = { storedCell: StoredCell; areaCodes: Set<number> };
 type NodeStations = Map<number, NodeStation>;
 type StationPositions = { point: Point | null; stationPoints: ReadonlyMap<number, Point> };
@@ -103,6 +110,8 @@ const STORED_CELL_COLUMNS = {
   nr: nrCells,
   operatorId: stations.operator_id,
   stationStatus: stations.status,
+  locationId: stations.location_id,
+  ranHostStationId: stations.ran_host_station_id,
 };
 export const SHARED_AREA_FIELDS = new Set<string>(["tac", "lac"]);
 const SYSTEM_SCOPE: MatchScope = { hiddenCountryCodes: [], skipsInactive: false, followsAnalyzerSwitch: false };
@@ -112,6 +121,10 @@ const NO_FEATURES: ReadonlyMap<number, CountryFeatures> = new Map();
 
 function identityKey(operatorId: number, ...values: (number | string)[]): string {
   return `${operatorId}:${values.join(":")}`;
+}
+
+function operatorIdOfKey(key: string): number {
+  return Number(key.slice(0, key.indexOf(":")));
 }
 
 function equivalentEnbids({ operator, countryCode }: Network, enbid: number): number[] {
@@ -622,11 +635,13 @@ function ownStationOverPartnerCell(
   byStation: NodeStations | undefined,
   areaCode: number | null | undefined,
   positions: StationPositions,
+  hostStationIds: ReadonlyMap<number, number>,
   nrIdentity: NrIdentity | null = null,
 ): ObservedCellMatch | null {
   if (byStation === undefined || networkMatchOf(exact, network.operatorId) !== "partner") return null;
   const station = matchStation(network, byStation, areaCode, positions, nrIdentity);
-  return station.result.networkMatch === "own" ? station : null;
+  if (station.result.networkMatch !== "own" || station.storedCell === null) return null;
+  return hostStationIds.get(station.storedCell.cell.station_id) === exact.cell.station_id ? station : null;
 }
 
 export function isSwitchedOff(field: string, features: Readonly<CountryFeatures>): boolean {
@@ -647,6 +662,7 @@ function resolveCell(
   found: StoredCellIndex,
   featuresByStation: ReadonlyMap<number, CountryFeatures>,
   positions: StationPositions,
+  hostStationIds: ReadonlyMap<number, number>,
 ): ObservedCellMatch {
   if (!network) return unmatched(null, "operatorUnknown");
   if (!network.isMatchable) return unmatched(null, "analyzerDisabled");
@@ -693,7 +709,7 @@ function resolveCell(
       const exact = found.lte.get(identityKey(own, cell.enbid, cell.clid));
       const byStation = found.lteStations.get(identityKey(own, canonicalEnbid(network, cell.enbid)));
       if (exact?.lte) {
-        const ownStation = ownStationOverPartnerCell(network, exact, byStation, cell.tac, positions);
+        const ownStation = ownStationOverPartnerCell(network, exact, byStation, cell.tac, positions, hostStationIds);
         if (ownStation) return ownStation;
         const differences = compare(exact, [
           ["tac", cell.tac, exact.lte.tac],
@@ -720,7 +736,7 @@ function resolveCell(
 
       const byStation = found.nrStations.get(identityKey(own, identity.gnbid));
       if (exact?.nr) {
-        const ownStation = ownStationOverPartnerCell(network, exact, byStation, cell.tac, positions, identity);
+        const ownStation = ownStationOverPartnerCell(network, exact, byStation, cell.tac, positions, hostStationIds, identity);
         if (ownStation) return ownStation;
         const differences = compare(exact, [
           ["gnbid", identity.gnbid, exact.nr.gnbid],
@@ -839,13 +855,32 @@ async function findOfficialSitesForUnknownCells(
   });
 }
 
+function stationsOnSharedNodes({ lte, nr, nrByNci, lteStations, nrStations }: StoredCellIndex) {
+  const partnerStationIds = new Set(
+    [...lte, ...nr, ...nrByNci].filter(([key, row]) => networkMatchOf(row, operatorIdOfKey(key)) === "partner").map(([, row]) => row.cell.station_id),
+  );
+  return [...lteStations.values(), ...nrStations.values()].flatMap((byStation) => {
+    const storedCells = [...byStation.values()].map(({ storedCell }) => storedCell);
+    if (!storedCells.some(({ cell }) => partnerStationIds.has(cell.station_id))) return [];
+    if (unique(storedCells.map(({ operatorId }) => operatorId)).length < 2) return [];
+    return storedCells.map(({ cell, locationId, ranHostStationId }) => ({
+      id: cell.station_id,
+      location_id: locationId,
+      ran_host_station_id: ranHostStationId,
+    }));
+  });
+}
+
 async function matchInScope(scope: MatchScope, observed: readonly ObservedCell[], points: readonly (Point | null)[] = []) {
   const networks = await resolveNetworks(unique(observed.map((cell) => cell.plmn)), scope);
   const matchableNetworks = new Map([...networks].filter(([, network]) => network.isMatchable));
   const legs = observed.map(nonStandaloneLegOf);
   const found = await findStoredCells([...observed, ...legs.flatMap((leg) => leg?.anchor ?? [])], matchableNetworks, scope);
+  const hostStationIds = await findHostStationIds(stationsOnSharedNodes(found));
   const anchoredLegs = legs.map((leg): AnchoredLeg | null =>
-    leg === null ? null : { leg, anchorMatch: resolveCell(leg.anchor, networks.get(leg.anchor.plmn), found, NO_FEATURES, NO_POSITIONS) },
+    leg === null
+      ? null
+      : { leg, anchorMatch: resolveCell(leg.anchor, networks.get(leg.anchor.plmn), found, NO_FEATURES, NO_POSITIONS, hostStationIds) },
   );
   const anchorStationIds = unique(anchoredLegs.flatMap((anchored) => anchored?.anchorMatch.result.stationId ?? []));
   const { lteStations, nrStations, ...cellIndexes } = found;
@@ -864,7 +899,7 @@ async function matchInScope(scope: MatchScope, observed: readonly ObservedCell[]
   const matches = observed.map((cell, index) => {
     const anchored = anchoredLegs[index];
     if (anchored) return resolveNonStandaloneCell(networks.get(cell.plmn), anchored, found);
-    return resolveCell(cell, networks.get(cell.plmn), found, featuresByStation, { point: points[index] ?? null, stationPoints });
+    return resolveCell(cell, networks.get(cell.plmn), found, featuresByStation, { point: points[index] ?? null, stationPoints }, hostStationIds);
   });
   return { networks, featuresByStation, matches };
 }

@@ -111,7 +111,7 @@ export function EstimatedSiteDialogPanel({
     onContentLayoutChange,
   ]);
 
-  const { sites, primary, primaryEntry, name, target } = estimatedSite;
+  const { sites, primary, primaryEntry, name, target, choices } = estimatedSite;
   const { directions } = measurements;
   const shownTab: EstimatedSiteTabId = directions.length === 0 ? "specs" : activeTab;
   const look = getOperatorLook(lookups, operatorId);
@@ -238,7 +238,13 @@ export function EstimatedSiteDialogPanel({
               onClose={onClose}
             />
             {measurements.state !== "ready" || measurements.records?.length === 0 ? null : (
-              <MeasuredCoverageSection target={target} measurements={measurements} seenDays={readSeenDays(sites)} onClose={onClose} />
+              <MeasuredCoverageSection
+                target={target}
+                choices={choices}
+                measurements={measurements}
+                seenDays={readSeenDays(sites)}
+                onClose={onClose}
+              />
             )}
             <EstimatedCellTables measurements={measurements} />
           </div>

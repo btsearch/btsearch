@@ -1,4 +1,12 @@
-import { CELL_RATS, type CellRat, HIGHEST_LEVEL_BUCKET, LEVEL_BUCKET_DB, LOWEST_LEVEL_BUCKET_DBM } from "@openbts/shared/contract/constants";
+import {
+  CELL_RATS,
+  type CellRat,
+  HIGHEST_LEVEL_BUCKET,
+  LEVEL_BUCKET_DB,
+  LOWEST_LEVEL_BUCKET_DBM,
+  LOWEST_SINR_BUCKET_DB,
+  SINR_BUCKET_DB,
+} from "@openbts/shared/contract/constants";
 import type { ExpressionSpecification } from "maplibre-gl";
 
 import {
@@ -9,7 +17,7 @@ import {
   MY_TRAIL_COLORS,
   NO_SINR_COLORS,
   NO_SINR_OPACITY,
-  SINR_COLORS,
+  SINR_CUTS_DB,
   toRgba,
 } from "./palette";
 
@@ -25,18 +33,19 @@ export function matchNumber(property: string, cases: readonly (readonly [number,
   return ["match", ["get", property], ...cases.flat(), fallback] as unknown as ExpressionSpecification;
 }
 
-function matchBucketColor(property: string, colors: readonly string[]): ExpressionSpecification {
-  return matchNumber(
-    property,
-    colors.map((color, bucket) => [bucket, color] as const),
-    colors[0],
-  );
+function bucketSteps(
+  property: string,
+  cuts: readonly number[],
+  lowest: number,
+  bucketSize: number,
+  colors: readonly string[],
+): ExpressionSpecification {
+  const stops = cuts.flatMap((cut, index) => [(cut - lowest) / bucketSize + 1, colors[index + 1]]);
+  return ["step", ["get", property], colors[0], ...stops] as unknown as ExpressionSpecification;
 }
 
 function levelSteps(rat: CellRat, colors: readonly string[]): ExpressionSpecification {
-  const lowestDbm = LOWEST_LEVEL_BUCKET_DBM[rat];
-  const stops = LEVEL_CUTS_DBM_BY_RAT[rat].flatMap((cutDbm, index) => [(cutDbm - lowestDbm) / LEVEL_BUCKET_DB + 1, colors[index + 1]]);
-  return ["step", ["get", "level"], colors[0], ...stops] as unknown as ExpressionSpecification;
+  return bucketSteps("level", LEVEL_CUTS_DBM_BY_RAT[rat], LOWEST_LEVEL_BUCKET_DBM[rat], LEVEL_BUCKET_DB, colors);
 }
 
 export function levelColorByRat(theme: CrowdTheme): ExpressionSpecification {
@@ -47,7 +56,7 @@ export function levelColorByRat(theme: CrowdTheme): ExpressionSpecification {
 
 export function sinrColor(theme: CrowdTheme): ExpressionSpecification {
   const noSinr = toRgba(NO_SINR_COLORS[theme], NO_SINR_OPACITY / SHOWN_SQUARE_OPACITY);
-  return ["case", ["has", "sinr"], matchBucketColor("sinr", SINR_COLORS[theme]), noSinr];
+  return ["case", ["has", "sinr"], bucketSteps("sinr", SINR_CUTS_DB, LOWEST_SINR_BUCKET_DB, SINR_BUCKET_DB, LEVEL_COLORS[theme]), noSinr];
 }
 
 export function myTrailColor(theme: CrowdTheme): ExpressionSpecification {

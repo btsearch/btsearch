@@ -230,6 +230,7 @@ describe("POST /cells/match", () => {
 
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json().data.results[0]).toMatchObject({ match: "station", stationId: 21, stationIds: [20, 21], networkMatch: "own" });
+    expect(dbMock.calls.some((call) => call.table === "stations")).toBe(false);
   });
 
   it.each([
@@ -393,15 +394,23 @@ describe("POST /cells/match", () => {
     expect(response.json().data.results[0]).toMatchObject({ cellId: own ? 20 : 5, isShared: !own, networkMatch: own ? "own" : "partner" });
   });
 
-  it.each(["lte", "nr"])("chooses the network's own station over a partner's station that has the exact %s cell", async (rat) => {
+  function sharedLocation(rat: string, { ownIsHost }: { ownIsHost: boolean }) {
     network([
       { operatorId: 1, ventureId: 99 },
       { operatorId: 2, ventureId: 99 },
     ]);
-    const partnerCell = stored(rat, 5, 2);
-    const ownCell = nodeCell(rat, 21);
+    const partnerCell = { ...stored(rat, 5, 2), locationId: 7, ranHostStationId: null };
+    const ownCell = { ...nodeCell(rat, 21), locationId: 7, ranHostStationId: null };
     if (rat === "lte") dbMock.enqueueFor("select", "cells", [partnerCell], [partnerCell, ownCell]);
     else dbMock.enqueueFor("select", "cells", [partnerCell, ownCell]);
+    dbMock.enqueueFor("select", "stations", [
+      { id: 20, locationId: 7, countryCode: "PL", operatorId: 2, sharedNetworkId: 99, hasOfficialSite: !ownIsHost },
+      { id: 21, locationId: 7, countryCode: "PL", operatorId: 1, sharedNetworkId: 99, hasOfficialSite: ownIsHost },
+    ]);
+  }
+
+  it.each(["lte", "nr"])("chooses the network's own virtual station over its host's exact %s cell", async (rat) => {
+    sharedLocation(rat, { ownIsHost: false });
     const app = await createRouteHarness(route);
     const response = await app.inject({ method: "POST", url: "/cells/match", payload: { cells: [observed.find((item) => item.rat === rat)] } });
 
@@ -414,6 +423,39 @@ describe("POST /cells/match", () => {
       isShared: false,
       networkMatch: "own",
     });
+    expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  it.each(["lte", "nr"])("keeps a partner's exact %s cell on a virtual station hosted by the network's own station", async (rat) => {
+    sharedLocation(rat, { ownIsHost: true });
+    const app = await createRouteHarness(route);
+    const response = await app.inject({ method: "POST", url: "/cells/match", payload: { cells: [observed.find((item) => item.rat === rat)] } });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.results[0]).toMatchObject({ match: "cell", stationId: 20, cellId: 5, isShared: true, networkMatch: "partner" });
+    expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  it("chooses the network's own station hosted on a partner's station with the exact LTE cell in a country without official sites", async () => {
+    network(
+      [
+        { operatorId: 1, ventureId: 99 },
+        { operatorId: 2, ventureId: 99 },
+      ],
+      { code: "26201", countryCode: "DE" },
+    );
+    const partnerCell = { ...stored("lte", 5, 2), locationId: 7, ranHostStationId: null };
+    const ownCell = { ...nodeCell("lte", 21), locationId: 7, ranHostStationId: 20 };
+    dbMock.enqueueFor("select", "cells", [partnerCell], [partnerCell, ownCell]);
+    dbMock.enqueueFor("select", "stations", [
+      { id: 20, locationId: 7, countryCode: "DE", operatorId: 2, sharedNetworkId: 99, hasOfficialSite: false },
+      { id: 21, locationId: 7, countryCode: "DE", operatorId: 1, sharedNetworkId: 99, hasOfficialSite: false },
+    ]);
+    const app = await createRouteHarness(route);
+    const response = await app.inject({ method: "POST", url: "/cells/match", payload: { cells: [{ ...observed[2], plmn: "26201" }] } });
+
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.results[0]).toMatchObject({ match: "station", stationId: 21, cellId: null, isShared: false, networkMatch: "own" });
     expect(dbMock.pendingResults()).toBe(0);
   });
 

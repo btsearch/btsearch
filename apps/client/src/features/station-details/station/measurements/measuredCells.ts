@@ -1,9 +1,9 @@
 import { MEASURED_NEAR_STATION_M, NARROW_SPREAD_DEGREES, type ObservedCellRecord, SECTOR_HALF_WIDTH_DEGREES } from "@openbts/shared/contract";
 import { calculateDistance } from "@openbts/shared/geo";
 
-import type { Sector, StationCell, StationRecord } from "../types";
-import { type SectorIndex, findCellSector } from "../utils/sectors";
-import { getStationCountryCode, getStationNumber } from "../utils/stations";
+import type { LocationRecord, Sector, StationCell, StationRecord } from "../types";
+import { type SectorIndex, findCellSector, indexSectorInfo } from "../utils/sectors";
+import { getStationCountryCode, getStationNumber, sortLocationStations } from "../utils/stations";
 import type { MeasuredCompassDirection } from "@/components/cellular/azimuthCompass";
 import type { MeasuredCoverageSector, StationCoverageTarget } from "@/features/map/crowd/coverage/coverageStore";
 import type { MeasuredCoverageBand, MeasuredCoverageCell } from "@/features/map/crowd/coverage/coverageView";
@@ -41,8 +41,20 @@ export function toStationCoverageTarget(station: StationRecord, sectorsById: Sec
     title: getStationNumber(station),
     latitude: station.location.latitude,
     longitude: station.location.longitude,
+    azimuths: station.sectors.flatMap((sector) => (sector.azimuth === null ? [] : [sector.azimuth])),
     sectorsByCellId,
   };
+}
+
+export function listStationChoices(location: LocationRecord | undefined, target: StationCoverageTarget): StationCoverageTarget[] {
+  if (location === undefined || !location.stations.some((listed) => listed.id === target.stationId)) return [target];
+  const { stations, ...place } = location;
+  return sortLocationStations(stations).flatMap((listed) => {
+    if (listed.id === target.stationId) return [target];
+    if (listed.sightings === null || listed.sightings === undefined) return [];
+    const choice = toStationCoverageTarget({ ...listed, location: place }, indexSectorInfo(listed.sectors));
+    return choice === null ? [] : [choice];
+  });
 }
 
 export function indexMeasuredCells(bands: readonly MeasuredCoverageBand[]): Map<number, MeasuredCoverageCell> {
@@ -54,16 +66,6 @@ export function indexMeasuredCells(bands: readonly MeasuredCoverageBand[]): Map<
     if (known === undefined || cell.record.sampleCount > known.record.sampleCount) cellsById.set(cellId, cell);
   }
   return cellsById;
-}
-
-function countBandSamples(band: MeasuredCoverageBand): number {
-  return band.cells.reduce((sum, cell) => sum + cell.record.sampleCount, 0);
-}
-
-export function findBusiestBand(bands: readonly MeasuredCoverageBand[]): MeasuredCoverageBand | undefined {
-  let busiest: MeasuredCoverageBand | undefined;
-  for (const band of bands) if (busiest === undefined || countBandSamples(band) > countBandSamples(busiest)) busiest = band;
-  return busiest;
 }
 
 function listConfirmedValues(record: ObservedCellRecord): (number | null)[] {

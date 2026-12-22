@@ -10,7 +10,7 @@ const DAY_MONTH_FORMAT: Intl.DateTimeFormatOptions = { day: "numeric", month: "s
 
 export const SECTOR_COLOR_CLASS = "[--sector-color:var(--sector-color-light)] dark:[--sector-color:var(--sector-color-dark)]";
 
-export function getSectorColorStyle(colorIndex: number): CSSProperties {
+export function getSectorColorStyle(colorIndex: number | null): CSSProperties {
   return { "--sector-color-light": getSectorColor(colorIndex, "light"), "--sector-color-dark": getSectorColor(colorIndex, "dark") } as CSSProperties;
 }
 

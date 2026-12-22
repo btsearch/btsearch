@@ -21,6 +21,7 @@ export type MeasuredCoverageTarget =
       kind: "station";
       stationId: number;
       countryCode: string | null;
+      azimuths: readonly number[];
       sectorsByCellId: ReadonlyMap<number, MeasuredCoverageSector>;
     });
 
@@ -31,6 +32,7 @@ export type MeasuredCoverageBandId = number | null;
 
 export type MeasuredCoverage = {
   target: MeasuredCoverageTarget;
+  choices: readonly MeasuredCoverageTarget[];
   bandId: MeasuredCoverageBandId | undefined;
   observedCellId: number | null;
   colorBySinr: boolean;
@@ -42,8 +44,6 @@ export type StationCoverageRequest = CoverageSelection & { stationId: number };
 export type SiteCoverageRequest = CoverageSelection & { observedSiteId: number };
 
 type CoverageRequest = StationCoverageRequest | SiteCoverageRequest;
-
-type CoverageChoice = Partial<CoverageSelection>;
 
 const listeners = new Set<() => void>();
 let current: MeasuredCoverage | null = null;
@@ -65,7 +65,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-function changeCoverage(change: Partial<Omit<MeasuredCoverage, "target">>): void {
+function changeCoverage(change: Partial<Omit<MeasuredCoverage, "target" | "choices">>): void {
   if (current !== null) publish({ ...current, ...change });
 }
 
@@ -75,18 +75,38 @@ function isSameCoverageTarget(left: MeasuredCoverageTarget, right: MeasuredCover
   return left.observedSiteIds.length === right.observedSiteIds.length && left.observedSiteIds.every((id) => right.observedSiteIds.includes(id));
 }
 
-export function showMeasuredCoverage(target: MeasuredCoverageTarget, choice: CoverageChoice = {}): void {
+export function getCoverageTargetKey(target: MeasuredCoverageTarget): string {
+  return target.kind === "station" ? `station:${target.stationId}` : `sites:${target.observedSiteIds.join(",")}`;
+}
+
+export function showMeasuredCoverage(
+  target: MeasuredCoverageTarget,
+  choices: readonly MeasuredCoverageTarget[],
+  selection: Partial<CoverageSelection> = {},
+): void {
   if (hostCount === 0) return;
   const shown = current !== null && isSameCoverageTarget(current.target, target) ? current : null;
   let bandId = shown?.bandId;
-  if (choice.bandId !== undefined) bandId = choice.bandId;
+  if (selection.bandId !== undefined) bandId = selection.bandId;
 
   publish({
     target,
+    choices,
     bandId,
-    observedCellId: choice.observedCellId ?? shown?.observedCellId ?? null,
+    observedCellId: selection.observedCellId ?? shown?.observedCellId ?? null,
     colorBySinr: shown?.colorBySinr ?? false,
   });
+}
+
+export function switchMeasuredCoverageTarget(target: MeasuredCoverageTarget): void {
+  if (current !== null) publish({ ...current, target, bandId: undefined, observedCellId: null, colorBySinr: false });
+}
+
+export function offerMeasuredCoverageChoices(choices: readonly MeasuredCoverageTarget[]): void {
+  if (current === null) return;
+  const keys = choices.map(getCoverageTargetKey);
+  if (!keys.includes(getCoverageTargetKey(current.target))) return;
+  if (keys.join("|") !== current.choices.map(getCoverageTargetKey).join("|")) publish({ ...current, choices });
 }
 
 export function hideMeasuredCoverage(): void {
@@ -118,11 +138,11 @@ export function clearRequestedCoverage(): void {
   coverageRequest = null;
 }
 
-export function showRequestedCoverage(target: MeasuredCoverageTarget): boolean {
+export function showRequestedCoverage(target: MeasuredCoverageTarget, choices: readonly MeasuredCoverageTarget[]): boolean {
   const request = coverageRequest;
   if (request === null || !isRequestFor(request, target)) return false;
   coverageRequest = null;
-  showMeasuredCoverage(target, { bandId: request.bandId, observedCellId: request.observedCellId });
+  showMeasuredCoverage(target, choices, { bandId: request.bandId, observedCellId: request.observedCellId });
   return true;
 }
 
@@ -136,6 +156,13 @@ export function useIsMeasuredCoverageShown(): boolean {
 
 export function useIsMeasuredCoverageShownFor(target: MeasuredCoverageTarget): boolean {
   return useSyncExternalStore(subscribe, () => current !== null && isSameCoverageTarget(current.target, target));
+}
+
+export function useIsMeasuredCoverageShownForAny(targets: readonly MeasuredCoverageTarget[]): boolean {
+  return useSyncExternalStore(subscribe, () => {
+    const shownTarget = current?.target;
+    return shownTarget !== undefined && targets.some((target) => isSameCoverageTarget(shownTarget, target));
+  });
 }
 
 export function useFocusedCoverageTarget(): MeasuredCoverageTarget | null {

@@ -1,13 +1,15 @@
 import { MapsLocation01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { locationRecordQueryOptions } from "../api";
 import type { StationRecord } from "../types";
 import { CoverageCellList } from "./coverageCellList";
-import { findBusiestBand } from "./measuredCells";
+import { listStationChoices } from "./measuredCells";
 import { formatDayMonth } from "./measurementFormat";
 import type { MeasuredCellsStatus } from "./useMeasuredCells";
 import { useStationMeasurements } from "./useStationMeasurements";
@@ -21,14 +23,16 @@ import {
   type MeasuredCoverageTarget,
   chooseMeasuredCoverageBand,
   chooseMeasuredCoverageCell,
+  getCoverageTargetKey,
   hideMeasuredCoverage,
+  offerMeasuredCoverageChoices,
   showMeasuredCoverage,
   showRequestedCoverage,
   useCanShowMeasuredCoverage,
   useIsMeasuredCoverageShownFor,
   useMeasuredCoverage,
 } from "@/features/map/crowd/coverage/coverageStore";
-import { getNoCellsKey, readCoverageView } from "@/features/map/crowd/coverage/coverageView";
+import { findBusiestBand, getNoCellsKey, readCoverageView } from "@/features/map/crowd/coverage/coverageView";
 import type { SeenDays } from "@/features/map/crowd/sites/estimatedSites";
 import { getSiteCoverageMapHash, getStationCoverageMapHash } from "@/features/map/mapLinks";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -42,6 +46,7 @@ type MeasuredCoveragePanelProps = {
 
 type MeasuredCoverageSectionProps = {
   target: MeasuredCoverageTarget;
+  choices: readonly MeasuredCoverageTarget[];
   measurements: MeasuredCellsStatus;
   seenDays: SeenDays | null;
   onClose?: () => void;
@@ -58,10 +63,6 @@ function describeSeenDays(seenDays: SeenDays, language: string, t: TFunction): s
   return t("measurements.coverage.seenRange", { first, last });
 }
 
-function getTargetKey(target: MeasuredCoverageTarget): string {
-  return target.kind === "station" ? `station:${target.stationId}` : `sites:${target.observedSiteIds.join(",")}`;
-}
-
 function getTargetMapHash(target: MeasuredCoverageTarget, bandId: MeasuredCoverageBandId | undefined, observedCellId: number | null): string {
   if (target.kind === "station") return getStationCoverageMapHash({ stationId: target.stationId, bandId, observedCellId }, target);
   return getSiteCoverageMapHash({ observedSiteId: target.observedSiteIds[0], bandId, observedCellId }, target);
@@ -69,10 +70,19 @@ function getTargetMapHash(target: MeasuredCoverageTarget, bandId: MeasuredCovera
 
 export function MeasuredCoveragePanel({ station, sectionTitle, onClose }: MeasuredCoveragePanelProps) {
   const measurements = useStationMeasurements(station);
+  const { data: location } = useQuery(locationRecordQueryOptions(station.locationId));
   const { target } = measurements;
 
   if (measurements.state === "unavailable" || target === null) return null;
-  const panel = <MeasuredCoverageSection target={target} measurements={measurements} seenDays={station.sightings ?? null} onClose={onClose} />;
+  const panel = (
+    <MeasuredCoverageSection
+      target={target}
+      choices={listStationChoices(location, target)}
+      measurements={measurements}
+      seenDays={station.sightings ?? null}
+      onClose={onClose}
+    />
+  );
   return sectionTitle === undefined ? panel : <CollapsibleSection title={sectionTitle}>{panel}</CollapsibleSection>;
 }
 
@@ -82,24 +92,33 @@ export function MeasuredCoverageSection(props: MeasuredCoverageSectionProps) {
   return canShowOnMap ? <SwitchedCoverage {...props} /> : <LinkedCoverage {...props} />;
 }
 
-function SwitchedCoverage({ target, measurements, seenDays, onClose }: MeasuredCoverageSectionProps) {
+function SwitchedCoverage({ target, choices, measurements, seenDays, onClose }: MeasuredCoverageSectionProps) {
   const { t, i18n } = useTranslation(["stationDetails", "main", "common"]);
   const coverage = useMeasuredCoverage();
   const isOn = useIsMeasuredCoverageShownFor(target);
   const isMobile = useIsMobile();
-  const targetKey = getTargetKey(target);
+  const targetKey = getCoverageTargetKey(target);
+  const choiceKeys = choices.map(getCoverageTargetKey).join("|");
 
   const showRequested = useEffectEvent(() => {
-    if (showRequestedCoverage(target) && isMobile) onClose?.();
+    if (showRequestedCoverage(target, choices) && isMobile) onClose?.();
   });
 
   useEffect(() => {
     showRequested();
   }, [targetKey]);
 
+  const offerChoices = useEffectEvent(() => {
+    offerMeasuredCoverageChoices(choices);
+  });
+
+  useEffect(() => {
+    offerChoices();
+  }, [choiceKeys]);
+
   const view = isOn && coverage !== null ? readCoverageView(measurements.bands, coverage) : null;
   const changeCoverage = (checked: boolean) => {
-    if (checked) showMeasuredCoverage(target, { bandId: findBusiestBand(measurements.bands)?.bandId });
+    if (checked) showMeasuredCoverage(target, choices);
     else hideMeasuredCoverage();
   };
 

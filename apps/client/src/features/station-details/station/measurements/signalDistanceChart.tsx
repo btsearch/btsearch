@@ -23,7 +23,7 @@ type SignalDistanceChartProps = {
 };
 
 export const LEVEL_CHART_SCALE: ChartScale = { top: -55, span: 70, ticks: [-60, -80, -100, -120] };
-export const SINR_CHART_SCALE: ChartScale = { top: 25, span: 30, ticks: [20, 10, 0] };
+export const SINR_CHART_SCALE: ChartScale = { top: 25, span: 30, ticks: [20, 15, 5, 0] };
 
 const WIDTH = 300;
 const HEIGHT = 120;

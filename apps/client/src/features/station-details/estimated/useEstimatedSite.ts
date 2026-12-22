@@ -4,7 +4,12 @@ import { useQueries } from "@tanstack/react-query";
 import type { EstimatedSiteDialogPayload } from "@/features/floating-dialogs/types";
 import { observedSiteQueryOptions } from "@/features/map/crowd/api/observedQueries";
 import type { EstimatedSiteCoverageTarget } from "@/features/map/crowd/coverage/coverageStore";
-import { type EstimatedSiteEntry, findPrimarySite, getEstimatedSitesName, isShownAtStation } from "@/features/map/crowd/sites/estimatedSites";
+import {
+  type EstimatedSiteEntry,
+  findPrimarySite,
+  listEstimatedSiteCoverageTargets,
+  toEstimatedSiteCoverageTarget,
+} from "@/features/map/crowd/sites/estimatedSites";
 
 export type EstimatedSite = {
   entries: EstimatedSiteEntry[];
@@ -13,6 +18,7 @@ export type EstimatedSite = {
   primary: ObservedSite;
   name: string;
   target: EstimatedSiteCoverageTarget;
+  choices: EstimatedSiteCoverageTarget[];
 };
 
 type EstimatedSitePlace = Omit<EstimatedSiteDialogPayload, "markerKey">;
@@ -30,24 +36,16 @@ export function useEstimatedSite({ latitude, longitude, operatorId, placeEntries
 
   const sites = entries.map((entry) => entry.site);
   const primary = findPrimarySite(sites);
-  const name = getEstimatedSitesName(sites);
+  const place = { latitude, longitude };
+  const target = toEstimatedSiteCoverageTarget({ operatorId, entries }, placeEntries, place);
 
   return {
     entries,
     sites,
     primaryEntry: entries[sites.indexOf(primary)],
     primary,
-    name,
-    target: {
-      kind: "estimatedSite",
-      observedSiteIds: [primary, ...sites.filter((site) => site !== primary)].map((site) => site.id),
-      placeSiteIds: placeEntries.map((entry) => entry.site.id),
-      hasOwnSites: entries.some((entry) => entry.source === "mine"),
-      isAtStation: isShownAtStation(primary),
-      operatorId,
-      title: name,
-      latitude: primary.latitude ?? latitude,
-      longitude: primary.longitude ?? longitude,
-    },
+    name: target.title,
+    target,
+    choices: listEstimatedSiteCoverageTargets(placeEntries, place).map((choice) => (choice.operatorId === operatorId ? target : choice)),
   };
 }

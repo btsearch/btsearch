@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import type { EstimatedSiteStatus } from "../../data/mapFilters";
 import { type MapLookups, getOperatorLook } from "../../data/mapLookups";
 import type { EstimatedSiteSource } from "../api/observedQueries";
+import type { EstimatedSiteCoverageTarget } from "../coverage/coverageStore";
 import { type CrowdTheme, MUTED_MARK_COLORS } from "../style/palette";
 import { type RingLook, getRingImageId } from "./siteRingImages";
 import { formatShortUtcDate } from "@/lib/format";
@@ -130,6 +131,33 @@ export function readMatchedStationId(site: ObservedSite): number | null {
 
 export function findPlaceOperator(placeEntries: readonly EstimatedSiteEntry[], operatorId: number | null): EstimatedSiteOperator {
   return { operatorId, entries: placeEntries.filter((entry) => entry.site.operatorId === operatorId) };
+}
+
+export function toEstimatedSiteCoverageTarget(
+  { operatorId, entries }: EstimatedSiteOperator,
+  placeEntries: readonly EstimatedSiteEntry[],
+  place: { latitude: number; longitude: number },
+): EstimatedSiteCoverageTarget {
+  const sites = entries.map((entry) => entry.site);
+  const primary = findPrimarySite(sites);
+  return {
+    kind: "estimatedSite",
+    observedSiteIds: [primary, ...sites.filter((site) => site !== primary)].map((site) => site.id),
+    placeSiteIds: placeEntries.map((entry) => entry.site.id),
+    hasOwnSites: entries.some((entry) => entry.source === "mine"),
+    isAtStation: isShownAtStation(primary),
+    operatorId,
+    title: getEstimatedSitesName(sites),
+    latitude: primary.latitude ?? place.latitude,
+    longitude: primary.longitude ?? place.longitude,
+  };
+}
+
+export function listEstimatedSiteCoverageTargets(
+  placeEntries: readonly EstimatedSiteEntry[],
+  place: { latitude: number; longitude: number },
+): EstimatedSiteCoverageTarget[] {
+  return listEstimatedSiteOperators(placeEntries).map((operator) => toEstimatedSiteCoverageTarget(operator, placeEntries, place));
 }
 
 export function findMatchedStationId(operator: EstimatedSiteOperator): number | null {

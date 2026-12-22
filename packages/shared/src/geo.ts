@@ -2,6 +2,7 @@ const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 const FULL_CIRCLE_DEGREES = 360;
 const MEASURED_DIRECTION_MAX_SPREAD_DEGREES = 30;
+export const SECTOR_DIRECTION_MAX_SPREAD_DEGREES = 20;
 export const EARTH_RADIUS_M = 6_371_000;
 
 type MeasuredBearing<T> = { item: T; bearing: number };
@@ -48,11 +49,15 @@ function indexOfWidest(gaps: readonly number[]): number {
   return gaps.reduce((widest, gap, index) => (gap > gaps[widest]! ? index : widest), 0);
 }
 
-function splitAtWidestGaps<T>(run: MeasuredBearing<T>[]): MeasuredBearing<T>[][] {
-  if (run.at(-1)!.bearing - run[0]!.bearing <= MEASURED_DIRECTION_MAX_SPREAD_DEGREES) return [run];
+function splitAtWidestGaps<T>(run: MeasuredBearing<T>[], maxSpreadDegrees: number): MeasuredBearing<T>[][] {
+  if (run.at(-1)!.bearing - run[0]!.bearing <= maxSpreadDegrees) return [run];
 
   const cut = indexOfWidest(run.slice(1).map((member, index) => member.bearing - run[index]!.bearing)) + 1;
-  return [...splitAtWidestGaps(run.slice(0, cut)), ...splitAtWidestGaps(run.slice(cut))];
+  return [...splitAtWidestGaps(run.slice(0, cut), maxSpreadDegrees), ...splitAtWidestGaps(run.slice(cut), maxSpreadDegrees)];
+}
+
+function smallestBearing(run: readonly MeasuredBearing<unknown>[]): number {
+  return Math.min(...run.map((member) => withinCircle(member.bearing)));
 }
 
 function circularMeanDegrees(bearings: readonly number[]): number {
@@ -61,7 +66,11 @@ function circularMeanDegrees(bearings: readonly number[]): number {
   return withinCircle(Math.atan2(sin, cos) / DEG_TO_RAD);
 }
 
-export function clusterMeasuredBearings<T>(items: readonly T[], bearingOf: (item: T) => number | null | undefined): MeasuredDirection<T>[] {
+export function clusterMeasuredBearings<T>(
+  items: readonly T[],
+  bearingOf: (item: T) => number | null | undefined,
+  maxSpreadDegrees = MEASURED_DIRECTION_MAX_SPREAD_DEGREES,
+): MeasuredDirection<T>[] {
   const measured = items
     .flatMap((item) => {
       const bearing = bearingOf(item);
@@ -75,7 +84,7 @@ export function clusterMeasuredBearings<T>(items: readonly T[], bearingOf: (item
   );
   const start = indexOfWidest(gapsBefore);
   const pastNorth = measured.slice(0, start).map((member) => ({ ...member, bearing: member.bearing + FULL_CIRCLE_DEGREES }));
-  return splitAtWidestGaps([...measured.slice(start), ...pastNorth])
-    .map((members) => ({ bearing: circularMeanDegrees(members.map((member) => member.bearing)), members: members.map((member) => member.item) }))
-    .sort((a, b) => a.bearing - b.bearing);
+  return splitAtWidestGaps([...measured.slice(start), ...pastNorth], maxSpreadDegrees)
+    .sort((a, b) => smallestBearing(a) - smallestBearing(b))
+    .map((members) => ({ bearing: circularMeanDegrees(members.map((member) => member.bearing)), members: members.map((member) => member.item) }));
 }

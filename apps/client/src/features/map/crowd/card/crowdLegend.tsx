@@ -10,8 +10,7 @@ import {
   MY_TRAIL_COLORS,
   NO_SINR_COLORS,
   NO_SINR_OPACITY,
-  SINR_COLORS,
-  SINR_TICKS_DB,
+  SINR_CUTS_DB,
 } from "../style/palette";
 import { CARD_SECTION_TITLE_CLASS } from "./cardParts";
 import { cn } from "@/lib/utils";
@@ -111,7 +110,7 @@ export function SinrLegend({ theme }: { theme: CrowdTheme }) {
     <div>
       <div className="flex items-start gap-2">
         <div className="flex-1">
-          <Ramp colors={SINR_COLORS[theme]} ticks={SINR_TICKS_DB} unit="dB" />
+          <Ramp colors={LEVEL_COLORS[theme]} ticks={SINR_CUTS_DB} unit="dB" />
         </div>
         <div className="w-10 shrink-0">
           <span className="block h-2.5 rounded-xs" style={{ background: NO_SINR_COLORS[theme], opacity: NO_SINR_OPACITY }} />

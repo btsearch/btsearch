@@ -12,7 +12,7 @@ import { getObservedSiteMapHash } from "../../mapLinks";
 import { getObservedCellTechnologyBands } from "../../utils";
 import { observedCellsQueryOptions } from "../api/observedQueries";
 import { SwitchRow } from "../card/cardParts";
-import { type MeasuredCoverageTarget, hideMeasuredCoverage, showMeasuredCoverage, useIsMeasuredCoverageShownFor } from "../coverage/coverageStore";
+import { hideMeasuredCoverage, showMeasuredCoverage, useIsMeasuredCoverageShownForAny } from "../coverage/coverageStore";
 import {
   type EstimatedSiteMarker,
   type EstimatedSiteOperator,
@@ -24,6 +24,7 @@ import {
   getEstimatedSiteName,
   getEstimatedSitesName,
   isShownAtStation,
+  listEstimatedSiteCoverageTargets,
   listEstimatedSiteOperators,
   readSiteVisibility,
 } from "./estimatedSites";
@@ -106,22 +107,12 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
   const title = getEstimatedSiteName(site);
   const isAtStation = isShownAtStation(site);
   const language = i18n.resolvedLanguage ?? i18n.language;
-  const coverageTarget: MeasuredCoverageTarget = {
-    kind: "estimatedSite",
-    observedSiteIds: marker.entries.map((entry) => entry.site.id),
-    placeSiteIds,
-    hasOwnSites: marker.entries.some((entry) => entry.source === "mine"),
-    isAtStation,
-    operatorId: site.operatorId,
-    title,
-    latitude: marker.latitude,
-    longitude: marker.longitude,
-  };
-  const isCoverageShown = useIsMeasuredCoverageShownFor(coverageTarget);
   const visibility = readSiteVisibility(first, isStaff, t);
   const measuredLine = describeMeasuredBy([site], visibility.isOwn, language, t);
   const suggested = findSuggestedStation(marker.placeEntries.map((entry) => entry.site));
   const operators = listEstimatedSiteOperators(marker.entries).map((shown) => findPlaceOperator(marker.placeEntries, shown.operatorId));
+  const coverageTargets = listEstimatedSiteCoverageTargets(marker.placeEntries, marker);
+  const isCoverageShown = useIsMeasuredCoverageShownForAny(coverageTargets);
   const sharedSite = findPrimarySite(operators[0].entries.map((entry) => entry.site));
   const shareUrl = `${window.location.origin}/#${getObservedSiteMapHash(sharedSite.id, marker)}`;
 
@@ -130,7 +121,8 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
       hideMeasuredCoverage();
       return;
     }
-    showMeasuredCoverage(coverageTarget);
+    const target = coverageTargets.find((entry) => entry.operatorId === operators[0].operatorId);
+    if (target !== undefined) showMeasuredCoverage(target, coverageTargets);
     if (isMobile) onClose();
   }
 

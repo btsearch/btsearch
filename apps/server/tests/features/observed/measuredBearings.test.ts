@@ -1,4 +1,4 @@
-import { clusterMeasuredBearings } from "@openbts/shared/geo";
+import { SECTOR_DIRECTION_MAX_SPREAD_DEGREES, clusterMeasuredBearings } from "@openbts/shared/geo";
 import { describe, expect, it } from "vitest";
 
 type Cell = { id: number; bearingDeg: number | null | undefined };
@@ -44,6 +44,25 @@ describe("the measured directions", () => {
 
     expect(directionsOf(cells.toReversed())).toEqual(expected);
     expect(directionsOf([...cells.slice(5), ...cells.slice(0, 5)])).toEqual(expected);
+  });
+
+  it("come in the order of their smallest bearing, so a direction across north is first by its bearing past north", () => {
+    expect(directionsOf(cellsAt(180, 350, 9))).toEqual([
+      { bearing: 359.5, ids: [2, 3] },
+      { bearing: 180, ids: [1] },
+    ]);
+  });
+
+  it("can be kept narrower, as sector azimuths are", () => {
+    const groupsOf = (bearings: number[], spread?: number) =>
+      clusterMeasuredBearings(bearings, (bearing) => bearing, spread).map(({ members }) => members);
+
+    expect(groupsOf([100, 115, 130, 145])).toEqual([[100], [115, 130, 145]]);
+    expect(groupsOf([100, 115, 130, 145], SECTOR_DIRECTION_MAX_SPREAD_DEGREES)).toEqual([[100], [115], [130, 145]]);
+    expect(groupsOf([121, 120, 1, 359], SECTOR_DIRECTION_MAX_SPREAD_DEGREES)).toEqual([
+      [359, 1],
+      [120, 121],
+    ]);
   });
 
   it("are none without a bearing", () => {
