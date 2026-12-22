@@ -143,7 +143,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
             </SidebarMenuItem>
           ) : null}
           <SidebarAccountItem user={session?.user} isPending={isPending} onSignIn={() => setAuthDialogOpen(true)} />
-          <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
+          <SidebarMenuItem className="group-data-[collapsible=icon]:hidden [@media(max-height:40rem)]:hidden">
             <GoogleAd key={pathname} adSlot="4992722827" adFormat="rectangle" className="w-full" slotClassName="h-62.5" />
           </SidebarMenuItem>
           {isGuest ? (
