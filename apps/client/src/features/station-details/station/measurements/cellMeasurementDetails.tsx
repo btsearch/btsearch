@@ -8,8 +8,9 @@ import type { CellRat } from "../types";
 import { formatPciMod3 } from "../utils/cells";
 import { type StationPoint, doesBearingDiffer, waitsForSecondPerson } from "./measuredCells";
 import { formatBandwidth, formatDecibels } from "./measurementFormat";
-import { type DistanceRing, LEVEL_CHART_SCALE, SINR_CHART_SCALE, SignalDistanceChart } from "./signalDistanceChart";
+import { type DistanceRing, SignalDistanceChart } from "./signalDistanceChart";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { LEVEL_CUTS_DBM_BY_RAT, SINR_CUTS_DB } from "@/features/map/crowd/style/palette";
 import { formatDistance } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -217,7 +218,7 @@ function DistanceCharts({ rat, rings, language }: DistanceChartsProps) {
         })}
         rings={levelRings}
         maxMeters={maxMeters}
-        scale={LEVEL_CHART_SCALE}
+        cuts={LEVEL_CUTS_DBM_BY_RAT[rat]}
         formatValue={formatLevel}
         language={language}
       />
@@ -232,7 +233,7 @@ function DistanceCharts({ rat, rings, language }: DistanceChartsProps) {
           })}
           rings={sinrRings}
           maxMeters={maxMeters}
-          scale={SINR_CHART_SCALE}
+          cuts={SINR_CUTS_DB}
           formatValue={formatSinr}
           language={language}
         />
