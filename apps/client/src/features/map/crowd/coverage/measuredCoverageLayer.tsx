@@ -1,4 +1,5 @@
 import { AnimatePresence } from "motion/react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type MapLookups, getOperatorLook } from "../../data/mapLookups";
@@ -8,7 +9,7 @@ import { CrowdCardFrame } from "../card/crowdCardFrame";
 import type { CrowdTheme } from "../style/palette";
 import { MeasuredCoverageCard } from "./coverageCard";
 import { CoverageCellLabels } from "./coverageCellLabels";
-import { useMeasuredCoverage } from "./coverageStore";
+import { chooseMeasuredCoverageCell, useMeasuredCoverage } from "./coverageStore";
 import { useMeasuredCoverageLayers } from "./useMeasuredCoverageLayers";
 import { useMeasuredCoverageView } from "./useMeasuredCoverageView";
 import { useMap } from "@/components/ui/map";
@@ -28,6 +29,11 @@ export function MeasuredCoverageLayer({ access, lookups, theme, isPickingReceive
   const coverageView = useMeasuredCoverageView(coverage, lookups?.bandsById);
   const countryCode = coverage?.target.kind === "station" ? coverage.target.countryCode : null;
   const isCountryPrivate = !access.isAdmin && isObservationCountryPrivate(lookups?.countries, countryCode);
+  const hasMissingCell = coverage?.observedCellId !== null && coverageView.view !== null && coverageView.view.chosenCell === null;
+
+  useEffect(() => {
+    if (hasMissingCell) chooseMeasuredCoverageCell(null);
+  }, [hasMissingCell]);
 
   const squares = useMeasuredCoverageLayers({
     map,

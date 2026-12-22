@@ -383,16 +383,8 @@ export async function extractPostgresTables(options: ExtractOptions): Promise<vo
     for (const spool of activeSpoolSinks) spool.stream.destroy();
     await Promise.all([...activeSpoolSinks].map(destroyOutputSink));
     await destroyOutputSink(output);
-    try {
-      await rm(spoolDirectory, { recursive: true, force: true });
-    } catch (cleanupError: unknown) {
-      void cleanupError;
-    }
-    try {
-      await rm(temporaryOutput, { force: true });
-    } catch (cleanupError: unknown) {
-      void cleanupError;
-    }
+    await rm(spoolDirectory, { recursive: true, force: true }).catch(() => undefined);
+    await rm(temporaryOutput, { force: true }).catch(() => undefined);
     throw error;
   }
 }

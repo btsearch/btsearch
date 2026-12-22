@@ -1,6 +1,6 @@
 import type { Band } from "@openbts/shared/contract";
-import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo } from "react";
 
 import { type ObservedCellsScope, observedCellsQueryOptions } from "../api/observedQueries";
 import type { MeasuredCoverage, MeasuredCoverageTarget } from "./coverageStore";
@@ -25,6 +25,12 @@ export function useMeasuredCoverageView(coverage: MeasuredCoverage | null, bands
   const target = coverage?.target ?? null;
   const query = useQuery(observedCellsQueryOptions(target === null ? null : toCellsScope(target)));
   const records = query.data;
+  const queryClient = useQueryClient();
+  const choices = coverage?.choices;
+
+  useEffect(() => {
+    for (const choice of choices ?? []) void queryClient.prefetchQuery(observedCellsQueryOptions(toCellsScope(choice)));
+  }, [queryClient, choices]);
 
   const bands = useMemo(() => {
     if (target === null || records === undefined || bandsById === undefined) return NO_BANDS;
@@ -33,8 +39,11 @@ export function useMeasuredCoverageView(coverage: MeasuredCoverage | null, bands
     return listCoverageBands(targetRecords, target, bandsById, labels);
   }, [target, records, bandsById]);
 
-  const view: MeasuredCoverageView | null =
-    coverage === null || records === undefined || bandsById === undefined ? null : readCoverageView(bands, coverage);
+  const view = useMemo(
+    (): MeasuredCoverageView | null =>
+      coverage === null || records === undefined || bandsById === undefined ? null : readCoverageView(bands, coverage),
+    [coverage, records, bandsById, bands],
+  );
 
   return {
     view,

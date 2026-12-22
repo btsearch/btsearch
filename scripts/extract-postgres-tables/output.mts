@@ -51,9 +51,5 @@ export async function appendFileToOutput(path: string, output: OutputSink): Prom
 
 export async function destroyOutputSink(output: OutputSink): Promise<void> {
   output.stream.destroy();
-  try {
-    await output.completion;
-  } catch (error: unknown) {
-    void error;
-  }
+  await output.completion.catch(() => undefined);
 }

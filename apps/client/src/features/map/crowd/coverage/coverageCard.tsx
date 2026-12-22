@@ -303,8 +303,13 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
   const [lastCellId, setLastCellId] = useState(coverage.observedCellId);
   const { target } = coverage;
   const look = getOperatorLook(lookups, target.operatorId);
-  const band = view?.band ?? null;
-  const chosenCell = view?.chosenCell ?? null;
+  const [lastLoaded, setLastLoaded] = useState({ view, isZoomedOut });
+  if (view !== null && (view !== lastLoaded.view || isZoomedOut !== lastLoaded.isZoomedOut)) setLastLoaded({ view, isZoomedOut });
+  const isWaitingForView = view === null && error === null && lastLoaded.view !== null;
+  const shown = isWaitingForView ? lastLoaded : { view, isZoomedOut };
+  const band = shown.view?.band ?? null;
+  const chosenCell = shown.view?.chosenCell ?? null;
+  const isCellOpen = coverage.observedCellId !== null && (view === null ? error === null : view.chosenCell !== null);
 
   if (lastCellId !== coverage.observedCellId) {
     setLastCellId(coverage.observedCellId);
@@ -332,37 +337,39 @@ export function MeasuredCoverageCard({ theme, coverage, view, lookups, isLoading
         <CloseButton size="xs" label={t("crowd.coverage.turnOff")} onClick={hideMeasuredCoverage} />
       </div>
 
-      {chosenCell === null && coverage.choices.length > 1 ? <TargetSwitcher coverage={coverage} lookups={lookups} /> : null}
-      {view !== null && band !== null && error === null ? <BandTabs bands={view.bands} chosen={band} /> : null}
+      {!isCellOpen && coverage.choices.length > 1 ? <TargetSwitcher coverage={coverage} lookups={lookups} /> : null}
+      <div className={cn(isWaitingForView && "invisible")}>
+        {shown.view !== null && band !== null && error === null ? <BandTabs bands={shown.view.bands} chosen={band} /> : null}
 
-      <Reveal shown={!isCollapsed}>
-        {error === null ? null : (
-          <InlineError size="sm" title={t("crowd.coverage.loadError")} onRetry={error.onRetry} isRetrying={error.isRetrying} className="mt-2.5" />
-        )}
-        {view !== null && band === null && error === null ? (
-          <p className={CARD_NOTE_CLASS}>{t(getNoCellsKey(target.kind, isCountryPrivate))}</p>
-        ) : null}
-        {isZoomedOut && band !== null && error === null ? <p className={CARD_NOTE_CLASS}>{t("crowd.coverage.zoomIn")}</p> : null}
-        {band !== null && chosenCell === null && error === null ? (
-          <div className="mt-3">
-            {isMobile ? null : <h4 className={cn(CARD_SECTION_TITLE_CLASS, "mb-1")}>{t("crowd.coverage.cells")}</h4>}
-            <CellRows band={band} theme={theme} />
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{t("crowd.coverage.cellsCaption")}</p>
-          </div>
-        ) : null}
-        {chosenCell !== null && error === null ? (
-          <>
-            <OneCellView cell={chosenCell} coverage={coverage} theme={theme} />
+        <Reveal shown={!isCollapsed}>
+          {error === null ? null : (
+            <InlineError size="sm" title={t("crowd.coverage.loadError")} onRetry={error.onRetry} isRetrying={error.isRetrying} className="mt-2.5" />
+          )}
+          {shown.view !== null && band === null && error === null ? (
+            <p className={CARD_NOTE_CLASS}>{t(getNoCellsKey(target.kind, isCountryPrivate))}</p>
+          ) : null}
+          {shown.isZoomedOut && band !== null && error === null ? <p className={CARD_NOTE_CLASS}>{t("crowd.coverage.zoomIn")}</p> : null}
+          {band !== null && chosenCell === null && error === null ? (
             <div className="mt-3">
-              <EdgesLegend
-                theme={theme}
-                caption={t(getEdgesCaptionKey(isMeasuredFromStation(target, chosenCell), isMobile))}
-                showsTitle={!isMobile}
-              />
+              {isMobile ? null : <h4 className={cn(CARD_SECTION_TITLE_CLASS, "mb-1")}>{t("crowd.coverage.cells")}</h4>}
+              <CellRows band={band} theme={theme} />
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{t("crowd.coverage.cellsCaption")}</p>
             </div>
-          </>
-        ) : null}
-      </Reveal>
+          ) : null}
+          {chosenCell !== null && error === null ? (
+            <>
+              <OneCellView cell={chosenCell} coverage={coverage} theme={theme} />
+              <div className="mt-3">
+                <EdgesLegend
+                  theme={theme}
+                  caption={t(getEdgesCaptionKey(isMeasuredFromStation(target, chosenCell), isMobile))}
+                  showsTitle={!isMobile}
+                />
+              </div>
+            </>
+          ) : null}
+        </Reveal>
+      </div>
     </>
   );
 }

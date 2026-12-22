@@ -148,7 +148,8 @@ export function findBusiestBand(bands: readonly MeasuredCoverageBand[]): Measure
 }
 
 export function readCoverageView(bands: MeasuredCoverageBand[], coverage: MeasuredCoverage): MeasuredCoverageView {
-  const band = bands.find((entry) => entry.bandId === coverage.bandId) ?? findBusiestBand(bands) ?? null;
+  const bandOfCell = bands.find((entry) => entry.cells.some((cell) => cell.record.id === coverage.observedCellId));
+  const band = bandOfCell ?? bands.find((entry) => entry.bandId === coverage.bandId) ?? findBusiestBand(bands) ?? null;
   const chosenCell = band?.cells.find((cell) => cell.record.id === coverage.observedCellId) ?? null;
   return { bands, band, chosenCell };
 }
