@@ -237,8 +237,7 @@ const esriSatelliteRasterStyle: StyleSpecification = {
       tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
       tileSize: 256,
       maxzoom: 19,
-      attribution:
-        "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
+      attribution: 'Powered by <a href="https://www.esri.com">Esri</a> - Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
     },
   },
   layers: [
