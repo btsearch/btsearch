@@ -9,6 +9,8 @@ const NR_MODEM_STEP_SPACING_KHZ: i64 = 120;
 const GSM_SATURATED_TIMING_ADVANCE: i64 = 63;
 const GSM_RSSI_FLOOR_DBM: i64 = -110;
 const GSM_RSSI_CEILING_DBM: i64 = -51;
+const UMTS_RSCP_CEILING_DBM: i64 = -24;
+const UNMEASURED_UMTS_LEVELS_SINCE_FOLD_VERSION: i16 = 6;
 
 pub(super) struct Signal {
     pub(super) level: Option<i64>,
@@ -26,7 +28,8 @@ pub(super) fn signal_of(context: &Context, output: &mut Output, reading: &Readin
         Rat::Nr => (("ssRsrpDbm", measurement.ss_rsrp_dbm), Some(("ssRsrqDb", measurement.ss_rsrq_db)), Some(("ssSinrDb", measurement.ss_sinr_db))),
     };
     let reported = |(field, value): (&str, Option<i64>)| measurement_value(context, measurement, field, value);
-    let level = reported(level).filter(|&level| !is_censored(reading, level) && !may_be_power_controlled(reading));
+    let level =
+        reported(level).filter(|&level| !is_censored(reading, level) && !is_unmeasured(context, reading, level) && !may_be_power_controlled(reading));
     let quality = quality.and_then(reported);
     let sinr = sinr.and_then(reported);
     let timing_advance = reported(("timingAdvance", measurement.timing_advance))
@@ -57,6 +60,13 @@ fn measurement_value(context: &Context, measurement: &Measurement, field: &str, 
 
 fn is_censored(reading: &Reading, level: i64) -> bool {
     reading.entry.rat == Rat::Gsm && !(GSM_RSSI_FLOOR_DBM..GSM_RSSI_CEILING_DBM).contains(&level)
+}
+
+fn is_unmeasured(context: &Context, reading: &Reading, level: i64) -> bool {
+    context.inputs.fold_version >= UNMEASURED_UMTS_LEVELS_SINCE_FOLD_VERSION
+        && reading.entry.rat == Rat::Umts
+        && reading.source == ReaderSource::Api
+        && level == UMTS_RSCP_CEILING_DBM
 }
 
 fn may_be_power_controlled(reading: &Reading) -> bool {

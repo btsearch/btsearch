@@ -9,7 +9,7 @@ use serde::Serialize;
 
 use crate::identity::{CellIdentity, Rat};
 
-pub const FOLD_VERSION: i16 = 5;
+pub const FOLD_VERSION: i16 = 6;
 pub const FOLD_VERSIONS: RangeInclusive<i16> = 1..=FOLD_VERSION;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
