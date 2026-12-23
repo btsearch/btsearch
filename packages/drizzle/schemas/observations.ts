@@ -807,31 +807,6 @@ export const trailSquares = ObservationsSchema.table(
   ],
 );
 
-export const trailLevels = ObservationsSchema.table(
-  "trail_levels",
-  {
-    plmn: varchar("plmn", { length: 6 }).notNull(),
-    rat: ratEnum("rat").notNull(),
-    channel: integer("channel").notNull(),
-    zoom: smallint("zoom").notNull(),
-    bin: bigint("bin", { mode: "number" }).notNull(),
-    held: boolean("held").notNull(),
-    levelBucket: smallint("level_bucket").notNull(),
-    sampleCount: integer("sample_count").notNull(),
-  },
-  (t) => [
-    primaryKey({ columns: [t.plmn, t.zoom, t.bin, t.rat, t.channel, t.held, t.levelBucket] }),
-    foreignKey({
-      name: "trail_levels_trail_squares_fkey",
-      columns: [t.plmn, t.rat, t.channel, t.zoom, t.bin, t.held],
-      foreignColumns: [trailSquares.plmn, trailSquares.rat, trailSquares.channel, trailSquares.zoom, trailSquares.bin, trailSquares.held],
-    })
-      .onDelete("cascade")
-      .onUpdate("cascade"),
-    check("trail_levels_level_bucket_range", sql`${t.levelBucket} BETWEEN 0 AND 7`),
-  ],
-);
-
 export const personTrailBins = ObservationsSchema.table(
   "person_trail_bins",
   {
