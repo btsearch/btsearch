@@ -15,12 +15,12 @@ use crate::sites::{SiteInput, Worked};
 const ESTIMATE_COLUMNS: &str = "
       calibration_run_id, estimated_at, point, uncertainty_m, ellipse_major_m, ellipse_minor_m,
       ellipse_azimuth_deg, alternative_point, is_consistent, sample_count, contributor_count, person_count, bin_count, ta_sample_count,
-      angular_coverage_deg, distinct_days, max_distance_m";
+      angular_coverage_deg, distinct_days, max_distance_m, level_limit_m";
 
 const ESTIMATE_VALUES: &str = "
       $20, now(), ST_SetSRID(ST_MakePoint($3, $4), 4326), $5, $6, $7, $8,
       CASE WHEN $9::float8 IS NULL THEN NULL ELSE ST_SetSRID(ST_MakePoint($9, $10), 4326) END,
-      $11, $12, $13, $14, $15, $16, $17, $18, $19";
+      $11, $12, $13, $14, $15, $16, $17, $18, $19, $21";
 
 const ESTIMATE_UPDATES: &str = "
       calibration_run_id = excluded.calibration_run_id, estimated_at = excluded.estimated_at, point = excluded.point,
@@ -28,11 +28,11 @@ const ESTIMATE_UPDATES: &str = "
       ellipse_azimuth_deg = excluded.ellipse_azimuth_deg, alternative_point = excluded.alternative_point, is_consistent = excluded.is_consistent,
       sample_count = excluded.sample_count, contributor_count = excluded.contributor_count, person_count = excluded.person_count,
       bin_count = excluded.bin_count, ta_sample_count = excluded.ta_sample_count, angular_coverage_deg = excluded.angular_coverage_deg,
-      distinct_days = excluded.distinct_days, max_distance_m = excluded.max_distance_m";
+      distinct_days = excluded.distinct_days, max_distance_m = excluded.max_distance_m, level_limit_m = excluded.level_limit_m";
 
 const SITE_ESTIMATE_COLUMNS: &str = "leave_out_shift_m, evidence_class, ellipse_scale";
 
-const SITE_ESTIMATE_VALUES: &str = "$21, $22::text::evidence_class, $23";
+const SITE_ESTIMATE_VALUES: &str = "$22, $23::text::evidence_class, $24";
 
 const SITE_ESTIMATE_UPDATES: &str =
     "leave_out_shift_m = excluded.leave_out_shift_m, evidence_class = excluded.evidence_class, ellipse_scale = excluded.ellipse_scale";
@@ -88,6 +88,7 @@ pub(crate) async fn insert_estimate(
     statement: &Statement,
     id: i32,
     estimate: &Estimate,
+    level_limit_m: Option<i32>,
     run_id: Option<i32>,
     site_columns: &[&(dyn ToSql + Sync)],
 ) -> Result<(), StoreError> {
@@ -95,7 +96,7 @@ pub(crate) async fn insert_estimate(
     let alternative = estimate.alternative_point;
     let (alternative_longitude, alternative_latitude) = (alternative.map(|point| point.longitude), alternative.map(|point| point.latitude));
     let is_consistent = estimate.is_consistent();
-    let shared_columns: [&(dyn ToSql + Sync); 20] = [
+    let shared_columns: [&(dyn ToSql + Sync); 21] = [
         &id,
         &ALGORITHM_VERSION,
         &estimate.point.longitude,
@@ -116,6 +117,7 @@ pub(crate) async fn insert_estimate(
         &evidence.distinct_days,
         &evidence.max_distance_m,
         &run_id,
+        &level_limit_m,
     ];
     let params: Vec<&(dyn ToSql + Sync)> = shared_columns.into_iter().chain(site_columns.iter().copied()).collect();
     transaction.execute(statement, &params).await?;
@@ -141,7 +143,7 @@ pub(crate) async fn write_estimates(
             let estimate = &work.estimate;
             let (evidence_class, ellipse_scale) = (estimate.evidence.class().label(), estimate.ellipse_scale as f32);
             let site_columns: [&(dyn ToSql + Sync); 3] = [&work.leave_out_shift_m, &evidence_class, &ellipse_scale];
-            insert_estimate(transaction, statement, site_id, estimate, run_id, &site_columns).await
+            insert_estimate(transaction, statement, site_id, estimate, work.level_limit_m, run_id, &site_columns).await
         }
     });
     try_join_all(upserts).await?;

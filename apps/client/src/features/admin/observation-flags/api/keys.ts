@@ -18,6 +18,7 @@ export const observationFlagKeys = {
   lists: () => [...OBSERVATION_FLAGS_ROOT, "list"] as const,
   list: (params: FlagListParams) => [...OBSERVATION_FLAGS_ROOT, "list", "page", params] as const,
   stationFlags: (stationId: number, kind: ObservationFlagKind) => [...OBSERVATION_FLAGS_ROOT, "list", "station", stationId, kind] as const,
+  siteFlag: (observedSiteIds: readonly number[]) => [...OBSERVATION_FLAGS_ROOT, "list", "site", observedSiteIds] as const,
   stationCounts: (stationId: number) => [...OBSERVATION_FLAGS_ROOT, "list", "station-counts", stationId] as const,
   dashboard: () => [...OBSERVATION_FLAGS_ROOT, "list", "dashboard"] as const,
   flag: (flagId: number) => [...OBSERVATION_FLAGS_ROOT, "flag", flagId] as const,

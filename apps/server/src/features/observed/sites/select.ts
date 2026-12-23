@@ -211,6 +211,7 @@ export function selectObservedSites(access: ActorAccess | null = null) {
       ellipseMajorM: groupOrOwnEstimate<number>(groupEstimates.ellipseMajorM, ownEstimate.ellipseMajorM),
       ellipseMinorM: groupOrOwnEstimate<number>(groupEstimates.ellipseMinorM, ownEstimate.ellipseMinorM),
       ellipseAzimuthDeg: groupOrOwnEstimate<number>(groupEstimates.ellipseAzimuthDeg, ownEstimate.ellipseAzimuthDeg),
+      levelLimitM: groupOrOwnEstimate<number | null>(groupEstimates.levelLimitM, ownEstimate.levelLimitM),
       alternativeLatitude: sql<number | null>`ST_Y(${alternativePoint})`,
       alternativeLongitude: sql<number | null>`ST_X(${alternativePoint})`,
       isConsistent,

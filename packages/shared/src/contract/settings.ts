@@ -85,7 +85,9 @@ export const settingsMeasurementsSchema = z.object({
     .int()
     .min(100)
     .max(10_000)
-    .describe("An estimated site that did not snap to a known place is public only when its 95% radius is at most this"),
+    .describe(
+      "An estimated site that did not snap to a known place is public only when its 95% radius, before any `levelLimitMeters`, is at most this",
+    ),
 });
 export type SettingsMeasurements = z.infer<typeof settingsMeasurementsSchema>;
 

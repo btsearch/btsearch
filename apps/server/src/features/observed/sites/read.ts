@@ -32,6 +32,7 @@ export type ShownEstimate = {
   longitude: number;
   uncertaintyM: number;
   ellipse: { majorM: number; minorM: number; azimuthDeg: number };
+  levelLimitM: number | null;
   alternative: { latitude: number; longitude: number } | null;
   isConsistent: boolean;
   sampleCount: number;
@@ -92,6 +93,7 @@ function estimateOf(row: ObservedSiteRow): ShownEstimate | null {
     longitude: row.longitude,
     uncertaintyM: row.uncertaintyM,
     ellipse: { majorM: row.ellipseMajorM, minorM: row.ellipseMinorM, azimuthDeg: row.ellipseAzimuthDeg },
+    levelLimitM: row.levelLimitM,
     alternative:
       alternativeLatitude === null || alternativeLongitude === null ? null : { latitude: alternativeLatitude, longitude: alternativeLongitude },
     isConsistent: row.isConsistent,

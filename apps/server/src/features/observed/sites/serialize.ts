@@ -1,5 +1,6 @@
 import { CID_RANGE, OBSERVED_SITE_CONFIDENCE } from "@openbts/shared/contract";
 import type { ObservedCellRecord, ObservedSite, ObservedSitePlacement, SnapTarget } from "@openbts/shared/contract";
+import { calculateDistance } from "@openbts/shared/geo";
 
 import type { ObservedSiteRecord, ShownEstimate } from "./read.js";
 
@@ -11,6 +12,8 @@ type ObservedSiteIdentity =
   | { node: "gsmCell"; lac: number; cid: number }
   | { node: "umtsCell"; rnc: number; cid: number }
   | { node: "station"; stationId: number };
+
+type FitPlacement = Extract<ObservedSitePlacement, { kind: "fit" }>;
 
 export function snapTargetOf(ids: { locationId: number | null; officialSiteId: number | null; observedSiteId: number | null }): SnapTarget | null {
   if (ids.locationId !== null) return { kind: "location", locationId: ids.locationId };
@@ -35,13 +38,25 @@ function toThousandths(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-function fitOf(estimate: ShownEstimate): Omit<Extract<ObservedSitePlacement, { kind: "fit" }>, "kind"> {
+function fitOf(estimate: ShownEstimate): Omit<FitPlacement, "kind" | "levelLimitMeters"> {
   return {
     radiusMeters: estimate.uncertaintyM,
     confidence: OBSERVED_SITE_CONFIDENCE,
     ellipse: { majorMeters: estimate.ellipse.majorM, minorMeters: estimate.ellipse.minorM, azimuthDegrees: estimate.ellipse.azimuthDeg },
     alternative: estimate.alternative,
   };
+}
+
+function radiusWithoutAlternativeM({ latitude, longitude, uncertaintyM, alternative }: ShownEstimate): number {
+  if (alternative === null) return uncertaintyM;
+  return Math.round(uncertaintyM - calculateDistance(latitude, longitude, alternative.latitude, alternative.longitude));
+}
+
+function fitPlacementOf(estimate: ShownEstimate): FitPlacement {
+  const { levelLimitM } = estimate;
+  const fit: FitPlacement = { kind: "fit", ...fitOf(estimate), levelLimitMeters: levelLimitM };
+  if (levelLimitM === null || levelLimitM >= radiusWithoutAlternativeM(estimate)) return fit;
+  return { ...fit, radiusMeters: levelLimitM, ellipse: { majorMeters: levelLimitM, minorMeters: levelLimitM, azimuthDegrees: 0 } };
 }
 
 export function fittedPointOf(estimate: ShownEstimate) {
@@ -66,7 +81,7 @@ function placementOf({ estimate, snap, stationPlace }: ObservedSiteRecord, view:
     };
   }
   if (snap !== null) return snapPlacementOf(snap);
-  return estimate === null ? null : { kind: "fit", ...fitOf(estimate) };
+  return estimate === null ? null : fitPlacementOf(estimate);
 }
 
 function evidenceOf(estimate: ShownEstimate): NonNullable<ObservedSite["evidence"]> {

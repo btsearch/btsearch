@@ -20,6 +20,7 @@ import { type FlagsQueueCriteria, toFlagListParams } from "./queueSearch";
 import { FLOATING_NAV_ACTION_TARGET_ID } from "@/components/layout/floatingNav";
 import { Button } from "@/components/ui/button";
 import { useNavActionTarget } from "@/contexts/navActions";
+import { filterSubmissionIdsByCountries } from "@/features/admin/submissions/submissionFilterScope";
 import { useUserSearchText } from "@/features/admin/users/components/list/useUserSearchText";
 import { MobileFilterRailFloating, MobileFilterRailInline } from "@/features/shared/filterPanel";
 import { useListPanelScope } from "@/features/stations/list/data/listPanel";
@@ -129,6 +130,20 @@ function FlagsQueue({ access, criteria, onCriteriaChange }: FlagsQueueProps) {
   else if (listQuery.isError && !hasRows) view = "error";
   else if (!hasRows) view = "empty";
 
+  function changeCriteria(changes: Partial<FlagsQueueCriteria>) {
+    if (changes.status !== undefined && changes.status !== criteria.status) setHiddenIds(new Set());
+    const { countryCodes } = changes;
+    if (countryCodes === undefined) {
+      onCriteriaChange(changes);
+      return;
+    }
+    onCriteriaChange({
+      ...changes,
+      regionIds: filterSubmissionIdsByCountries(criteria.regionIds, scope.lookups?.regions, countryCodes),
+      operatorIds: filterSubmissionIdsByCountries(criteria.operatorIds, scope.lookups?.operators, countryCodes),
+    });
+  }
+
   function clearFilters() {
     clearStationText();
     onCriteriaChange({ kinds: [], countryCodes: [], regionIds: [], operatorIds: [], station: "", stationIds: [], flagId: null });
@@ -190,7 +205,7 @@ function FlagsQueue({ access, criteria, onCriteriaChange }: FlagsQueueProps) {
     stationText,
     activeFilterCount,
     scope,
-    onCriteriaChange,
+    onCriteriaChange: changeCriteria,
     onStationTextChange: changeStationText,
     onClearFilters: clearFilters,
   };
@@ -200,7 +215,7 @@ function FlagsQueue({ access, criteria, onCriteriaChange }: FlagsQueueProps) {
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden px-3 pt-3 pb-3 max-md:pb-0">
       <PageHeader
         access={access}
-        aside={isMobile ? null : <QueueStatusSwitch criteria={criteria} openCount={openCount} onCriteriaChange={onCriteriaChange} />}
+        aside={isMobile ? null : <QueueStatusSwitch criteria={criteria} openCount={openCount} onCriteriaChange={changeCriteria} />}
       />
       {access.isAdmin && access.isSwitchedOff ? <MeasurementsOffNotice /> : null}
       {isMobile ? null : <QueueToolbar {...filterProps} />}

@@ -1,4 +1,4 @@
-import { locations, observationFlags, observedCells, observedSites, operators, regions, stations } from "@openbts/drizzle";
+import { crowdSettings, locations, observationFlags, observedCells, observedSites, operators, regions, siteGroups, stations } from "@openbts/drizzle";
 import { OFFSET_LIMIT } from "@openbts/shared/contract";
 import type {
   ObservationFlag,
@@ -36,6 +36,7 @@ const SORT_COLUMNS: Record<SortField<Exclude<ObservationFlagSort, StationSort>>,
   createdAt: { column: observationFlags.createdAt, kind: "instant" },
   updatedAt: { column: observationFlags.updatedAt, kind: "instant" },
 };
+const NODE_ID_PATTERN = /^\d{1,10}$/;
 const DEFAULT_STATUSES: readonly ObservationFlagStatus[] = ["open"];
 
 function flagsSeenBy(grants: readonly EditorGrant[]): SQL {
@@ -90,6 +91,21 @@ async function operatorFlagCondition(operatorIds: readonly number[]): Promise<SQ
   );
 }
 
+function stationTextCondition(text: string): SQL | undefined {
+  const aboutStation = matchesFreeText(text);
+  if (!NODE_ID_PATTERN.test(text)) return aboutStation;
+
+  const hasNodeId = and(inArray(observedSites.rat, ["LTE", "NR"]), eq(observedSites.nodeId, Number(text)));
+  const sites = db.select({ id: observedSites.id }).from(observedSites).where(hasNodeId);
+  const leadsOfTheirGroups = db
+    .select({ id: siteGroups.leadSiteId })
+    .from(siteGroups)
+    .innerJoin(crowdSettings, eq(crowdSettings.publishedAlgorithmVersion, siteGroups.algorithmVersion))
+    .innerJoin(observedSites, eq(observedSites.id, siteGroups.observedSiteId))
+    .where(hasNodeId);
+  return or(aboutStation, inArray(observationFlags.observedSiteId, sites), inArray(observationFlags.observedSiteId, leadsOfTheirGroups));
+}
+
 type FlagFilters = { visible: SQL | undefined; kinds: SQL | undefined; statuses: SQL | undefined; others: SQL | undefined };
 
 async function resolveFilters(req: FastifyRequest, query: ObservationFlagListQuery): Promise<FlagFilters> {
@@ -102,7 +118,7 @@ async function resolveFilters(req: FastifyRequest, query: ObservationFlagListQue
     statuses: or(...(statuses ?? DEFAULT_STATUSES).map(statusCondition)),
     others: and(
       stationIds ? inArray(observationFlags.stationId, stationIds) : undefined,
-      station ? matchesFreeText(station) : undefined,
+      station ? stationTextCondition(station) : undefined,
       cellIds ? inArray(observationFlags.cellId, cellIds) : undefined,
       observedSiteIds ? inArray(observationFlags.observedSiteId, observedSiteIds) : undefined,
       countryCodes ? inArray(flagCountryCode, countryCodes) : undefined,

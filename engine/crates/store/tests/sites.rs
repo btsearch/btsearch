@@ -11,13 +11,13 @@ const ESTIMATES_BY_IDENTITY: &str = "
     SELECT concat_ws(' ', s.plmn, s.rat, s.node_id, e.algorithm_version, ST_AsText(e.point), e.uncertainty_m, e.ellipse_major_m,
       e.ellipse_minor_m, e.ellipse_azimuth_deg, ST_AsText(e.alternative_point), e.is_consistent, e.sample_count, e.contributor_count,
       e.person_count, e.bin_count, e.ta_sample_count, e.angular_coverage_deg, e.distinct_days, e.max_distance_m, e.leave_out_shift_m, e.evidence_class,
-      e.ellipse_scale)
+      e.ellipse_scale, e.level_limit_m)
     FROM observations.site_estimates e JOIN observations.observed_sites s ON s.id = e.observed_site_id
     ORDER BY 1";
 
 const AROUND_THE_SITES: [&str; 8] = [
     "SELECT concat_ws(' ', observed_site_id, lead_site_id) FROM observations.site_groups ORDER BY 1",
-    "SELECT concat_ws(' ', lead_site_id, ST_AsText(point), uncertainty_m, is_consistent, sample_count) FROM observations.group_estimates ORDER BY 1",
+    "SELECT concat_ws(' ', lead_site_id, ST_AsText(point), uncertainty_m, is_consistent, sample_count, level_limit_m) FROM observations.group_estimates ORDER BY 1",
     "SELECT concat_ws(' ', observed_site_id, location_id, official_site_id, other_site_id, candidate_id, difference, probability, is_snap)
      FROM observations.snap_tests ORDER BY 1",
     "SELECT concat_ws(' ', observed_site_id, ST_AsText(origin), cell_m, columns, rows, md5(cost)) FROM observations.site_evidence_grids ORDER BY 1",

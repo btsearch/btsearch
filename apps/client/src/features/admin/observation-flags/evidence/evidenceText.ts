@@ -128,12 +128,18 @@ export function listEvidenceFacts(site: ObservedSite, ctx: EvidenceTextContext):
   ];
 }
 
-export function describeSiteForDialog(site: ObservedSite, groupNames: readonly string[], cellCount: number, ctx: EvidenceTextContext): string {
+export function describeSiteForDialog(
+  site: ObservedSite,
+  groupNames: readonly string[],
+  cellCount: number,
+  ctx: EvidenceTextContext,
+  evidenceFit: EvidenceFit | null = null,
+): string {
   const { t } = ctx;
   const { placement } = readEstimatePlace(site);
   return joinParts([
     groupNames.length === 0 ? null : t("observationFlags.evidence.withGroup", { names: groupNames.join(", ") }),
     cellCount === 0 ? null : t("common:labels.cells", { count: cellCount }),
-    placement === null ? null : describeSiteFit(placement.kind === "fit" ? placement.radiusMeters : null, ctx),
+    placement === null ? null : describeSiteFit(placement.kind === "fit" ? (evidenceFit ?? placement).radiusMeters : null, ctx),
   ]);
 }

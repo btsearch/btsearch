@@ -340,7 +340,9 @@ export const observedEstimatorSchema = z.object({
   publicRadiusMaxMeters: z
     .number()
     .int()
-    .describe("The largest `radiusMeters` a fit may have to be shown to everyone. A snap needs a probability of 0.5 or more instead"),
+    .describe(
+      "The largest radius a fit may have, before any `levelLimitMeters`, to be shown to everyone. A snap needs a probability of 0.5 or more instead",
+    ),
   calibration: z
     .object({ id: z.number().int(), runAt: z.iso.datetime() })
     .nullable()
@@ -354,6 +356,19 @@ export const observedEstimatorSchema = z.object({
   levelModels: z
     .array(levelModelSchema)
     .describe(`${LEVEL_MODELS_NOTE}. A technology and area class that is not listed keeps 35 dB per decade and 9 dB`),
+  levelLimits: z
+    .array(
+      z.object({
+        fromDbm: z.number().int().nullable().describe("`null` for any weaker level"),
+        radiusMeters: z.number().int(),
+      }),
+    )
+    .describe(
+      "The values `levelLimitMeters` can take, strongest level first, for a site of LTE cells only and without timing advance. " +
+        "The level of a zoom-20 map square is the mean `rsrpDbm` of its strongest cell there, and the second strongest square picks the first entry whose `fromDbm` it reaches. " +
+        "No limit applies to a site heard in one square only, or when either of the two strongest squares lies farther from the fit than the limit. " +
+        "The last entry applies only while the ellipse's long half axis, before its factor from `ellipseScales`, is under 5,000 m",
+    ),
 });
 export type ObservedEstimator = z.infer<typeof observedEstimatorSchema>;
 
@@ -377,16 +392,27 @@ const fitShape = {
   ellipse: z
     .object({ majorMeters: z.number().int(), minorMeters: z.number().int(), azimuthDegrees: z.number().int() })
     .describe("The half axes of the ellipse that holds the site with the same probability, the long one's azimuth clockwise from north"),
-  alternative: pointSchema.nullable().describe("A second likely point, when the readings fit two places"),
+  alternative: pointSchema
+    .nullable()
+    .describe("A second likely point, when the readings fit two places. Before any `levelLimitMeters`, `radiusMeters` includes the distance to it"),
 };
 const fittedPointSchema = pointSchema.extend(fitShape);
+const levelLimitMetersSchema = z
+  .number()
+  .int()
+  .nullable()
+  .describe(
+    "The farthest an LTE site without timing advance is likely to be from the point, judged by its signal level. " +
+      "When the fit's radius, not counting the way to `alternative`, is larger, `radiusMeters` and `ellipse` describe a circle of this size, which may leave out `alternative`. " +
+      "`null` when the levels set no limit",
+  );
 
 const locationSnapSchema = locationSnapTargetSchema.extend({ probability: snapProbabilitySchema, ...placeShape });
 const officialSiteSnapSchema = officialSiteSnapTargetSchema.extend({ probability: snapProbabilitySchema, ...placeShape });
 const observedSiteSnapSchema = observedSiteSnapTargetSchema.extend({ probability: snapProbabilitySchema });
 
 export const observedSitePlacementSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("fit"), ...fitShape }),
+  z.object({ kind: z.literal("fit"), ...fitShape, levelLimitMeters: levelLimitMetersSchema }),
   locationSnapSchema,
   officialSiteSnapSchema,
   observedSiteSnapSchema,
@@ -397,7 +423,7 @@ export const observedSitePlacementSchema = z.discriminatedUnion("kind", [
     fit: fittedPointSchema
       .optional()
       .describe(
-        `Where the measurements alone put the site. Only returned to editors and administrators, and never by \`GET /observed/sites\` or \`GET /observed/sites/mine\``,
+        `Where the measurements alone put the site, before any \`levelLimitMeters\`. Only returned to editors and administrators, and never by \`GET /observed/sites\` or \`GET /observed/sites/mine\``,
       ),
     snap: z
       .discriminatedUnion("kind", [
@@ -493,7 +519,7 @@ const observedSiteShape = {
         "by one person whose phone in the `strong` tier saw one of its cells on two separate trips, " +
         "or by a person an administrator lets confirm alone. " +
         "Unless everyone can see it at its station, it also needs one likely point, readings that agree with each other, " +
-        "and a snap with a probability of at least 0.5 or a radius of at most `publicRadiusMaxMeters` in `GET /observed/estimator`. " +
+        "and a snap with a probability of at least 0.5 or a fit whose radius, before any `levelLimitMeters`, is at most `publicRadiusMaxMeters` in `GET /observed/estimator`. " +
         "Every public site needs an estimate, no editor's ignore, readings at least 300 m away while it matches no station, and a country and a network whose measurements are published",
     ),
   notPublicReasons: z
@@ -501,7 +527,7 @@ const observedSiteShape = {
     .describe(
       "Why `isPublic` is `false`, empty when it is `true`. `replaced` and `ignored` follow `status`, and `notEstimated` means no estimate yet. " +
         "`unconfirmed` means it matches no station and is not confirmed. " +
-        "`looseFit` covers two likely points, readings that disagree, and a snap below 0.5 or a radius above `publicRadiusMaxMeters`, " +
+        "`looseFit` covers two likely points, readings that disagree, and a snap below 0.5 or a fit whose radius, before any `levelLimitMeters`, is above `publicRadiusMaxMeters`, " +
         "for a site that everyone would see at its snap or fit. " +
         "`possibleSmallCell` means it matches no station and every reading lies within 300 m, as with a small cell indoors. " +
         "`privateCountry` means its country or its network's country does not publish measurements",
@@ -798,7 +824,9 @@ const testedPlaceShape = {
 
 export const observedSiteEvidenceSchema = z.object({
   observedSiteId: z.number().int().describe("The site the evidence is of: for a copy, its primary"),
-  fit: fittedPointSchema.nullable().describe("The estimate before any snap: for a member of a group, the group's. `null` while the site has none"),
+  fit: fittedPointSchema
+    .nullable()
+    .describe("The estimate before any snap or `levelLimitMeters`: for a member of a group, the group's. `null` while the site has none"),
   grid: z
     .object({
       origin: pointSchema.describe("The south-west corner"),
@@ -1200,7 +1228,11 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
     z.object({
       observedSiteIds: flagSiteIdsSchema,
       people: estimatePeopleSchema,
-      radiusMeters: z.number().int().nullable().describe("The fit's radius. `null` when the site snapped to a known place"),
+      radiusMeters: z
+        .number()
+        .int()
+        .nullable()
+        .describe("The fit's radius, before any `levelLimitMeters`. `null` when the site snapped to a known place"),
     }),
     stationCreateSchema.describe(
       "A body for `POST /observed/sites/{id}/station`. Cells whose observed cells have a `geometry` are grouped by `bearingDegrees` " +
@@ -1214,7 +1246,7 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
       observedSiteIds: flagSiteIdsSchema,
       people: estimatePeopleSchema,
       shiftMeters: z.number().int().describe("How far the estimate moves when the readings from one direction are left out"),
-      radiusMeters: z.number().int(),
+      radiusMeters: z.number().int().describe("The radius of the same estimate, before any `levelLimitMeters`"),
     }),
     z.null(),
   ),
@@ -1312,7 +1344,10 @@ export const observationFlagListQuerySchema = z
     stationIds: csvIdsSchema.optional(),
     station: searchTextSchema
       .optional()
-      .describe("Flags about the stations this text finds by site id, identifier, cell id, city or address, like the free text of `GET /search`"),
+      .describe(
+        "Flags about the stations this text finds by site id, identifier, cell id, city or address, like the free text of `GET /search`, " +
+          "and about the observed sites with this eNBID or gNBID, alone or in a group",
+      ),
     cellIds: csvIdsSchema.optional(),
     observedSiteIds: csvIdsSchema.optional().describe("Comma-separated ids. A flag about a whole group, such as `unmatchedSite`, names its lead"),
     operatorIds: csvIdsSchema

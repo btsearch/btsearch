@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
-import { flagQueryOptions } from "../api/flags";
+import { flagQueryOptions, siteFlagQueryOptions } from "../api/flags";
 import { invalidateSiteQueries, siteEvidenceQueryOptions, siteGroupQueryOptions, updateObservedSite } from "../api/sites";
 import { ConflictStrip } from "../components/conflictStrip";
 import { IgnoreSiteDialog } from "../components/dialogs/ignoreSiteDialog";
@@ -69,7 +69,7 @@ function listGroupIds(site: ObservedSite, evidence: ObservedSiteEvidence): numbe
   return [...ids];
 }
 
-function LoadedEvidence({ observedSiteId, flagId, access, site, evidence, onRefresh }: LoadedEvidenceProps) {
+function LoadedEvidence({ observedSiteId, flagId: openedFlagId, access, site, evidence, onRefresh }: LoadedEvidenceProps) {
   const { t, i18n } = useTranslation(["admin", "common"]);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -81,8 +81,15 @@ function LoadedEvidence({ observedSiteId, flagId, access, site, evidence, onRefr
   const [dialog, setDialog] = useState<SiteDialog>(null);
   const [conflict, setConflict] = useState<QueueConflict | null>(null);
   const linkedStationId = readLinkedStationId(site);
-  const flagQuery = useQuery(flagQueryOptions(flagId));
-  const groupQuery = useQuery(siteGroupQueryOptions(listGroupIds(site, evidence)));
+  const groupIds = listGroupIds(site, evidence);
+  const openedFlagQuery = useQuery(flagQueryOptions(openedFlagId));
+  const siteFlagQuery = useQuery({
+    ...siteFlagQueryOptions(groupIds.length === 0 ? [evidence.observedSiteId] : groupIds),
+    enabled: openedFlagId === null,
+  });
+  const flag = (openedFlagId === null ? siteFlagQuery.data : openedFlagQuery.data) ?? undefined;
+  const flagId = openedFlagId ?? flag?.id ?? null;
+  const groupQuery = useQuery(siteGroupQueryOptions(groupIds));
   const linkedStationQuery = useQuery({ ...stationRecordQueryOptions(linkedStationId ?? 0), enabled: linkedStationId !== null });
   const restoreMutation = useMutation({
     mutationFn: (change: ObservedSiteUpdate) => updateObservedSite(observedSiteId, change),
@@ -172,7 +179,7 @@ function LoadedEvidence({ observedSiteId, flagId, access, site, evidence, onRefr
 
   return (
     <div className={EVIDENCE_PAGE_CLASS}>
-      <EvidenceHeader site={site} flagId={flagId} flag={flagQuery.data} groupNames={groupNames} isAmbiguous={summary.isAmbiguous} />
+      <EvidenceHeader site={site} flagId={flagId} flag={flag} groupNames={groupNames} isAmbiguous={summary.isAmbiguous} />
       {access.isSwitchedOff ? (
         <div className="shrink-0 border-b px-3 py-2">
           <MeasurementsOffNotice />
@@ -224,7 +231,7 @@ function LoadedEvidence({ observedSiteId, flagId, access, site, evidence, onRefr
         <>
           <IgnoreSiteDialog
             site={site}
-            details={describeSiteForDialog(site, groupNames, evidence.cells.length, ctx)}
+            details={describeSiteForDialog(site, groupNames, evidence.cells.length, ctx, evidence.fit)}
             isGroup={groupNames.length > 0}
             open={dialog === "ignore"}
             onOpenChange={(open) => setDialog(open ? "ignore" : null)}

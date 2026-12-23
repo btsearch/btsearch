@@ -59,6 +59,8 @@ function switchObservationsOff() {
 const linkedByStaff = { status: "matched", linkedBy: staff, linkedAt: new Date("2026-10-22T09:00:00Z") };
 const atStation = { linkLatitude: 50.05402, linkLongitude: 19.93518, linkCity: "Kraków", linkAddress: "ul. Długa 5" };
 const snapped = { snapLocationId: 9021, snapProbability: 0.72, snapLatitude: 50.06412, snapLongitude: 19.94531 };
+const wide = { uncertaintyM: 7400, ellipseMajorM: 6000, ellipseMinorM: 5200 };
+const second = { alternativeLatitude: 50.06412, alternativeLongitude: 19.94531 };
 const ignoredByStaff = {
   notPublicReasons: ["ignored"],
   status: "ignored",
@@ -168,6 +170,42 @@ describe("GET /observed/sites/:id", () => {
     });
     expect(data.placement).not.toHaveProperty("radiusMeters");
     expect(data.evidence).toMatchObject({ samples: 9420 });
+  });
+
+  it("answers a fit cut by its level limit as a circle of the limit, with its second point", async () => {
+    scriptSite(observedSiteRow({ ...wide, ...second, levelLimitM: 1500 }), "admin");
+    const { data } = (await injectMutation(route, request, signInAs("admin"))).json();
+
+    expect(data.placement).toEqual({
+      kind: "fit",
+      radiusMeters: 1500,
+      confidence: 0.95,
+      ellipse: { majorMeters: 1500, minorMeters: 1500, azimuthDegrees: 0 },
+      levelLimitMeters: 1500,
+      alternative: { latitude: 50.06412, longitude: 19.94531 },
+    });
+  });
+
+  it.each([
+    ["a fit tighter than its level limit", { uncertaintyM: 1400 }, 1400],
+    ["a fit as wide as its level limit", { uncertaintyM: 1500 }, 1500],
+    ["a fit wider than its level limit only by the way to its second point", { uncertaintyM: 3000, ...second }, 3000],
+  ])("answers %s uncut, with the limit", async (_title, row, radiusMeters) => {
+    scriptSite(observedSiteRow({ ...row, levelLimitM: 1500 }), "admin");
+    const { data } = (await injectMutation(route, request, signInAs("admin"))).json();
+
+    expect(data.placement).toMatchObject({
+      radiusMeters,
+      ellipse: { majorMeters: 240, minorMeters: 150, azimuthDegrees: 35 },
+      levelLimitMeters: 1500,
+    });
+  });
+
+  it("answers staff the uncut fit of a site at its station", async () => {
+    scriptSite(observedSiteRow({ ...linkedByStaff, ...atStation, ...wide, levelLimitM: 1500 }), "admin");
+    const { data } = (await injectMutation(route, request, signInAs("admin"))).json();
+
+    expect(data.placement.fit).toMatchObject({ radiusMeters: 7400, ellipse: { majorMeters: 6000, minorMeters: 5200 } });
   });
 
   it("answers a matched site at its station, with the fit and the snap it would otherwise stand at", async () => {

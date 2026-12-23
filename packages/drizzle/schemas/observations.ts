@@ -1325,6 +1325,7 @@ export const siteEstimates = ObservationsSchema.table(
     leaveOutShiftM: integer("leave_out_shift_m"),
     evidenceClass: EvidenceClass("evidence_class").notNull(),
     ellipseScale: real("ellipse_scale").notNull(),
+    levelLimitM: integer("level_limit_m"),
   },
   (t) => [
     primaryKey({ columns: [t.observedSiteId, t.algorithmVersion] }),
@@ -1340,6 +1341,7 @@ export const siteEstimates = ObservationsSchema.table(
     check("site_estimates_angular_coverage_range", sql`${t.angularCoverageDeg} BETWEEN 0 AND 360`),
     check("site_estimates_leave_out_shift_nonnegative", sql`${t.leaveOutShiftM} >= 0`),
     check("site_estimates_ellipse_scale_positive", sql`${t.ellipseScale} > 0`),
+    check("site_estimates_level_limit_positive", sql`${t.levelLimitM} > 0`),
   ],
 );
 
@@ -1394,6 +1396,7 @@ export const groupEstimates = ObservationsSchema.table(
     angularCoverageDeg: smallint("angular_coverage_deg").notNull(),
     distinctDays: integer("distinct_days").notNull(),
     maxDistanceM: integer("max_distance_m").notNull(),
+    levelLimitM: integer("level_limit_m"),
   },
   (t) => [
     primaryKey({ columns: [t.leadSiteId, t.algorithmVersion] }),
@@ -1407,6 +1410,7 @@ export const groupEstimates = ObservationsSchema.table(
     ),
     check("group_estimates_ellipse_azimuth_range", sql`${t.ellipseAzimuthDeg} BETWEEN 0 AND 179`),
     check("group_estimates_angular_coverage_range", sql`${t.angularCoverageDeg} BETWEEN 0 AND 360`),
+    check("group_estimates_level_limit_positive", sql`${t.levelLimitM} > 0`),
   ],
 );
 

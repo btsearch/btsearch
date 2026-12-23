@@ -2,7 +2,8 @@ import type { ObservationFlagKind, ObservationFlagSort, ObservationFlagStatus } 
 
 import type { FlagListParams } from "../api/keys";
 import { isFlagKind } from "../model/kinds";
-import { joinSearchValues, listSearchValues, parseSearchQuery, parseSearchValues, parseSearchWholeNumber } from "@/lib/urlSearch";
+import { parseUrlIds } from "@/features/stations/list/data/listUrlValues";
+import { joinSearchValues, parseSearchQuery, parseSearchValues, parseSearchWholeNumber } from "@/lib/urlSearch";
 
 type ShownSort = Exclude<ObservationFlagSort, typeof DEFAULT_SORT>;
 
@@ -38,15 +39,6 @@ const DEFAULT_SORT = "-createdAt";
 const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
 const LARGEST_ID = Number.MAX_SAFE_INTEGER;
 
-function parseIds(value: unknown): number[] {
-  const ids = new Set<number>();
-  for (const item of listSearchValues(value)) {
-    const id = Number(item);
-    if (Number.isSafeInteger(id) && id > 0) ids.add(id);
-  }
-  return [...ids].sort((left, right) => left - right);
-}
-
 function joinIds(ids: readonly number[]): string | undefined {
   return joinSearchValues(ids.map(String));
 }
@@ -73,10 +65,10 @@ export function parseFlagsQueueSearch(search: Record<string, unknown>): FlagsQue
     status: parseStatus(search.status),
     kinds: joinSearchValues(parseKinds(search.kinds)),
     countries: joinSearchValues(parseSearchValues(search.countries, parseCountryCode)),
-    regions: joinIds(parseIds(search.regions)),
-    operators: joinIds(parseIds(search.operators)),
+    regions: joinIds(parseUrlIds(search.regions)),
+    operators: joinIds(parseUrlIds(search.operators)),
     station: parseSearchQuery(search.station)?.slice(0, STATION_SEARCH_MAX_LENGTH),
-    stations: joinIds(parseIds(search.stations)),
+    stations: joinIds(parseUrlIds(search.stations)),
     sort: isShownSort(search.sort) ? search.sort : undefined,
     flag: parseSearchWholeNumber(search.flag, 1, LARGEST_ID),
   };
@@ -87,10 +79,10 @@ export function readFlagsQueueCriteria(search: FlagsQueueSearch): FlagsQueueCrit
     status: search.status ?? "open",
     kinds: parseKinds(search.kinds),
     countryCodes: parseSearchValues(search.countries, parseCountryCode),
-    regionIds: parseIds(search.regions),
-    operatorIds: parseIds(search.operators),
+    regionIds: parseUrlIds(search.regions),
+    operatorIds: parseUrlIds(search.operators),
     station: search.station ?? "",
-    stationIds: parseIds(search.stations),
+    stationIds: parseUrlIds(search.stations),
     sort: search.sort ?? DEFAULT_SORT,
     flagId: search.flag ?? null,
   };

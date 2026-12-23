@@ -14,6 +14,7 @@ use std::sync::Arc;
 use engine_estimate::firmness;
 use engine_estimate::grid::{EvidenceGrid, evidence_grid};
 use engine_estimate::input::{Context, Site};
+use engine_estimate::level_limit::level_limit_m;
 use engine_estimate::shape::shape_of;
 use engine_estimate::snap::CANDIDATE_REACH;
 use engine_estimate::split::{Split, find_split};
@@ -112,6 +113,7 @@ struct StationPlace {
 pub(crate) struct Worked {
     pub estimate: Estimate,
     leave_out_shift_m: Option<i32>,
+    level_limit_m: Option<i32>,
     grid: Option<EvidenceGrid>,
     pub shapes: Vec<Option<CellShape>>,
     split: Option<Split>,
@@ -230,13 +232,14 @@ impl Store {
 fn work_on(input: &SiteInput, context: &Context) -> Option<Worked> {
     let estimate = estimate(&input.site, context)?;
     let leave_out_shift_m = firmness::leave_out_shift_m(&input.site, &estimate, context);
+    let level_limit_m = level_limit_m(&input.site, &estimate);
     let station = input.station.filter(|station| station.is_on_register || !lies_off(&estimate, station.point)).map(|station| station.point);
     let grid = station.is_none().then(|| evidence_grid(&input.site, &estimate, context)).flatten();
     let origin = station.unwrap_or(estimate.point);
     let shapes =
         input.site.cells.iter().map(|cell| shape_of(cell, &estimate, station).map(|shape| CellShape { shape, origin, edges: Vec::new() })).collect();
     let split = input.is_node.then(|| find_split(&input.site, &estimate, &input.cell_pcis, &input.cell_area_codes, context)).flatten();
-    Some(Worked { estimate, leave_out_shift_m, grid, shapes, split })
+    Some(Worked { estimate, leave_out_shift_m, level_limit_m, grid, shapes, split })
 }
 
 pub(crate) fn own_estimate(input: &SiteInput, context: &Context) -> Option<Estimate> {

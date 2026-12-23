@@ -13,7 +13,7 @@ use crate::timing_advance::shortest_plausible_residual_m;
 
 pub const ALGORITHM_VERSION: i16 = 1;
 const AMBIGUITY_MARGIN: f64 = 3.0;
-const UNKNOWN_SPREAD_M: f64 = 5_000.0;
+pub(crate) const UNKNOWN_SPREAD_M: f64 = 5_000.0;
 const LEAST_JUDGED_WEIGHT: f64 = 3.0;
 
 #[derive(Debug, Clone, PartialEq)]

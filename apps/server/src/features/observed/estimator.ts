@@ -9,6 +9,12 @@ import { calibrationWindowEnd, inCalibrationWindow, loadNewestCalibrationRun } f
 
 export const ESTIMATOR_CACHE_CONTROL = "public, max-age=3600";
 
+const LEVEL_LIMITS: ObservedEstimator["levelLimits"] = [
+  { fromDbm: -75, radiusMeters: 1500 },
+  { fromDbm: -85, radiusMeters: 3500 },
+  { fromDbm: null, radiusMeters: 15_000 },
+];
+
 function selectNewestLevelModels(newestRunId: number) {
   return db
     .selectDistinctOn([levelModels.rat, levelModels.areaClass], {
@@ -51,5 +57,6 @@ export async function loadEstimator(): Promise<ObservedEstimator> {
       const cellRat = CONTRACT_RATS[rat];
       return cellRat === undefined ? [] : [{ rat: cellRat, ...model }];
     }),
+    levelLimits: LEVEL_LIMITS,
   };
 }

@@ -10,6 +10,7 @@ export function shownEstimate(overrides: Partial<ShownEstimate> = {}): ShownEsti
     ...BIALYSTOK,
     uncertaintyM: 140,
     ellipse: { majorM: 160, minorM: 90, azimuthDeg: 30 },
+    levelLimitM: null,
     alternative: null,
     isConsistent: true,
     sampleCount: 4200,

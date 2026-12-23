@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use engine_estimate::group::{combined, form_groups};
 use engine_estimate::input::{Context, Site};
+use engine_estimate::level_limit::level_limit_m;
 use engine_estimate::{ALGORITHM_VERSION, Estimate};
 use engine_geo::plane::METERS_PER_DEGREE;
 use futures_util::future::try_join_all;
@@ -185,7 +186,11 @@ pub(crate) async fn write_groups(
         .execute("DELETE FROM observations.group_estimates WHERE lead_site_id = ANY($1) AND algorithm_version = $2", &[&affected, &ALGORITHM_VERSION])
         .await?;
     let insert = transaction.prepare(&group_estimate_statement()).await?;
-    try_join_all(groups.iter().map(|group| insert_estimate(transaction, &insert, group.lead, &group.estimate, run_id, &[]))).await?;
+    let inserts = groups.iter().map(|group| {
+        let level_limit_m = level_limit_m(&group.site, &group.estimate);
+        insert_estimate(transaction, &insert, group.lead, &group.estimate, level_limit_m, run_id, &[])
+    });
+    try_join_all(inserts).await?;
     let mut rows: Vec<(i32, i32)> = groups.iter().flat_map(|group| group.members.iter().map(|&member| (member, group.lead))).collect();
     rows.sort_unstable();
     let (members, leads): (Vec<i32>, Vec<i32>) = rows.into_iter().unzip();

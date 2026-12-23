@@ -11,6 +11,7 @@ use engine_batch::{SealKeys, read_document};
 use engine_corpus::{GeneratedUpload, Options, generate, read_fixtures};
 use engine_estimate::estimate;
 use engine_estimate::firmness::leave_out_shift_m;
+use engine_estimate::level_limit::level_limit_m;
 use engine_estimate::objective::Problem;
 use engine_fold::fold;
 use engine_fold::inputs::{BlockAccess, BlockField, BlockMode, FOLD_VERSION, FoldInputs, ReadingBlock};
@@ -195,6 +196,7 @@ async fn print_site(site_id: i32) -> anyhow::Result<()> {
     }
     println!("{estimate:#?}");
     println!("leave_out_shift_m: {:?}", leave_out_shift_m(&input.site, &estimate, context));
+    println!("level_limit_m: {:?}", level_limit_m(&input.site, &estimate));
     Ok(())
 }
 

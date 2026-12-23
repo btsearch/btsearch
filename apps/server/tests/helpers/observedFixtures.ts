@@ -56,6 +56,7 @@ export function observedSiteRow(overrides: Record<string, unknown> = {}) {
     ellipseMajorM: 240,
     ellipseMinorM: 150,
     ellipseAzimuthDeg: 35,
+    levelLimitM: null,
     alternativeLatitude: null,
     alternativeLongitude: null,
     isConsistent: true,

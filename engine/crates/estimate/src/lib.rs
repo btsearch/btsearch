@@ -6,6 +6,7 @@ pub mod firmness;
 pub mod grid;
 pub mod group;
 pub mod input;
+pub mod level_limit;
 pub mod objective;
 pub mod shape;
 pub mod snap;

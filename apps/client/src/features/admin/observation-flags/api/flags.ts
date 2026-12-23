@@ -7,6 +7,7 @@ import type {
 } from "@openbts/shared/contract";
 import { infiniteQueryOptions, queryOptions, skipToken } from "@tanstack/react-query";
 
+import { SITE_FLAG_KINDS } from "../model/kinds";
 import { type FlagListParams, observationFlagKeys } from "./keys";
 import { API_V2_BASE, JSON_HEADERS, appendList, fetchJson, fetchV2Data } from "@/lib/api";
 
@@ -69,6 +70,20 @@ export function stationFlagsQueryOptions(stationId: number | null, kind: Observa
             const page = await fetchFlagList(query, signal);
             return page.data;
           },
+    staleTime: 0,
+  });
+}
+
+export function siteFlagQueryOptions(observedSiteIds: readonly number[]) {
+  return queryOptions({
+    queryKey: observationFlagKeys.siteFlag(observedSiteIds),
+    queryFn: async ({ signal }) => {
+      const query = new URLSearchParams({ statuses: OPEN_STATUS, sort: "-createdAt", limit: "1" });
+      appendList(query, "observedSiteIds", observedSiteIds);
+      appendList(query, "kinds", SITE_FLAG_KINDS);
+      const page = await fetchFlagList(query, signal);
+      return page.data[0] ?? null;
+    },
     staleTime: 0,
   });
 }

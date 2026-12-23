@@ -1,4 +1,4 @@
-import { observationFlags } from "@openbts/drizzle";
+import { observationFlags, siteGroups } from "@openbts/drizzle";
 import { createInsertSchema } from "drizzle-orm/zod";
 import { expect, it, vi } from "vitest";
 import type { z } from "zod/v4";
@@ -19,6 +19,7 @@ import {
   addStation,
   addUser,
   added,
+  estimateSite,
 } from "../../../../../helpers/crowdWorld.js";
 import { bandFlagRow, pciFlagRow } from "../../../../../helpers/flagFixtures.js";
 import { injectMutation } from "../../../../../helpers/mutationAssertions.js";
@@ -155,6 +156,35 @@ describeOnCrowdDatabase("GET /observed/flags", () => {
       const admin = await staffSession(tx, flags, "admin");
 
       expect(await listedIds("/observed/flags?station=1040200", admin)).toEqual([flags.stationFlag]);
+    }));
+
+  it("finds a flag about an observed site by its eNBID", () =>
+    rolledBack(async (tx) => {
+      const flags = await addFlags(tx);
+      const admin = await staffSession(tx, flags, "admin");
+
+      expect(await listedIds("/observed/flags?station=1040201", admin)).toEqual([flags.siteFlag]);
+    }));
+
+  it("finds a group's flag, which names its lead, by the gNBID of another member", () =>
+    rolledBack(async (tx) => {
+      const flags = await addFlags(tx);
+      const memberId = await addObservedSite(tx, PLMN, 1_040_202, "NR");
+      const members = [flags.observedSiteId, memberId];
+      for (const siteId of members) await estimateSite(tx, siteId, [-40.4, 35.3]);
+      await tx
+        .insert(siteGroups)
+        .values(members.map((observedSiteId) => ({ observedSiteId, algorithmVersion: 1, leadSiteId: flags.observedSiteId })));
+
+      expect(await listedIds("/observed/flags?station=1040202", await staffSession(tx, flags, "admin"))).toEqual([flags.siteFlag]);
+    }));
+
+  it("narrows the list to a region's stations and observed sites", () =>
+    rolledBack(async (tx) => {
+      const flags = await addFlags(tx);
+      const admin = await staffSession(tx, flags, "admin");
+
+      expect(await listedIds(`/observed/flags?regionIds=${flags.editedRegion}`, admin)).toEqual([flags.stationFlag, flags.siteFlag]);
     }));
 
   it("narrows the list to an operator's stations and to the sites observed under its networks", () =>

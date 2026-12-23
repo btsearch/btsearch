@@ -76,6 +76,7 @@ type EstimateOptions = {
   isConsistent?: boolean;
   personCount?: number;
   maxDistanceM?: number;
+  levelLimitM?: number;
 };
 
 function regionEditor(regionId: number): ActorAccess {
@@ -152,6 +153,7 @@ function estimateValues({
   isConsistent = true,
   personCount = 2,
   maxDistanceM = ESTIMATE.maxDistanceM,
+  levelLimitM,
 }: EstimateOptions) {
   return {
     ...ESTIMATE,
@@ -162,6 +164,7 @@ function estimateValues({
     uncertaintyM,
     isConsistent,
     personCount,
+    levelLimitM,
   };
 }
 
@@ -310,6 +313,7 @@ describeOnCrowdDatabase("the estimated site read", () => {
         radiusMeters: 206,
         confidence: 0.95,
         ellipse: { majorMeters: 240, minorMeters: 150, azimuthDegrees: 35 },
+        levelLimitMeters: null,
         alternative: null,
       });
       expect(toObservedSite(await site(onLocation))).toMatchObject({
@@ -352,6 +356,25 @@ describeOnCrowdDatabase("the estimated site read", () => {
         lastSeenOn: "2099-01-09",
       });
       expect(toObservedSite(await site(matched))).toMatchObject({ enbid: 202, groupId: null, latitude: 41.151, status: "matched" });
+    }));
+
+  it("answers a site with its own level limit, and a group's member with the group's, also when the group has none", () =>
+    withWorld(async (world) => {
+      const limited = { uncertaintyM: 6000, levelLimitM: 1500 };
+      const [alone, lead, member, otherLead, otherMember] = [
+        await addSite(world, 210),
+        await addSite(world, 211),
+        await addSite(world, 212),
+        await addSite(world, 213),
+        await addSite(world, 214),
+      ];
+      for (const id of [alone, lead, member, otherLead, otherMember]) await estimate(world, id, limited);
+      await group(world, [lead, member], { uncertaintyM: 6000, levelLimitM: 3500 });
+      await group(world, [otherLead, otherMember], { uncertaintyM: 6000 });
+
+      expect(toObservedSite(await site(alone)).placement).toMatchObject({ radiusMeters: 1500, levelLimitMeters: 1500 });
+      expect(toObservedSite(await site(member)).placement).toMatchObject({ radiusMeters: 3500, levelLimitMeters: 3500 });
+      expect(toObservedSite(await site(otherMember)).placement).toMatchObject({ radiusMeters: 6000, levelLimitMeters: null });
     }));
 
   it("places a matched site at its station over a snap, and a suggested one, an ignored one and one whose station has no location at their fit", () =>

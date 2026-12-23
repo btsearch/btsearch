@@ -60,6 +60,8 @@ export function isFlagKind(value: unknown): value is ObservationFlagKind {
 
 export const FLAG_KINDS: readonly ObservationFlagKind[] = Object.keys(KIND_RULES).filter(isFlagKind);
 
+export const SITE_FLAG_KINDS = FLAG_KINDS.filter((kind) => KIND_RULES[kind].group === "sites" || KIND_RULES[kind].isAboutSite);
+
 export const FLAG_KIND_GROUPS = FLAG_GROUPS.map((group) => ({ group, kinds: FLAG_KINDS.filter((kind) => KIND_RULES[kind].group === group) }));
 
 export function getKindLabel(kind: ObservationFlagKind, t: TFunction): string {

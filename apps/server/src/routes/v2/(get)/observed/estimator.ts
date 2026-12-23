@@ -10,11 +10,11 @@ import type { ReplyPayload } from "../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../interfaces/routes.interface.js";
 
 const schemaRoute = {
-  summary: "Get the estimator's calibration",
+  summary: "Get the estimator's calibration and limits",
   description:
-    "The calibration that new site estimates are made with, so that you can estimate a site from your own readings as the server does. " +
+    "The calibration and limits that new site estimates are made with, so that you can estimate a site from your own readings as the server does. " +
     "Your phone's timing-advance calibration and error models are on its device, in `GET /measurements/devices/{id}`. " +
-    "Each value is the newest one fitted in the 7 nights up to the newest calibration run. Estimates made earlier keep the calibration they were made with. " +
+    "Each ellipse scale and level model is the newest one fitted in the 7 nights up to the newest calibration run. Estimates made earlier keep the calibration they were made with. " +
     "The answer is the same for everyone and can be up to an hour old.",
   querystring: z.object({}).strict(),
   response: {

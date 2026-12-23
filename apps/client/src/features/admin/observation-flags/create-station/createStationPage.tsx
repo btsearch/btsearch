@@ -13,6 +13,7 @@ import { createStationFromSite, invalidateSiteQueries, siteGroupQueryOptions } f
 import { ConflictStrip } from "../components/conflictStrip";
 import { type FlagsAccess, FlagsAccessState, MeasurementsOffNotice, useFlagsAccess } from "../components/flagsAccess";
 import { type QueueConflict, isForbidden, readQueueConflict } from "../model/conflicts";
+import type { FlagOfKind } from "../model/kinds";
 import { EstimateOverlay } from "./estimateOverlay";
 import { toSuggestionSnapshot } from "./suggestionDraft";
 import { ForbiddenState } from "@/components/auth/requireRole";
@@ -141,8 +142,12 @@ function readSuggestion(flag: ObservationFlag | null): StationCreate | null {
   return flag?.kind === "unmatchedSite" ? flag.suggestion : null;
 }
 
+function isClosedByCreating(flag: ObservationFlag | null): flag is FlagOfKind<"unmatchedSite" | "positionShifts"> {
+  return flag?.kind === "unmatchedSite" || flag?.kind === "positionShifts";
+}
+
 function listGroupIds(site: ObservedSite, flag: ObservationFlag | null): number[] {
-  if (flag?.kind === "unmatchedSite" || flag?.kind === "positionShifts") return flag.evidence.observedSiteIds;
+  if (isClosedByCreating(flag)) return flag.evidence.observedSiteIds;
   return [site.id];
 }
 
@@ -184,6 +189,7 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
   const isBusy = createMutation.isPending || createMutation.isSuccess;
   const edit = useStationDraft({ ...sessionInput, stationId: null, canEdit: !isBusy });
   const feedback = useSaveFeedback(edit);
+  const closedFlag = flag?.status === "open" && isClosedByCreating(flag) ? flag : null;
   const groupNames = useGroupNames(site, flag);
   const siteName = getEstimatedSiteName(site);
   const names = new Intl.ListFormat(i18n.language, { style: "long", type: "conjunction" }).format(groupNames);
@@ -205,7 +211,7 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
   }
 
   function leaveAfterCreate(station: StationRecord) {
-    if (flag === null) {
+    if (closedFlag === null) {
       toast.success(t("stations:toast.created"));
       void navigate({
         to: "/admin/stations/$id",
@@ -216,8 +222,8 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
       });
       return;
     }
-    toast.success(t("observationFlags.createStation.created", { id: flag.id }));
-    void navigate({ to: "/admin/observation-flags", search: { flag: flag.id }, replace: true, ignoreBlocker: true });
+    toast.success(t("observationFlags.createStation.created", { id: closedFlag.id }));
+    void navigate({ to: "/admin/observation-flags", search: { flag: closedFlag.id }, replace: true, ignoreBlocker: true });
   }
 
   function createStation(reveal: RevealField) {
@@ -250,7 +256,7 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
   if (draft.station.siteId.trim() !== "") siteIdHint = t("observationFlags.createStation.siteIdHint.withId");
   else if (nodeName !== null) siteIdHint = t("observationFlags.createStation.siteIdHint.withoutId", { name: nodeName });
 
-  const subtitleKey = flag === null ? "observationFlags.createStation.linksSites" : "observationFlags.createStation.closesFlagAndLinksSites";
+  const subtitleKey = closedFlag === null ? "observationFlags.createStation.linksSites" : "observationFlags.createStation.closesFlagAndLinksSites";
   const hasSuggestedCells = (suggestion?.cells?.length ?? 0) > 0;
   const azimuthsText =
     prefill.sectors.length > 0 ? t("observationFlags.createStation.azimuthsMeasured") : t("observationFlags.createStation.azimuthsNone");
@@ -323,7 +329,7 @@ function SiteStationEditor({ site, flag, prefill, suggestion, isSwitchedOff }: S
               {t("observationFlags.createStation.fromSite", { name: siteName })}
             </span>
           }
-          subtitle={t(subtitleKey, { count: groupNames.length, names, id: flag?.id })}
+          subtitle={t(subtitleKey, { count: groupNames.length, names, id: closedFlag?.id })}
           onBack={goBack}
         />
       }

@@ -11,7 +11,7 @@ const schemaRoute = {
   summary: "Ignore an estimated site, or link it to a station",
   description:
     "Send `ignore` with a reason for a site that will not become a station in the database, such as a femtocell or a temporary mast. " +
-    "It stays ignored until it gets new cells or its estimate moves beyond its radius. " +
+    "It stays ignored until it gets new cells or its estimate moves beyond its radius, before any `levelLimitMeters`. " +
     "Send `handLink` to link the site to a station by hand. The matcher never changes a link you made. " +
     "A linked site is shown at the station's location, and its `regionId` stays that of the fit or the place it snapped to. " +
     "Each request carries one of the two. An ignore replaces a link made by hand, and a link replaces an ignore. " +

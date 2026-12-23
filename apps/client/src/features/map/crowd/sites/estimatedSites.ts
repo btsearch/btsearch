@@ -113,7 +113,7 @@ export function readEstimatePlace({ latitude, longitude, placement }: ObservedSi
   const { fit, snap } = placement;
   if (fit === undefined) return { latitude: null, longitude: null, placement: null };
   if (snap) return { latitude: snap.latitude, longitude: snap.longitude, placement: snap };
-  return { latitude: fit.latitude, longitude: fit.longitude, placement: { kind: "fit", ...fit } };
+  return { latitude: fit.latitude, longitude: fit.longitude, placement: { kind: "fit", ...fit, levelLimitMeters: null } };
 }
 
 export function readEstimatePoint(site: ObservedSite): { latitude: number; longitude: number } | null {
@@ -196,7 +196,8 @@ export function readHighestPeople(sites: readonly ObservedSite[]): number | null
 }
 
 export function hasTooFewReadings({ placement, evidence, notPublicReasons }: ObservedSite): boolean {
-  return placement?.kind === "fit" && evidence?.timingAdvanceShare === 0 && notPublicReasons.includes("looseFit");
+  if (placement?.kind !== "fit" || placement.levelLimitMeters !== null) return false;
+  return evidence?.timingAdvanceShare === 0 && notPublicReasons.includes("looseFit");
 }
 
 export function readSiteVisibility(entry: EstimatedSiteEntry, isStaff: boolean, t: TFunction): SiteVisibility {
