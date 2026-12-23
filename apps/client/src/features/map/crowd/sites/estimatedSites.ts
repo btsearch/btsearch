@@ -35,7 +35,7 @@ type EstimatedSiteFilter = {
 
 export type SeenDays = { firstSeenOn: string; lastSeenOn: string };
 
-export type SiteVisibility = { isOwn: boolean; staffReasons: string | null };
+export type SiteVisibility = { isOwn: boolean; needsOnlyConfirmation: boolean; staffReasons: string | null };
 
 export type SuggestedStation = { site: ObservedSite; stationId: number };
 
@@ -195,12 +195,18 @@ export function readHighestPeople(sites: readonly ObservedSite[]): number | null
   return counts.length === 0 ? null : Math.max(...counts);
 }
 
-export function readSiteVisibility(entry: EstimatedSiteEntry, isStaff: boolean, t: TFunction): SiteVisibility {
-  const isOwn = entry.source === "mine" && !entry.site.isPublic;
-  if (isOwn || !isStaff || entry.site.isPublic) return { isOwn, staffReasons: null };
+export function hasTooFewReadings({ placement, evidence, notPublicReasons }: ObservedSite): boolean {
+  return placement?.kind === "fit" && evidence?.timingAdvanceShare === 0 && notPublicReasons.includes("looseFit");
+}
 
-  const reasons = entry.site.notPublicReasons.filter((reason) => !HIDDEN_STAFF_REASONS.has(reason));
-  return { isOwn, staffReasons: reasons.map((reason) => t(`main:crowd.notPublicReasons.${reason}`)).join(", ") };
+export function readSiteVisibility(entry: EstimatedSiteEntry, isStaff: boolean, t: TFunction): SiteVisibility {
+  const { isPublic, notPublicReasons } = entry.site;
+  const isOwn = entry.source === "mine" && !isPublic;
+  const needsOnlyConfirmation = isOwn && notPublicReasons.every((reason) => reason === "unconfirmed");
+  if (isOwn || !isStaff || isPublic) return { isOwn, needsOnlyConfirmation, staffReasons: null };
+
+  const reasons = notPublicReasons.filter((reason) => !HIDDEN_STAFF_REASONS.has(reason));
+  return { isOwn, needsOnlyConfirmation, staffReasons: reasons.map((reason) => t(`main:crowd.notPublicReasons.${reason}`)).join(", ") };
 }
 
 export function describeMeasuredBy(sites: readonly ObservedSite[], isOwn: boolean, language: string, t: TFunction): string | null {

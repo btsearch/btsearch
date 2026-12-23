@@ -316,6 +316,7 @@
       "share": "Share station",
       "radius": "Within {{radius}} ({{confidence}}%)",
       "radiusHint": "There's a {{confidence}}% chance the station is within this radius",
+      "tooFewReadings": "Too few readings to place the station",
       "onLocation": "At location: {{address}} ({{probability}}%)",
       "onNamedRegisterSite": "At a station from the {{register}} register: {{address}} ({{probability}}%)",
       "onRegisterSite": "At a station from the register: {{address}} ({{probability}}%)",

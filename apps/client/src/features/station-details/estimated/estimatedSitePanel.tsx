@@ -124,7 +124,7 @@ export function EstimatedSiteDialogPanel({
   const shareTitle = `${name} (${operatorName})`;
 
   let visibilityStrip: VisibilityStripProps | null = null;
-  if (visibility.isOwn) visibilityStrip = { note: t("main:crowd.popup.ownNote"), reasons: "" };
+  if (visibility.needsOnlyConfirmation) visibilityStrip = { note: t("main:crowd.popup.ownNote"), reasons: "" };
   else if (visibility.staffReasons !== null) visibilityStrip = { note: t("main:crowd.popup.staffNote"), reasons: visibility.staffReasons };
 
   const switchOperator = (operator: EstimatedSiteOperator) => {

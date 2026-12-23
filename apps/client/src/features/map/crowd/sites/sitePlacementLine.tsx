@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { type MapLookups, getOperatorLook } from "../../data/mapLookups";
 import { observedSiteQueryOptions } from "../api/observedQueries";
-import { getEstimatedSiteName } from "./estimatedSites";
+import { getEstimatedSiteName, hasTooFewReadings } from "./estimatedSites";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCountrySourceName } from "@/features/official/queries";
@@ -101,6 +101,7 @@ export function SitePlacementLine({ site, lookups }: SitePlacementLineProps) {
   const { t } = useTranslation("main");
   const { placement, countryCode } = site;
   if (placement === null) return null;
+  if (hasTooFewReadings(site)) return <p className="text-[11px] text-muted-foreground">{t("crowd.popup.tooFewReadings")}</p>;
 
   if (placement.kind === "fit") {
     const confidence = toPercent(placement.confidence);

@@ -181,7 +181,7 @@ export function EstimatedSitePopupContent({ marker, lookups, isStaff, onClose, o
             {t("crowd.popup.ignored", { reason: site.ignore.reason, date: formatShortDate(site.ignore.ignoredAt, language) })}
           </p>
         ) : null}
-        {visibility.isOwn ? <VisibilityNote>{t("crowd.popup.ownNote")}</VisibilityNote> : null}
+        {visibility.needsOnlyConfirmation ? <VisibilityNote>{t("crowd.popup.ownNote")}</VisibilityNote> : null}
         {visibility.staffReasons === null ? null : (
           <VisibilityNote>
             {visibility.staffReasons === "" ? t("crowd.popup.staffNote") : t("crowd.popup.staffNoteReasons", { reasons: visibility.staffReasons })}

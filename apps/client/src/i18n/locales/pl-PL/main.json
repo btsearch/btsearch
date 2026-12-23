@@ -326,6 +326,7 @@
       "share": "Udostępnij stację",
       "radius": "W promieniu {{radius}} ({{confidence}}%)",
       "radiusHint": "Z prawdopodobieństwem {{confidence}}% stacja jest w tym promieniu",
+      "tooFewReadings": "Za mało pomiarów, żeby wskazać położenie stacji",
       "onLocation": "W lokalizacji: {{address}} ({{probability}}%)",
       "onNamedRegisterSite": "W lokalizacji stacji z rejestru {{register}}: {{address}} ({{probability}}%)",
       "onRegisterSite": "W lokalizacji stacji z rejestru: {{address}} ({{probability}}%)",
