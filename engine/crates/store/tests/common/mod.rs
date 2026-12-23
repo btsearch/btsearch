@@ -58,7 +58,9 @@ const RESET: &str = "
       observations.person_trail_bins, observations.contributor_months, observations.trail_dirty_tiles, observations.engine_runs,
       observations.engine_heartbeats, observations.country_outline_versions, observations.devices, observations.device_models,
       observations.socs, observations.board_socs, observations.readers, observations.contributors, observations.ta_groups,
-      observations.candidates, observations.candidate_sources, observations.calibration_runs, observations.evaluation_runs CASCADE;
+      observations.candidates, observations.candidate_sources, observations.calibration_runs, observations.evaluation_runs,
+      observations.crowd_settings CASCADE;
+    INSERT INTO observations.crowd_settings DEFAULT VALUES;
     DELETE FROM auth.users WHERE email LIKE '%@engine-test.invalid';
     DELETE FROM public.regions WHERE code = 'ZZT';
     DELETE FROM public.operators WHERE full_name = 'engine-test';
@@ -348,7 +350,6 @@ const DIGEST_DUMPS: &[&str] = &[
      JOIN observations.observed_cells a ON a.id = t.observed_cell_id
      JOIN observations.observed_cells b ON b.id = t.other_observed_cell_id",
     "SELECT 'trail_squares', to_jsonb(t) FROM observations.trail_squares t",
-    "SELECT 'trail_levels', to_jsonb(t) FROM observations.trail_levels t",
     "SELECT 'person_trail_bins', to_jsonb(t) FROM observations.person_trail_bins t",
     "SELECT 'contributor_months', to_jsonb(t) FROM observations.contributor_months t",
     "SELECT 'observed_cells ' || concat_ws(' ', c.plmn, c.rat, c.cell_key), jsonb_build_object('site', concat_ws(' ', s.plmn, s.rat, s.node_id))

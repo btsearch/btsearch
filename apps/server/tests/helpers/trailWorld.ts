@@ -1,4 +1,4 @@
-import { bands, cellBins, cellCopies, contributors, countryBands, personTrailBins, trailLevels, trailSquares } from "@openbts/drizzle";
+import { bands, cellBins, cellCopies, contributors, countryBands, personTrailBins, trailSquares } from "@openbts/drizzle";
 import { and, eq } from "drizzle-orm";
 
 import { type Point, quadkeyOf, tileAt } from "../../src/features/observed/tiles/squares.js";
@@ -61,18 +61,8 @@ export async function addTrailSquare(
   tx: DbTx,
   { plmn, rat = "LTE", channel, zoom = 20, bin, held = false, lastSeenOn = "2099-01-12", levels }: TrailSquare,
 ): Promise<void> {
-  await tx.insert(trailSquares).values({ plmn, rat, channel, zoom, bin, held, contributorBits: ONE_PERSON, lastSeenOn });
-  const rows = Object.entries(levels).map(([bucket, sampleCount = 0]) => ({
-    plmn,
-    rat,
-    channel,
-    zoom,
-    bin,
-    held,
-    levelBucket: Number(bucket),
-    sampleCount,
-  }));
-  if (rows.length > 0) await tx.insert(trailLevels).values(rows);
+  const samples = Object.fromEntries(Object.entries(levels).map(([bucket, sampleCount]) => [`level${bucket}Samples`, sampleCount]));
+  await tx.insert(trailSquares).values({ plmn, rat, channel, zoom, bin, held, contributorBits: ONE_PERSON, lastSeenOn, ...samples });
 }
 
 export async function addContributor(tx: DbTx, userId: string): Promise<void> {

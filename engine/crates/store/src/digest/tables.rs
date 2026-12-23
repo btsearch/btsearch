@@ -122,18 +122,33 @@ pub const SAME_READING_PAIRS: Table = Table {
     rest: &[("sample_count", Sum)],
 };
 
+pub const LEVEL_SAMPLES: [&str; 8] = [
+    "level_0_samples",
+    "level_1_samples",
+    "level_2_samples",
+    "level_3_samples",
+    "level_4_samples",
+    "level_5_samples",
+    "level_6_samples",
+    "level_7_samples",
+];
+
 pub const TRAIL_SQUARES: Table = Table {
     name: "trail_squares",
-    counts: &[],
+    counts: &LEVEL_SAMPLES,
     key: &["plmn", "rat", "channel", "zoom", "bin", "held"],
-    rest: &[("contributor_bits", Bits), ("last_seen_on", Last)],
-};
-
-pub const TRAIL_LEVELS: Table = Table {
-    name: "trail_levels",
-    counts: &["sample_count"],
-    key: &["plmn", "rat", "channel", "zoom", "bin", "held", "level_bucket"],
-    rest: &[("sample_count", Sum)],
+    rest: &[
+        ("contributor_bits", Bits),
+        ("last_seen_on", Last),
+        ("level_0_samples", Sum),
+        ("level_1_samples", Sum),
+        ("level_2_samples", Sum),
+        ("level_3_samples", Sum),
+        ("level_4_samples", Sum),
+        ("level_5_samples", Sum),
+        ("level_6_samples", Sum),
+        ("level_7_samples", Sum),
+    ],
 };
 
 pub const PERSON_TRAIL_BINS: Table = Table {
@@ -150,7 +165,7 @@ pub const CONTRIBUTOR_MONTHS: Table = Table {
     rest: &[("sample_count", Sum), ("new_squares", Sum)],
 };
 
-pub const DIGEST: [&Table; 16] = [
+pub const DIGEST: [&Table; 15] = [
     &CELL_BINS,
     &CELL_TA_BINS,
     &CELL_VALUES,
@@ -164,7 +179,6 @@ pub const DIGEST: [&Table; 16] = [
     &CARRIER_SETS,
     &SAME_READING_PAIRS,
     &TRAIL_SQUARES,
-    &TRAIL_LEVELS,
     &PERSON_TRAIL_BINS,
     &CONTRIBUTOR_MONTHS,
 ];

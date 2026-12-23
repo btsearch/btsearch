@@ -6,15 +6,16 @@ use engine_fold::inputs::ReaderVersion;
 use engine_fold::memory::Direction;
 use engine_fold::report::SquareOrigin;
 use serde_json::{Value, json};
+use tokio_postgres::types::ToSql;
 use uuid::Uuid;
 
 use crate::StoreError;
-use crate::digest::Writer;
 use crate::digest::cells::CellIds;
 use crate::digest::tables::{
     CARRIER_SETS, CELL_BINS, CELL_CONTRIBUTORS, CELL_NETWORKS, CELL_READERS, CELL_TA_BINS, CELL_TRANSITIONS, CELL_VALUES, CONTRIBUTOR_MONTHS,
-    HANDOVER_BINS, NEIGHBOUR_BINS, NSA_LINKS, PERSON_TRAIL_BINS, SAME_READING_PAIRS, TRAIL_LEVELS, TRAIL_SQUARES,
+    HANDOVER_BINS, LEVEL_SAMPLES, NEIGHBOUR_BINS, NSA_LINKS, PERSON_TRAIL_BINS, SAME_READING_PAIRS, TRAIL_SQUARES,
 };
+use crate::digest::{CopyWriter, Writer};
 use crate::fold_inputs::rat_of_label;
 use crate::record::reader_id;
 use crate::sql_types::{Date, Label, int, smallint};
@@ -293,24 +294,31 @@ impl Writer<'_> {
         self.merge(copy, &SAME_READING_PAIRS).await
     }
 
-    async fn copy_trail_squares(&self, deltas: &Deltas) -> Result<(), StoreError> {
+    async fn open_trail_squares_copy(&self, deltas: &Deltas) -> Result<CopyWriter, StoreError> {
+        let sign = self.sign();
+        let mut samples: BTreeMap<&TrailSquareKey, [i64; LEVEL_SAMPLES.len()]> = BTreeMap::new();
+        for (key, row) in &deltas.trail_levels {
+            let bucket = samples
+                .entry(&key.square)
+                .or_default()
+                .get_mut(usize::from(key.level_bucket))
+                .ok_or_else(|| StoreError::data(format!("level bucket {} is out of range", key.level_bucket)))?;
+            *bucket += row.sample_count;
+        }
         let mut copy = self.open_table(&TRAIL_SQUARES).await?;
         for (key, row) in &deltas.trail_squares {
-            copy.as_mut()
-                .write(&[
-                    &key.plmn,
-                    &Label(key.rat.as_database_value()),
-                    &int(key.channel)?,
-                    &i16::from(key.zoom),
-                    &(key.bin as i64),
-                    &key.held,
-                    &row.contributor_bits.cast_signed(),
-                    &Date(row.last_seen_on),
-                ])
-                .await?;
+            let rat = Label(key.rat.as_database_value());
+            let channel = int(key.channel)?;
+            let zoom = i16::from(key.zoom);
+            let bin = key.bin as i64;
+            let contributor_bits = row.contributor_bits.cast_signed();
+            let last_seen_on = Date(row.last_seen_on);
+            let levels = samples.get(key).copied().unwrap_or_default().map(|count| int(sign * count)).into_iter().collect::<Result<Vec<_>, _>>()?;
+            let mut values: Vec<&(dyn ToSql + Sync)> = vec![&key.plmn, &rat, &channel, &zoom, &bin, &key.held, &contributor_bits, &last_seen_on];
+            values.extend(levels.iter().map(|count| count as &(dyn ToSql + Sync)));
+            copy.as_mut().write(&values).await?;
         }
-        copy.as_mut().finish().await?;
-        Ok(())
+        Ok(copy)
     }
 
     pub(super) async fn add_trail_squares(
@@ -322,7 +330,7 @@ impl Writer<'_> {
         if deltas.trail_squares.is_empty() {
             return Ok(new_squares);
         }
-        self.copy_trail_squares(deltas).await?;
+        self.open_trail_squares_copy(deltas).await?.as_mut().finish().await?;
         let returning = "RETURNING plmn, rat::text, channel, zoom, bin, held, xmax = 0";
         let rows = self.transaction.query(&format!("{} {returning}", TRAIL_SQUARES.upsert(Direction::Add)), &[]).await?;
         for row in rows.iter().filter(|row| row.get::<_, bool>(6)) {
@@ -341,47 +349,12 @@ impl Writer<'_> {
         Ok(new_squares)
     }
 
-    pub(super) async fn remove_unmeasured_trail_squares(&self, deltas: &Deltas) -> Result<(), StoreError> {
+    pub(super) async fn subtract_trail_squares(&self, deltas: &Deltas) -> Result<(), StoreError> {
         if deltas.trail_squares.is_empty() {
             return Ok(());
         }
-        self.copy_trail_squares(deltas).await?;
-        self.transaction
-            .execute(
-                "DELETE FROM observations.trail_squares t USING pg_temp.delta_trail_squares d
-                 WHERE t.plmn = d.plmn AND t.rat = d.rat AND t.channel = d.channel AND t.zoom = d.zoom AND t.bin = d.bin AND t.held = d.held
-                   AND NOT EXISTS (
-                     SELECT 1 FROM observations.trail_levels l
-                     WHERE l.plmn = t.plmn AND l.rat = t.rat AND l.channel = t.channel AND l.zoom = t.zoom AND l.bin = t.bin AND l.held = t.held
-                   )",
-                &[],
-            )
-            .await?;
-        Ok(())
-    }
-
-    pub(super) async fn trail_levels(&self, deltas: &Deltas) -> Result<(), StoreError> {
-        if deltas.trail_levels.is_empty() {
-            return Ok(());
-        }
-        let sign = self.sign();
-        let mut copy = self.open_table(&TRAIL_LEVELS).await?;
-        for (key, row) in &deltas.trail_levels {
-            let square = &key.square;
-            copy.as_mut()
-                .write(&[
-                    &square.plmn,
-                    &Label(square.rat.as_database_value()),
-                    &int(square.channel)?,
-                    &i16::from(square.zoom),
-                    &(square.bin as i64),
-                    &square.held,
-                    &i16::from(key.level_bucket),
-                    &int(sign * row.sample_count)?,
-                ])
-                .await?;
-        }
-        self.merge(copy, &TRAIL_LEVELS).await
+        let copy = self.open_trail_squares_copy(deltas).await?;
+        self.merge(copy, &TRAIL_SQUARES).await
     }
 
     pub(super) async fn person_trail_bins(&self, deltas: &Deltas) -> Result<(), StoreError> {

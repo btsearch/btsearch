@@ -15,7 +15,7 @@ import {
 } from "@openbts/drizzle";
 import { TIMING_ADVANCE_STEP_METERS } from "@openbts/shared/contract";
 import type { Location, ObservedSiteEvidence, SnapTarget } from "@openbts/shared/contract";
-import { and, asc, desc, eq, exists, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { FastifyRequest } from "fastify";
 
@@ -32,6 +32,7 @@ import { fittedPointOf, snapTargetOf } from "../sites/serialize.js";
 import { squareCenter } from "../tiles/squares.js";
 
 export const MOST_TIMING_ADVANCE_SQUARES = 5000;
+const LEAST_LISTED_PROBABILITY = 0.01;
 
 const otherFit = alias(siteEstimates, "other_fit");
 const candidateOfficialLocation = alias(officialLocations, "candidate_official_location");
@@ -166,7 +167,14 @@ export async function loadCandidates(siteId: number, algorithmVersion: number): 
     .leftJoin(officialSites, eq(officialSites.id, snapTests.officialSiteId))
     .leftJoin(candidateOfficialLocation, eq(candidateOfficialLocation.id, officialSites.location_id))
     .leftJoin(otherFit, and(eq(otherFit.observedSiteId, snapTests.otherSiteId), eq(otherFit.algorithmVersion, snapTests.algorithmVersion)))
-    .where(and(eq(snapTests.observedSiteId, siteId), eq(snapTests.algorithmVersion, algorithmVersion), isNull(snapTests.candidateId)))
+    .where(
+      and(
+        eq(snapTests.observedSiteId, siteId),
+        eq(snapTests.algorithmVersion, algorithmVersion),
+        isNull(snapTests.candidateId),
+        or(gte(snapTests.probability, LEAST_LISTED_PROBABILITY), snapTests.isSnap),
+      ),
+    )
     .orderBy(desc(snapTests.probability), asc(snapTests.id));
 
   return rows.flatMap(({ difference, probability, isSnap, latitude, longitude, ...ids }) => {

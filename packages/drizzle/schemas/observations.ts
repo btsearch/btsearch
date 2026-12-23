@@ -792,6 +792,14 @@ export const trailSquares = ObservationsSchema.table(
     held: boolean("held").notNull(),
     contributorBits: contributorBitsColumn(),
     lastSeenOn: date("last_seen_on").notNull(),
+    level0Samples: integer("level_0_samples").notNull().default(0),
+    level1Samples: integer("level_1_samples").notNull().default(0),
+    level2Samples: integer("level_2_samples").notNull().default(0),
+    level3Samples: integer("level_3_samples").notNull().default(0),
+    level4Samples: integer("level_4_samples").notNull().default(0),
+    level5Samples: integer("level_5_samples").notNull().default(0),
+    level6Samples: integer("level_6_samples").notNull().default(0),
+    level7Samples: integer("level_7_samples").notNull().default(0),
   },
   (t) => [
     primaryKey({ columns: [t.plmn, t.zoom, t.bin, t.rat, t.channel, t.held] }),
@@ -1543,10 +1551,18 @@ export const snapTests = ObservationsSchema.table(
     uniqueIndex("snap_tests_one_snap")
       .on(t.observedSiteId, t.algorithmVersion)
       .where(sql`${t.isSnap}`),
-    index("snap_tests_location_id_idx").on(t.locationId),
-    index("snap_tests_official_site_id_idx").on(t.officialSiteId),
-    index("snap_tests_other_site_id_idx").on(t.otherSiteId),
-    index("snap_tests_candidate_id_idx").on(t.candidateId),
+    index("snap_tests_location_id_idx")
+      .on(t.locationId)
+      .where(sql`${t.locationId} IS NOT NULL`),
+    index("snap_tests_official_site_id_idx")
+      .on(t.officialSiteId)
+      .where(sql`${t.officialSiteId} IS NOT NULL`),
+    index("snap_tests_other_site_id_idx")
+      .on(t.otherSiteId)
+      .where(sql`${t.otherSiteId} IS NOT NULL`),
+    index("snap_tests_candidate_id_idx")
+      .on(t.candidateId)
+      .where(sql`${t.candidateId} IS NOT NULL`),
     check("snap_tests_one_target", sql`num_nonnulls(${t.locationId}, ${t.officialSiteId}, ${t.otherSiteId}, ${t.candidateId}) = 1`),
     check("snap_tests_probability_range", sql`${t.probability} BETWEEN 0 AND 1`),
   ],

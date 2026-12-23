@@ -17,7 +17,7 @@ pub(crate) struct Rules {
     pub matched_sites: bool,
 }
 
-const SNAPPING: Rules = Rules { matched_sites: false };
+pub(crate) const SNAPPING: Rules = Rules { matched_sites: false };
 
 pub(crate) async fn place_sites(
     client: &mut Object,
@@ -42,7 +42,7 @@ pub(crate) async fn place_sites(
             .iter()
             .flat_map(|(shown, site, estimate)| {
                 let candidates = candidates_for(shown, nearby.get(&shown.lead).unwrap_or(&Nearby::default()));
-                snap_rows(shown.lead, site, estimate, &candidates, calibrated)
+                snap_rows(shown.lead, site, estimate, &candidates, calibrated).into_iter().filter(SnapRow::is_stored)
             })
             .collect()
     });

@@ -8,16 +8,15 @@ use engine_geo::plane::distance_meters;
 use tokio_postgres::{Client, GenericClient, Transaction};
 
 use crate::calibrated::{Calibrated, SnapKind, rat_of};
-use crate::nightly::calibrate::{GroundTruth, RIGHT_WITHIN_M, ground_truth, latest_half};
-use crate::nightly::{Half, gnb_lengths, scores};
+use crate::nightly::ground_truth::ground_truth;
+use crate::nightly::scoring::{BATCH, Scored, estimate_batch, scored_of, scoring_sites, test_snaps};
+use crate::nightly::{Half, gnb_lengths, latest_half, scores};
 use crate::sites::grouping::{Facts, find_neighbourhoods, fit_groups, load_facts};
 use crate::sites::inputs::{load_inputs, weighted_centre};
 use crate::sites::placing::Rules;
-use crate::sites::snapping::{Candidate, Nearby, Shown, Target, candidates_for, load_nearby, snap_rows};
-use crate::sites::{SiteInput, in_parallel, own_estimate};
+use crate::sites::{in_parallel, own_estimate};
 use crate::{Database, StoreError};
 
-const BATCH: usize = 64;
 const BASELINE_VERSION: i16 = 0;
 const EVALUATION: Rules = Rules { matched_sites: true };
 const PERCENTILES: [f64; 3] = [0.5, 0.8, 0.95];
@@ -55,13 +54,6 @@ struct Tally {
     scored_neighbourhoods: BTreeSet<i32>,
 }
 
-struct Scored<'a> {
-    input: &'a SiteInput,
-    estimate: &'a Estimate,
-    station_id: i32,
-    station: &'a GroundTruth,
-}
-
 fn percentile(sorted: &[f64], share: f64) -> f64 {
     let rank = ((share * sorted.len() as f64).ceil() as usize).clamp(1, sorted.len().max(1));
     sorted.get(rank - 1).copied().unwrap_or(0.0)
@@ -83,20 +75,6 @@ fn most_sampled_technology(site: &Site) -> Option<Technology> {
 
 async fn site_rats(client: &impl GenericClient, site_ids: &[i32]) -> Result<BTreeMap<i32, String>, StoreError> {
     let rows = client.query("SELECT id, rat::text FROM observations.observed_sites WHERE id = ANY($1) AND rat IS NOT NULL", &[&site_ids]).await?;
-    Ok(rows.iter().map(|row| (row.get(0), row.get(1))).collect())
-}
-
-async fn scoring_sites(client: &impl GenericClient, stations: &BTreeMap<i32, GroundTruth>) -> Result<Vec<(i32, i32)>, StoreError> {
-    let ids: Vec<i32> = stations.keys().copied().collect();
-    let rows = client
-        .query(
-            "SELECT k.observed_site_id, k.station_id FROM observations.site_links k
-             JOIN observations.observed_sites s ON s.id = k.observed_site_id AND s.retired_at IS NULL
-             WHERE k.kind = 'matched' AND k.station_id = ANY($1)
-             ORDER BY 1",
-            &[&ids],
-        )
-        .await?;
     Ok(rows.iter().map(|row| (row.get(0), row.get(1))).collect())
 }
 
@@ -163,80 +141,26 @@ async fn score_errors(client: &impl GenericClient, scored: &[Scored<'_>], tally:
 }
 
 async fn score_snaps(client: &Client, calibrated: &Calibrated, scored: &[Scored<'_>], tally: &mut Tally) -> Result<(), StoreError> {
-    let site_ids: Vec<i32> = scored.iter().map(|site| site.input.site_id).collect();
-    let facts = load_facts(client, &site_ids).await?;
-    let shown: Vec<(&Scored, Shown)> = scored
-        .iter()
-        .filter_map(|site| {
-            let facts = facts.get(&site.input.site_id)?;
-            let shown = Shown {
-                lead: site.input.site_id,
-                members: vec![site.input.site_id],
-                point: site.estimate.point,
-                uncertainty_m: site.estimate.uncertainty_m,
-                plmn: facts.plmn.clone(),
-                operator_id: facts.operator_id,
-            };
-            Some((site, shown))
-        })
-        .collect();
-    let nearby = load_nearby(client, &shown.iter().map(|(_, shown)| shown).collect::<Vec<_>>(), EVALUATION).await?;
-
-    let station_ids: Vec<i32> = scored.iter().map(|site| site.station_id).collect();
-    let linked_sites: BTreeSet<(i32, i32)> = client
-        .query(
-            "SELECT so.station_id, so.official_site_id FROM public.stations_official_sites so WHERE so.station_id = ANY($1)",
-            &[&station_ids],
-        )
-        .await?
-        .iter()
-        .map(|row| (row.get(0), row.get(1)))
-        .collect();
-    let other_ids: Vec<i32> = nearby.values().flat_map(|near| near.other_sites.iter().map(|other| other.id)).collect();
-    let other_locations: BTreeMap<i32, Option<i32>> = client
-        .query(
-            "SELECT k.observed_site_id, st.location_id FROM observations.site_links k JOIN public.stations st ON st.id = k.station_id
-             WHERE k.kind = 'matched' AND k.observed_site_id = ANY($1)",
-            &[&other_ids],
-        )
-        .await?
-        .iter()
-        .map(|row| (row.get(0), row.get(1)))
-        .collect();
-
-    for (site, shown) in &shown {
-        let mut near = nearby.get(&shown.lead).cloned().unwrap_or_else(Nearby::default);
-        near.locations.retain(|location| location.id != site.station.location_id || location.carries_other_operators);
-        let candidates = candidates_for(shown, &near);
-        let is_right = |candidate: &Candidate| match candidate.target {
-            Target::Location(id) => id == site.station.location_id,
-            Target::OfficialSite(id) => {
-                linked_sites.contains(&(site.station_id, id)) || distance_meters(candidate.point, site.station.point) <= RIGHT_WITHIN_M
-            }
-            Target::OtherSite(id) => other_locations.get(&id).copied().flatten() == Some(site.station.location_id),
-            Target::Candidate(_) => distance_meters(candidate.point, site.station.point) <= RIGHT_WITHIN_M,
-        };
-        let rows = tokio::task::block_in_place(|| snap_rows(shown.lead, &site.input.site, site.estimate, &candidates, calibrated));
-        let snapped = rows.iter().find(|row| row.is_snap);
-        let possible: BTreeSet<SnapKind> = rows.iter().filter(|row| is_right(&row.candidate)).map(|row| row.candidate.kind).collect();
+    for tests in test_snaps(client, calibrated, scored, EVALUATION).await? {
+        let snapped = tests.iter().find(|test| test.row.is_snap);
+        let possible: BTreeSet<SnapKind> = tests.iter().filter(|test| test.is_right).map(|test| test.row.candidate.kind).collect();
         for &kind in &possible {
             let counts = tally.snapping.entry(kind).or_default();
             counts.possible += 1;
-            if !snapped.is_some_and(|row| row.candidate.kind == kind && is_right(&row.candidate)) {
+            if !snapped.is_some_and(|test| test.is_right && test.row.candidate.kind == kind) {
                 counts.missed += 1;
             }
         }
-        if let Some(row) = snapped {
-            let right = is_right(&row.candidate);
-            let counts = tally.snapping.entry(row.candidate.kind).or_default();
-            if right {
+        if let Some(test) = snapped {
+            let counts = tally.snapping.entry(test.row.candidate.kind).or_default();
+            if test.is_right {
                 counts.right += 1;
             } else {
                 counts.wrong += 1;
             }
-            let band = ((row.probability * BAND_COUNT as f64).floor() as usize).min(BAND_COUNT - 1);
+            let band = ((test.row.probability * BAND_COUNT as f64).floor() as usize).min(BAND_COUNT - 1);
             tally.bands[band].0 += 1;
-            tally.bands[band].1 += i32::from(right);
+            tally.bands[band].1 += i32::from(test.is_right);
         }
     }
     Ok(())
@@ -307,16 +231,8 @@ pub async fn evaluate(database: &Database, with_gnb_lengths: bool) -> Result<i32
 
     let mut tally = Tally::default();
     for batch in sites.chunks(BATCH) {
-        let station_of: BTreeMap<i32, i32> = batch.iter().copied().collect();
-        let ids: Vec<i32> = batch.iter().map(|&(site_id, _)| site_id).collect();
-        let estimated = in_parallel(load_inputs(&**client, &ids, &calibrated).await?, calibrated.clone(), own_estimate).await?;
-        let scored: Vec<Scored> = estimated
-            .iter()
-            .filter_map(|(input, estimate)| {
-                let station_id = *station_of.get(&input.site_id)?;
-                Some(Scored { input, estimate: estimate.as_ref()?, station_id, station: stations.get(&station_id)? })
-            })
-            .collect();
+        let estimated = estimate_batch(&client, &calibrated, batch).await?;
+        let scored = scored_of(&estimated, batch, &stations);
         score_errors(&**client, &scored, &mut tally).await?;
         score_snaps(&client, &calibrated, &scored, &mut tally).await?;
         score_groups(&client, &calibrated, &scored, &mut tally).await?;

@@ -12,7 +12,7 @@ use tokio_postgres::{Client, Transaction};
 use crate::StoreError;
 use crate::calibrated::{rat_of, technology_of};
 use crate::ground_truth::GROUND_TRUTH;
-use crate::nightly::calibrate::GroundTruth;
+use crate::nightly::ground_truth::GroundTruth;
 use crate::nightly::{Half, stream_rows};
 
 const NEAREST_SQUARE_M: f64 = 100.0;

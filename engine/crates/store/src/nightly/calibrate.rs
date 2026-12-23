@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use engine_estimate::ALGORITHM_VERSION;
 use engine_estimate::calibration::{
@@ -16,22 +17,14 @@ use engine_geo::square::square_centre;
 use tokio_postgres::types::ToSql;
 use tokio_postgres::{Client, GenericClient, Transaction};
 
-use crate::calibrated::{SnapKind, area_classes, rat_of, technology_of, uncalibrated_step_of, window_fits};
+use crate::calibrated::{Calibrated, SnapKind, rat_of, technology_of, uncalibrated_step_of, window_fits};
 use crate::ground_truth::GROUND_TRUTH;
+use crate::nightly::ground_truth::{GroundTruth, ground_truth};
 use crate::nightly::level_models::{fit_level_models, write_level_models};
-use crate::nightly::{Half, stream_rows};
-use crate::reported_codes::REPORTED_CODES;
+use crate::nightly::scoring::{BATCH, SnapTest, estimate_batch, scored_of, scoring_sites, test_snaps};
+use crate::nightly::{Half, latest_half, stream_rows};
+use crate::sites::placing::SNAPPING;
 use crate::{Database, StoreError};
-
-pub(crate) const RIGHT_WITHIN_M: f64 = 50.0;
-
-#[derive(Debug, Clone)]
-pub(crate) struct GroundTruth {
-    pub point: Point,
-    pub location_id: i32,
-    pub area_class: AreaClass,
-    pub country_code: String,
-}
 
 #[derive(Debug, Clone, Copy)]
 struct TaRow {
@@ -140,36 +133,6 @@ fn kind_slot(kind: SnapKind, carries_operator: bool) -> Option<usize> {
     }
     let position = SnapKind::ALL.iter().position(|&candidate| candidate == kind)?;
     Some(position * 2 + usize::from(carries_operator))
-}
-
-pub(crate) async fn latest_half(client: &impl GenericClient) -> Result<Option<Half>, StoreError> {
-    let row = client.query_opt("SELECT station_half::text FROM observations.calibration_runs ORDER BY run_at DESC, id DESC LIMIT 1", &[]).await?;
-    Ok(row.map(|row| Half::of_label(row.get(0))))
-}
-
-pub(crate) async fn ground_truth(client: &impl GenericClient, half: Half) -> Result<BTreeMap<i32, GroundTruth>, StoreError> {
-    let rows = client
-        .query(
-            &format!(
-                "SELECT st.id, l.latitude, l.longitude, st.location_id, r.country_code::text FROM public.stations st
-                 JOIN public.locations l ON l.id = st.location_id
-                 JOIN public.regions r ON r.id = l.region_id
-                 WHERE st.id % 2 = $1 AND {GROUND_TRUTH}"
-            ),
-            &[&half.parity()],
-        )
-        .await?;
-    let places: Vec<(i32, Point)> = rows.iter().map(|row| (row.get(0), Point::new(row.get(1), row.get(2)))).collect();
-    let classes = area_classes(client, &places).await?;
-    Ok(rows
-        .iter()
-        .zip(places)
-        .map(|(row, (id, point))| {
-            let area_class = classes.get(&id).copied().unwrap_or(AreaClass::Country);
-            let truth = GroundTruth { point, location_id: row.get(3), area_class, country_code: row.get(4) };
-            (id, truth)
-        })
-        .collect())
 }
 
 async fn timing_advance_rows(client: &Client, half: Half, stations: &BTreeMap<i32, GroundTruth>) -> Result<TimingAdvanceRows, StoreError> {
@@ -288,64 +251,24 @@ async fn ellipse_misses(client: &impl GenericClient, half: Half) -> Result<Vec<E
         .collect())
 }
 
-async fn snap_cases(client: &impl GenericClient, half: Half) -> Result<Vec<SnapCase>, StoreError> {
-    let rows = client
-        .query(
-            &format!(
-                "SELECT t.observed_site_id, t.difference,
-                   CASE WHEN t.location_id IS NOT NULL THEN 'location'
-                        WHEN t.official_site_id IS NOT NULL AND EXISTS (
-                          SELECT 1 FROM observations.site_official_links n WHERE n.observed_site_id = t.observed_site_id AND n.official_site_id = t.official_site_id
-                        ) THEN 'officialSiteByIdentity'
-                        WHEN t.official_site_id IS NOT NULL THEN 'officialSite'
-                        WHEN t.other_site_id IS NOT NULL THEN 'observedSite'
-                        ELSE 'candidate' END,
-                   CASE WHEN t.location_id IS NOT NULL THEN EXISTS (SELECT 1 FROM public.stations s2 WHERE s2.location_id = t.location_id AND s2.operator_id = p.operator_id)
-                        WHEN t.official_site_id IS NOT NULL THEN EXISTS (SELECT 1 FROM official.sites os WHERE os.id = t.official_site_id AND os.operator_id = p.operator_id)
-                        ELSE false END,
-                   CASE WHEN t.location_id IS NOT NULL THEN t.location_id = st.location_id
-                        WHEN t.official_site_id IS NOT NULL THEN EXISTS (
-                          SELECT 1 FROM public.stations_official_sites so
-                          WHERE so.station_id = st.id AND so.official_site_id = t.official_site_id
-                        ) OR EXISTS (
-                          SELECT 1 FROM official.sites os JOIN official.locations ol ON ol.id = os.location_id
-                          WHERE os.id = t.official_site_id AND ST_DistanceSphere(ol.point, l.point) <= $3
-                        )
-                        WHEN t.other_site_id IS NOT NULL THEN EXISTS (
-                          SELECT 1 FROM observations.site_links k2 JOIN public.stations s3 ON s3.id = k2.station_id
-                          WHERE k2.observed_site_id = t.other_site_id AND k2.kind = 'matched' AND s3.location_id = st.location_id
-                        )
-                        ELSE EXISTS (SELECT 1 FROM observations.candidates c WHERE c.id = t.candidate_id AND ST_DistanceSphere(c.point, l.point) <= $3) END,
-                   t.location_id IS NOT NULL AND t.location_id = st.location_id
-                     AND NOT EXISTS (SELECT 1 FROM public.stations s4 WHERE s4.location_id = st.location_id AND s4.operator_id IS DISTINCT FROM st.operator_id)
-                 FROM observations.snap_tests t
-                 JOIN observations.site_links k ON k.observed_site_id = t.observed_site_id AND k.kind = 'matched'
-                 JOIN observations.observed_sites tested ON tested.id = t.observed_site_id
-                 LEFT JOIN {REPORTED_CODES} p ON p.reported_code = tested.plmn
-                 JOIN public.stations st ON st.id = k.station_id
-                 JOIN public.locations l ON l.id = st.location_id
-                 WHERE t.algorithm_version = $2 AND st.id % 2 = $1 AND {GROUND_TRUTH}
-                 ORDER BY 1, 2"
-            ),
-            &[&half.parity(), &ALGORITHM_VERSION, &RIGHT_WITHIN_M],
-        )
-        .await?;
-    let mut cases: BTreeMap<i32, SnapCase> = BTreeMap::new();
-    for row in &rows {
-        let is_left_out: bool = row.get(5);
-        if is_left_out {
-            continue;
+async fn snap_cases(client: &Client, stations: &BTreeMap<i32, GroundTruth>) -> Result<Vec<SnapCase>, StoreError> {
+    let calibrated = Arc::new(Calibrated::latest(client).await?);
+    let sites = scoring_sites(client, stations).await?;
+    let mut cases = Vec::new();
+    for batch in sites.chunks(BATCH) {
+        let estimated = estimate_batch(client, &calibrated, batch).await?;
+        for tests in test_snaps(client, &calibrated, &scored_of(&estimated, batch, stations), SNAPPING).await? {
+            let mut tested: Vec<(usize, SnapTest)> =
+                tests.into_iter().filter_map(|test| Some((kind_slot(test.row.candidate.kind, test.row.candidate.carries_operator)?, test))).collect();
+            if tested.is_empty() {
+                continue;
+            }
+            tested.sort_by(|(_, a), (_, b)| a.row.difference.total_cmp(&b.row.difference));
+            let right = tested.iter().position(|(_, test)| test.is_right);
+            cases.push(SnapCase { tested: tested.iter().map(|(slot, test)| (*slot, test.row.difference)).collect(), right });
         }
-        let Some(slot) = SnapKind::of_label(row.get(2)).and_then(|kind| kind_slot(kind, row.get(3))) else {
-            continue;
-        };
-        let case = cases.entry(row.get(0)).or_insert_with(|| SnapCase { tested: Vec::new(), right: None });
-        if row.get::<_, bool>(4) && case.right.is_none() {
-            case.right = Some(case.tested.len());
-        }
-        case.tested.push((slot, f64::from(row.get::<_, f32>(1))));
     }
-    Ok(cases.into_values().collect())
+    Ok(cases)
 }
 
 pub async fn recalibrate(database: &Database) -> Result<i32, StoreError> {
@@ -359,7 +282,7 @@ pub async fn recalibrate(database: &Database) -> Result<i32, StoreError> {
     let level_models = fit_level_models(&client, half, &stations).await?;
     let models = model_samples(&**client, half).await?;
     let ellipse_scales = fit_ellipse_scales(&ellipse_misses(&**client, half).await?);
-    let cases = snap_cases(&**client, half).await?;
+    let cases = snap_cases(&client, &stations).await?;
 
     let transaction = client.transaction().await?;
     let run_id: i32 = transaction

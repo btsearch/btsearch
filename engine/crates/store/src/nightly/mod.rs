@@ -1,8 +1,10 @@
 pub mod calibrate;
 pub mod evaluate;
 mod gnb_lengths;
+mod ground_truth;
 mod level_models;
 mod scores;
+mod scoring;
 
 use futures_util::StreamExt;
 use tokio_postgres::types::ToSql;
@@ -41,6 +43,11 @@ impl Half {
             Self::Odd => 1,
         }
     }
+}
+
+pub(crate) async fn latest_half(client: &impl GenericClient) -> Result<Option<Half>, StoreError> {
+    let row = client.query_opt("SELECT station_half::text FROM observations.calibration_runs ORDER BY run_at DESC, id DESC LIMIT 1", &[]).await?;
+    Ok(row.map(|row| Half::of_label(row.get(0))))
 }
 
 pub(crate) async fn stream_rows(

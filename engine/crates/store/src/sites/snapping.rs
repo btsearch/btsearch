@@ -14,6 +14,7 @@ use crate::sites::placing::Rules;
 
 const SAME_PLACE_M: f64 = 50.0;
 const STANDS_FOR_REACH: f64 = 2.0;
+const LEAST_STORED_PROBABILITY: f64 = 0.01;
 
 const AROUND: &str = "unnest($1::int[], $2::float8[], $3::float8[], $4::float8[]) AS q(lead, longitude, latitude, reach)";
 const NEAR: &str = "ST_SetSRID(ST_MakePoint(q.longitude, q.latitude), 4326), q.reach / ($5 * cos(radians(q.latitude)))";
@@ -83,6 +84,12 @@ pub(crate) struct SnapRow {
     pub difference: f64,
     pub probability: f64,
     pub is_snap: bool,
+}
+
+impl SnapRow {
+    pub(crate) fn is_stored(&self) -> bool {
+        self.is_snap || self.probability >= LEAST_STORED_PROBABILITY || matches!(self.candidate.target, Target::OtherSite(_))
+    }
 }
 
 fn is_same_operator(shown: &Shown, plmn: &str, operator_id: Option<i32>) -> bool {
@@ -265,7 +272,12 @@ pub(crate) async fn load_nearby(client: &impl GenericClient, shown: &[&Shown], r
 
 pub(crate) async fn write_snap_tests(transaction: &Transaction<'_>, affected: &[i32], snaps: &[SnapRow]) -> Result<(), StoreError> {
     transaction
-        .execute("DELETE FROM observations.snap_tests WHERE observed_site_id = ANY($1) AND algorithm_version = $2", &[&affected, &ALGORITHM_VERSION])
+        .execute(
+            "DELETE FROM observations.snap_tests
+             WHERE observed_site_id = ANY($1)
+               AND (algorithm_version = $2 OR algorithm_version < (SELECT least(published_algorithm_version, $2) FROM observations.crowd_settings))",
+            &[&affected, &ALGORITHM_VERSION],
+        )
         .await?;
     let column = |pick: fn(Target) -> Option<i32>| -> Vec<Option<i32>> { snaps.iter().map(|snap| pick(snap.candidate.target)).collect() };
     let leads: Vec<i32> = snaps.iter().map(|snap| snap.lead).collect();
@@ -319,6 +331,19 @@ mod tests {
 
     fn targets(candidates: Vec<Candidate>) -> Vec<Target> {
         candidates.into_iter().map(|candidate| candidate.target).collect()
+    }
+
+    fn row(target: Target, probability: f64, is_snap: bool) -> SnapRow {
+        let candidate = Candidate { target, point: HERE, kind: SnapKind::Location, carries_operator: false };
+        SnapRow { lead: 1, candidate, difference: 3.0, probability, is_snap }
+    }
+
+    #[test]
+    fn unlikely_places_are_stored_only_when_something_reads_them() {
+        assert!(row(Target::Location(10), 0.2, false).is_stored());
+        assert!(row(Target::Candidate(10), 0.001, true).is_stored(), "the snap");
+        assert!(row(Target::OtherSite(20), 0.001, false).is_stored(), "a change of the other site re-estimates this one");
+        assert!(!row(Target::Location(10), 0.001, false).is_stored());
     }
 
     #[test]

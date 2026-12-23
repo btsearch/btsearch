@@ -1,5 +1,4 @@
-import { countries, operators, personTrailBins, trailLevels, trailSquares } from "@openbts/drizzle";
-import { HIGHEST_LEVEL_BUCKET } from "@openbts/shared/contract";
+import { countries, operators, personTrailBins, trailSquares } from "@openbts/drizzle";
 import type { MyTrailTileQuery, TrailTileQuery } from "@openbts/shared/contract";
 import { type SQL, and, between, eq, inArray, or, sql } from "drizzle-orm";
 
@@ -17,7 +16,17 @@ import { EMPTY_TILE, PERSON_TRAIL_ZOOM, TRAIL_MIN_ZOOM, type TileSquares, buildT
 type TrailView = "public" | "staff";
 type TrailNetwork = { plmn: string; operatorId: number; countryCode: string; isPublic: boolean };
 
-const LEVEL_BUCKETS = Array.from({ length: HIGHEST_LEVEL_BUCKET + 1 }, (_, bucket) => bucket);
+const LEVEL_SAMPLES = [
+  trailSquares.level0Samples,
+  trailSquares.level1Samples,
+  trailSquares.level2Samples,
+  trailSquares.level3Samples,
+  trailSquares.level4Samples,
+  trailSquares.level5Samples,
+  trailSquares.level6Samples,
+  trailSquares.level7Samples,
+];
+const LEVEL_BUCKETS = LEVEL_SAMPLES.map((_, bucket) => bucket);
 const SAMPLE_CAP = 100;
 
 function loadTrailNetworks(operatorIds: readonly number[]): Promise<TrailNetwork[]> {
@@ -62,7 +71,17 @@ function bandFilter(bandIds: TrailTileQuery["bandIds"]): SQL | undefined {
   );
 }
 
-function trailFeatures(squares: TileSquares, networks: readonly TrailNetwork[], plans: ReadonlyMap<string, BandRow[]>, query: TrailTileQuery): SQL {
+function storedTrailZoom(zoom: number): number {
+  return zoom + (zoom % 2);
+}
+
+function trailFeatures(
+  squares: TileSquares,
+  storedZoom: number,
+  networks: readonly TrailNetwork[],
+  plans: ReadonlyMap<string, BandRow[]>,
+  query: TrailTileQuery,
+): SQL {
   const ratType = sql.raw(trailSquares.rat.getSQLType());
   const networkRows = networks.map((network) => ({ plmn: network.plmn, operator_id: network.operatorId, country_code: network.countryCode }));
   const bandRows = unique(networks.map((network) => network.countryCode)).flatMap((countryCode) =>
@@ -75,36 +94,28 @@ function trailFeatures(squares: TileSquares, networks: readonly TrailNetwork[], 
     })),
   );
   const rats = databaseRats(query.rats);
-  const counts = LEVEL_BUCKETS.map(
-    (bucket) =>
-      sql`coalesce(sum(${trailLevels.sampleCount}) FILTER (WHERE ${trailLevels.levelBucket} = ${sql.raw(String(bucket))}), 0) AS ${sql.raw(`n${bucket}`)}`,
+  const counts = LEVEL_SAMPLES.map((column, bucket) => sql`sum(${column}) AS ${sql.raw(`n${bucket}`)}`);
+  const total = sql.join(
+    LEVEL_SAMPLES.map((column) => sql`sum(${column})`),
+    sql` + `,
   );
+  const bin = sql`${trailSquares.bin} >> ${sql.raw(String(squares.shift))}`;
   const sums = LEVEL_BUCKETS.map((bucket) => sql.raw(`sum(square.n${bucket}) AS n${bucket}`));
   const where = bandFilter(query.bandIds);
 
   return sql`
     WITH square AS (
-      SELECT network.operator_id, network.country_code, ${trailSquares.rat} AS rat, ${trailSquares.channel} AS channel, ${trailSquares.bin} AS bin,
-        max(${trailSquares.lastSeenOn}) AS last_seen_on, ${sql.join(counts, sql`, `)}, sum(${trailLevels.sampleCount}) AS total
+      SELECT network.operator_id, network.country_code, ${trailSquares.rat} AS rat, ${trailSquares.channel} AS channel, ${bin} AS bin,
+        max(${trailSquares.lastSeenOn}) AS last_seen_on, ${sql.join(counts, sql`, `)}, ${total} AS total
       FROM jsonb_to_recordset(${sql.param(networkRows)}::jsonb) AS network (plmn varchar(6), operator_id integer, country_code char(2))
       JOIN ${trailSquares}
         ON ${and(
           eq(trailSquares.plmn, sql`network.plmn`),
-          eq(trailSquares.zoom, squares.zoom),
+          eq(trailSquares.zoom, storedZoom),
           between(trailSquares.bin, squares.first, squares.last),
           rats ? inArray(trailSquares.rat, rats) : undefined,
         )}
-      JOIN ${trailLevels}
-        ON ${and(
-          eq(trailLevels.plmn, trailSquares.plmn),
-          eq(trailLevels.zoom, squares.zoom),
-          between(trailLevels.bin, squares.first, squares.last),
-          eq(trailLevels.rat, trailSquares.rat),
-          eq(trailLevels.channel, trailSquares.channel),
-          eq(trailLevels.bin, trailSquares.bin),
-          eq(trailLevels.held, trailSquares.held),
-        )}
-      GROUP BY network.operator_id, network.country_code, ${trailSquares.rat}, ${trailSquares.channel}, ${trailSquares.bin}
+      GROUP BY network.operator_id, network.country_code, ${trailSquares.rat}, ${trailSquares.channel}, ${bin}
     ),
     channel_band AS (
       SELECT channel.country_code, channel.rat, channel.channel, band.band_id
@@ -134,7 +145,8 @@ export async function loadTrailTile(tile: Tile, query: TrailTileQuery, view: Tra
   const [networks, plans] = await Promise.all([loadTrailNetworks(query.operatorIds), loadBandPlans()]);
   const shown = view === "public" ? networks.filter((network) => network.isPublic) : networks;
   if (shown.length === 0) return EMPTY_TILE;
-  return buildTile("trails", trailFeatures(tileSquares(tile, zoom, zoom), shown, plans, query));
+  const storedZoom = storedTrailZoom(zoom);
+  return buildTile("trails", trailFeatures(tileSquares(tile, zoom, storedZoom), storedZoom, shown, plans, query));
 }
 
 export async function loadMyTrailTile(tile: Tile, userId: string, query: MyTrailTileQuery): Promise<Buffer> {

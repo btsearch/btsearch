@@ -7,7 +7,7 @@ use crate::StoreError;
 use crate::pipeline::Store;
 
 const PYRAMID_LOCK: i64 = 0x0b75_c0de_0002;
-const PARENT_ZOOMS: [i32; 8] = [19, 18, 17, 16, 15, 14, 13, 12];
+const PARENT_ZOOMS: [i32; 4] = [18, 16, 14, 12];
 const TILES_PER_TRANSACTION: usize = 64;
 
 const CLAIM_DIRTY_TILES: &str = "
@@ -21,25 +21,18 @@ const FORGET_LEVEL: &str = "
     WHERE s.zoom = $2::int
       AND s.bin BETWEEN dirty.tile << (2 * ($2::int - 12)) AND ((dirty.tile + 1) << (2 * ($2::int - 12))) - 1";
 
-const BUILD_SQUARES_FROM_CHILDREN: &str = "
-    INSERT INTO observations.trail_squares (plmn, rat, channel, zoom, bin, held, contributor_bits, last_seen_on)
-    SELECT s.plmn, s.rat, s.channel, $2::int::smallint, s.bin >> 2, s.held, bit_or(s.contributor_bits), max(s.last_seen_on)
+const BUILD_FROM_CHILDREN: &str = "
+    INSERT INTO observations.trail_squares (plmn, rat, channel, zoom, bin, held, contributor_bits, last_seen_on,
+      level_0_samples, level_1_samples, level_2_samples, level_3_samples, level_4_samples, level_5_samples, level_6_samples, level_7_samples)
+    SELECT s.plmn, s.rat, s.channel, $2::int::smallint, s.bin >> 4, s.held, bit_or(s.contributor_bits), max(s.last_seen_on),
+      sum(s.level_0_samples)::int, sum(s.level_1_samples)::int, sum(s.level_2_samples)::int, sum(s.level_3_samples)::int,
+      sum(s.level_4_samples)::int, sum(s.level_5_samples)::int, sum(s.level_6_samples)::int, sum(s.level_7_samples)::int
     FROM unnest($1::bigint[]) AS dirty (tile)
     JOIN observations.trail_squares s
-      ON s.zoom = $2::int + 1
-     AND s.bin BETWEEN dirty.tile << (2 * ($2::int - 11)) AND ((dirty.tile + 1) << (2 * ($2::int - 11))) - 1
-    GROUP BY s.plmn, s.rat, s.channel, s.bin >> 2, s.held
+      ON s.zoom = $2::int + 2
+     AND s.bin BETWEEN dirty.tile << (2 * ($2::int - 10)) AND ((dirty.tile + 1) << (2 * ($2::int - 10))) - 1
+    GROUP BY s.plmn, s.rat, s.channel, s.bin >> 4, s.held
     ORDER BY 1, 5, 2, 3, 6";
-
-const BUILD_LEVELS_FROM_CHILDREN: &str = "
-    INSERT INTO observations.trail_levels (plmn, rat, channel, zoom, bin, held, level_bucket, sample_count)
-    SELECT l.plmn, l.rat, l.channel, $2::int::smallint, l.bin >> 2, l.held, l.level_bucket, sum(l.sample_count)::int
-    FROM unnest($1::bigint[]) AS dirty (tile)
-    JOIN observations.trail_levels l
-      ON l.zoom = $2::int + 1
-     AND l.bin BETWEEN dirty.tile << (2 * ($2::int - 11)) AND ((dirty.tile + 1) << (2 * ($2::int - 11))) - 1
-    GROUP BY l.plmn, l.rat, l.channel, l.bin >> 2, l.held, l.level_bucket
-    ORDER BY 1, 5, 2, 3, 6, 7";
 
 pub fn tiles_covering(west: f64, south: f64, east: f64, north: f64) -> Vec<i64> {
     let north_west = Tile::at(Point::new(north, west), DIRTY_TILE_ZOOM);
@@ -90,8 +83,7 @@ impl Store {
 async fn rebuild_tiles(transaction: &Transaction<'_>, tiles: &[i64]) -> Result<(), StoreError> {
     for zoom in PARENT_ZOOMS {
         transaction.execute(FORGET_LEVEL, &[&tiles, &zoom]).await?;
-        transaction.execute(BUILD_SQUARES_FROM_CHILDREN, &[&tiles, &zoom]).await?;
-        transaction.execute(BUILD_LEVELS_FROM_CHILDREN, &[&tiles, &zoom]).await?;
+        transaction.execute(BUILD_FROM_CHILDREN, &[&tiles, &zoom]).await?;
     }
     Ok(())
 }

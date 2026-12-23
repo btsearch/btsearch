@@ -2,6 +2,7 @@ mod common;
 
 use common::{Harness, corpus, fixtures_directory};
 use engine_corpus::{Options, generate, read_fixtures};
+use engine_estimate::ALGORITHM_VERSION;
 use serde_json::json;
 
 const DIRTY_LONG_ENOUGH: &str = "UPDATE observations.dirty_sites SET dirty_since = now() - interval '3 minutes'";
@@ -237,4 +238,42 @@ async fn every_estimate_keeps_the_region_its_point_is_in() {
     settle(&harness).await;
     assert!(harness.count("SELECT count(*) FROM observations.site_estimates").await > 0);
     assert_eq!(harness.count(ESTIMATES_OUTSIDE_THE_REGION).await, 0, "the estimates' trigger looks their region up");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn placing_a_site_keeps_the_snap_tests_of_versions_newer_than_the_engine() {
+    let Some(harness) = Harness::start().await else {
+        return;
+    };
+    fold_corpus(&harness).await;
+    harness.store.estimate_sites(&site_ids(&harness).await).await.expect("the sites are estimated");
+    settle(&harness).await;
+    let site = harness
+        .count(&format!(
+            "SELECT min(e.observed_site_id)::int8 FROM observations.site_estimates e
+             WHERE e.algorithm_version = {ALGORITHM_VERSION}
+               AND NOT EXISTS (SELECT 1 FROM observations.site_groups g WHERE g.observed_site_id = e.observed_site_id)"
+        ))
+        .await;
+    let (unpublished, published) = (ALGORITHM_VERSION + 1, ALGORITHM_VERSION + 2);
+    harness
+        .execute(&format!(
+            "INSERT INTO observations.site_estimates
+             SELECT (jsonb_populate_record(e, jsonb_build_object('algorithm_version', version))).*
+             FROM observations.site_estimates e, unnest(ARRAY[{unpublished}, {published}]) version
+             WHERE e.observed_site_id = {site} AND e.algorithm_version = {ALGORITHM_VERSION};
+             INSERT INTO observations.candidate_sources (source, licence, may_copy_coordinates) VALUES ('osm', 'ODbL', true);
+             INSERT INTO observations.candidates (source, ref, point)
+             SELECT 'osm', 'engine-test', point FROM observations.site_estimates WHERE observed_site_id = {site} AND algorithm_version = {ALGORITHM_VERSION};
+             INSERT INTO observations.snap_tests (observed_site_id, algorithm_version, candidate_id, difference, probability, is_snap)
+             SELECT {site}, version, c.id, 0, 1, true FROM observations.candidates c, unnest(ARRAY[{unpublished}, {published}]::int2[]) version;
+             UPDATE observations.crowd_settings SET published_algorithm_version = {published}"
+        ))
+        .await;
+
+    harness.store.estimate_sites(&[site as i32]).await.expect("the site is estimated again");
+    let placed = format!("SELECT count(*) FROM observations.snap_tests WHERE observed_site_id = {site} AND algorithm_version = {ALGORITHM_VERSION}");
+    let newer = format!("SELECT count(*) FROM observations.snap_tests WHERE observed_site_id = {site} AND algorithm_version > {ALGORITHM_VERSION}");
+    assert!(harness.count(&placed).await > 0, "the site is placed again");
+    assert_eq!(harness.count(&newer).await, 2, "the rows of the published and the unpublished version stay");
 }

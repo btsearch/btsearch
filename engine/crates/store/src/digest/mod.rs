@@ -124,14 +124,9 @@ pub async fn apply(
     writer.carrier_sets(deltas, &cells).await?;
     writer.same_reading_pairs(deltas, &cells).await?;
     let new_squares = match direction {
-        Direction::Add => {
-            let new_squares = writer.add_trail_squares(deltas, upload.trail_square_origins).await?;
-            writer.trail_levels(deltas).await?;
-            new_squares
-        }
+        Direction::Add => writer.add_trail_squares(deltas, upload.trail_square_origins).await?,
         Direction::Subtract => {
-            writer.trail_levels(deltas).await?;
-            writer.remove_unmeasured_trail_squares(deltas).await?;
+            writer.subtract_trail_squares(deltas).await?;
             upload.recorded_new_squares.clone()
         }
     };

@@ -104,20 +104,43 @@ describeOnCrowdDatabase("GET /observed/trails/:z/:x/:y", () => {
       expect(feature!.bounds.south).toBeCloseTo(latitudeOf(y + 1, 20), 9);
     }));
 
-  it("reads zoom-20 squares at zoom 14, zoom-18 squares at zooms 12 and 13 and zoom-12 squares at zoom 6", () =>
+  it("reads zoom-20 squares at zoom 14, zoom-18 squares at zoom 12 and zoom-12 squares at zoom 6", () =>
     rolledBack(async (tx) => {
       await addCountry(tx, COUNTRY);
       const { operatorId, plmn } = await addNetwork(tx, COUNTRY, 99_971);
-      const [zoom13, zoom12, zoom6] = [parentOf(TILE, 13), parentOf(TILE, 12), parentOf(TILE, 6)];
+      const [zoom12, zoom6] = [parentOf(TILE, 12), parentOf(TILE, 6)];
       await addTrailSquare(tx, { plmn, channel: LTE_1800_CHANNEL, bin: squareIn(TILE, 0, 0), levels: { 1: 1 } });
       await addTrailSquare(tx, { plmn, channel: LTE_1800_CHANNEL, zoom: 18, bin: squareIn(zoom12, 5, 6, 18), levels: { 2: 2 } });
       await addTrailSquare(tx, { plmn, channel: LTE_1800_CHANNEL, zoom: 12, bin: squareIn(zoom6, 7, 8, 12), levels: { 3: 3 } });
       const query = `operatorIds=${operatorId}`;
 
       expect(Object.keys(byCorner((await trails(TILE, query)).features))).toEqual(["0,0"]);
-      expect(byCorner((await trails(zoom13, query)).features)).toEqual({ "40,48": expect.objectContaining({ samples: 2 }) });
       expect(byCorner((await trails(zoom12, query)).features)).toEqual({ "20,24": expect.objectContaining({ samples: 2 }) });
       expect(byCorner((await trails(zoom6, query)).features)).toEqual({ "28,32": expect.objectContaining({ samples: 3 }) });
+    }));
+
+  it("adds the zoom-20 squares of a zoom-13 tile up into zoom-19 squares, held rows and all", () =>
+    rolledBack(async (tx) => {
+      await addCountry(tx, COUNTRY);
+      const bandId = await addPlannedBand(tx, COUNTRY, LTE_1800);
+      const { operatorId, plmn } = await addNetwork(tx, COUNTRY, 99_971);
+      const zoom13 = parentOf(TILE, 13);
+      await addTrailSquare(tx, { plmn, channel: LTE_1800_CHANNEL, bin: squareIn(zoom13, 20, 24), lastSeenOn: "2026-10-20", levels: { 5: 2 } });
+      await addTrailSquare(tx, {
+        plmn,
+        channel: LTE_1800_CHANNEL,
+        bin: squareIn(zoom13, 21, 25),
+        held: true,
+        lastSeenOn: "2026-10-22",
+        levels: { 4: 1, 5: 1 },
+      });
+      await addTrailSquare(tx, { plmn, channel: LTE_1800_CHANNEL, bin: squareIn(zoom13, 22, 24), lastSeenOn: "2026-10-21", levels: { 6: 5 } });
+      await addTrailSquare(tx, { plmn, channel: LTE_1800_CHANNEL, zoom: 18, bin: squareIn(zoom13, 5, 6, 18), levels: { 2: 2 } });
+
+      expect(byCorner((await trails(zoom13, `operatorIds=${operatorId}`)).features)).toEqual({
+        "40,48": { operatorId, rat: "lte", bandId, level: 4, samples: 4, lastSeenOn: "2026-10-22" },
+        "44,48": { operatorId, rat: "lte", bandId, level: 6, samples: 5, lastSeenOn: "2026-10-21" },
+      });
     }));
 
   it("names the operator of each square, and gives a shared network's squares to its members", () =>
