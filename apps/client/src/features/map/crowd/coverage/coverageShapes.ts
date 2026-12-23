@@ -25,7 +25,6 @@ const FOOTPRINT_LINE_OPACITY = 0.7;
 const FOOTPRINT_LINE_WIDTH = 1;
 const WEDGE_HALF_SPREAD_DEGREES = 30;
 const WEDGE_STEP_DEGREES = 5;
-const WEDGE_LENGTH_METERS = 350;
 const WEDGE_FILL_ALPHA = 0.24;
 const WEDGE_OUTLINE_ALPHA = 0.7;
 const EDGE_WIDTH = 1.75;
@@ -59,12 +58,12 @@ function buildFootprint(cell: MeasuredCoverageCell, color: string): Feature | nu
   };
 }
 
-function buildWedge(cell: MeasuredCoverageCell, latitude: number, longitude: number, color: string): Feature | null {
+function buildWedge(cell: MeasuredCoverageCell, latitude: number, longitude: number, lengthMeters: number, color: string): Feature | null {
   const azimuth = cell.sector?.azimuth ?? null;
   if (cell.record.geometry !== null || azimuth === null) return null;
   const ring: [number, number][] = [[longitude, latitude]];
   for (let offset = -WEDGE_HALF_SPREAD_DEGREES; offset <= WEDGE_HALF_SPREAD_DEGREES; offset += WEDGE_STEP_DEGREES) {
-    const [pointLatitude, pointLongitude] = destinationPoint(latitude, longitude, azimuth + offset, WEDGE_LENGTH_METERS);
+    const [pointLatitude, pointLongitude] = destinationPoint(latitude, longitude, azimuth + offset, lengthMeters);
     ring.push([pointLongitude, pointLatitude]);
   }
   ring.push([longitude, latitude]);
@@ -80,6 +79,7 @@ export function buildCoverageShapes(
   view: MeasuredCoverageView,
   theme: CrowdTheme,
   operatorColor: string,
+  wedgeLengthMeters: number,
 ): FeatureCollection | null {
   if (view.band === null) return null;
   const { latitude, longitude } = target;
@@ -91,7 +91,7 @@ export function buildCoverageShapes(
       isDrawnEdge(edge.kind) ? [{ type: "Feature", geometry: edge.geometry, properties: { kind: edge.kind, color: edgeColor } }] : [],
     );
     const footprint = buildFootprint(cell, chosen === null ? getSectorColor(cell.colorIndex, theme) : edgeColor);
-    const wedge = buildWedge(cell, latitude, longitude, operatorColor);
+    const wedge = buildWedge(cell, latitude, longitude, wedgeLengthMeters, operatorColor);
     return [footprint, ...edges, wedge].filter((feature) => feature !== null);
   });
   return { type: "FeatureCollection", features };

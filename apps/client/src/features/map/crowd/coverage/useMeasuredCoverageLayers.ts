@@ -11,6 +11,7 @@ import { COVERAGE_SHAPE_LAYERS, buildCoverageShapes } from "./coverageShapes";
 import type { MeasuredCoverage, MeasuredCoverageTarget } from "./coverageStore";
 import type { MeasuredCoverageView } from "./coverageView";
 import { useCoverageFootprintClicks } from "./useCoverageFootprintClicks";
+import { usePreferences } from "@/hooks/usePreferences";
 
 type UseMeasuredCoverageLayersArgs = {
   map: MapLibreMap | null;
@@ -60,6 +61,7 @@ export function useMeasuredCoverageLayers({
   const tileCellIds = listTileCellIds(view);
   const isOneCell = view !== null && view.chosenCell !== null;
   const focusedPlaceRef = useRef<string | null>(null);
+  const { preferences } = usePreferences();
 
   const squares = useVectorFillLayer({
     map,
@@ -79,7 +81,7 @@ export function useMeasuredCoverageLayers({
     map,
     isLoaded,
     sourceId: COVERAGE_SHAPES_SOURCE_ID,
-    data: coverage === null || view === null ? null : buildCoverageShapes(coverage.target, view, theme, operatorColor),
+    data: coverage === null || view === null ? null : buildCoverageShapes(coverage.target, view, theme, operatorColor, preferences.azimuthLineLength),
     layers: COVERAGE_SHAPE_LAYERS,
     level: "marks",
   });
