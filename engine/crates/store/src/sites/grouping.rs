@@ -11,6 +11,7 @@ use tokio_postgres::{GenericClient, Transaction};
 use crate::StoreError;
 use crate::parallel::on_every_core;
 use crate::reported_codes::REPORTED_CODES;
+use crate::sites::carriers::load_carriers;
 use crate::sites::copies::connected_components;
 use crate::sites::placing::Rules;
 use crate::sites::writes::{group_estimate_statement, insert_estimate};
@@ -21,7 +22,8 @@ const MOST_SITES_GROUPED_TOGETHER: usize = 64;
 
 fn grouping_neighbours_statement() -> String {
     format!(
-        "SELECT s.id, o.id
+        "SELECT s.id, o.id, coalesce(s.rat IN ('LTE', 'NR') OR o.rat IN ('LTE', 'NR'), false)
+           AND (o.plmn, o.rat, o.node_id) IS DISTINCT FROM (s.plmn, s.rat, s.node_id)
          FROM observations.observed_sites s
          JOIN observations.site_estimates e ON e.observed_site_id = s.id AND e.algorithm_version = $2
          LEFT JOIN {REPORTED_CODES} sp ON sp.reported_code = s.plmn
@@ -114,9 +116,15 @@ pub(crate) async fn find_neighbourhoods(client: &impl GenericClient, seeds: &BTr
     while !frontier.is_empty() && found.len() < MOST_SITES_FOUND {
         let rows =
             client.query(&statement, &[&frontier, &ALGORITHM_VERSION, &MOST_GROUPING_RADIUS_M, &METERS_PER_DEGREE, &rules.matched_sites]).await?;
+        let pairs: Vec<(i32, i32, bool)> = rows.iter().map(|row| (row.get(0), row.get(1), row.get(2))).collect();
+        let node_sites: BTreeSet<i32> = pairs.iter().filter(|(_, _, are_two_nodes)| *are_two_nodes).flat_map(|&(from, to, _)| [from, to]).collect();
+        let carriers = load_carriers(client, &node_sites).await?;
+        let may_share_a_mast = |from, to| carriers.get(&from).zip(carriers.get(&to)).is_some_and(|(a, b)| a.may_share_a_mast_with(b));
         frontier = Vec::new();
-        for row in &rows {
-            let (from, to): (i32, i32) = (row.get(0), row.get(1));
+        for (from, to, are_two_nodes) in pairs {
+            if are_two_nodes && !may_share_a_mast(from, to) {
+                continue;
+            }
             links.push((from, to));
             if found.insert(to) {
                 frontier.push(to);

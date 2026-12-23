@@ -19,6 +19,7 @@ import { unique } from "../../../lib/collections.js";
 import type { DbTx } from "../../../types/global.js";
 import { findNetworkOperators } from "../../analyzer/match.js";
 import type { LockedCell } from "../cells/locks.js";
+import { addsChannelsUnderSamePcis, loadSiteCarriers, loadStationCarriers } from "./carriers.js";
 import { decisiveRegisteredSite, loadRegisterLinks } from "./registerNumbers.js";
 import { SETTINGS_ROW_ID } from "./select.js";
 
@@ -170,11 +171,22 @@ export async function suggestStations(tx: DbTx, locked: readonly LockedCell[]): 
     const isOperatorsStation = operatorId !== null && operatorsOfSite(siteId).includes(operatorId);
     return isOperatorsStation || broadcasts.has(`${stationId}:${plmnOfSite.get(siteId) ?? ""}`);
   });
+  const contested = [...Map.groupBy(onTheNetwork, (candidate) => candidate.siteId).values()].filter((candidates) => candidates.length > 1).flat();
+  const [siteCarriers, stationCarriers] = await Promise.all([
+    loadSiteCarriers(tx, unique(contested.map((candidate) => candidate.siteId))),
+    loadStationCarriers(tx, unique(contested.map((candidate) => candidate.stationId))),
+  ]);
+  const isExtended = ({ siteId, stationId }: { siteId: number; stationId: number }) =>
+    addsChannelsUnderSamePcis(siteCarriers.get(siteId), stationCarriers.get(stationId));
   const suggested = new Map<number, number>(
     [...registeredStationBySite].flatMap(([siteId, stationId]) => (stationId === null ? [] : [[siteId, stationId] as const])),
   );
   for (const { siteId, stationId } of onTheNetwork.toSorted(
-    (a, b) => a.distanceM - b.distanceM || Number(isOwnStation(b)) - Number(isOwnStation(a)) || a.stationId - b.stationId,
+    (a, b) =>
+      Number(isExtended(b)) - Number(isExtended(a)) ||
+      a.distanceM - b.distanceM ||
+      Number(isOwnStation(b)) - Number(isOwnStation(a)) ||
+      a.stationId - b.stationId,
   )) {
     if (!suggested.has(siteId)) suggested.set(siteId, stationId);
   }

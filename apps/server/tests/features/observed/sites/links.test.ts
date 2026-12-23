@@ -68,12 +68,69 @@ describe("suggested sites", () => {
     ]);
     dbMock.enqueueFor("select", "site_official_links", []);
     dbMock.enqueueNetworks([], [{ stationId: 20, code: TELEKOM }]);
+    dbMock.enqueueFor("select", "observed_cells", []);
+    dbMock.enqueueFor("select", "lte_cells", []);
     dbMock.enqueueFor("insert", "site_links", []);
 
     await suggestStations(dbMock as unknown as DbTx, [cell]);
 
     expect(written("insert", "site_links")).toEqual([[{ observedSiteId: 5, stationId: 21, kind: "suggested" }]]);
     expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  describe("when a station farther away uses the site's PCIs", () => {
+    const cell = { id: 1, plmn: TELEKOM, rat: "LTE" as const, cellKey: 16_655 * 256 + 34, observedSiteId: 5 };
+
+    async function suggestedStationFor(measured: { pci: number; channel: number | null }[]): Promise<unknown> {
+      dbMock.enqueueFor("select", "site_links", []);
+      scriptNetwork(TELEKOM, { countryCode: "DE", countryTools: [] });
+      dbMock.enqueueFor("select", "site_estimates", [
+        { siteId: 5, stationId: STATION_A, operatorId: 1, distanceM: 270 },
+        { siteId: 5, stationId: STATION_B, operatorId: 1, distanceM: 860 },
+      ]);
+      dbMock.enqueueFor("select", "site_official_links", []);
+      dbMock.enqueueFor(
+        "select",
+        "observed_cells",
+        measured.map((_, index) => ({ id: index + 1, siteId: 5, rat: "LTE" })),
+      );
+      dbMock.enqueueFor(
+        "select",
+        "observed_cell_values",
+        measured.flatMap(({ pci, channel }, index) => [
+          { observedCellId: index + 1, field: "pci", value: pci },
+          ...(channel === null ? [] : [{ observedCellId: index + 1, field: "channel", value: channel }]),
+        ]),
+      );
+      dbMock.enqueueFor("select", "lte_cells", [
+        { stationId: STATION_A, pci: 92, earfcn: 1875 },
+        { stationId: STATION_B, pci: 168, earfcn: 1875 },
+        { stationId: STATION_B, pci: 169, earfcn: 1875 },
+      ]);
+      dbMock.enqueueFor("insert", "site_links", []);
+
+      await suggestStations(dbMock as unknown as DbTx, [cell]);
+      expect(dbMock.pendingResults()).toBe(0);
+      return written("insert", "site_links");
+    }
+
+    it("suggests that station for a new band", async () => {
+      expect(await suggestedStationFor([{ pci: 168, channel: 3476 }])).toEqual([[{ observedSiteId: 5, stationId: STATION_B, kind: "suggested" }]]);
+    });
+
+    it.each([
+      ["that station already has the channel", [{ pci: 168, channel: 1875 }]],
+      [
+        "that station lacks one of the PCIs",
+        [
+          { pci: 168, channel: 3476 },
+          { pci: 28, channel: 3476 },
+        ],
+      ],
+      ["the measured channel is unknown", [{ pci: 168, channel: null }]],
+    ])("suggests the nearest one when %s", async (_, measured) => {
+      expect(await suggestedStationFor(measured)).toEqual([[{ observedSiteId: 5, stationId: STATION_A, kind: "suggested" }]]);
+    });
   });
 
   describe("when the site is linked to a register site", () => {
