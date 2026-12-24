@@ -18,7 +18,10 @@ const schemaRoute = {
   querystring: coverageTileQuerySchema,
   response: { 200: tileJsonSchema },
 };
-const errorReasons = { 403: "Observed data is switched off." };
+const errorReasons = {
+  400: "You sent both `observedCellIds` and `nsaCellIds`, or neither, or another parameter is invalid.",
+  403: "Observed data is switched off.",
+};
 
 async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
   assertPublicObservationsOn();

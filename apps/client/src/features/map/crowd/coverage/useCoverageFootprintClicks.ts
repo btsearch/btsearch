@@ -41,7 +41,7 @@ export function useCoverageFootprintClicks({ map, isLoaded, isPickable }: UseCov
   const chooseClickedCell = useEffectEvent((target: MapLibreMap, event: MapLayerMouseEvent) => {
     if (hasFeatureUnder(target, event, MARKER_LAYER_IDS)) return;
     const cellId = findSmallestCellId(event.features ?? []);
-    if (cellId !== null) chooseMeasuredCoverageCell(cellId);
+    if (cellId !== null) chooseMeasuredCoverageCell({ kind: "observed", id: cellId });
   });
 
   useEffect(() => {

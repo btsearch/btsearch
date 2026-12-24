@@ -14,8 +14,10 @@ export const TRAIL_MIN_ZOOM = 6;
 export const COVERAGE_MIN_ZOOM = 12;
 export const TRAIL_ZOOM = 20;
 export const PERSON_TRAIL_ZOOM = 18;
+export const NSA_SQUARE_ZOOM = 18;
 export const TILE_JSON_MAX_ZOOM = TRAIL_ZOOM - SQUARE_DEPTH;
 export const PERSON_TRAIL_MAX_ZOOM = PERSON_TRAIL_ZOOM - SQUARE_DEPTH;
+export const NSA_COVERAGE_MAX_ZOOM = NSA_SQUARE_ZOOM - SQUARE_DEPTH;
 export const EMPTY_TILE = Buffer.alloc(0);
 
 const PUBLIC_TILE_CACHE = "public, max-age=3600, stale-while-revalidate=86400";

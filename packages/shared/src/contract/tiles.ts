@@ -42,11 +42,20 @@ export type MyTrailTileQuery = z.infer<typeof myTrailTileQuerySchema>;
 
 export const coverageTileQuerySchema = z
   .object({
-    observedCellIds: tileIdsSchema(COVERAGE_CELL_LIMIT).describe(
-      "Comma-separated ids of up to 48 observed cells, usually the cells of one site. Sorted ids let you share tiles other people already asked for",
-    ),
+    observedCellIds: tileIdsSchema(COVERAGE_CELL_LIMIT)
+      .optional()
+      .describe(
+        "Send these or `nsaCellIds`. Comma-separated ids of up to 48 observed cells, usually the cells of one site. Sorted ids let you share tiles other people already asked for",
+      ),
+    nsaCellIds: tileIdsSchema(COVERAGE_CELL_LIMIT)
+      .optional()
+      .describe("Instead of `observedCellIds`: comma-separated ids of up to 48 5G NSA cells, the `cellId` of `GET /observed/nsa-cells`"),
   })
-  .strict();
+  .strict()
+  .refine((query) => (query.observedCellIds === undefined) !== (query.nsaCellIds === undefined), {
+    path: ["observedCellIds"],
+    error: "Send either `observedCellIds` or `nsaCellIds`",
+  });
 export type CoverageTileQuery = z.infer<typeof coverageTileQuerySchema>;
 
 export const tileJsonSchema = z.object({

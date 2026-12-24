@@ -14,7 +14,7 @@ import { LAYER_FADE } from "../layers/layerFade";
 import type { GeoJsonLayer } from "../layers/useGeoJsonLayers";
 import { type CrowdTheme, EDGE_COLORS, getSectorColor, toRgba } from "../style/palette";
 import type { MeasuredCoverageTarget } from "./coverageStore";
-import type { MeasuredCoverageCell, MeasuredCoverageView } from "./coverageView";
+import { type MeasuredCoverageView, type ObservedCoverageCell, listShownObservedCells } from "./coverageView";
 
 type EdgeKind = "handedOver" | "faded" | "otherLayer";
 
@@ -48,17 +48,17 @@ function ringArea(ring: readonly [number, number][]): number {
   return Math.abs(doubledArea) / 2;
 }
 
-function buildFootprint(cell: MeasuredCoverageCell, color: string): Feature | null {
+function buildFootprint(cell: ObservedCoverageCell, color: string): Feature | null {
   const { footprint } = cell.record;
   if (footprint === null || footprint === undefined) return null;
   return {
     type: "Feature",
     geometry: footprint,
-    properties: { kind: FOOTPRINT_KIND, color, observedCellId: cell.record.id, area: ringArea(footprint.coordinates[0] ?? []) },
+    properties: { kind: FOOTPRINT_KIND, color, observedCellId: cell.id, area: ringArea(footprint.coordinates[0] ?? []) },
   };
 }
 
-function buildWedge(cell: MeasuredCoverageCell, latitude: number, longitude: number, lengthMeters: number, color: string): Feature | null {
+function buildWedge(cell: ObservedCoverageCell, latitude: number, longitude: number, lengthMeters: number, color: string): Feature | null {
   const azimuth = cell.sector?.azimuth ?? null;
   if (cell.record.geometry !== null || azimuth === null) return null;
   const ring: [number, number][] = [[longitude, latitude]];
@@ -81,16 +81,16 @@ export function buildCoverageShapes(
   operatorColor: string,
   wedgeLengthMeters: number,
 ): FeatureCollection | null {
-  if (view.band === null) return null;
+  const cells = listShownObservedCells(view);
+  if (cells.length === 0) return null;
   const { latitude, longitude } = target;
-  const chosen = view.chosenCell;
-  const cells = chosen === null ? view.band.cells : [chosen];
+  const isOneCell = view.chosenCell !== null;
   const edgeColor = EDGE_COLORS[theme];
   const features = cells.flatMap((cell): Feature[] => {
-    const edges = (chosen === null ? [] : (cell.record.edges ?? [])).flatMap((edge): Feature[] =>
+    const edges = (isOneCell ? (cell.record.edges ?? []) : []).flatMap((edge): Feature[] =>
       isDrawnEdge(edge.kind) ? [{ type: "Feature", geometry: edge.geometry, properties: { kind: edge.kind, color: edgeColor } }] : [],
     );
-    const footprint = buildFootprint(cell, chosen === null ? getSectorColor(cell.colorIndex, theme) : edgeColor);
+    const footprint = buildFootprint(cell, isOneCell ? edgeColor : getSectorColor(cell.colorIndex, theme));
     const wedge = buildWedge(cell, latitude, longitude, wedgeLengthMeters, operatorColor);
     return [footprint, ...edges, wedge].filter((feature) => feature !== null);
   });

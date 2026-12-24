@@ -12,7 +12,7 @@ import type { CellRat, CoverageTileQuery, MyTrailTileQuery, TileJson, TrailTileQ
 
 import { baseUrl } from "../../../config.js";
 import { APP_NAME } from "../../../constants.js";
-import { COVERAGE_MIN_ZOOM, PERSON_TRAIL_MAX_ZOOM, TILE_JSON_MAX_ZOOM, TRAIL_MIN_ZOOM } from "./vectorTiles.js";
+import { COVERAGE_MIN_ZOOM, NSA_COVERAGE_MAX_ZOOM, PERSON_TRAIL_MAX_ZOOM, TILE_JSON_MAX_ZOOM, TRAIL_MIN_ZOOM } from "./vectorTiles.js";
 
 export type TileAudience = "public" | "staff";
 
@@ -51,6 +51,15 @@ const COVERAGE_FIELDS = {
   samples: "Number: that cell's samples here, capped at 100",
   cellCount: "Number: how many of the requested cells were measured here",
   lastSeenOn: "String: the last day that cell was measured here, as YYYY-MM-DD",
+};
+
+const NSA_COVERAGE_FIELDS = {
+  cellId: "Number: the cell with the most samples here. Also the feature id",
+  rat: "String: always nr",
+  level: `Number: 0 to ${HIGHEST_LEVEL_BUCKET}, the ${LEVEL_BUCKET_DB}-dB bucket of that cell's mean level here. ${levelRangeText("NR RSRP", "nr")}`,
+  samples: COVERAGE_FIELDS.samples,
+  cellCount: COVERAGE_FIELDS.cellCount,
+  lastSeenOn: COVERAGE_FIELDS.lastSeenOn,
 };
 
 const COVERAGE_TILES = {
@@ -123,13 +132,16 @@ export function myTrailTileJson(query: MyTrailTileQuery): TileJson {
   );
 }
 
-export function coverageTileJson(query: CoverageTileQuery, audience: keyof typeof COVERAGE_TILES): TileJson {
+export function coverageTileJson({ observedCellIds, nsaCellIds }: CoverageTileQuery, audience: keyof typeof COVERAGE_TILES): TileJson {
   const { name, path } = COVERAGE_TILES[audience];
   return tileJsonOf(
     name,
     path,
-    [["observedCellIds", sortedIds(query.observedCellIds)]],
-    { minzoom: COVERAGE_MIN_ZOOM, maxzoom: TILE_JSON_MAX_ZOOM },
-    { id: "coverage", fields: COVERAGE_FIELDS },
+    [
+      ["observedCellIds", observedCellIds ? sortedIds(observedCellIds) : undefined],
+      ["nsaCellIds", nsaCellIds ? sortedIds(nsaCellIds) : undefined],
+    ],
+    { minzoom: COVERAGE_MIN_ZOOM, maxzoom: nsaCellIds ? NSA_COVERAGE_MAX_ZOOM : TILE_JSON_MAX_ZOOM },
+    { id: "coverage", fields: nsaCellIds ? NSA_COVERAGE_FIELDS : COVERAGE_FIELDS },
   );
 }

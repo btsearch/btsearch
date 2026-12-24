@@ -9,7 +9,6 @@ import { unique } from "../../../lib/collections.js";
 import type { BandRow } from "../../bands/serialize.js";
 import { DATABASE_RATS } from "../../stations/serialize.js";
 import { bandOfChannel, loadBandPlans } from "../bandPlans.js";
-import { namedByTwoPeople } from "../cells/confirmation.js";
 import { type ObservedCellBand, loadObservedCellBasics, observedCellListConditions, toObservedCellBand } from "../cells/read.js";
 import { loadNetworks } from "../networks.js";
 
@@ -44,7 +43,7 @@ export function mergedCarrierSets(query: ObservedCarrierSetListQuery, visible: S
     .leftJoin(cellCopies, eq(cellCopies.observedCellId, carrierSets.anchorCellId))
     .where(inArray(carrierSets.anchorCellId, selectPrimaryCells().unionAll(copiesOfPrimaryCells)))
     .groupBy(primaryCellId, carrierSets.membersKey)
-    .having(and(namedByTwoPeople(contributorBits), sql`bool_or(NOT ${carrierSets.held})`))
+    .having(sql`bool_or(NOT ${carrierSets.held})`)
     .as("merged_carrier_sets");
 }
 

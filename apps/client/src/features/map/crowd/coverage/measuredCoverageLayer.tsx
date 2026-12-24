@@ -29,7 +29,7 @@ export function MeasuredCoverageLayer({ access, lookups, theme, isPickingReceive
   const coverageView = useMeasuredCoverageView(coverage, lookups?.bandsById);
   const countryCode = coverage?.target.kind === "station" ? coverage.target.countryCode : null;
   const isCountryPrivate = !access.isAdmin && isObservationCountryPrivate(lookups?.countries, countryCode);
-  const hasMissingCell = coverage?.observedCellId !== null && coverageView.view !== null && coverageView.view.chosenCell === null;
+  const hasMissingCell = coverage?.cellId !== null && coverageView.view !== null && coverageView.view.chosenCell === null;
 
   useEffect(() => {
     if (hasMissingCell) chooseMeasuredCoverageCell(null);
@@ -60,6 +60,7 @@ export function MeasuredCoverageLayer({ access, lookups, theme, isPickingReceive
               theme={theme}
               coverage={coverage}
               view={coverageView.view}
+              aggregations={coverageView.aggregations}
               lookups={lookups}
               isLoading={coverageView.isLoading || squares.status === "loading"}
               isZoomedOut={squares.status === "idle"}

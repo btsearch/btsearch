@@ -300,6 +300,8 @@
       "allCells": "All cells",
       "colorBySinr": "Color by SINR",
       "oneCellCaption": "The color shows this cell's signal level wherever it was measured, even where another cell served the phone",
+      "nsaCellsCaption": "The color shows the cell measured most often in a place. The stronger the signal, the fuller the color. Pick one to see only that cell",
+      "oneNsaCellCaption": "The color shows this cell's average signal level in squares about 100 m wide",
       "edges": "Where the coverage ends",
       "edgeKinds": {
         "handedOver": "Another cell takes over",

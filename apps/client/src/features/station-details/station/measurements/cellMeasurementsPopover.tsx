@@ -14,7 +14,7 @@ import { InlineError } from "@/components/ui/error-state";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TOOLTIP_DELAY_MS, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { MeasuredCoverageCell } from "@/features/map/crowd/coverage/coverageView";
+import type { ObservedCoverageCell } from "@/features/map/crowd/coverage/coverageView";
 import { describeObservedCellNumber } from "@/features/map/crowd/coverage/observedCells";
 import { cn } from "@/lib/utils";
 
@@ -26,23 +26,26 @@ type CellMeasurementSubject = {
   sectorAzimuth: number | null;
   stationLocation: StationPoint | null;
   sightings: CellSightings | null;
-  measured: MeasuredCoverageCell | undefined;
+  measured: ObservedCoverageCell | undefined;
 };
 
-export type CellMeasurementsStatus = Pick<MeasuredCellsStatus, "state" | "isSwitchedOff" | "isCountryPrivate" | "isRetrying" | "retry">;
+export type CellMeasurementsStatus = Pick<
+  MeasuredCellsStatus,
+  "state" | "aggregations" | "isSwitchedOff" | "isCountryPrivate" | "isRetrying" | "retry"
+>;
 
 type CellMeasurementsPopoverProps = {
   subject: CellMeasurementSubject;
-  status?: CellMeasurementsStatus;
+  status: CellMeasurementsStatus;
   showsBandwidth?: boolean;
   hint?: string;
   className?: string;
 };
 
 type ObservedCellMeasurementsPopoverProps = {
-  cell: MeasuredCoverageCell;
+  cell: ObservedCoverageCell;
   band: Band | undefined;
-  status?: CellMeasurementsStatus;
+  status: CellMeasurementsStatus;
   className?: string;
 };
 
@@ -56,13 +59,6 @@ const TRIGGER_CLASS = cn(
   "inline-flex h-5 shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-1 font-sans text-[10px] leading-5 font-medium text-muted-foreground outline-none",
   "transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground",
 );
-const LOADED_STATUS: CellMeasurementsStatus = {
-  state: "ready",
-  isSwitchedOff: false,
-  isCountryPrivate: false,
-  isRetrying: false,
-  retry: () => undefined,
-};
 
 export const NOT_IN_DATABASE_CLASS = "text-[11px] leading-4 font-semibold text-amber-800 dark:text-amber-300";
 
@@ -73,7 +69,7 @@ function describeMeasuredBand(band: Band | undefined, rat: CellRat, language: st
   return code === null ? `${toRatType(rat)} ${label}` : `${label} ${code}`;
 }
 
-export function CellMeasurementsPopover({ subject, status = LOADED_STATUS, showsBandwidth = false, hint, className }: CellMeasurementsPopoverProps) {
+export function CellMeasurementsPopover({ subject, status, showsBandwidth = false, hint, className }: CellMeasurementsPopoverProps) {
   const { t, i18n } = useTranslation("stationDetails");
   const title = `${describeMeasuredBand(subject.band, subject.rat, i18n.language, t)} · ${subject.place}`;
   const bandwidthKhz = subject.sightings?.bandwidthKhz ?? null;
@@ -158,6 +154,7 @@ function CellMeasurementsContent({ title, subject, status }: CellMeasurementsCon
           sectorAzimuth={subject.sectorAzimuth}
           stationLocation={subject.stationLocation}
           isOutsideDatabase={subject.measured?.isOutsideDatabase === true}
+          aggregation={status.aggregations.get(record.id)}
         />
       ) : null}
       {record === null && bandwidthKhz !== null ? (

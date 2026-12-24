@@ -93,7 +93,7 @@ async function asAdmin(tx: DbTx): Promise<{ session: Session }> {
 }
 
 describeOnCrowdDatabase("GET /observed/carrier-sets", () => {
-  it("lists a set two people measured as one item across its held rows, and leaves out a set one person or only held rows measured", () =>
+  it("lists a set as one item across its held rows, one that a single person measured too, and leaves out a set only held rows have", () =>
     rolledBack(async (tx) => {
       const world = await addWorld(tx);
       await addCarrierSet(tx, {
@@ -122,6 +122,14 @@ describeOnCrowdDatabase("GET /observed/carrier-sets", () => {
           personCount: 2,
           firstSeenOn: "2099-01-09",
           lastSeenOn: "2099-01-12",
+        },
+        {
+          primaryObservedCellId: world.primary,
+          carriers: [unknownCarrier(world.b20, 102)],
+          sampleCount: 90,
+          personCount: 1,
+          firstSeenOn: SEEN[0],
+          lastSeenOn: SEEN[1],
         },
       ]);
     }));

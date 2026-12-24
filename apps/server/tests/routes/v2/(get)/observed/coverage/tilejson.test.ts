@@ -23,6 +23,25 @@ describe("GET /observed/coverage/tilejson", () => {
     });
   });
 
+  it("describes the coverage of NSA cells, whose squares end at zoom 18", async () => {
+    const response = await injectMutation(getCoverageTileJson, { method: "GET", url: "/observed/coverage/tilejson?nsaCellIds=12,11" });
+
+    expect(response.statusCode, response.body).toBe(200);
+    const { tiles, minzoom, maxzoom, vector_layers: layers } = response.json();
+    expect({ tiles, minzoom, maxzoom }).toEqual({
+      tiles: ["http://localhost:3030/api/v2/observed/coverage/{z}/{x}/{y}?nsaCellIds=11,12"],
+      minzoom: 12,
+      maxzoom: 12,
+    });
+    expect(layers.map(({ id, fields }: { id: string; fields: object }) => [id, Object.keys(fields)])).toEqual([
+      ["coverage", ["cellId", "rat", "level", "samples", "cellCount", "lastSeenOn"]],
+    ]);
+  });
+
+  it.each(["", "?observedCellIds=1&nsaCellIds=1"])("refuses %j, which does not name one kind of cell", async (query) => {
+    expectError(await injectMutation(getCoverageTileJson, { method: "GET", url: `/observed/coverage/tilejson${query}` }), 400, "VALIDATION_ERROR");
+  });
+
   it("refuses everyone while observations are off", async () => {
     Object.assign(getRuntimeSettings(), mergeRuntimeSettings(getRuntimeSettings(), { observationsEnabled: false }));
 

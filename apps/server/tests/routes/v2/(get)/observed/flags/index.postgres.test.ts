@@ -171,7 +171,7 @@ describeOnCrowdDatabase("GET /observed/flags", () => {
       const flags = await addFlags(tx);
       const memberId = await addObservedSite(tx, PLMN, 1_040_202, "NR");
       const members = [flags.observedSiteId, memberId];
-      for (const siteId of members) await estimateSite(tx, siteId, [-40.4, 35.3]);
+      await Promise.all(members.map((siteId) => estimateSite(tx, siteId, [-40.4, 35.3])));
       await tx
         .insert(siteGroups)
         .values(members.map((observedSiteId) => ({ observedSiteId, algorithmVersion: 1, leadSiteId: flags.observedSiteId })));

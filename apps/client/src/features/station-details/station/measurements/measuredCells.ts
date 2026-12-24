@@ -6,7 +6,7 @@ import { type SectorIndex, findCellSector, indexSectorInfo } from "../utils/sect
 import { getStationCountryCode, getStationNumber, sortLocationStations } from "../utils/stations";
 import type { MeasuredCompassDirection } from "@/components/cellular/azimuthCompass";
 import type { MeasuredCoverageSector, StationCoverageTarget } from "@/features/map/crowd/coverage/coverageStore";
-import type { MeasuredCoverageBand, MeasuredCoverageCell } from "@/features/map/crowd/coverage/coverageView";
+import type { ObservedCoverageBand, ObservedCoverageCell } from "@/features/map/crowd/coverage/coverageView";
 
 export type MeasuredBearing = {
   bearingDegrees: number;
@@ -43,6 +43,7 @@ export function toStationCoverageTarget(station: StationRecord, sectorsById: Sec
     longitude: station.location.longitude,
     azimuths: station.sectors.flatMap((sector) => (sector.azimuth === null ? [] : [sector.azimuth])),
     sectorsByCellId,
+    cells: station.cells,
   };
 }
 
@@ -57,8 +58,8 @@ export function listStationChoices(location: LocationRecord | undefined, target:
   });
 }
 
-export function indexMeasuredCells(bands: readonly MeasuredCoverageBand[]): Map<number, MeasuredCoverageCell> {
-  const cellsById = new Map<number, MeasuredCoverageCell>();
+export function indexMeasuredCells(bands: readonly ObservedCoverageBand[]): Map<number, ObservedCoverageCell> {
+  const cellsById = new Map<number, ObservedCoverageCell>();
   for (const cell of bands.flatMap((band) => band.cells)) {
     const cellId = cell.record.matchedCellId;
     if (cellId === null) continue;
@@ -93,11 +94,11 @@ export function doesBearingDiffer(shape: BearingShape, azimuth: number | null, s
 export function listSectorBearings(
   sectors: readonly Sector[],
   cells: readonly StationCell[],
-  measuredCells: ReadonlyMap<number, MeasuredCoverageCell>,
+  measuredCells: ReadonlyMap<number, ObservedCoverageCell>,
   station: StationPoint | null,
 ): Map<number, MeasuredBearing> {
   const azimuths = new Map(sectors.map((sector) => [sector.id, sector.azimuth]));
-  const busiest = new Map<number, MeasuredCoverageCell>();
+  const busiest = new Map<number, ObservedCoverageCell>();
   for (const cell of cells) {
     const measured = measuredCells.get(cell.id);
     if (cell.sectorId === null || measured === undefined || measured.record.geometry === null) continue;

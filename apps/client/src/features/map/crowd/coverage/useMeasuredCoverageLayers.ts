@@ -2,13 +2,13 @@ import type { ExpressionSpecification, Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { COVERAGE_LAYER_ID, COVERAGE_SHAPES_SOURCE_ID, COVERAGE_SOURCE_ID } from "../../constants";
-import { COVERAGE_MIN_ZOOM, COVERAGE_SOURCE_LAYER, type TileAccess, getCoverageTileJsonUrl } from "../api/tiles";
+import { COVERAGE_MIN_ZOOM, COVERAGE_SOURCE_LAYER, type CoverageCellsParam, type TileAccess, getCoverageTileJsonUrl } from "../api/tiles";
 import { useGeoJsonLayers } from "../layers/useGeoJsonLayers";
 import { useVectorFillLayer } from "../layers/useVectorFillLayer";
 import { SHOWN_SQUARE_OPACITY, cellLevelColor, levelColorByRat, matchNumber, sinrColor } from "../style/expressions";
 import { type CrowdTheme, getSectorColor } from "../style/palette";
 import { COVERAGE_SHAPE_LAYERS, buildCoverageShapes } from "./coverageShapes";
-import type { MeasuredCoverage, MeasuredCoverageTarget } from "./coverageStore";
+import type { MeasuredCoverage, MeasuredCoverageKind, MeasuredCoverageTarget } from "./coverageStore";
 import type { MeasuredCoverageView } from "./coverageView";
 import { useCoverageFootprintClicks } from "./useCoverageFootprintClicks";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -26,11 +26,16 @@ type UseMeasuredCoverageLayersArgs = {
 
 const NO_COLOR = "rgba(0,0,0,0)";
 const FOCUS_ZOOM = 13;
+const TILE_CELL_NAMES: Record<MeasuredCoverageKind, { param: CoverageCellsParam; property: string }> = {
+  observed: { param: "observedCellIds", property: "observedCellId" },
+  nsa: { param: "nsaCellIds", property: "cellId" },
+};
 
-function listTileCellIds(view: MeasuredCoverageView | null): number[] {
-  if (view === null || view.band === null) return [];
-  if (view.chosenCell !== null) return [view.chosenCell.record.id];
-  return view.band.cells.map((cell) => cell.record.id);
+function buildTileJsonUrl(coverage: MeasuredCoverage | null, view: MeasuredCoverageView | null, isStaff: boolean): string | null {
+  if (coverage === null || view === null || view.band === null) return null;
+  const { band, chosenCell } = view;
+  const cellIds = chosenCell === null ? band.cells.map((cell) => cell.id) : [chosenCell.id];
+  return getCoverageTileJsonUrl(cellIds, readTileAccess(coverage.target, isStaff), TILE_CELL_NAMES[band.kind].param);
 }
 
 function readTileAccess(target: MeasuredCoverageTarget, isStaff: boolean): TileAccess {
@@ -39,11 +44,11 @@ function readTileAccess(target: MeasuredCoverageTarget, isStaff: boolean): TileA
 }
 
 function buildSquareColor(coverage: MeasuredCoverage | null, view: MeasuredCoverageView | null, theme: CrowdTheme): ExpressionSpecification {
-  if (view?.chosenCell) return coverage?.colorBySinr ? sinrColor(theme) : levelColorByRat(theme);
+  if (view?.chosenCell) return coverage?.colorBySinr && view.chosenCell.kind === "observed" ? sinrColor(theme) : levelColorByRat(theme);
   const cells = view?.band?.cells ?? [];
   return matchNumber(
-    "observedCellId",
-    cells.map((cell) => [cell.record.id, cellLevelColor(getSectorColor(cell.colorIndex, theme))] as const),
+    TILE_CELL_NAMES[view?.band?.kind ?? "observed"].property,
+    cells.map((cell) => [cell.id, cellLevelColor(getSectorColor(cell.colorIndex, theme))] as const),
     NO_COLOR,
   );
 }
@@ -58,7 +63,6 @@ export function useMeasuredCoverageLayers({
   operatorColor,
   isPickingReceiver,
 }: UseMeasuredCoverageLayersArgs) {
-  const tileCellIds = listTileCellIds(view);
   const isOneCell = view !== null && view.chosenCell !== null;
   const focusedPlaceRef = useRef<string | null>(null);
   const { preferences } = usePreferences();
@@ -70,7 +74,7 @@ export function useMeasuredCoverageLayers({
     layerId: COVERAGE_LAYER_ID,
     sourceLayer: COVERAGE_SOURCE_LAYER,
     level: "squares",
-    tileJsonUrl: coverage !== null && tileCellIds.length > 0 ? getCoverageTileJsonUrl(tileCellIds, readTileAccess(coverage.target, isStaff)) : null,
+    tileJsonUrl: buildTileJsonUrl(coverage, view, isStaff),
     fillColor: buildSquareColor(coverage, view, theme),
     opacity: isOneCell ? SHOWN_SQUARE_OPACITY : 1,
   });

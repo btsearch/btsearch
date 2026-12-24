@@ -310,6 +310,8 @@
       "allCells": "Wszystkie komórki",
       "colorBySinr": "Koloruj według SINR",
       "oneCellCaption": "Kolor pokazuje poziom sygnału tej komórki wszędzie, gdzie ją zmierzono, nawet jeśli telefon obsługiwała inna",
+      "nsaCellsCaption": "Kolor miejsca pokazuje komórkę, którą mierzono tam najczęściej. Im mocniejszy sygnał, tym pełniejszy kolor. Wybierz jedną, żeby widzieć tylko ją",
+      "oneNsaCellCaption": "Kolor pokazuje średni poziom sygnału tej komórki w kwadratach o boku około 100 m",
       "edges": "Granice zasięgu",
       "edgeKinds": {
         "handedOver": "Dalej obsługuje inna komórka",

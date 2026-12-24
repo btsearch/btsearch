@@ -1,4 +1,4 @@
-import { cellBins, cellCopies, observedCells } from "@openbts/drizzle";
+import { cellBins, cellCopies, cells, observedCells } from "@openbts/drizzle";
 import {
   CELL_RATS,
   HIGHEST_LEVEL_BUCKET,
@@ -11,8 +11,19 @@ import {
 import { type SQL, and, between, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import { DATABASE_RATS } from "../../stations/serialize.js";
+import { type NsaSquare, loadNsaSquares } from "../nsaCells/squares.js";
 import type { Tile } from "./squares.js";
-import { COVERAGE_MIN_ZOOM, EMPTY_TILE, TRAIL_ZOOM, type TileSquares, buildTile, squareOutline, squareZoom, tileSquares } from "./vectorTiles.js";
+import {
+  COVERAGE_MIN_ZOOM,
+  EMPTY_TILE,
+  NSA_SQUARE_ZOOM,
+  TRAIL_ZOOM,
+  type TileSquares,
+  buildTile,
+  squareOutline,
+  squareZoom,
+  tileSquares,
+} from "./vectorTiles.js";
 
 const TENTH_PERCENTILE_Z = 1.2815516;
 const SAMPLE_CAP = 100;
@@ -90,4 +101,41 @@ export async function loadCoverageTile(tile: Tile, observedCellIds: readonly num
   const zoom = squareZoom(tile.zoom, COVERAGE_MIN_ZOOM);
   if (zoom === null) return EMPTY_TILE;
   return buildTile("coverage", coverageFeatures(tileSquares(tile, zoom, TRAIL_ZOOM), observedCellIds, shownCells), "featureId");
+}
+
+function mostMeasuredNsaCell(measured: readonly NsaSquare[]) {
+  const shown = measured.reduce((most, square) =>
+    square.sampleCount > most.sampleCount || (square.sampleCount === most.sampleCount && square.cellId < most.cellId) ? square : most,
+  );
+  return {
+    cell_id: shown.cellId,
+    bin: shown.bin,
+    level_db: shown.weightMilli === 0n ? null : Number(shown.levelWsum) / Number(shown.weightMilli) / 100,
+    samples: Math.min(shown.sampleCount, SAMPLE_CAP),
+    cell_count: measured.length,
+    last_seen_on: shown.lastSeenOn,
+  };
+}
+
+export async function loadNsaCoverageTile(tile: Tile, nsaCellIds: readonly number[], shownCells: SQL | undefined): Promise<Buffer> {
+  const zoom = squareZoom(tile.zoom, COVERAGE_MIN_ZOOM, NSA_SQUARE_ZOOM);
+  if (zoom === null) return EMPTY_TILE;
+
+  const tiled = tileSquares(tile, zoom, NSA_SQUARE_ZOOM);
+  const { squares } = await loadNsaSquares(inArray(cells.id, [...nsaCellIds]), shownCells, [tiled.first, tiled.last]);
+  if (squares.length === 0) return EMPTY_TILE;
+
+  const shown = [...Map.groupBy(squares, (square) => square.bin).values()].map(mostMeasuredNsaCell);
+  return buildTile(
+    "coverage",
+    sql`
+      SELECT shown.cell_id AS "featureId", shown.cell_id AS "cellId", 'nr' AS "rat",
+        ${bucketOf("shown.level_db", LOWEST_LEVEL_BUCKET_DBM.nr, LEVEL_BUCKET_DB, HIGHEST_LEVEL_BUCKET)} AS "level",
+        shown.samples AS "samples", shown.cell_count AS "cellCount", shown.last_seen_on AS "lastSeenOn",
+        ${squareOutline(tiled, sql`shown.bin`)} AS geom
+      FROM jsonb_to_recordset(${sql.param(shown)}::jsonb)
+        AS shown (cell_id integer, bin bigint, level_db float8, samples integer, cell_count integer, last_seen_on text)
+    `,
+    "featureId",
+  );
 }

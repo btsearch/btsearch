@@ -11,14 +11,15 @@ import type { MeasuredCellsStatus } from "./useMeasuredCells";
 import { AzimuthCompassMark } from "@/components/cellular/azimuthCompass";
 import { InlineError } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getCoverageBandKey } from "@/features/map/crowd/coverage/coverageStore";
 import type { MeasuredCoverageBand, MeasuredCoverageCell } from "@/features/map/crowd/coverage/coverageView";
 import { describeObservedCellNumber } from "@/features/map/crowd/coverage/observedCells";
 import { RatGenerationLabel } from "@/features/shared/RatGenerationLabel";
 import { cn } from "@/lib/utils";
 
 export type CoverageCellRowMode =
-  | { kind: "switch"; onChoose: (observedCellId: number | null) => void }
-  | { kind: "page"; getHash: (observedCellId: number) => string; onOpen?: () => void };
+  | { kind: "switch"; onChoose: (cell: MeasuredCoverageCell | null) => void }
+  | { kind: "page"; getHash: (cellId: number) => string; onOpen?: () => void };
 
 type CoverageCellListProps = {
   measurements: MeasuredCellsStatus;
@@ -44,10 +45,15 @@ const ROW_CLASS =
 const META_CLASS = "shrink-0 whitespace-nowrap text-xs leading-4 text-muted-foreground";
 
 function readCellIdentity(cell: MeasuredCoverageCell): { label: string; value: number | null } {
+  if (cell.kind === "nsa") return { label: "PCI", value: cell.record.pci };
   const { record } = cell;
   if (record.rat === "gsm") return { label: "CID", value: record.cid };
   if (record.rat === "umts") return { label: "PSC", value: record.psc };
   return { label: "PCI", value: record.pci };
+}
+
+function describeUnplacedCell(cell: MeasuredCoverageCell): string {
+  return cell.kind === "nsa" ? `ARFCN ${cell.record.arfcn}` : describeObservedCellNumber(cell.record);
 }
 
 export function CoverageCellList({ measurements, band, chosenCellId, mode, emptyText, onChooseBand, action }: CoverageCellListProps) {
@@ -79,18 +85,20 @@ export function CoverageCellList({ measurements, band, chosenCellId, mode, empty
     return <p className="px-4 pb-3 text-xs text-muted-foreground">{emptyText}</p>;
   }
 
-  const hasTrailingSlot = band.cells.some((cell) => cell.isOutsideDatabase || cell.record.hasUnconfirmedValues);
+  const bandKey = getCoverageBandKey(band);
+  const hasTrailingSlot = band.kind === "observed" && band.cells.some((cell) => cell.isOutsideDatabase || cell.record.hasUnconfirmedValues);
 
   return (
     <>
       <div role="group" aria-label={t("main:crowd.coverage.band")} className="flex flex-wrap gap-1.5 px-4 pb-3">
         {measurements.bands.map((entry) => {
-          const isChosen = entry.bandId === band.bandId;
+          const entryKey = getCoverageBandKey(entry);
+          const isChosen = entryKey === bandKey;
           const code = getBandCode(entry.band);
-          const rat = entry.cells[0]?.record.rat;
+          const rat = entry.kind === "nsa" ? "nr" : entry.cells[0]?.record.rat;
           return (
             <button
-              key={String(entry.bandId)}
+              key={entryKey}
               type="button"
               aria-pressed={isChosen}
               onClick={() => onChooseBand(entry)}
@@ -102,6 +110,7 @@ export function CoverageCellList({ measurements, band, chosenCellId, mode, empty
               {rat === undefined ? null : <RatGenerationLabel rat={toRatType(rat)} />}
               <span className="font-mono">{getDistinctBandLabel(entry.band, i18n.language) ?? t("stations:cells.unknownBand")}</span>
               {code === null ? null : <span className="font-mono text-[11px] text-muted-foreground">{code}</span>}
+              {entry.kind === "nsa" ? <span className="font-mono text-[10px] text-muted-foreground">NSA</span> : null}
             </button>
           );
         })}
@@ -110,10 +119,10 @@ export function CoverageCellList({ measurements, band, chosenCellId, mode, empty
       <ul className="border-t">
         {band.cells.map((cell) => (
           <CoverageCellRow
-            key={cell.record.id}
+            key={cell.id}
             cell={cell}
             band={band}
-            isChosen={cell.record.id === chosenCellId}
+            isChosen={cell.id === chosenCellId}
             hasTrailingSlot={hasTrailingSlot}
             mode={mode}
             status={measurements}
@@ -128,16 +137,17 @@ function CoverageCellRow({ cell, band, isChosen, hasTrailingSlot, mode, status }
   const { t, i18n } = useTranslation(["stationDetails", "main"]);
   const { record, sector } = cell;
   const identity = readCellIdentity(cell);
-  const place = sector === null ? describeObservedCellNumber(record) : formatSectorAzimuth(sector.azimuth, t);
+  const place = sector === null ? describeUnplacedCell(cell) : formatSectorAzimuth(sector.azimuth, t);
   const rowLabel = t("main:crowd.coverage.showCell", { cell: cell.label });
-  const hasUnconfirmedMark = record.hasUnconfirmedValues && !cell.isOutsideDatabase;
+  const isOutsideDatabase = cell.kind === "observed" && cell.isOutsideDatabase;
+  const hasUnconfirmedMark = cell.kind === "observed" && cell.record.hasUnconfirmedValues && !isOutsideDatabase;
   const content = (
     <>
       <AzimuthCompassMark azimuth={cell.bearingDegrees ?? undefined} color="var(--sector-color)" />
       <span className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap">
         {cell.sectorLabel === null ? null : <span className="text-[11px] leading-5 font-semibold text-foreground/80">{cell.sectorLabel}</span>}
         <span className={cn("truncate", (sector === null || sector.azimuth !== null) && "font-mono")}>{place}</span>
-        {cell.isOutsideDatabase ? <span className={NOT_IN_DATABASE_CLASS}>{t("measurements.notInDatabase")}</span> : null}
+        {isOutsideDatabase ? <span className={NOT_IN_DATABASE_CLASS}>{t("measurements.notInDatabase")}</span> : null}
       </span>
       <span className={cn(META_CLASS, "w-21")}>
         {identity.label} <span className={cn("font-mono", identity.value !== null && "text-foreground")}>{identity.value ?? "-"}</span>
@@ -159,17 +169,17 @@ function CoverageCellRow({ cell, band, isChosen, hasTrailingSlot, mode, status }
           type="button"
           aria-pressed={isChosen}
           aria-label={rowLabel}
-          onClick={() => mode.onChoose(isChosen ? null : record.id)}
+          onClick={() => mode.onChoose(isChosen ? null : cell)}
           className={cn(ROW_CLASS, !isChosen && "hover:bg-muted/50")}
         >
           {content}
         </button>
       ) : (
-        <Link to="/" hash={mode.getHash(record.id)} aria-label={rowLabel} onClick={mode.onOpen} className={cn(ROW_CLASS, "hover:bg-muted/50")}>
+        <Link to="/" hash={mode.getHash(cell.id)} aria-label={rowLabel} onClick={mode.onOpen} className={cn(ROW_CLASS, "hover:bg-muted/50")}>
           {content}
         </Link>
       )}
-      {cell.isOutsideDatabase ? (
+      {isOutsideDatabase ? (
         <ObservedCellMeasurementsPopover cell={cell} band={band.band} status={status} className="mr-3 w-5 justify-center px-0" />
       ) : null}
       {hasUnconfirmedMark ? (
@@ -177,7 +187,7 @@ function CoverageCellRow({ cell, band, isChosen, hasTrailingSlot, mode, status }
           <UnconfirmedMark label={t("measurements.unconfirmedValues")} />
         </span>
       ) : null}
-      {hasTrailingSlot && !cell.isOutsideDatabase && !hasUnconfirmedMark ? <span aria-hidden="true" className="mr-3 size-5 shrink-0" /> : null}
+      {hasTrailingSlot && !isOutsideDatabase && !hasUnconfirmedMark ? <span aria-hidden="true" className="mr-3 size-5 shrink-0" /> : null}
     </li>
   );
 }

@@ -5,8 +5,8 @@ import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
 
 import { assertModeratesObservations, assertObservationsOn } from "../../../../../../../../features/observed/access.js";
-import { observedCellsVisibleTo } from "../../../../../../../../features/observed/cells/visibility.js";
-import { loadCoverageTile } from "../../../../../../../../features/observed/tiles/coverage.js";
+import { observedCellsVisibleTo, stationCellsVisibleTo } from "../../../../../../../../features/observed/cells/visibility.js";
+import { loadCoverageTile, loadNsaCoverageTile } from "../../../../../../../../features/observed/tiles/coverage.js";
 import { PRIVATE_TILE_CACHE, VECTOR_TILE_TYPE, tileOf, withTileHeaders } from "../../../../../../../../features/observed/tiles/vectorTiles.js";
 import type { Route } from "../../../../../../../../interfaces/routes.interface.js";
 
@@ -16,7 +16,8 @@ const schemaRoute = {
   summary: "Get a coverage tile for editors",
   description:
     "The coverage tile of `GET /observed/coverage/{z}/{x}/{y}`, with the cells you may see as an editor or administrator counted too, " +
-    "such as those of estimated sites that are not public. It is built each time you ask. " +
+    "such as those of estimated sites that are not public. " +
+    "With `nsaCellIds`, the 5G NSA cells of every station you may see count. The tile is built each time you ask. " +
     "`GET /observed/coverage/staff/tilejson` describes the fields.",
   params: tileParamsSchema,
   querystring: coverageTileQuerySchema,
@@ -24,6 +25,7 @@ const schemaRoute = {
   response: { 200: z.file() },
 };
 const errorReasons = {
+  400: "You sent both `observedCellIds` and `nsaCellIds`, or neither, or another parameter is invalid.",
   403: "Observed data is switched off and you are not an administrator.",
 };
 
@@ -31,7 +33,10 @@ async function handler(req: FastifyRequest<RequestData>, res: FastifyReply) {
   await assertObservationsOn(req);
   await assertModeratesObservations(req);
 
-  const tile = await loadCoverageTile(tileOf(req.params), req.query.observedCellIds, await observedCellsVisibleTo(req));
+  const { observedCellIds = [], nsaCellIds } = req.query;
+  const tile = nsaCellIds
+    ? await loadNsaCoverageTile(tileOf(req.params), nsaCellIds, await stationCellsVisibleTo(req))
+    : await loadCoverageTile(tileOf(req.params), observedCellIds, await observedCellsVisibleTo(req));
   return withTileHeaders(res, PRIVATE_TILE_CACHE).send(tile);
 }
 

@@ -25,11 +25,14 @@ import getMeasurementUploads from "../../../src/routes/v2/(get)/measurements/upl
 import getObservedCarrierSets from "../../../src/routes/v2/(get)/observed/carrier-sets/index.js";
 import getObservedCell from "../../../src/routes/v2/(get)/observed/cells/[id].js";
 import getObservedCells from "../../../src/routes/v2/(get)/observed/cells/index.js";
+import getCoverageTile from "../../../src/routes/v2/(get)/observed/coverage/[z]/[x]/[y].js";
+import getCoverageTileJson from "../../../src/routes/v2/(get)/observed/coverage/tilejson.js";
 import getObservationEngine from "../../../src/routes/v2/(get)/observed/engine.js";
 import getObservationEngineRun from "../../../src/routes/v2/(get)/observed/engine/runs/[id].js";
 import getObservedEstimator from "../../../src/routes/v2/(get)/observed/estimator.js";
 import getObservationEvaluation from "../../../src/routes/v2/(get)/observed/evaluations/[id].js";
 import getObservationEvaluations from "../../../src/routes/v2/(get)/observed/evaluations/index.js";
+import getObservedNsaCells from "../../../src/routes/v2/(get)/observed/nsa-cells.js";
 import getObservedSite from "../../../src/routes/v2/(get)/observed/sites/[id].js";
 import getObservedSites from "../../../src/routes/v2/(get)/observed/sites/index.js";
 import getMyObservedSites from "../../../src/routes/v2/(get)/observed/sites/mine.js";
@@ -89,6 +92,9 @@ const ROUTES = [
   getObservedCells,
   getObservedCell,
   getObservedCarrierSets,
+  getObservedNsaCells,
+  getCoverageTile,
+  getCoverageTileJson,
   getObservedSites,
   getMyObservedSites,
   getStaffObservedSites,

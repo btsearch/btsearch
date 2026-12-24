@@ -20,7 +20,7 @@ const schemaRoute = {
     "The extra carriers phones used together with a primary cell: the carriers aggregated with it, and NR carriers added by dual connectivity. " +
     "Each item is one set of carriers seen at the same time, most people first, then most samples. " +
     "Sets seen on a copy of a cell are listed under the cell it copies.\n\n" +
-    "Only sets that two people measured are listed. A phone may not report every carrier it uses, so a set can be a subset of another. " +
+    "One person is enough for a set to be listed, and `personCount` says how many saw it. A phone may not report every carrier it uses, so a set can be a subset of another. " +
     "You get the sets of the primary cells you may see in `GET /observed/cells`. A carrier whose cell you may not see comes without its ids and bandwidth.",
   querystring: observedCarrierSetListQuerySchema,
   response: {

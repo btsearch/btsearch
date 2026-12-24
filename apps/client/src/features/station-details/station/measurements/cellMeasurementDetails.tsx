@@ -5,7 +5,9 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { CellRat } from "../types";
+import { getBandCode, getBandLabel } from "../utils/bands";
 import { formatPciMod3 } from "../utils/cells";
+import type { CarrierAggregation } from "./carrierAggregation";
 import { type StationPoint, doesBearingDiffer, waitsForSecondPerson } from "./measuredCells";
 import { formatBandwidth, formatDecibels } from "./measurementFormat";
 import { type DistanceRing, SignalDistanceChart } from "./signalDistanceChart";
@@ -30,7 +32,7 @@ type RecordItemsSource = {
   stationLocation: StationPoint | null;
 };
 
-type RecordDetailsProps = RecordItemsSource & { isOutsideDatabase: boolean };
+type RecordDetailsProps = RecordItemsSource & { isOutsideDatabase: boolean; aggregation: CarrierAggregation | undefined };
 
 type DistanceChartsProps = {
   rat: CellRat;
@@ -40,6 +42,7 @@ type DistanceChartsProps = {
 
 type EdgeKind = NonNullable<ObservedCellRecord["edges"]>[number]["kind"];
 
+const MIN_AGGREGATED_BANDS = 2;
 const NOTE_CLASS = "flex items-start gap-1.5 text-xs leading-4 text-muted-foreground";
 const EDGE_ORDER: readonly EdgeKind[] = ["handedOver", "faded", "otherLayer", "unmeasured"];
 const EDGE_DASHES: Record<Exclude<EdgeKind, "unmeasured">, { dash?: string; cap: "butt" | "round" }> = {
@@ -161,7 +164,7 @@ function listRecordItems({ record, rowPci, sectorAzimuth, stationLocation }: Rec
   return items;
 }
 
-export function RecordDetails({ isOutsideDatabase, ...source }: RecordDetailsProps) {
+export function RecordDetails({ isOutsideDatabase, aggregation, ...source }: RecordDetailsProps) {
   const { t, i18n } = useTranslation("stationDetails");
   const language = i18n.language;
   const { record } = source;
@@ -186,11 +189,46 @@ export function RecordDetails({ isOutsideDatabase, ...source }: RecordDetailsPro
         />
       ) : null}
       <DetailGrid items={listRecordItems(source, language, t)} />
+      {aggregation === undefined ? null : <AggregatedBands aggregation={aggregation} />}
       {geometry === null || geometry.levelByDistance.length === 0 ? null : (
         <DistanceCharts rat={record.rat} rings={geometry.levelByDistance} language={language} />
       )}
       {geometry === null ? null : <EdgeLengths record={record} />}
     </>
+  );
+}
+
+function AggregatedBands({ aggregation }: { aggregation: CarrierAggregation }) {
+  const { t, i18n } = useTranslation(["stationDetails", "stations"]);
+
+  return (
+    <div className="shrink-0 border-t border-border/60 pt-2.5">
+      <p className="mb-0.5 flex gap-2 text-xs leading-4 font-medium text-muted-foreground">
+        <span className="min-w-0 flex-1">{t("measurements.aggregation.title")}</span>
+        {aggregation.bandCount < MIN_AGGREGATED_BANDS ? null : (
+          <span className="shrink-0 font-normal">{t("measurements.aggregation.bandsAtOnce", { count: aggregation.bandCount })}</span>
+        )}
+      </p>
+      {aggregation.rows.map(({ key, band, ownPcis, otherStationPcis }) => {
+        const code = getBandCode(band);
+        return (
+          <div key={key} className="mt-1 flex min-w-0 items-baseline gap-2 text-xs leading-4">
+            <span className="shrink-0 font-mono">
+              {getBandLabel(band, i18n.language) ?? t("stations:cells.unknownBand")}
+              {code === null ? null : <span className="text-muted-foreground"> {code}</span>}
+            </span>
+            <span className="min-w-0 flex-1 text-right text-muted-foreground">
+              {ownPcis.length === 0 ? null : <span className="block font-mono">PCI {ownPcis.join(", ")}</span>}
+              {otherStationPcis.length === 0 ? null : (
+                <span className="block">
+                  {t("measurements.aggregation.fromOtherStations")} <span className="font-mono">PCI {otherStationPcis.join(", ")}</span>
+                </span>
+              )}
+            </span>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

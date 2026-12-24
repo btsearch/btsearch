@@ -19,10 +19,11 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Switch } from "@/components/ui/switch";
 import {
-  type MeasuredCoverageBandId,
+  type CoverageSelection,
   type MeasuredCoverageTarget,
   chooseMeasuredCoverageBand,
   chooseMeasuredCoverageCell,
+  getCoverageBandKey,
   getCoverageTargetKey,
   hideMeasuredCoverage,
   offerMeasuredCoverageChoices,
@@ -32,7 +33,7 @@ import {
   useIsMeasuredCoverageShownFor,
   useMeasuredCoverage,
 } from "@/features/map/crowd/coverage/coverageStore";
-import { findBusiestBand, getNoCellsKey, readCoverageView } from "@/features/map/crowd/coverage/coverageView";
+import { findDefaultBand, getNoCellsKey, readCoverageView } from "@/features/map/crowd/coverage/coverageView";
 import type { SeenDays } from "@/features/map/crowd/sites/estimatedSites";
 import { getSiteCoverageMapHash, getStationCoverageMapHash } from "@/features/map/mapLinks";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -63,9 +64,9 @@ function describeSeenDays(seenDays: SeenDays, language: string, t: TFunction): s
   return t("measurements.coverage.seenRange", { first, last });
 }
 
-function getTargetMapHash(target: MeasuredCoverageTarget, bandId: MeasuredCoverageBandId | undefined, observedCellId: number | null): string {
-  if (target.kind === "station") return getStationCoverageMapHash({ stationId: target.stationId, bandId, observedCellId }, target);
-  return getSiteCoverageMapHash({ observedSiteId: target.observedSiteIds[0], bandId, observedCellId }, target);
+function getTargetMapHash(target: MeasuredCoverageTarget, selection: CoverageSelection): string {
+  if (target.kind === "station") return getStationCoverageMapHash({ stationId: target.stationId, ...selection }, target);
+  return getSiteCoverageMapHash({ observedSiteId: target.observedSiteIds[0], ...selection }, target);
 }
 
 export function MeasuredCoveragePanel({ station, sectionTitle, onClose }: MeasuredCoveragePanelProps) {
@@ -135,11 +136,11 @@ function SwitchedCoverage({ target, choices, measurements, seenDays, onClose }: 
         <CollapsibleContent className={COLLAPSIBLE_CLASS}>
           <CoverageCellList
             measurements={measurements}
-            band={view?.band ?? findBusiestBand(measurements.bands) ?? null}
-            chosenCellId={view?.chosenCell?.record.id ?? null}
+            band={view?.band ?? findDefaultBand(measurements.bands) ?? null}
+            chosenCellId={view?.chosenCell?.id ?? null}
             mode={{ kind: "switch", onChoose: chooseMeasuredCoverageCell }}
             emptyText={t(`main:${getNoCellsKey(target.kind, measurements.isCountryPrivate)}`)}
-            onChooseBand={(band) => chooseMeasuredCoverageBand(band.bandId)}
+            onChooseBand={chooseMeasuredCoverageBand}
             action={
               isMobile && onClose !== undefined ? (
                 <div className="px-4 pb-3">
@@ -159,10 +160,10 @@ function SwitchedCoverage({ target, choices, measurements, seenDays, onClose }: 
 
 function LinkedCoverage({ target, measurements, seenDays, onClose }: MeasuredCoverageSectionProps) {
   const { t, i18n } = useTranslation(["stationDetails", "main"]);
-  const [chosenBandId, setChosenBandId] = useState<MeasuredCoverageBandId | undefined>(undefined);
+  const [chosenBandKey, setChosenBandKey] = useState<string | null>(null);
   const { bands } = measurements;
-  const band = bands.find((entry) => entry.bandId === chosenBandId) ?? findBusiestBand(bands) ?? null;
-  const getHash = (observedCellId: number | null) => getTargetMapHash(target, band?.bandId, observedCellId);
+  const band = bands.find((entry) => getCoverageBandKey(entry) === chosenBandKey) ?? findDefaultBand(bands) ?? null;
+  const getHash = (cellId: number | null) => getTargetMapHash(target, { kind: band?.kind ?? "observed", bandId: band?.bandId, cellId });
 
   return (
     <section aria-label={t("main:crowd.coverage.title")} className="@container overflow-hidden rounded-xl border">
@@ -179,7 +180,7 @@ function LinkedCoverage({ target, measurements, seenDays, onClose }: MeasuredCov
         chosenCellId={null}
         mode={{ kind: "page", getHash, onOpen: onClose }}
         emptyText={t(`main:${getNoCellsKey(target.kind, measurements.isCountryPrivate)}`)}
-        onChooseBand={(chosen) => setChosenBandId(chosen.bandId)}
+        onChooseBand={(chosen) => setChosenBandKey(getCoverageBandKey(chosen))}
       />
     </section>
   );

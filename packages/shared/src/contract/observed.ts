@@ -1036,6 +1036,26 @@ export type ObservedCarrierSetListQuery = z.infer<typeof observedCarrierSetListQ
 export const observedCarrierSetListSchema = z.object({ data: z.array(observedCarrierSetSchema), paging: pagingSchema });
 export type ObservedCarrierSetList = z.infer<typeof observedCarrierSetListSchema>;
 
+export const observedNsaCellSchema = z.object({
+  cellId: z.number().int().describe("The station's cell, as in `GET /cells/{id}`. It is not an observed cell"),
+  stationId: z.number().int().describe("The station the cell belongs to"),
+  bandId: z.number().int().nullable().describe("`null` when the cell's band is unknown"),
+  arfcn: z.number().int().describe(CELL_FIELD_NOTES.arfcn),
+  pci: z.number().int().describe(CELL_FIELD_NOTES.pci),
+  sampleCount: z.number().int(),
+  personCount: z.number().int(),
+  squareCount: z.number().int().describe("Zoom-18 map tiles, about 100 m across at mid-latitudes"),
+  firstSeenOn: daySchema.describe("The first day phones measured it in these squares, in UTC"),
+  lastSeenOn: daySchema.describe("The latest day phones measured it in these squares, in UTC"),
+});
+export type ObservedNsaCell = z.infer<typeof observedNsaCellSchema>;
+
+export const observedNsaCellListQuerySchema = z.object({ stationIds: csvIdsSchema }).strict();
+export type ObservedNsaCellListQuery = z.infer<typeof observedNsaCellListQuerySchema>;
+
+export const observedNsaCellListSchema = z.object({ data: z.array(observedNsaCellSchema) });
+export type ObservedNsaCellList = z.infer<typeof observedNsaCellListSchema>;
+
 export type ObservationFlagKind = (typeof OBSERVATION_FLAG_KINDS)[number];
 
 export const OBSERVATION_FLAG_STATUSES = ["open", "resolved", "dismissed"] as const;

@@ -1,5 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
+import type { StationCell } from "@/features/station-details/station/types";
+
 export type MeasuredCoverageSector = { label: string; azimuth: number | null };
 
 type MeasuredCoveragePlace = {
@@ -23,27 +25,36 @@ export type MeasuredCoverageTarget =
       countryCode: string | null;
       azimuths: readonly number[];
       sectorsByCellId: ReadonlyMap<number, MeasuredCoverageSector>;
+      cells: readonly StationCell[];
     });
 
 export type StationCoverageTarget = Extract<MeasuredCoverageTarget, { kind: "station" }>;
 export type EstimatedSiteCoverageTarget = Extract<MeasuredCoverageTarget, { kind: "estimatedSite" }>;
 
+export type MeasuredCoverageKind = "observed" | "nsa";
 export type MeasuredCoverageBandId = number | null;
 
-export type MeasuredCoverage = {
-  target: MeasuredCoverageTarget;
-  choices: readonly MeasuredCoverageTarget[];
+export type CoverageBandRef = { kind: MeasuredCoverageKind; bandId: MeasuredCoverageBandId };
+export type CoverageCellRef = { kind: MeasuredCoverageKind; id: number };
+
+export type CoverageSelection = {
+  kind: MeasuredCoverageKind;
   bandId: MeasuredCoverageBandId | undefined;
-  observedCellId: number | null;
-  colorBySinr: boolean;
+  cellId: number | null;
 };
 
-export type CoverageSelection = Pick<MeasuredCoverage, "bandId" | "observedCellId">;
+export type MeasuredCoverage = CoverageSelection & {
+  target: MeasuredCoverageTarget;
+  choices: readonly MeasuredCoverageTarget[];
+  colorBySinr: boolean;
+};
 
 export type StationCoverageRequest = CoverageSelection & { stationId: number };
 export type SiteCoverageRequest = CoverageSelection & { observedSiteId: number };
 
 type CoverageRequest = StationCoverageRequest | SiteCoverageRequest;
+
+const DEFAULT_SELECTION: CoverageSelection = { kind: "observed", bandId: undefined, cellId: null };
 
 const listeners = new Set<() => void>();
 let current: MeasuredCoverage | null = null;
@@ -79,27 +90,23 @@ export function getCoverageTargetKey(target: MeasuredCoverageTarget): string {
   return target.kind === "station" ? `station:${target.stationId}` : `sites:${target.observedSiteIds.join(",")}`;
 }
 
+export function getCoverageBandKey({ kind, bandId }: CoverageBandRef): string {
+  return `${kind}:${bandId}`;
+}
+
 export function showMeasuredCoverage(
   target: MeasuredCoverageTarget,
   choices: readonly MeasuredCoverageTarget[],
-  selection: Partial<CoverageSelection> = {},
+  selection?: CoverageSelection,
 ): void {
   if (hostCount === 0) return;
   const shown = current !== null && isSameCoverageTarget(current.target, target) ? current : null;
-  let bandId = shown?.bandId;
-  if (selection.bandId !== undefined) bandId = selection.bandId;
-
-  publish({
-    target,
-    choices,
-    bandId,
-    observedCellId: selection.observedCellId ?? shown?.observedCellId ?? null,
-    colorBySinr: shown?.colorBySinr ?? false,
-  });
+  const { kind, bandId, cellId } = selection ?? shown ?? DEFAULT_SELECTION;
+  publish({ target, choices, kind, bandId, cellId, colorBySinr: shown?.colorBySinr ?? false });
 }
 
 export function switchMeasuredCoverageTarget(target: MeasuredCoverageTarget): void {
-  if (current !== null) publish({ ...current, target, bandId: undefined, observedCellId: null, colorBySinr: false });
+  if (current !== null) publish({ ...current, ...DEFAULT_SELECTION, target, colorBySinr: false });
 }
 
 export function offerMeasuredCoverageChoices(choices: readonly MeasuredCoverageTarget[]): void {
@@ -113,12 +120,12 @@ export function hideMeasuredCoverage(): void {
   publish(null);
 }
 
-export function chooseMeasuredCoverageBand(bandId: MeasuredCoverageBandId): void {
-  changeCoverage({ bandId, observedCellId: null, colorBySinr: false });
+export function chooseMeasuredCoverageBand({ kind, bandId }: CoverageBandRef): void {
+  changeCoverage({ kind, bandId, cellId: null, colorBySinr: false });
 }
 
-export function chooseMeasuredCoverageCell(observedCellId: number | null): void {
-  changeCoverage(observedCellId === null ? { observedCellId, colorBySinr: false } : { observedCellId });
+export function chooseMeasuredCoverageCell(cell: CoverageCellRef | null): void {
+  changeCoverage(cell === null ? { cellId: null, colorBySinr: false } : { kind: cell.kind, cellId: cell.id });
 }
 
 export function colorMeasuredCoverageBySinr(colorBySinr: boolean): void {
@@ -142,7 +149,7 @@ export function showRequestedCoverage(target: MeasuredCoverageTarget, choices: r
   const request = coverageRequest;
   if (request === null || !isRequestFor(request, target)) return false;
   coverageRequest = null;
-  showMeasuredCoverage(target, choices, { bandId: request.bandId, observedCellId: request.observedCellId });
+  showMeasuredCoverage(target, choices, request);
   return true;
 }
 
@@ -166,7 +173,7 @@ export function useIsMeasuredCoverageShownForAny(targets: readonly MeasuredCover
 }
 
 export function useFocusedCoverageTarget(): MeasuredCoverageTarget | null {
-  return useSyncExternalStore(subscribe, () => (current === null || current.observedCellId === null ? null : current.target));
+  return useSyncExternalStore(subscribe, () => (current === null || current.cellId === null ? null : current.target));
 }
 
 export function useCanShowMeasuredCoverage(): boolean {

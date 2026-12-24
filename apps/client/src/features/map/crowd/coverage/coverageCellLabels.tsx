@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useCalmTransition } from "../../components/search-overlay/mapFilterMotion";
 import { type MeasuredCoverageTarget, chooseMeasuredCoverageCell } from "./coverageStore";
-import type { MeasuredCoverageCell, MeasuredCoverageView } from "./coverageView";
+import { type MeasuredCoverageView, type ObservedCoverageCell, listShownObservedCells } from "./coverageView";
 import { MapMarker, MarkerContent } from "@/components/ui/map";
 
 type CoverageCellLabelsProps = {
@@ -17,14 +17,14 @@ const LABEL_SHOWN = { opacity: 1 } as const;
 const LABEL_HIDDEN = { opacity: 0 } as const;
 const LABEL_GROUP_DEGREES = 20;
 
-type LabelGroup = { bearingDegrees: number; reachMeters: number; cells: MeasuredCoverageCell[] };
+type LabelGroup = { bearingDegrees: number; reachMeters: number; cells: ObservedCoverageCell[] };
 
 function angleBetween(left: number, right: number): number {
   const difference = Math.abs(left - right) % 360;
   return Math.min(difference, 360 - difference);
 }
 
-function groupByBearing(cells: readonly MeasuredCoverageCell[]): LabelGroup[] {
+function groupByBearing(cells: readonly ObservedCoverageCell[]): LabelGroup[] {
   const groups: LabelGroup[] = [];
   for (const cell of cells) {
     const { geometry } = cell.record;
@@ -44,8 +44,7 @@ export function CoverageCellLabels({ target, view }: CoverageCellLabelsProps) {
   const { t } = useTranslation("main");
   const transition = useCalmTransition();
   const chosenCell = view?.chosenCell ?? null;
-  const cells = chosenCell === null ? (view?.band?.cells ?? []) : [chosenCell];
-  const groups = target === null ? [] : groupByBearing(cells);
+  const groups = target === null || view === null ? [] : groupByBearing(listShownObservedCells(view));
 
   return (
     <AnimatePresence>
@@ -59,7 +58,7 @@ export function CoverageCellLabels({ target, view }: CoverageCellLabelsProps) {
               group.reachMeters * LABEL_REACH_SHARE,
             );
             return (
-              <MapMarker key={group.cells.map((cell) => cell.record.id).join("-")} latitude={latitude} longitude={longitude}>
+              <MapMarker key={group.cells.map((cell) => cell.id).join("-")} latitude={latitude} longitude={longitude}>
                 <MarkerContent>
                   <motion.div
                     initial={LABEL_HIDDEN}
@@ -70,11 +69,11 @@ export function CoverageCellLabels({ target, view }: CoverageCellLabelsProps) {
                   >
                     {group.cells.map((cell) => (
                       <button
-                        key={cell.record.id}
+                        key={cell.id}
                         type="button"
-                        aria-pressed={chosenCell?.record.id === cell.record.id}
+                        aria-pressed={chosenCell?.id === cell.id}
                         aria-label={t("crowd.coverage.showCell", { cell: cell.label })}
-                        onClick={() => chooseMeasuredCoverageCell(cell.record.id)}
+                        onClick={() => chooseMeasuredCoverageCell(cell)}
                         className="cursor-pointer rounded px-1 py-0.5 text-xs leading-4 font-bold whitespace-nowrap text-foreground underline-offset-2 outline-none [text-shadow:0_0_2px_var(--background),0_0_2px_var(--background),0_0_3px_var(--background),0_0_4px_var(--background)] hover:underline focus-visible:ring-2 focus-visible:ring-ring/60"
                       >
                         {cell.label}

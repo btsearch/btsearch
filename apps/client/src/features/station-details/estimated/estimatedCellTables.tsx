@@ -25,7 +25,7 @@ import type { EstimatedSiteMeasurements } from "./useEstimatedSiteMeasurements";
 import { EmptyValue } from "@/components/ui/emptyValue";
 import { InlineError } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { type MeasuredCoverageCell, getNoCellsKey } from "@/features/map/crowd/coverage/coverageView";
+import { type ObservedCoverageCell, getNoCellsKey } from "@/features/map/crowd/coverage/coverageView";
 import { describeObservedCellNumber } from "@/features/map/crowd/coverage/observedCells";
 
 const MONO_CELL_CLASS = "px-4 py-2 font-mono";
@@ -39,7 +39,7 @@ type EstimatedCellTablesProps = {
 type CellTableCardProps = {
   table: EstimatedCellTable;
   bandsById: ReadonlyMap<number, Band>;
-  measuredById: ReadonlyMap<number, MeasuredCoverageCell>;
+  measuredById: ReadonlyMap<number, ObservedCoverageCell>;
   status: CellMeasurementsStatus;
 };
 
@@ -47,7 +47,7 @@ type RowCellProps = {
   column: EstimatedCellColumn;
   record: ObservedCellRecord;
   band: Band | undefined;
-  measured: MeasuredCoverageCell | undefined;
+  measured: ObservedCoverageCell | undefined;
   status: CellMeasurementsStatus;
 };
 

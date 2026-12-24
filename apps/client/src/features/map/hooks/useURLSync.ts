@@ -16,7 +16,7 @@ import {
   sanitizeMapFilters,
 } from "../data/mapFilters";
 import { findOperatorIdsByMncs } from "../data/mapLookups";
-import { SITE_COVERAGE_TOKEN, UNKNOWN_COVERAGE_BAND_TOKEN } from "../mapLinks";
+import { NSA_COVERAGE_BAND_TOKEN, SITE_COVERAGE_TOKEN, UNKNOWN_COVERAGE_BAND_TOKEN } from "../mapLinks";
 import { operatorsQueryOptions } from "@/features/shared/lookups";
 import { isRecordId } from "@/lib/apiValues";
 import { isBackhaulMedium } from "@/lib/format/backhaul";
@@ -123,10 +123,13 @@ function parseLegacyFilters(params: URLSearchParams): UrlFilters | null {
   return { filters, legacyOperatorMncs: parseNumberList(params.get("operators")) };
 }
 
-function parseCoverageBandToken(value: string | undefined): CoverageSelection["bandId"] {
-  if (value === UNKNOWN_COVERAGE_BAND_TOKEN) return null;
+function parseCoverageBandToken(token = ""): Pick<CoverageSelection, "kind" | "bandId"> {
+  const isNsa = token.startsWith(NSA_COVERAGE_BAND_TOKEN);
+  const kind = isNsa ? "nsa" : "observed";
+  const value = isNsa ? token.slice(NSA_COVERAGE_BAND_TOKEN.length) : token;
+  if (value === UNKNOWN_COVERAGE_BAND_TOKEN) return { kind, bandId: null };
   const bandId = Number(value);
-  return isRecordId(bandId) ? bandId : undefined;
+  return { kind, bandId: isRecordId(bandId) ? bandId : undefined };
 }
 
 function parseCoverageValue(value: string): { id: number; selection: CoverageSelection } | undefined {
@@ -134,8 +137,8 @@ function parseCoverageValue(value: string): { id: number; selection: CoverageSel
   const id = Number(subject);
   if (!isRecordId(id)) return undefined;
 
-  const observedCellId = Number(cell);
-  return { id, selection: { bandId: parseCoverageBandToken(band), observedCellId: isRecordId(observedCellId) ? observedCellId : null } };
+  const cellId = Number(cell);
+  return { id, selection: { ...parseCoverageBandToken(band), cellId: isRecordId(cellId) ? cellId : null } };
 }
 
 function parseRecentToken(value: string): Pick<MapFilters, "recentDays" | "recentDateFields"> {

@@ -330,6 +330,14 @@
       "outsideDatabase": "Tej komórki nie ma w bazie",
       "outsideDatabaseByNode": "Tej komórki nie ma w bazie, ale ma ten sam {{node}} co ta stacja ({{id}})"
     },
+    "aggregation": {
+      "title": "Agregacja pasm",
+      "bandsAtOnce_one": "do {{count, number}} pasma naraz",
+      "bandsAtOnce_few": "do {{count, number}} pasm naraz",
+      "bandsAtOnce_many": "do {{count, number}} pasm naraz",
+      "bandsAtOnce_other": "do {{count, number}} pasma naraz",
+      "fromOtherStations": "z innych stacji:"
+    },
     "chart": {
       "level": "Poziom sygnału (dBm) a odległość",
       "levelSummary": "Poziom sygnału od {{from}} przy stacji do {{to}} w odległości {{distance}}",

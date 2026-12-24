@@ -5,6 +5,8 @@ import { API_V2_BASE } from "@/lib/api";
 
 export type TileAccess = "public" | "staff" | "mine";
 
+export type CoverageCellsParam = "observedCellIds" | "nsaCellIds";
+
 export type TrailTiles = { kind: TileAccess; operatorId: number };
 
 export const TRAILS_SOURCE_LAYER = "trails";
@@ -22,9 +24,9 @@ export function getTrailTileJsonUrl({ kind, operatorId }: TrailTiles): string {
   return `${API_V2_BASE}/${TRAIL_PATHS[kind]}/tilejson?operatorIds=${operatorId}`;
 }
 
-export function getCoverageTileJsonUrl(observedCellIds: readonly number[], access: TileAccess): string {
-  const cellIds = [...new Set(observedCellIds)].sort((left, right) => left - right).slice(0, COVERAGE_CELL_LIMIT);
-  return `${API_V2_BASE}/${COVERAGE_PATHS[access]}/tilejson?observedCellIds=${cellIds.join(",")}`;
+export function getCoverageTileJsonUrl(cellIds: readonly number[], access: TileAccess, cellsParam: CoverageCellsParam = "observedCellIds"): string {
+  const sortedIds = [...new Set(cellIds)].sort((left, right) => left - right).slice(0, COVERAGE_CELL_LIMIT);
+  return `${API_V2_BASE}/${COVERAGE_PATHS[access]}/tilejson?${cellsParam}=${sortedIds.join(",")}`;
 }
 
 export function transformCrowdTileRequest(url: string): RequestParameters | undefined {

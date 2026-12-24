@@ -306,6 +306,12 @@
       "outsideDatabase": "This cell isn't in the database",
       "outsideDatabaseByNode": "This cell isn't in the database, but it has the same {{node}} as this station ({{id}})"
     },
+    "aggregation": {
+      "title": "Carrier aggregation",
+      "bandsAtOnce_one": "up to {{count, number}} band at once",
+      "bandsAtOnce_other": "up to {{count, number}} bands at once",
+      "fromOtherStations": "from other stations:"
+    },
     "chart": {
       "level": "Signal level (dBm) by distance",
       "levelSummary": "Signal level from {{from}} at the station to {{to}} at {{distance}}",
