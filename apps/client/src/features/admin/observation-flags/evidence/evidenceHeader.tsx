@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { joinParts } from "../model/format";
-import { getKindLabel } from "../model/kinds";
+import { getFlagLabel } from "../model/kinds";
 import { BrandMark } from "@/components/cellular/brandMark";
 import { buttonVariants } from "@/components/ui/button";
 import { getEstimatedSiteName } from "@/features/map/crowd/sites/estimatedSites";
@@ -67,7 +67,7 @@ export function EvidenceHeader({ site, flagId, flag, groupNames, isAmbiguous }: 
           <Link to="/admin/observation-flags" search={{ flag: flagId }} className={cn(CHIP_CLASS, "min-w-0")}>
             <HugeiconsIcon icon={Flag02Icon} aria-hidden="true" className="size-3.5 shrink-0" />
             <span className="truncate">
-              {joinParts([t("observationFlags.evidence.flagChip", { id: flagId }), flag === undefined ? null : getKindLabel(flag.kind, t)])}
+              {joinParts([t("observationFlags.evidence.flagChip", { id: flagId }), flag === undefined ? null : getFlagLabel(flag, t)])}
             </span>
           </Link>
         )}

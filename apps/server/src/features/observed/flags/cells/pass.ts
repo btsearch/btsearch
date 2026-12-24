@@ -12,7 +12,7 @@ import {
   umtsCells,
 } from "@openbts/drizzle";
 import { CELL_MATCH_LIMIT } from "@openbts/shared/contract";
-import { and, asc, eq, exists, gt, gte, inArray, isNull, notInArray, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
 
 import db from "../../../../database/psql.js";
 import { chunks, unique } from "../../../../lib/collections.js";
@@ -36,12 +36,9 @@ import { type ObservedValueRow, raiseValueFlags } from "./values.js";
 const VALUES_SEEN_WITHIN_DAYS = 30;
 const NETWORKS_SEEN_WITHIN_DAYS = 90;
 const CELLS_SEEN_WITHIN_DAYS = 90;
-const EDIT_MARGIN_MS = 60 * 1000;
 const VALUE_AND_NETWORK_KINDS = ["valueDiffers", "valueMissing", "networkMissing", "networkNotSeen"] as const;
 
 type CellPassSubjects = { cellIds: readonly number[]; observedSiteIds: readonly number[] };
-
-let editedSince = new Date();
 
 async function loadCells(tx: DbTx, cellIds: readonly number[]) {
   return tx
@@ -200,27 +197,6 @@ export async function runCellPass({ cellIds, observedSiteIds }: CellPassSubjects
     ms: Date.now() - startedAt,
     ...counts,
   });
-}
-
-export async function passEditedCells(): Promise<void> {
-  const startedAt = Date.now();
-  const hasMatch = db.select({ id: cellMatches.observedCellId }).from(cellMatches).where(eq(cellMatches.cellId, cells.id));
-  let afterId = 0;
-  let edited: number[];
-  do {
-    // oxlint-disable-next-line no-await-in-loop
-    const rows = await db
-      .select({ id: cells.id })
-      .from(cells)
-      .where(and(gte(cells.updatedAt, editedSince), gt(cells.id, afterId), exists(hasMatch)))
-      .orderBy(asc(cells.id))
-      .limit(CELL_MATCH_LIMIT);
-    edited = rows.map((row) => row.id);
-    // oxlint-disable-next-line no-await-in-loop
-    await runCellPass({ cellIds: edited, observedSiteIds: [] });
-    afterId = edited.at(-1) ?? afterId;
-  } while (edited.length === CELL_MATCH_LIMIT);
-  editedSince = new Date(startedAt - EDIT_MARGIN_MS);
 }
 
 export async function passFlagsOfGoneObservations(): Promise<void> {

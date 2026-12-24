@@ -322,7 +322,7 @@ export async function planCellRevert(context: StrategyContext, entry: AuditEntry
         await tx
           .insert(cells)
           .overridingSystemValue()
-          .values({ ...cellRow, id, sector_id: sectorToRestore } as z.infer<typeof cellInsertSchema>);
+          .values({ ...cellRow, id, sector_id: sectorToRestore, updatedAt: new Date() } as z.infer<typeof cellInsertSchema>);
         if (stationId !== null) addCellChange(state, stationId, "added");
         state.sequenceTables.add("cells");
       },
@@ -397,7 +397,7 @@ export async function planCellRevert(context: StrategyContext, entry: AuditEntry
   plan.actions.push({
     order: 34,
     run: async (tx, state) => {
-      if (baseFields.length > 0) {
+      if (baseFields.length > 0 || detailFields.length > 0) {
         const sectorId = numberField(oldValues, "sector_id");
         const patch = snapshotToRow(cells, oldValues, { fields: baseFields });
         if (baseFields.includes("sector_id")) patch.sector_id = restoredSectorId(context, plan, state, sectorId);

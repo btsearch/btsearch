@@ -7,14 +7,21 @@ import type { KnownPlmns } from "../../../../../src/features/cells/networkWrites
 import {
   type MissingCellInput,
   type SiteCell,
+  type StoredCell,
   findMissingCells,
   raiseMissingCellFlags,
   siteStationKey,
+  syncMissingCells,
 } from "../../../../../src/features/observed/flags/cells/cellMissing.js";
 import type { StationCellType } from "../../../../../src/features/observed/flags/cells/newCell.js";
+import type { DbTx } from "../../../../../src/types/global.js";
+import { dbMock } from "../../../../helpers/boundaries.js";
+import { whereQuery } from "../../../../helpers/mutationAssertions.js";
+import { written } from "../../../../helpers/observedFixtures.js";
 
 const STATION_ID = 40077;
 const SITE_ID = 9205;
+const STORED_ID = 880345;
 const PLUS = "26001";
 const PLAY = "26006";
 const ORANGE = "26003";
@@ -72,18 +79,19 @@ type RaiseOptions = {
   planBands?: BandRow[];
   listedNetworks?: MissingCellInput["listedNetworks"];
   cellTypes?: StationCellType[];
+  storedCells?: StoredCell[];
 };
 
 function raise(
   cells: SiteCell[],
   values: MissingCellInput["values"],
-  { ownerCode = PLUS, countryCode = "PL", planBands = [B20], listedNetworks = [], cellTypes = [] }: RaiseOptions = {},
+  { ownerCode = PLUS, countryCode = "PL", planBands = [B20], listedNetworks = [], cellTypes = [], storedCells = [] }: RaiseOptions = {},
 ) {
   return raiseMissingCellFlags({
     cells: findMissingCells(cells, OWN_SITE, SEEN_SINCE),
     values,
     listedNetworks,
-    stations: new Map([[STATION_ID, { ownerCode, countryCode, planBands, cellTypes }]]),
+    stations: new Map([[STATION_ID, { ownerCode, countryCode, planBands, cellTypes, storedCells }]]),
     context: { known, gnbidLengths: new Map([[PLAY, knownGnbidLength("260", "06") ?? 0]]) },
   });
 }
@@ -247,5 +255,133 @@ describe("cellMissing", () => {
 
   it("waits while the channel fits no band of the country's plan", () => {
     expect(raise([siteCell()], lteValues, { planBands: [N78] })).toEqual([]);
+  });
+});
+
+describe("cellMissing of a cell the station has under another CLID", () => {
+  const lteValues = [seen("areaCode", 52010), seen("pci", 214), seen("channel", 6300)];
+  const stored: StoredCell = { id: STORED_ID, isMeasured: false, rat: "lte", enbid: 123456, clid: 18, pci: 214, earfcn: 6300 };
+
+  it("suggests the measured CLID for the stored cell and names that cell", () => {
+    const [flag] = raise([siteCell()], lteValues, { storedCells: [stored] });
+
+    expect(flag?.refs).toEqual({ observedCellId: 50411, observedSiteId: SITE_ID, stationId: STATION_ID, cellId: STORED_ID });
+    expect(flag?.suggestion.cells).toEqual([{ action: "update", id: STORED_ID, clid: 3 }]);
+    expect(cellApplySchema.safeParse({ stationId: STATION_ID, cells: flag?.suggestion.cells, observationFlagIds: [4101] }).success).toBe(true);
+  });
+
+  it.each<{ name: string; storedCells: StoredCell[] }>([
+    { name: "two stored cells are alike", storedCells: [stored, { ...stored, id: 880346, clid: 19 }] },
+    { name: "phones measured the stored cell", storedCells: [{ ...stored, isMeasured: true }] },
+    { name: "the eNBID differs", storedCells: [{ ...stored, enbid: 123457 }] },
+    { name: "the PCI differs", storedCells: [{ ...stored, pci: 215 }] },
+    { name: "the channel differs", storedCells: [{ ...stored, earfcn: 6200 }] },
+  ])("keeps suggesting a new cell when $name", ({ storedCells }) => {
+    const [flag] = raise([siteCell()], lteValues, { storedCells });
+
+    expect(flag?.refs.cellId).toBeUndefined();
+    expect(flag?.suggestion.cells).toMatchObject([{ action: "create", enbid: 123456, clid: 3 }]);
+  });
+
+  it("keeps suggesting a new cell when phones read no PCI, though the stored cell has none either", () => {
+    const [flag] = raise([siteCell()], [seen("channel", 6300)], { storedCells: [{ ...stored, pci: null }] });
+
+    expect(flag?.suggestion.cells).toMatchObject([{ action: "create", clid: 3, pci: null }]);
+  });
+
+  it("keeps suggesting new cells when two measured cells could be the stored one", () => {
+    const missing = [siteCell(), siteCell({ id: 50412, cellKey: 123456 * 256 + 4 })];
+    const flags = raise(missing, [...lteValues, seen("pci", 214, 50412), seen("channel", 6300, 50412)], { storedCells: [stored] });
+
+    expect(flags.map((flag) => flag.suggestion.cells)).toMatchObject([[{ action: "create", clid: 3 }], [{ action: "create", clid: 4 }]]);
+  });
+
+  it("corrects a standalone NR cell only when it has a CLID and the same gNBID and length", () => {
+    const values = [seen("pci", 400, 50420), seen("channel", 640000, 50420)];
+    const measured = [siteCell({ id: 50420, plmn: PLAY, rat: "NR", cellKey: 1234567 * 2 ** 8 + 5 })];
+    const storedNr: StoredCell = { id: STORED_ID, isMeasured: false, rat: "nr", gnbid: 1234567, gnbidLength: 28, clid: 9, pci: 400, arfcn: 640000 };
+    const suggest = (nr: StoredCell) => raise(measured, values, { ownerCode: PLAY, planBands: [N78], storedCells: [nr] })[0]?.suggestion.cells;
+
+    expect(suggest(storedNr)).toEqual([{ action: "update", id: STORED_ID, clid: 5 }]);
+    expect(suggest({ ...storedNr, gnbidLength: 24 })).toMatchObject([{ action: "create", gnbid: 1234567, clid: 5 }]);
+    expect(suggest({ ...storedNr, clid: null })).toMatchObject([{ action: "create", gnbid: 1234567, clid: 5 }]);
+  });
+});
+
+describe("the cellMissing pass over a site", () => {
+  const OTHER_SITE_ID = 9206;
+  const subjectOf = (clid: number) => `observedCell:${PLUS}:LTE:${123456 * 256 + clid}`;
+
+  function siteCellRow(id: number, clid: number, observedSiteId: number) {
+    const { isConfirmed: _isConfirmed, isCopy: _isCopy, isHandLinked: _isHandLinked, ...row } = siteCell({ id, observedSiteId });
+    return { ...row, cellKey: 123456 * 256 + clid, linkedById: null, confirmedAt: new Date(), primaryCellId: null };
+  }
+
+  function scriptPass(siteCells: ReturnType<typeof siteCellRow>[], isStoredMeasured: boolean): void {
+    const siteIds = [...new Set(siteCells.map((cell) => cell.observedSiteId))];
+    const lte = { enbid: 123456, clid: 18, pci: 214, earfcn: 6300 };
+    dbMock.enqueueFor(
+      "select",
+      "site_links",
+      siteIds.map((observedSiteId) => ({ observedSiteId })),
+    );
+    dbMock.enqueueFor("select", "observed_cells", siteCells);
+    dbMock.enqueueFor(
+      "select",
+      "cell_matches",
+      siteIds.map((observedSiteId) => ({ observedSiteId, matchedStationId: STATION_ID, cellStationId: null })),
+    );
+    dbMock.enqueueFor(
+      "select",
+      "observed_cell_values",
+      siteCells.flatMap((cell) => [seen("pci", 214, cell.id), seen("channel", 6300, cell.id)]),
+    );
+    dbMock.enqueueFor("select", "cell_networks", []);
+    dbMock.enqueueFor("select", "plmns", [{ id: 1, code: PLUS, countryCode: "PL" }]);
+    dbMock.enqueueNetworks([{ stationId: STATION_ID, ownerCode: PLUS }]);
+    dbMock.enqueueFor(
+      "select",
+      "cells",
+      [{ stationId: STATION_ID, rat: "LTE", type: null }],
+      [{ stationId: STATION_ID, id: STORED_ID, matchedCellId: isStoredMeasured ? STORED_ID : null, lte, nr: null }],
+    );
+    dbMock.enqueueFor("select", "country_bands", [{ countryCode: "PL", band: B20 }]);
+    const flags = siteCells.map((cell, index) => ({ id: 4101 + index, kind: "cellMissing", subjectKey: `observedCell:${PLUS}:LTE:${cell.cellKey}` }));
+    dbMock.enqueueFor("select", "observation_flags", flags);
+    dbMock.enqueueFor("insert", "observation_flags", flags);
+  }
+
+  it.each([
+    {
+      name: "the correction while no phone measured the stored cell",
+      isMeasured: false,
+      cellId: STORED_ID,
+      change: { action: "update", clid: 3 },
+    },
+    { name: "a new cell once phones did", isMeasured: true, cellId: undefined, change: { action: "create", clid: 3 } },
+  ])("updates an open flag to suggest $name", async ({ isMeasured, cellId, change }) => {
+    scriptPass([siteCellRow(50411, 3, SITE_ID)], isMeasured);
+
+    expect(await syncMissingCells(dbMock as unknown as DbTx, [SITE_ID], SEEN_SINCE)).toEqual({ opened: 0, updated: 1, resolved: 0 });
+
+    const [flags] = written("insert", "observation_flags") as { cellId?: number }[][];
+    expect(flags).toMatchObject([{ subjectKey: subjectOf(3), suggestion: { cells: [change] } }]);
+    expect(flags?.[0]?.cellId).toBe(cellId);
+    expect(dbMock.pendingResults()).toBe(0);
+  });
+
+  it("counts the claims of the station's other sites, and refreshes their flags too", async () => {
+    scriptPass([siteCellRow(50411, 3, SITE_ID), siteCellRow(50412, 4, OTHER_SITE_ID)], false);
+
+    await syncMissingCells(dbMock as unknown as DbTx, [SITE_ID], SEEN_SINCE);
+
+    expect(whereQuery("observed_cells", "select").params).toEqual(expect.arrayContaining([SITE_ID, OTHER_SITE_ID]));
+    expect(written("insert", "observation_flags")).toMatchObject([
+      [
+        { subjectKey: subjectOf(3), suggestion: { cells: [{ action: "create" }] } },
+        { subjectKey: subjectOf(4), suggestion: { cells: [{ action: "create" }] } },
+      ],
+    ]);
+    expect(dbMock.pendingResults()).toBe(0);
   });
 });

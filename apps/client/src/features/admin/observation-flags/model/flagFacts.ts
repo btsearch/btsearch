@@ -1,6 +1,14 @@
 import type { ObservationFlag, ObservedSite } from "@openbts/shared/contract";
 
-import { type FlagTextContext, type RenumberedNodes, countRenumberedCells, findFlagRat, getMeasuredFieldCode, getRenumberedNodes } from "./flagText";
+import {
+  type FlagTextContext,
+  type RenumberedNodes,
+  countRenumberedCells,
+  findFlagRat,
+  getClidChange,
+  getMeasuredFieldCode,
+  getRenumberedNodes,
+} from "./flagText";
 import { formatDegrees, formatNetwork, formatShare, getFieldCode, getNodeCode, getRatName } from "./format";
 import type { FlagOfKind } from "./kinds";
 import { readEstimatePlace } from "@/features/map/crowd/sites/estimatedSites";
@@ -204,6 +212,11 @@ export function getFlagCompare(flag: ObservationFlag, ctx: FlagTextContext): Fla
       stored: stored === null ? ctx.t("observationFlags.compare.none") : String(stored),
       observed: String(observed),
     };
+  }
+  if (flag.kind === "cellMissing") {
+    const clidChange = getClidChange(flag);
+    if (clidChange === null || clidChange.stored === null || clidChange.measured === null) return null;
+    return { label: "CLID", stored: String(clidChange.stored), observed: String(clidChange.measured) };
   }
   if (flag.kind === "bearingDiffers") {
     return {

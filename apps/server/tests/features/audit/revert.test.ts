@@ -1,5 +1,5 @@
 import { getTableName } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { applyRevertPlan } from "../../../src/features/audit/revert/apply.js";
 import { planCellRevert } from "../../../src/features/audit/revert/strategies/cells.js";
@@ -104,6 +104,7 @@ describe("applyRevertPlan country features", () => {
     dbMock.enqueueFor("select", "bands", [{ id: originalInput.bandId }]);
     dbMock.enqueueFor("insert", "cells", []);
     dbMock.enqueueFor("insert", getTableName(radioTables[rat]), [deleted.radio]);
+    dbMock.enqueueFor("update", "cells", []);
     dbMock.enqueueFor("update", getTableName(radioTables[rat]), [updatedAfter.radio]);
     dbMock.enqueueFor("update", "stations", [], []);
     dbMock.enqueueFor("execute", undefined, []);
@@ -212,6 +213,47 @@ describe("planCellRevert of a cell's networks", () => {
     const plan = await planCellRevert(contextOf(entry), entry);
     expect(plan.conflicts).toEqual([]);
     expect(dbMock.calls.some((call) => call.table === "plmns")).toBe(false);
+  });
+});
+
+describe("planCellRevert edit time", () => {
+  const before = storedCell(cellInputs.lte, 12);
+  const snapshot = { ...before.cell, details: before.radio };
+
+  async function revertedCellWrite(entry: AuditEntry, operation: "insert" | "update"): Promise<unknown> {
+    const tx = dbMock as unknown as DbTx;
+    const plan = await planCellRevert({ tx, pendingInserts: new Map(), selectedEntries: [entry], operationEntries: [entry] }, entry);
+    expect(plan.conflicts).toEqual([]);
+    await plan.actions[0]!.run(tx, emptyState());
+    return dbMock.calls.find((call) => call.operation === operation && call.table === "cells")?.values;
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2099-01-12T10:00:00.000Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("marks a restored cell as edited now", async () => {
+    dbMock.query.cells.findMany.mockResolvedValueOnce([]);
+    dbMock.enqueueFor("select", "bands", [{ id: before.cell.band_id }]);
+    dbMock.enqueueFor("select", "stations", [{ id: 1 }]);
+    dbMock.enqueueFor("insert", "cells", []);
+    const entry = auditEntry({ id: 211, entity: "cells", op: "delete", record_id: "12", old_values: snapshot, new_values: null });
+
+    expect(await revertedCellWrite(entry, "insert")).toMatchObject({ id: 12, updatedAt: new Date() });
+  });
+
+  it("marks a cell as edited now when only its details go back", async () => {
+    dbMock.query.cells.findMany.mockResolvedValueOnce([flatCell(before)]);
+    dbMock.enqueueFor("update", "cells", []);
+    dbMock.enqueueCountryFeatures("stations", [{ stationId: 1, structureOwnerProposals: false, psc: false, bsic: false }]);
+    dbMock.enqueueFor("update", "lte_cells", [before.radio]);
+    const old_values = { ...snapshot, details: { ...before.radio, clid: 18 } };
+    const entry = auditEntry({ id: 212, entity: "cells", op: "update", record_id: "12", old_values, new_values: snapshot });
+
+    expect(await revertedCellWrite(entry, "update")).toEqual({ updatedAt: new Date() });
   });
 });
 

@@ -2158,7 +2158,9 @@
       },
       "cellMissing": {
         "label": "Brak komórki w bazie",
-        "title": "Brak komórki w bazie"
+        "labelOtherClid": "Inny CLID",
+        "title": "Brak komórki w bazie",
+        "titleOtherClid": "Inny CLID w bazie"
       },
       "possiblyDecommissioned": {
         "label": "Może być wyłączona",
@@ -2511,6 +2513,16 @@
       "cellMissing_few": "{{count, number}} osoby widzą na tej stacji komórkę {{cell}}, której nie ma w bazie",
       "cellMissing_many": "{{count, number}} osób widzi na tej stacji komórkę {{cell}}, której nie ma w bazie",
       "cellMissing_other": "{{count, number}} osoby widzi na tej stacji komórkę {{cell}}, której nie ma w bazie",
+      "otherClid": {
+        "known_one": "{{count, number}} osoba widzi tę komórkę z CLID {{observed}}. W bazie jest pod CLID {{stored}}, z tym samym kanałem i PCI",
+        "known_few": "{{count, number}} osoby widzą tę komórkę z CLID {{observed}}. W bazie jest pod CLID {{stored}}, z tym samym kanałem i PCI",
+        "known_many": "{{count, number}} osób widzi tę komórkę z CLID {{observed}}. W bazie jest pod CLID {{stored}}, z tym samym kanałem i PCI",
+        "known_other": "{{count, number}} osoby widzi tę komórkę z CLID {{observed}}. W bazie jest pod CLID {{stored}}, z tym samym kanałem i PCI",
+        "unknown_one": "{{count, number}} osoba widzi tę komórkę z CLID {{observed}}. W bazie była pod innym CLID, z tym samym kanałem i PCI",
+        "unknown_few": "{{count, number}} osoby widzą tę komórkę z CLID {{observed}}. W bazie była pod innym CLID, z tym samym kanałem i PCI",
+        "unknown_many": "{{count, number}} osób widzi tę komórkę z CLID {{observed}}. W bazie była pod innym CLID, z tym samym kanałem i PCI",
+        "unknown_other": "{{count, number}} osoby widzi tę komórkę z CLID {{observed}}. W bazie była pod innym CLID, z tym samym kanałem i PCI"
+      },
       "networkMissing": {
         "list_one": "{{count, number}} osoba odczytała z tej komórki listę sieci z kodem {{network}}. W bazie komórka nie nadaje dla tej sieci",
         "list_few": "{{count, number}} osoby odczytały z tej komórki listę sieci z kodem {{network}}. W bazie komórka nie nadaje dla tej sieci",

@@ -11,6 +11,7 @@ describe("GSM and UMTS cells without a site", () => {
   it("are swept onto a site of their own while they match no cell of ours", async () => {
     const orphaned = { id: 1, plmn: PLUS, rat: "GSM", cellKey: CELL_KEY, observedSiteId: null };
     scriptMatcherLocks(2);
+    dbMock.enqueueFor("insert", "match_queue", []);
     dbMock.enqueueFor("select", "observed_sites", []);
     dbMock.enqueueFor("update", "observed_cells", []);
     dbMock.enqueueFor("select", "observed_cells", [], [], [{ id: 1 }], [orphaned], []);
@@ -26,7 +27,6 @@ describe("GSM and UMTS cells without a site", () => {
     dbMock.enqueueFor("select", "site_official_links", []);
     dbMock.enqueueFor("insert", "dirty_sites", []);
     dbMock.enqueueFor("select", "match_queue", []);
-    dbMock.enqueueFor("select", "cells", []);
     dbMock.enqueueFor("select", "crowd_settings", []);
 
     dbMock.enqueueFor("select", "observation_flags", [], []);

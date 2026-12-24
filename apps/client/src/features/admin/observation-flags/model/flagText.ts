@@ -19,7 +19,7 @@ import {
   readCellId,
   readItemNumber,
 } from "./format";
-import type { FlagOfKind } from "./kinds";
+import { type FlagOfKind, isOtherClidFlag } from "./kinds";
 import { resolveDisplayName } from "@/features/admin/users/utils/identity";
 import { getEstimatedSiteName, getSiteRat } from "@/features/map/crowd/sites/estimatedSites";
 import type { MapLookups } from "@/features/map/data/mapLookups";
@@ -44,6 +44,8 @@ export type FlagSubject = {
 
 export type RenumberedNodes = { rat: CellRat; previous: number | null; next: number | null };
 
+type ClidChange = { stored: number | null; measured: number | null };
+
 type QuirkEvidence = FlagOfKind<"readerQuirk">["evidence"];
 type CreatedCell = Extract<CellApplyChange, { action: "create" }>;
 type CellLike = Pick<Cell, "rat" | "bandId">;
@@ -58,6 +60,17 @@ export function findFlagRat(flag: ObservationFlag): CellRat | null {
 export function findCreatedCell(flag: FlagOfKind<"cellMissing">): CreatedCell | null {
   const [item] = flag.suggestion?.cells ?? [];
   return item?.action === "create" ? item : null;
+}
+
+export function getClidChange(flag: FlagOfKind<"cellMissing">): ClidChange | null {
+  if (!isOtherClidFlag(flag)) return null;
+  const [item] = flag.suggestion?.cells ?? [];
+  const cell = flag.cell ?? null;
+  const measuredCell = item ?? flag.observedCell ?? null;
+  const stored = cell === null ? null : readItemNumber(cell, "clid");
+  const measured = measuredCell === null ? null : readItemNumber(measuredCell, "clid");
+  const isFixed = flag.closedReason === "applied" || flag.closedReason === "fixedElsewhere" || stored === measured;
+  return { stored: isFixed ? null : stored, measured };
 }
 
 export function getRenumberedNodes(flag: FlagOfKind<"renumbered">): RenumberedNodes | null {
@@ -182,6 +195,18 @@ function describeNewCell(flag: FlagOfKind<"cellMissing">, ctx: FlagTextContext):
   ]);
 }
 
+function describeOtherClid(flag: FlagOfKind<"cellMissing">, { stored, measured }: ClidChange, ctx: FlagTextContext): string {
+  const cell = flag.cell ?? flag.observedCell ?? null;
+  const pci = cell === null ? null : readItemNumber(cell, "pci");
+  const previous = stored === null ? "" : `${stored}${ARROW}`;
+  return joinParts([
+    describeFlagCell(flag, ctx),
+    measured === null ? null : `CLID ${previous}${measured}`,
+    pci === null ? null : `PCI ${pci}`,
+    formatPeople(flag.evidence.people, ctx),
+  ]);
+}
+
 export function describeSiteFit(radiusMeters: number | null, ctx: FlagTextContext): string {
   if (radiusMeters === null) return ctx.t("observationFlags.summary.snapped");
   return ctx.t("observationFlags.summary.withinRadius", { distance: formatDistance(radiusMeters, ctx.language) });
@@ -221,8 +246,10 @@ export function getFlagSummary(flag: ObservationFlag, ctx: FlagTextContext): str
     case "valueDiffers":
     case "valueMissing":
       return joinParts([describeFlagCell(flag, ctx), describeChangedValue(flag, ctx), formatPeople(flag.evidence.people, ctx)]);
-    case "cellMissing":
-      return describeNewCell(flag, ctx);
+    case "cellMissing": {
+      const clidChange = getClidChange(flag);
+      return clidChange === null ? describeNewCell(flag, ctx) : describeOtherClid(flag, clidChange, ctx);
+    }
     case "networkMissing":
       return joinParts([
         describeFlagCell(flag, ctx),
@@ -322,6 +349,7 @@ export function getFlagTitle(flag: ObservationFlag, ctx: FlagTextContext): strin
   if (flag.kind === "valueDiffers" || flag.kind === "valueMissing") {
     return t(`observationFlags.kinds.${flag.kind}.title`, { field: getMeasuredFieldCode(flag) });
   }
+  if (isOtherClidFlag(flag)) return t("observationFlags.kinds.cellMissing.titleOtherClid");
   if (flag.kind === "networkMissing") {
     const operator = findNetworkOperator(flag.evidence.network, ctx.lookups);
     if (operator !== undefined) return t("observationFlags.kinds.networkMissing.titleOperator", { operator: operator.name });

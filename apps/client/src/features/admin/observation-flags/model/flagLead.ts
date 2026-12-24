@@ -8,6 +8,7 @@ import {
   formatDeviceModel,
   formatReaderVersion,
   formatStationWithOperator,
+  getClidChange,
   getRenumberedNodes,
   getStationSubject,
 } from "./flagText";
@@ -25,6 +26,18 @@ import {
 } from "./format";
 import type { FlagOfKind } from "./kinds";
 import { formatDistance, formatShortUtcDate } from "@/lib/format";
+
+function describeMissingCellLead(flag: FlagOfKind<"cellMissing">, ctx: FlagTextContext): string {
+  const count = flag.evidence.people;
+  const clidChange = getClidChange(flag);
+  if (clidChange !== null) {
+    const { stored, measured } = clidChange;
+    const key = stored === null ? "observationFlags.leads.otherClid.unknown" : "observationFlags.leads.otherClid.known";
+    return ctx.t(key, { count, observed: measured ?? "-", stored });
+  }
+  const cell = findCreatedCell(flag) ?? flag.observedCell ?? null;
+  return ctx.t("observationFlags.leads.cellMissing", { count, cell: cell === null ? "" : formatCellBand(cell, ctx.lookups, ctx.language) });
+}
 
 function describeNetworkLead(flag: FlagOfKind<"networkMissing">, ctx: FlagTextContext): string {
   const network = formatNetwork(flag.evidence.network, ctx.lookups);
@@ -88,13 +101,8 @@ export function getFlagLead(flag: ObservationFlag, ctx: FlagTextContext): string
         stored: compare?.stored,
       });
     }
-    case "cellMissing": {
-      const cell = findCreatedCell(flag) ?? flag.observedCell ?? null;
-      return t("observationFlags.leads.cellMissing", {
-        count: flag.evidence.people,
-        cell: cell === null ? "" : formatCellBand(cell, ctx.lookups, language),
-      });
-    }
+    case "cellMissing":
+      return describeMissingCellLead(flag, ctx);
     case "networkMissing":
       return describeNetworkLead(flag, ctx);
     case "networkNotSeen":

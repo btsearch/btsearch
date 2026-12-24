@@ -1163,7 +1163,9 @@ export const observationFlagSchema = z.discriminatedUnion("kind", [
   flagOf(
     "cellMissing",
     z.object({ samples: samplesSchema, people: peopleSchema, lastSeenOn: lastSeenOnSchema }),
-    flagCellChangesSchema("One `create` with the cell phones measured"),
+    flagCellChangesSchema(
+      "One `create` with the cell phones measured, or one `update` with the measured `clid` when the station already has that cell under a different CLID",
+    ),
   ),
   flagOf("valueDiffers", flagValueEvidenceSchema, flagCellChangesSchema("One `update` with the cell's field and its new value")),
   flagOf("valueMissing", flagValueEvidenceSchema, flagCellChangesSchema("One `update` with the cell's field and its value")),

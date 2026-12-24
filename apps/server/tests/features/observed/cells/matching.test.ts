@@ -10,7 +10,7 @@ const GNBID = 0x123456;
 const NCI = GNBID * 4096 + 5;
 
 describe("matchObservedCells", () => {
-  it("matches a queued cell, links its site to the station, summarises our cell and runs the flag pass over both", async () => {
+  it("queues the cells that edits concern, matches a queued cell, links its site to the station, summarises our cell and runs the flag pass over both", async () => {
     const storedCell = {
       cell: { id: 10, station_id: 20, band_id: 1 },
       operatorId: 1,
@@ -20,6 +20,7 @@ describe("matchObservedCells", () => {
       nr: { gnbid: GNBID, clid: 5, nci: BigInt(NCI), nrtac: null, pci: null, arfcn: null },
     };
     scriptMatcherLocks(3);
+    dbMock.enqueueFor("insert", "match_queue", []);
     dbMock.enqueueFor("select", "observed_sites", []);
     dbMock.enqueueFor("update", "observed_cells", []);
     dbMock.enqueueFor("select", "observed_cells", [], [], [], [{ id: 1, plmn: PLUS, rat: "NR", cellKey: NCI, observedSiteId: 5 }], [], [], []);
@@ -41,19 +42,20 @@ describe("matchObservedCells", () => {
       [],
     );
     dbMock.enqueueFor("insert", "cell_matches", []);
-    dbMock.enqueueFor("select", "site_links", [], [{ observedSiteId: 5, stationId: 20, kind: "matched", linkedById: null }]);
+    dbMock.enqueueFor("select", "site_links", [], [{ observedSiteId: 5, stationId: 20, kind: "matched", linkedById: null }], [{ observedSiteId: 5 }]);
     dbMock.enqueueFor("insert", "site_links", []);
     dbMock.enqueueFor("delete", "curated_cell_summaries", []);
     dbMock.enqueueFor("insert", "curated_cell_summaries", []);
     dbMock.enqueueFor("insert", "dirty_sites", []);
     dbMock.enqueueFor("select", undefined, []);
-    dbMock.enqueueFor("select", "cells", [], []);
+    dbMock.enqueueFor("select", "cells", []);
     dbMock.enqueueFor("select", "cell_matches", [], [], []);
     dbMock.enqueueFor("select", "crowd_settings", []);
 
     dbMock.enqueueFor("select", "observation_flags", [], []);
     await matchObservedCells();
 
+    expect(dbMock.calls.filter((call) => call.table === "match_queue").map((call) => call.operation)).toEqual(["insert", "select", "delete"]);
     expect(written("insert", "cell_matches")).toEqual([[{ observedCellId: 1, kind: "cell", networkMatch: "own", cellId: 10, stationId: null }]]);
     expect(written("insert", "site_links")).toEqual([[{ observedSiteId: 5, stationId: 20, kind: "matched" }]]);
     expect(written("insert", "curated_cell_summaries")).toEqual([

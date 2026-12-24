@@ -91,7 +91,7 @@ function cellMissingFlags(): RaisedFlag<AppliedKind>[] {
     cells: findMissingCells([siteCell], new Set([siteStationKey(9205, STATION_ID)]), "2026-07-27"),
     values: [value("areaCode", 52010), value("pci", 214), value("channel", 1300)],
     listedNetworks: [],
-    stations: new Map([[STATION_ID, { ownerCode: PLUS, countryCode: "PL", planBands: [B3], cellTypes: [] }]]),
+    stations: new Map([[STATION_ID, { ownerCode: PLUS, countryCode: "PL", planBands: [B3], cellTypes: [], storedCells: [] }]]),
     context: { known, gnbidLengths: new Map() },
   });
 }

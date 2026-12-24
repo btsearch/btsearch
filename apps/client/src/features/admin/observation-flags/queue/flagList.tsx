@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { EstimatedLabel, FlagSubjectMark } from "../components/flagSubjectMark";
 import { type FlagTextContext, getClosedSummary, getFlagSubject, getFlagSummary, getFlagTime, getRegionName } from "../model/flagText";
-import { getKindLabel } from "../model/kinds";
+import { getFlagLabel } from "../model/kinds";
 import { QUEUE_SORTS } from "./queueSearch";
 import { Button } from "@/components/ui/button";
 import { ErrorState, STALE_NOTICE_CORNER_CLASS, StaleDataNotice } from "@/components/ui/error-state";
@@ -73,7 +73,7 @@ function FlagRow({ flag, isSelected, ctx, onSelect }: FlagRowProps) {
   const subject = getFlagSubject(flag, ctx);
   const { operator, brand } = getOperatorLook(ctx.lookups, subject.operatorId);
   const region = getRegionName(flag, ctx.lookups);
-  const kind = getKindLabel(flag.kind, t);
+  const label = getFlagLabel(flag, t);
   const summary = flag.status === "open" ? getFlagSummary(flag, ctx) : getClosedSummary(flag, ctx);
 
   return (
@@ -81,7 +81,7 @@ function FlagRow({ flag, isSelected, ctx, onSelect }: FlagRowProps) {
       <button
         type="button"
         aria-pressed={isSelected}
-        aria-label={[kind, subject.text, region].filter((part) => part !== "").join(", ")}
+        aria-label={[label, subject.text, region].filter((part) => part !== "").join(", ")}
         onClick={() => onSelect(flag.id)}
         className={cn(
           "flex min-h-14 w-full cursor-pointer flex-col justify-center gap-0.5 px-4 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
@@ -100,7 +100,7 @@ function FlagRow({ flag, isSelected, ctx, onSelect }: FlagRowProps) {
           </span>
         </span>
         <span className="block w-full truncate text-xs leading-4 text-muted-foreground">
-          <span className="font-semibold text-foreground/80">{kind}</span>
+          <span className="font-semibold text-foreground/80">{label}</span>
           {summary === "" ? null : ` · ${summary}`}
         </span>
       </button>

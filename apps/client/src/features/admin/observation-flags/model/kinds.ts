@@ -68,6 +68,14 @@ export function getKindLabel(kind: ObservationFlagKind, t: TFunction): string {
   return t(`admin:observationFlags.kinds.${kind}.label`);
 }
 
+export function isOtherClidFlag(flag: ObservationFlag): boolean {
+  return flag.kind === "cellMissing" && flag.cellId !== null;
+}
+
+export function getFlagLabel(flag: ObservationFlag, t: TFunction): string {
+  return isOtherClidFlag(flag) ? t("admin:observationFlags.kinds.cellMissing.labelOtherClid") : getKindLabel(flag.kind, t);
+}
+
 export function isCellChangeFlag(flag: ObservationFlag): flag is CellChangeFlag {
   return CELL_CHANGE_KINDS.some((kind) => kind === flag.kind);
 }

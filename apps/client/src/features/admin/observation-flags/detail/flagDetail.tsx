@@ -19,7 +19,7 @@ import { getFlagCompare, getFlagFacts } from "../model/flagFacts";
 import { getFlagLead } from "../model/flagLead";
 import { type FlagTextContext, getFlagSummary, getFlagTitle, getStationSubject } from "../model/flagText";
 import { formatBand, listOtherSiteNames } from "../model/format";
-import { getApplyRoute, getKindLabel, isAboutSite, isCellChangeFlag, showsEstimateMap } from "../model/kinds";
+import { getApplyRoute, getFlagLabel, isAboutSite, isCellChangeFlag, showsEstimateMap } from "../model/kinds";
 import { CellChangeTable } from "./cellChangeTable";
 import { ChangeBox, buildChangeBox, getChangeTitle, getNoneText } from "./changeSection";
 import { ClosedStrip } from "./closedStrip";
@@ -268,7 +268,7 @@ export function FlagDetail({ flag, conflict, onConflict, onClose, onOutcome, onS
                     onClick={() => onShowFlag(other.id)}
                   >
                     <span className="font-mono text-xs text-muted-foreground">#{other.id}</span>
-                    <span className="font-semibold text-foreground/80">{getKindLabel(other.kind, t)}</span>
+                    <span className="font-semibold text-foreground/80">{getFlagLabel(other, t)}</span>
                     <span className="min-w-0 truncate text-muted-foreground">{getFlagSummary(other, ctx)}</span>
                   </button>
                 </li>

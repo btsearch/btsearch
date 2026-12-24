@@ -11,7 +11,7 @@ import { unique } from "../../../lib/collections.js";
 import type { DbTx } from "../../../types/global.js";
 import { logger } from "../../../utils/logger.js";
 import { type SystemCellMatch, matchCellsAsSystem } from "../../analyzer/match.js";
-import { passEditedCells, passFlagsOfGoneObservations, runCellPass } from "../flags/cells/pass.js";
+import { passFlagsOfGoneObservations, runCellPass } from "../flags/cells/pass.js";
 import { passSiteFlags } from "../flags/sites/pass.js";
 import { loadEstimatePoints } from "../sites/estimatePoints.js";
 import { findGsmUmtsCellsOf, isGsmUmtsCell, placeGsmUmtsCells } from "../sites/gsmUmtsPlacement.js";
@@ -23,6 +23,7 @@ import { applySiteSplits } from "../sites/splits/engine.js";
 import { placeCellsOfSplitNodes, releaseLteCellsOfRetiredSites } from "../sites/splits/placement.js";
 import { splitSitesByStations } from "../sites/splits/stations.js";
 import { summarizeCuratedCells } from "./curatedSummaries.js";
+import { queueObservedCellsOfEditedCells } from "./editedCells.js";
 import { CELLS_PER_ENB, MATCHED_FIELDS, type MatchedField, isMatchedField } from "./identity.js";
 import { type LockedCell, lockMatcher, lockObservedCells } from "./locks.js";
 
@@ -49,6 +50,7 @@ export async function matchObservedCells(): Promise<void> {
     fullPassAfterId = 0;
     fullPassStartedAt = Date.now();
   }
+  await queueObservedCellsOfEditedCells();
   if (fullPassAfterId === 0) await recutNrSites();
   await releaseLteCellsOfRetiredSites();
   await giveNrCellsSites();
@@ -66,7 +68,6 @@ export async function matchObservedCells(): Promise<void> {
     touchedSiteIds.push(...pass.siteIds);
   }
   if (changed > 0) logger.info("observations.cells.matched", { changed });
-  await passEditedCells();
   await passFlagsOfGoneObservations();
   await passSiteFlags(touchedSiteIds);
 }

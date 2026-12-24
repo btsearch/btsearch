@@ -3,12 +3,13 @@ import type { TFunction } from "i18next";
 
 import { type FlagTextContext, formatBlockFields, formatDeviceModel, formatReaderVersion, getStationSubject } from "../model/flagText";
 import { formatNetwork, getCellIdCode } from "../model/format";
-import type { FlagOfKind } from "../model/kinds";
+import { type FlagOfKind, isOtherClidFlag } from "../model/kinds";
 import type { ChangeNote } from "./cellChangeTable";
 
 export type ApplyCopy = { title: string; description: string; confirm: string };
 
 export function getApplyLabel(flag: ObservationFlag, itemCount: number, t: TFunction): string {
+  if (isOtherClidFlag(flag)) return t("observationFlags.apply.label.change", { count: itemCount });
   switch (flag.kind) {
     case "cellMissing":
       return t("observationFlags.apply.label.addCell");

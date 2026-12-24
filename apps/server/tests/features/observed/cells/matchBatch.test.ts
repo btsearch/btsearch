@@ -10,7 +10,6 @@ const NCI = 0x123456 * 4096 + 5;
 const mocked = vi.hoisted(() => ({ runCellPass: vi.fn(), splitSitesByStations: vi.fn(), matchCellsAsSystem: vi.fn() }));
 vi.mock("../../../../src/features/observed/flags/cells/pass.js", () => ({
   runCellPass: mocked.runCellPass,
-  passEditedCells: vi.fn(),
   passFlagsOfGoneObservations: vi.fn(),
 }));
 vi.mock("../../../../src/features/observed/sites/splits/stations.js", async (importOriginal) => ({

@@ -20,6 +20,7 @@ describe("the daily pass over every observed cell", () => {
     };
     const sameMatch = { observedCellId: 1, kind: "cell", networkMatch: "own", cellId: 10, stationId: null, matchedAt: new Date() };
     scriptMatcherLocks(3);
+    dbMock.enqueueFor("insert", "match_queue", []);
     dbMock.enqueueFor("select", "observed_sites", []);
     dbMock.enqueueFor("update", "observed_cells", []);
     dbMock.enqueueFor("select", "observed_cells", [], [], [], [{ id: 1 }], [{ id: 1, plmn: PLUS, rat: "NR", cellKey: NCI, observedSiteId: 5 }], []);
@@ -45,10 +46,11 @@ describe("the daily pass over every observed cell", () => {
       "site_links",
       [{ observedSiteId: 5, stationId: 20, kind: "matched", linkedById: null }],
       [{ observedSiteId: 5, stationId: 21, kind: "matched", linkedById: null }],
+      [{ observedSiteId: 5 }],
     );
     dbMock.enqueueFor("insert", "site_links", []);
     dbMock.enqueueFor("delete", "curated_cell_summaries", []);
-    dbMock.enqueueFor("select", "cells", [], []);
+    dbMock.enqueueFor("select", "cells", []);
     dbMock.enqueueFor("select", "cell_matches", [], [], []);
     dbMock.enqueueFor("select", "crowd_settings", []);
 
@@ -56,6 +58,7 @@ describe("the daily pass over every observed cell", () => {
     await matchObservedCells();
 
     expect(writes()).toEqual([
+      ["insert", "match_queue", undefined],
       ["update", "observed_cells", { observedSiteId: null }],
       ["delete", "site_splits", undefined],
       ["delete", "match_queue", undefined],

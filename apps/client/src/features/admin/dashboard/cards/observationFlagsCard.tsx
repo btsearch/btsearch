@@ -25,7 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { dashboardFlagsQueryOptions } from "@/features/admin/observation-flags/api/flags";
 import { EstimatedLabel, FlagSubjectMark } from "@/features/admin/observation-flags/components/flagSubjectMark";
 import { type FlagTextContext, getFlagSubject, getFlagSummary } from "@/features/admin/observation-flags/model/flagText";
-import { getKindLabel } from "@/features/admin/observation-flags/model/kinds";
+import { getFlagLabel } from "@/features/admin/observation-flags/model/kinds";
 import { type MapLookups, getOperatorLook } from "@/features/map/data/mapLookups";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ function FlagCardRow({ flag, ctx }: FlagCardRowProps) {
   const { t } = ctx;
   const subject = getFlagSubject(flag, ctx);
   const { operator, brand } = getOperatorLook(ctx.lookups, subject.operatorId);
-  const kind = getKindLabel(flag.kind, t);
+  const flagLabel = getFlagLabel(flag, t);
   const summary = getFlagSummary(flag, ctx);
 
   return (
@@ -56,7 +56,7 @@ function FlagCardRow({ flag, ctx }: FlagCardRowProps) {
         to="/admin/observation-flags"
         search={{ flag: flag.id }}
         className={ROW_LINK_CLASS}
-        aria-label={t("dashboard.openFlag", { label: `${kind}, ${subject.text}` })}
+        aria-label={t("dashboard.openFlag", { label: `${flagLabel}, ${subject.text}` })}
       />
       <div className={cn(ROW_CONTENT_CLASS, "flex flex-col gap-0.5 px-4 py-2.5")}>
         <span className="flex min-w-0 items-center gap-1.5">
@@ -68,7 +68,7 @@ function FlagCardRow({ flag, ctx }: FlagCardRowProps) {
           </span>
         </span>
         <span className="truncate text-xs leading-4 text-muted-foreground">
-          <span className="font-semibold text-foreground/80">{kind}</span>
+          <span className="font-semibold text-foreground/80">{flagLabel}</span>
           {summary === "" ? null : ` · ${summary}`}
         </span>
       </div>

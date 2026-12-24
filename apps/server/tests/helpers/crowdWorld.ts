@@ -132,10 +132,10 @@ export async function addLteBand(tx: DbTx): Promise<number> {
 
 export async function addLteCell(
   tx: DbTx,
-  { stationId, bandId, enbid, clid, pci = null }: { stationId: number; bandId: number; enbid: number; clid: number; pci?: number | null },
+  { stationId, bandId, ...radio }: { stationId: number; bandId: number; enbid: number; clid: number; pci?: number | null; earfcn?: number | null },
 ): Promise<number> {
   const cell = added(await tx.insert(cells).values({ station_id: stationId, band_id: bandId, rat: "LTE" }).returning({ id: cells.id }), "The cell");
-  await tx.insert(lteCells).values({ cell_id: cell.id, enbid, clid, pci });
+  await tx.insert(lteCells).values({ cell_id: cell.id, ...radio });
   return cell.id;
 }
 

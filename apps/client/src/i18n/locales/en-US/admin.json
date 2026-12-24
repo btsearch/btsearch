@@ -1994,7 +1994,9 @@
       },
       "cellMissing": {
         "label": "Missing cell",
-        "title": "Cell missing from the database"
+        "labelOtherClid": "Different CLID",
+        "title": "Cell missing from the database",
+        "titleOtherClid": "Different CLID in the database"
       },
       "possiblyDecommissioned": {
         "label": "Possibly switched off",
@@ -2327,6 +2329,12 @@
       "valueMissing_other": "{{count, number}} people see this cell with {{field}} {{observed}}. The database has no value",
       "cellMissing_one": "{{count, number}} person sees a {{cell}} cell on this station that isn't in the database",
       "cellMissing_other": "{{count, number}} people see a {{cell}} cell on this station that isn't in the database",
+      "otherClid": {
+        "known_one": "{{count, number}} person sees this cell with CLID {{observed}}. The database has it under CLID {{stored}}, with the same channel and PCI",
+        "known_other": "{{count, number}} people see this cell with CLID {{observed}}. The database has it under CLID {{stored}}, with the same channel and PCI",
+        "unknown_one": "{{count, number}} person sees this cell with CLID {{observed}}. The database had it under another CLID, with the same channel and PCI",
+        "unknown_other": "{{count, number}} people see this cell with CLID {{observed}}. The database had it under another CLID, with the same channel and PCI"
+      },
       "networkMissing": {
         "list_one": "{{count, number}} person read network code {{network}} in this cell's network list. In the database, the cell doesn't broadcast this network",
         "list_other": "{{count, number}} people read network code {{network}} in this cell's network list. In the database, the cell doesn't broadcast this network",
