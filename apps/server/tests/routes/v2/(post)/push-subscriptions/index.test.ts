@@ -33,7 +33,7 @@ describe("POST /push-subscriptions", () => {
       data: {
         id,
         createdAt: row.createdAt.toISOString(),
-        topics: { officialDataUpdates: false, submissionUpdates: true, newSubmissions: true, stationWatches: true },
+        topics: { officialDataUpdates: false, submissionUpdates: true, newSubmissions: true, stationWatches: true, commentMentions: true },
       },
     });
   });

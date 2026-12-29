@@ -4,6 +4,7 @@ import { and, eq, inArray, notInArray } from "drizzle-orm";
 
 import db from "../../database/psql.js";
 import { ErrorResponse } from "../../errors.js";
+import { assertTextAllowed } from "../textFilter/filter.js";
 
 type StoredContact = { instagram?: string; facebook?: string; email?: string };
 type ContactChanges = NonNullable<OwnProfileUpdate["contact"]>;
@@ -65,6 +66,7 @@ export async function updateOwnProfile(userId: string, update: OwnProfileUpdate,
   return db.transaction(async (tx) => {
     const current = await tx.query.users.findFirst({ where: { id: userId }, columns: PROFILE_COLUMNS, with: HUNTER_REGIONS });
     if (!current) throw new ErrorResponse("NOT_FOUND");
+    if (update.bio !== current.bio) assertTextAllowed(update.bio);
 
     const profileVisibility = update.visibility ?? current.profileVisibility;
     const isPublic = profileVisibility === "public";

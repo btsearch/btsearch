@@ -1,6 +1,6 @@
 import type { Photo, UserRef } from "@openbts/shared/contract";
 
-export type PhotoAuthor = Pick<UserRef, "username" | "name" | "image">;
+export type PhotoAuthor = Pick<UserRef, "id" | "username" | "name" | "image">;
 
 export type PhotoView = Pick<Photo, "id" | "urls" | "width" | "height" | "note" | "takenAt" | "createdAt"> & {
   author: PhotoAuthor | null;

@@ -1,5 +1,5 @@
 import { NotificationType, notifications, officialSites, operators, stations } from "@openbts/drizzle";
-import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
 
@@ -8,6 +8,8 @@ import { ErrorResponse } from "../../../../errors.js";
 import { notificationTitle } from "../../../../features/notifications/service.js";
 import type { ReplyPayload } from "../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../interfaces/routes.interface.js";
+
+const V2_ONLY_TYPE = "comment_mention";
 
 const operatorSchema = z.object({ name: z.string(), mnc: z.number().nullable() });
 
@@ -27,7 +29,7 @@ const changesSchema = z.object({
 
 const notificationSchema = z.object({
   id: z.string(),
-  type: z.enum(NotificationType.enumValues.map(toV1NotificationType)),
+  type: z.enum(NotificationType.enumValues.filter((type) => type !== V2_ONLY_TYPE).map(toV1NotificationType)),
   title: z.string(),
   readAt: z.date().nullable(),
   createdAt: z.date(),
@@ -57,6 +59,7 @@ const schemaRoute = {
 
 type ReqQuery = { Querystring: { limit: number; offset: number } };
 type NotificationRow = typeof notifications.$inferSelect;
+type V1NotificationRowType = Exclude<NotificationRow["type"], typeof V2_ONLY_TYPE>;
 type NotificationItem = z.infer<typeof notificationSchema>;
 type ResponseData = { data: NotificationItem[]; totalUnread: number; totalCount: number };
 type StationDetails = { stationId: string | null; operator: z.infer<typeof operatorSchema> };
@@ -66,26 +69,24 @@ type Metadata = Record<string, unknown>;
 
 const notificationsQuery = db.query.notifications
   .findMany({
-    where: { userId: sql.placeholder("userId") },
+    where: { userId: sql.placeholder("userId"), type: { ne: V2_ONLY_TYPE } },
     orderBy: { updatedAt: "desc", createdAt: "desc" },
     limit: sql.placeholder("limit"),
     offset: sql.placeholder("offset"),
   })
   .prepare("notifications_by_user");
 
-const notificationsTotalQuery = db
-  .select({ total: count() })
-  .from(notifications)
-  .where(eq(notifications.userId, sql.placeholder("userId")))
-  .prepare("notifications_total");
+const isOwnV1Notification = and(eq(notifications.userId, sql.placeholder("userId")), ne(notifications.type, V2_ONLY_TYPE));
+
+const notificationsTotalQuery = db.select({ total: count() }).from(notifications).where(isOwnV1Notification).prepare("notifications_total");
 
 const notificationsUnreadQuery = db
   .select({ total: count() })
   .from(notifications)
-  .where(and(eq(notifications.userId, sql.placeholder("userId")), isNull(notifications.readAt)))
+  .where(and(isOwnV1Notification, isNull(notifications.readAt)))
   .prepare("notifications_unread");
 
-function toV1NotificationType(type: NotificationRow["type"]) {
+function toV1NotificationType(type: V1NotificationRowType) {
   return type === "station_official_permit_added" ? "station_uke_permit_added" : type;
 }
 
@@ -208,7 +209,7 @@ function toNotificationItem(
 
   return {
     id: row.id,
-    type: toV1NotificationType(row.type),
+    type: toV1NotificationType(row.type as V1NotificationRowType),
     title: notificationTitle(row.type, locale),
     readAt: row.readAt,
     createdAt: row.createdAt,

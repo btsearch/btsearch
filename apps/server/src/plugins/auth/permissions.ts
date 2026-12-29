@@ -24,6 +24,8 @@ const permissionStatement = {
   user_lists: ["create", "read", "update", "delete", "read_all", "manage_all"],
   comments: ["create", "read", "update", "delete", "read_all", "moderate"],
   observations: ["read", "upload", "moderate", "manage"],
+  reports: ["create", "read_all", "moderate"],
+  blocks: ["create", "read", "delete"],
   user: ["search", "resend-verification", "delete-avatar", ...defaultStatements.user],
 } as const;
 
@@ -75,6 +77,8 @@ export const userRole = accessControl.newRole({
   user_lists: ["create", "read", "update", "delete"],
   comments: ["create", "read", "update", "delete"],
   observations: ["read", "upload"],
+  reports: ["create"],
+  blocks: ["create", "read", "delete"],
 });
 
 export const editorRole = accessControl.newRole({
@@ -92,6 +96,8 @@ export const editorRole = accessControl.newRole({
   comments: ["create", "read", "update", "delete", "read_all", "moderate"],
   official_permits: ["read", "read_unassigned"],
   observations: ["read", "upload", "moderate"],
+  reports: ["create", "read_all", "moderate"],
+  blocks: ["create", "read", "delete"],
   user: ["search"],
 });
 
@@ -118,5 +124,7 @@ export const adminRole = accessControl.newRole({
   user_lists: ["create", "read", "update", "delete", "read_all", "manage_all"],
   comments: ["create", "read", "update", "delete", "read_all", "moderate"],
   observations: ["read", "upload", "moderate", "manage"],
+  reports: ["create", "read_all", "moderate"],
+  blocks: ["create", "read", "delete"],
   user: ["search", "resend-verification", "delete-avatar", ...adminAc.statements.user],
 });

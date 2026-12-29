@@ -31,6 +31,7 @@ import { usePlannedMeasurements } from "@/features/map/hooks/usePlannedMeasureme
 import { usePlannedMeasurementsLayer } from "@/features/map/hooks/usePlannedMeasurementsLayer";
 import { useStationPopupActions } from "@/features/map/hooks/useStationPopupActions";
 import { type StationSearchHit, type StationSearchHitLocation, toSearchHitLocation, toSearchHitPlace } from "@/features/map/searchApi";
+import { ListMenu } from "@/features/moderation/components/listMenu";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useSettings } from "@/hooks/useSettings";
 import { useSettledSession } from "@/hooks/useSettledSession";
@@ -43,15 +44,20 @@ const LIST_UNAVAILABLE_STATUSES = new Set([401, 403, 404]);
 const LIST_MAP_FILTER_OVERRIDES: Partial<MapFilters> = { showStations: true };
 const NO_POINTS: MapPoint[] = [];
 
-type ListMapContextProps = { name: string };
+type ListMapContextProps = { listId: string; name: string; hasMenu: boolean };
 
-function ListMapContext({ name }: ListMapContextProps): JSX.Element {
+function ListMapContext({ listId, name, hasMenu }: ListMapContextProps): JSX.Element {
   return (
     <div className="flex w-fit max-w-full min-w-0 items-center gap-1.5 rounded-md border bg-background/95 px-2 py-1.5 shadow-md backdrop-blur-md md:max-w-64">
       <HugeiconsIcon icon={TaskDaily01Icon} className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden="true" />
       <span className="truncate text-xs font-semibold leading-none" title={name}>
         {name}
       </span>
+      {hasMenu ? (
+        <div className="-my-1 -mr-1 shrink-0">
+          <ListMenu listId={listId} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -221,7 +227,11 @@ function ListMapInner({ uuid }: { uuid: string }): JSX.Element {
   const microwaveLinkCount = shownFilters.showRadiolines ? (microwaveLinks?.length ?? 0) : 0;
   const microwaveLinkTotalCount = shownFilters.showRadiolines ? (microwaveLinksResponse?.paging.total ?? microwaveLinkCount) : 0;
   const listName = listData?.name;
-  const listMapContext = useMemo(() => (listName !== undefined ? <ListMapContext name={listName} /> : undefined), [listName]);
+  const canReportList = listData !== undefined && listData.isPublic && !listData.isOwner;
+  const listMapContext = useMemo(
+    () => (listName !== undefined ? <ListMapContext listId={uuid} name={listName} hasMenu={canReportList} /> : undefined),
+    [uuid, listName, canReportList],
+  );
   const isListLoading = isLoading || (isPaused && listData === undefined);
   const isListUnavailable = !isListLoading && !listData;
   const isListNotFound = !uuid || (listError instanceof ApiResponseError && LIST_UNAVAILABLE_STATUSES.has(listError.status));

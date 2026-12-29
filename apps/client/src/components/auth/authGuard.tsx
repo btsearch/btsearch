@@ -6,6 +6,8 @@ import { useSettings } from "@/hooks/useSettings";
 import { useSettledSession } from "@/hooks/useSettledSession";
 import { isMaintenanceRecoveryRoute } from "@/lib/maintenance";
 
+const OPEN_PATHS = new Set(["/terms", "/privacy", "/contact"]);
+
 interface AuthGuardProps {
   children: ReactNode;
 }
@@ -19,7 +21,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const authenticated = !!session?.user;
 
   const isMaintenanceRecovery = settings?.isMaintenanceMode === true && isMaintenanceRecoveryRoute(pathname);
-  if (enforced && !authenticated && !isPending && !isMaintenanceRecovery) return <AuthRequired showMapLink={false} />;
+  if (enforced && !authenticated && !isPending && !isMaintenanceRecovery && !OPEN_PATHS.has(pathname)) return <AuthRequired showMapLink={false} />;
 
   return <>{children}</>;
 }

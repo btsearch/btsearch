@@ -1,5 +1,5 @@
 import { notifications } from "@openbts/drizzle";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
 
@@ -25,7 +25,7 @@ async function handler(req: FastifyRequest, res: ReplyPayload<JSONBody<ResponseD
   const updated = await db
     .update(notifications)
     .set({ readAt: new Date() })
-    .where(and(eq(notifications.userId, session.user.id), isNull(notifications.readAt)))
+    .where(and(eq(notifications.userId, session.user.id), isNull(notifications.readAt), ne(notifications.type, "comment_mention")))
     .returning({ id: notifications.id });
 
   return res.send({ data: { updated: updated.length } });

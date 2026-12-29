@@ -1,8 +1,9 @@
 import { FingerPrintIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useForm } from "@tanstack/react-form";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -13,13 +14,18 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { settingsQueryOptions } from "@/hooks/useSettings";
+import { getServerErrorText } from "@/lib/api";
 import { authClient } from "@/lib/auth/client";
 import { PENDING_APPROVAL_CODE } from "@/lib/auth/errorCodes";
+import { getSignInErrorText } from "@/lib/auth/signInErrorText";
 import { SOCIAL_PROVIDERS, type SocialProviderId } from "@/lib/auth/socialProviders";
 import { socialSignInErrorCallbackURL } from "@/lib/auth/socialSignInError";
 import { queryClient } from "@/lib/queryClient";
 
 const VERIFICATION_EMAIL_RATE_LIMIT_CODE = "VERIFICATION_EMAIL_RATE_LIMITED";
+const LEGAL_LINK_CLASS = "font-medium text-primary underline-offset-4 hover:underline";
+const TERMS_LINK = <Link to="/terms" target="_blank" rel="noopener noreferrer" className={LEGAL_LINK_CLASS} />;
+const PRIVACY_LINK = <Link to="/privacy" target="_blank" rel="noopener noreferrer" className={LEGAL_LINK_CLASS} />;
 
 interface AuthRequestError {
   code?: string;
@@ -29,6 +35,16 @@ interface AuthRequestError {
 function getErrorCode(error: unknown): string | null {
   if (typeof error !== "object" || error === null || !("code" in error)) return null;
   return typeof error.code === "string" ? error.code : null;
+}
+
+function TermsNotice() {
+  const { t } = useTranslation("auth");
+
+  return (
+    <p className="text-center text-xs text-muted-foreground">
+      <Trans t={t} i18nKey="signUp.terms" components={{ terms: TERMS_LINK, privacy: PRIVACY_LINK }} />
+    </p>
+  );
 }
 
 function OAuthButtons() {
@@ -88,7 +104,7 @@ function PasskeyButton({ onSuccess }: { onSuccess: () => void }) {
 
       if (error) {
         if (error.message?.includes("cancelled") || error.message?.includes("abort")) return;
-        toast.error(error.message ?? t("passkey.error"));
+        toast.error(getSignInErrorText(t, error, t("passkey.error")));
         return;
       }
 
@@ -144,7 +160,7 @@ export function TotpVerifyForm({ onSuccess }: { onSuccess: () => void }) {
       });
 
       if (verifyError) {
-        setError(verifyError.message ?? t("common:validation.invalidCode"));
+        setError(getSignInErrorText(t, verifyError, t("common:validation.invalidCode")));
         setCode("");
         return;
       }
@@ -239,7 +255,7 @@ export function SignInForm({
             onPendingApproval();
             return;
           }
-          setError(ctx.error.message ?? t("unexpectedError"));
+          setError(getSignInErrorText(t, ctx.error, t("unexpectedError")));
           if (ctx.error.code === "EMAIL_NOT_VERIFIED" && isEmail) setVerificationEmail(login);
         },
       };
@@ -405,6 +421,7 @@ export function SignInForm({
             {t("signIn.signUpLink")}
           </button>
         </p>
+        <TermsNotice />
       </div>
     </>
   );
@@ -437,7 +454,7 @@ export function SignUpForm({
       });
 
       if (signUpError) {
-        setError(signUpError.message ?? t("unexpectedError"));
+        setError(getServerErrorText(signUpError) ?? t("unexpectedError"));
         return;
       }
       const isApprovalRequired = queryClient.getQueryData(settingsQueryOptions().queryKey)?.isSignUpApprovalRequired === true;
@@ -553,6 +570,7 @@ export function SignUpForm({
               </Button>
             )}
           </form.Subscribe>
+          <TermsNotice />
         </form>
         <p className="text-center text-sm text-muted-foreground">
           {t("signUp.hasAccount")}{" "}

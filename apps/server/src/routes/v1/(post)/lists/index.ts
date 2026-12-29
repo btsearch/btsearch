@@ -9,6 +9,7 @@ import { ErrorResponse } from "../../../../errors.js";
 import { auditContextFromRequest, runAuditedOperation } from "../../../../features/audit/index.js";
 import { findForeignStationIds } from "../../../../features/countries/legacy.js";
 import { MAX_USER_LISTS } from "../../../../features/lists/limits.js";
+import { assertPublicTextAllowed } from "../../../../features/lists/publicText.js";
 import type { ReplyPayload } from "../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../interfaces/routes.interface.js";
 import { getRuntimeSettings } from "../../../../lib/runtimeSettings.js";
@@ -41,6 +42,8 @@ async function handler(req: FastifyRequest<ReqBody>, res: ReplyPayload<JSONBody<
   if (!req.userSession) throw new ErrorResponse("UNAUTHORIZED");
 
   const userId = req.userSession.user.id;
+  const { name, description = null, is_public = false } = req.body;
+  assertPublicTextAllowed({ name, description, is_public });
 
   const [listCountRow] = await db.select({ count: count() }).from(userLists).where(eq(userLists.created_by, userId));
   if ((listCountRow?.count ?? 0) >= MAX_USER_LISTS)

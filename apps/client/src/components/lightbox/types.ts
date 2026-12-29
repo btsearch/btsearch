@@ -9,6 +9,7 @@ export type LightboxSlide = {
   alt: string;
   caption?: ReactNode;
   details?: ReactNode;
+  actions?: ReactNode;
   downloadName?: string;
 };
 

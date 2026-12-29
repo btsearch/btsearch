@@ -80,7 +80,7 @@ export const ownProfileUpdateSchema = z
 export type OwnProfileUpdate = z.infer<typeof ownProfileUpdateSchema>;
 
 export const userCommentSummarySchema = z.object({
-  total: z.number().int().nonnegative().describe("The number of approved comments the user wrote"),
+  total: z.number().int().nonnegative().describe("The number of approved comments the user wrote, without the ones you hid"),
   operatorCounts: z
     .array(z.object({ operatorId: z.number().int().nullable(), count: z.number().int().nonnegative() }))
     .describe("The same comments counted per station operator, largest count first"),
@@ -101,6 +101,9 @@ export const userProfileSchema = z.object({
         "its bio, contact details and comment counts from everyone except its owner, and its `hunterRegionIds` from everyone",
     ),
   isRestricted: z.boolean().describe("`true` when the profile is private and you are not its owner"),
+  isBlocked: z
+    .boolean()
+    .describe("`true` when you blocked this user. You then get only `id`, `username`, `visibility` and `createdAt`, and the details are `null`"),
   contact: userContactSchema.nullable().describe("Only returned to signed-in users when the profile is not restricted, and always to the owner"),
   isContactHidden: z.boolean().describe("`true` when contact details exist and are returned once you sign in"),
   hunterRegionIds: z

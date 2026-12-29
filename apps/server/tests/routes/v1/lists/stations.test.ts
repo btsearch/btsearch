@@ -68,4 +68,18 @@ describe("v1 lists keep the uke key for official sites", () => {
     expect(storedValues("update")).toMatchObject({ stations: { internal: [12, 13], official: [24, 25] } });
     expect(response.json().data.stations).toEqual({ internal: [12, 13], uke: [24, 25] });
   });
+
+  it("refuses a blocked word in the name of a public list", async () => {
+    getRuntimeSettings().enableUserLists = true;
+    dbMock.query.userLists.findFirst.mockResolvedValue(row);
+    const created = await injectMutation(
+      postList,
+      { method: "POST", url: "/lists", payload: { name: "Kurwa", is_public: true, stations: { internal: [], uke: [] }, radiolines: [] } },
+      options,
+    );
+    const updated = await injectMutation(patchList, { method: "PATCH", url: "/lists/list-1", payload: { name: "Kurwa", is_public: true } }, options);
+    expect([created, updated].map((response) => response.json().errors[0].code)).toEqual(["TEXT_NOT_ALLOWED", "TEXT_NOT_ALLOWED"]);
+    expect(storedValues("insert")).toBeUndefined();
+    expect(storedValues("update")).toBeUndefined();
+  });
 });

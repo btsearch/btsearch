@@ -5,6 +5,7 @@ import { eq, inArray } from "drizzle-orm";
 import db from "../../database/psql.js";
 import { serializeStations } from "../stations/read.js";
 import { type UserRefViewer, toPublicUserRef } from "../users/userRef.js";
+import { loadMentions } from "./mentions.js";
 
 const commentColumns = {
   id: stationComments.id,
@@ -53,7 +54,10 @@ export async function serializeComments(
   const stationIds = [...new Set(rows.map((row) => row.stationId))];
   const wantsLocation = include.includes("station.location");
   const wantsStation = wantsLocation || include.includes("station");
-  const stationRows = wantsStation && stationIds.length > 0 ? await db.select().from(stations).where(inArray(stations.id, stationIds)) : [];
+  const [stationRows, mentionsByComment] = await Promise.all([
+    wantsStation && stationIds.length > 0 ? db.select().from(stations).where(inArray(stations.id, stationIds)) : [],
+    loadMentions(rows),
+  ]);
   const listedStations = await serializeStations(stationRows, wantsLocation ? ["location"] : []);
   const stationsById = new Map(listedStations.map((station) => [station.id, station]));
 
@@ -64,6 +68,7 @@ export async function serializeComments(
       content: row.content,
       status: row.status,
       attachments: (row.attachments ?? []).map((attachment) => ({ id: attachment.uuid, url: `/uploads/${attachment.uuid}.webp` })),
+      mentions: (mentionsByComment.get(row.id) ?? []).map(({ username, user }) => ({ username, user: toPublicUserRef(user, viewer) })),
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
       author: toPublicUserRef(

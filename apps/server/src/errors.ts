@@ -68,6 +68,7 @@ export type ErrorCode =
   | "PHOTO_TOO_SMALL"
   | "PHOTO_TOO_BLURRY"
   | "LIST_LIMIT_REACHED"
+  | "TEXT_NOT_ALLOWED"
   | "FEATURE_DISABLED"
   | "APP_UPDATE_REQUIRED"
   | "TERMS_NOT_ACCEPTED"
@@ -190,6 +191,10 @@ export const errors: Record<ErrorCode, ErrorDefinition> = {
   },
   LIST_LIMIT_REACHED: {
     message: "You have reached the maximum number of lists.",
+    statusCode: 400,
+  },
+  TEXT_NOT_ALLOWED: {
+    message: "The text contains a word that is not allowed. Change it and try again.",
     statusCode: 400,
   },
   FEATURE_DISABLED: {

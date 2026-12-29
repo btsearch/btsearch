@@ -179,7 +179,7 @@ export function PhotoGallery({ stationId, canEditStation }: Props) {
         ))}
       </div>
 
-      <PhotoLightbox photos={sortedPhotos} {...lightbox.lightboxProps} />
+      <PhotoLightbox photos={sortedPhotos} canReport {...lightbox.lightboxProps} />
     </>
   );
 }

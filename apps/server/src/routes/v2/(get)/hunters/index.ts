@@ -8,6 +8,7 @@ import { z } from "zod/v4";
 import db from "../../../../database/psql.js";
 import { ErrorResponse } from "../../../../errors.js";
 import { actorIdFromRequest } from "../../../../features/access/access.js";
+import { notBlockedBy } from "../../../../features/blocks/conditions.js";
 import { loadHiddenCountryCodes } from "../../../../features/countries/visibility.js";
 import { normalizeContact } from "../../../../features/users/profile.js";
 import { toUserRef } from "../../../../features/users/userRef.js";
@@ -22,7 +23,7 @@ const schemaRoute = {
   summary: "List hunters",
   description:
     "People who help find and document stations and chose to be listed in the hunters directory. " +
-    "A hunter has a public profile and at least one region in a country you can see. Sorted by name.",
+    "A hunter has a public profile and at least one region in a country you can see. Users you blocked are left out. Sorted by name.",
   querystring: hunterListQuerySchema,
   response: {
     200: hunterListSchema,
@@ -75,7 +76,15 @@ async function handler(req: FastifyRequest<ReqQuery>, res: ReplyPayload<JSONBody
   const rows = await db
     .select({ id: users.id, username: users.username, name: users.name, image: users.image, contactInfo: users.contactInfo, key: keyset.key })
     .from(users)
-    .where(and(eq(users.hunterListing, true), eq(users.profileVisibility, "public"), hasMatchingRegion, keyset.after))
+    .where(
+      and(
+        eq(users.hunterListing, true),
+        eq(users.profileVisibility, "public"),
+        hasMatchingRegion,
+        notBlockedBy(actorIdFromRequest(req), users.id),
+        keyset.after,
+      ),
+    )
     .orderBy(...keyset.orderBy)
     .limit(limit + 1);
   const page = rows.slice(0, limit);

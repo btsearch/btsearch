@@ -7,9 +7,11 @@ import type { z } from "zod/v4";
 
 import db from "../../../../../database/psql.js";
 import { ErrorResponse } from "../../../../../errors.js";
+import { actorIdFromRequest } from "../../../../../features/access/access.js";
+import { commentShownTo } from "../../../../../features/blocks/conditions.js";
 import { selectComments, serializeComments } from "../../../../../features/comments/read.js";
 import { loadHiddenCountryCodes } from "../../../../../features/countries/visibility.js";
-import { findProfileUser, isRestrictedProfile, profileCommentConditions } from "../../../../../features/users/profile.js";
+import { findShownProfileUser, profileCommentConditions } from "../../../../../features/users/profile.js";
 import { loadUserRefViewer } from "../../../../../features/users/userRef.js";
 import type { ReplyPayload } from "../../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../../interfaces/routes.interface.js";
@@ -18,7 +20,7 @@ import { getRuntimeSettings } from "../../../../../lib/runtimeSettings.js";
 
 const schemaRoute = {
   summary: "List a user's comments",
-  description: "Only approved comments are listed.",
+  description: "Only approved comments are listed. Comments you hid are left out.",
   params: userParamsSchema,
   querystring: userCommentListQuerySchema,
   response: {
@@ -27,7 +29,7 @@ const schemaRoute = {
 };
 const errorReasons = {
   403: "Comments are disabled.",
-  404: "No user has this username, or the profile is private and you are not its owner.",
+  404: "No user has this username, you blocked them, or the profile is private and you are not its owner.",
 };
 type ReqParams = { Params: z.infer<typeof userParamsSchema> };
 type ReqQuery = { Querystring: UserCommentListQuery };
@@ -38,10 +40,17 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
   if (!getRuntimeSettings().enableStationComments) throw new ErrorResponse("FEATURE_DISABLED");
   const offset = resolveOffset(req.query);
 
-  const [user, viewer, hidden] = await Promise.all([findProfileUser(req.params.username), loadUserRefViewer(req), loadHiddenCountryCodes(req)]);
-  if (isRestrictedProfile(user, viewer.userId)) throw new ErrorResponse("NOT_FOUND");
+  const [user, viewer, hidden] = await Promise.all([
+    findShownProfileUser(req, req.params.username),
+    loadUserRefViewer(req),
+    loadHiddenCountryCodes(req),
+  ]);
 
-  const filters = and(...profileCommentConditions(user.id, hidden), operatorIds ? inArray(stations.operator_id, operatorIds) : undefined);
+  const filters = and(
+    ...profileCommentConditions(user.id, hidden),
+    commentShownTo(actorIdFromRequest(req)),
+    operatorIds ? inArray(stations.operator_id, operatorIds) : undefined,
+  );
   const direction = sort === "createdAt" ? asc : desc;
 
   const [rows, totals] = await Promise.all([

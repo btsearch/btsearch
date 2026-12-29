@@ -10,6 +10,7 @@ import { actorIdFromRequest } from "../../../../features/access/access.js";
 import { hasStaffPermission } from "../../../../features/access/staff.js";
 import { runAuditedOperation, standaloneAuditContext } from "../../../../features/audit/index.js";
 import { applyItemChanges, assertItemsExist, itemsNotStored } from "../../../../features/lists/items.js";
+import { assertPublicTextAllowed } from "../../../../features/lists/publicText.js";
 import { toLists } from "../../../../features/lists/serialize.js";
 import { assertListsEnabled, findListForViewer, getUserListMembership } from "../../../../features/lists/visibility.js";
 import { loadOfficialVisibility } from "../../../../features/official/visibility.js";
@@ -31,7 +32,9 @@ const schemaRoute = {
   },
 };
 const errorReasons = {
-  400: "Some of the items you add do not exist. `details` lists the missing ids.",
+  400:
+    "Some of the items you add do not exist, and `details` lists the missing ids. " +
+    "Or the name or description of a public list contains a blocked word (`TEXT_NOT_ALLOWED`).",
   403: "Lists are disabled, or the list is not yours and you are not an administrator.",
   404: "The list is private and not yours.",
   409: "The owner already has another list with this name.",
@@ -52,6 +55,9 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
     const updated = await runAuditedOperation(standaloneAuditContext(req), { kind: "list.update" }, async (tx, audit) => {
       const [current] = await tx.select().from(userLists).where(eq(userLists.id, list.id)).for("update").limit(1);
       if (!current) throw new ErrorResponse("NOT_FOUND");
+
+      const nextDescription = description === undefined ? current.description : description || null;
+      assertPublicTextAllowed({ name: name ?? current.name, description: nextDescription, is_public: isPublic ?? current.is_public }, current);
 
       if (name !== undefined && name !== current.name) {
         const [sameName] = await tx

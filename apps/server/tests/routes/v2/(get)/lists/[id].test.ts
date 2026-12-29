@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { getRuntimeSettings } from "../../../../../src/lib/runtimeSettings.js";
 import route from "../../../../../src/routes/v2/(get)/lists/[id].js";
-import { dbMock, userSession } from "../../../../helpers/boundaries.js";
+import { authBoundary, dbMock, userSession } from "../../../../helpers/boundaries.js";
 import { expectError, injectMutation, whereQuery } from "../../../../helpers/mutationAssertions.js";
 import { scriptAdminVisibility, scriptGuestVisibility, scriptUserVisibility } from "../../../../helpers/officialDataFixtures.js";
 
@@ -60,14 +60,29 @@ describe("GET /lists/list-1", () => {
   it("hides another person's private list from guests and ordinary users", async () => {
     getRuntimeSettings().enableUserLists = true;
     dbMock.query.userLists.findFirst.mockResolvedValue(row);
+    dbMock.enqueueFor("select", "user_lists", []);
     scriptUserVisibility();
     const response = await injectMutation(route, request, { session: userSession("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb") });
     expectError(response, 404, "NOT_FOUND");
   });
 
+  it("answers 404 to a list the viewer hid or whose owner they blocked, but still shows it to an administrator", async () => {
+    getRuntimeSettings().enableUserLists = true;
+    dbMock.query.userLists.findFirst.mockResolvedValue({ ...row, is_public: true });
+    const viewer = { session: userSession("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb") };
+    dbMock.enqueueFor("select", "user_lists", [{ id: 1 }], [{ id: 1 }]);
+    scriptUserVisibility();
+    expectError(await injectMutation(route, request, viewer), 404, "NOT_FOUND");
+
+    authBoundary.auth.api.userHasPermission.mockResolvedValue({ success: true });
+    scriptAdminVisibility();
+    expect((await injectMutation(route, request, viewer)).statusCode).toBe(200);
+  });
+
   it("rejects disclosing a public list's owner without read-all permission", async () => {
     getRuntimeSettings().enableUserLists = true;
     dbMock.query.userLists.findFirst.mockResolvedValue({ ...row, is_public: true });
+    dbMock.enqueueFor("select", "user_lists", []);
     scriptUserVisibility();
     const response = await injectMutation(
       route,
@@ -80,6 +95,7 @@ describe("GET /lists/list-1", () => {
   it("returns the documented owner result", async () => {
     getRuntimeSettings().enableUserLists = true;
     scriptAdminVisibility();
+    dbMock.enqueueFor("select", "user_lists", []);
     dbMock.query.userLists.findFirst.mockResolvedValue(row);
     const response = await injectMutation(route, request, options);
     expect(response.statusCode).toBe(200);

@@ -5,10 +5,12 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCommentAuthorName } from "../commentAuthor";
-import { type CommentThumbnailSize, CommentThumbnails } from "./commentThumbnails";
+import { CommentThumbnails } from "./commentThumbnails";
+import type { ThumbnailSize } from "./imageThumbnails";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ClampedText } from "@/components/ui/clamped-text";
 import { getPickerUserHandle } from "@/features/admin/users/picker/pickerUser";
+import { MentionedText } from "@/features/user-profile/components/mentionedText";
 import { UserLink } from "@/features/user-profile/components/userLink";
 import { formatFullDate, resolveAvatarUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,7 +21,7 @@ type CommentBlockProps = {
   comment: Comment;
   clampLines?: CommentClampLines;
   canExpand?: boolean;
-  thumbnailSize?: CommentThumbnailSize;
+  thumbnailSize?: ThumbnailSize;
   body?: ReactNode;
   station?: ReactNode;
   status?: ReactNode;
@@ -59,9 +61,10 @@ export function CommentBlock({
 
   let text = body;
   if (!isShown(body)) {
+    const content = <MentionedText text={comment.content} mentions={comment.mentions} />;
     text =
       clampLines === undefined ? (
-        <p className={TEXT_CLASS}>{comment.content}</p>
+        <p className={TEXT_CLASS}>{content}</p>
       ) : (
         <ClampedText
           text={comment.content}
@@ -70,7 +73,9 @@ export function CommentBlock({
           expandLabel={t("comments.showFullText")}
           className={TEXT_CLASS}
           toggleClassName={EXPAND_TOGGLE_CLASS}
-        />
+        >
+          {canExpand ? content : comment.content}
+        </ClampedText>
       );
   }
 

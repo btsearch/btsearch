@@ -284,6 +284,7 @@
     "loadDescription": "Sprawdź połączenie i spróbuj ponownie",
     "refreshFailed": "Nie udało się odświeżyć danych",
     "actionFailed": "Nie udało się tego zrobić",
+    "textNotAllowed": "Tekst zawiera niedozwolone słowa. Zmień go i spróbuj ponownie",
     "serverUnreachable": "Nie udało się połączyć z serwerem",
     "tryLater": "Spróbuj ponownie za chwilę",
     "reloadOrTryLater": "Odśwież stronę lub spróbuj ponownie za chwilę",

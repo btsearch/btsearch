@@ -1,4 +1,4 @@
-import { Add01Icon, Cancel01Icon, DatabaseIcon, Image01Icon, Message01Icon, SignalFull02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, AtIcon, Cancel01Icon, DatabaseIcon, Image01Icon, Message01Icon, SignalFull02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import type { Brand, Notification, NotificationSite, NotificationType, Operator, SubmissionAction, UserRef } from "@openbts/shared/contract";
 import { useQuery } from "@tanstack/react-query";
@@ -29,13 +29,15 @@ const NOTIFICATION_VISUALS: Record<NotificationType, { icon: IconSvgElement; cla
   stationPhotosAdded: { icon: Image01Icon, className: "bg-violet-500/10 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300" },
   stationCommentApproved: { icon: Message01Icon, className: "bg-amber-500/15 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300" },
   officialPermitsChanged: { icon: DatabaseIcon, className: "bg-orange-500/10 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300" },
+  commentMention: { icon: AtIcon, className: "bg-primary/10 text-primary dark:bg-primary/15" },
 };
 
-const STATION_WATCH_TYPES = new Set<NotificationType>([
+const STATION_DIALOG_TYPES = new Set<NotificationType>([
   "stationCellsChanged",
   "stationPhotosAdded",
   "stationCommentApproved",
   "officialPermitsChanged",
+  "commentMention",
 ]);
 
 const OWN_SUBMISSION_TYPES = new Set<NotificationType>(["submissionAccepted", "submissionRejected", "submissionPhotoUploadFailed"]);
@@ -103,6 +105,8 @@ function getNotificationPerson(notification: Notification): UserRef | null {
       return notification.reviewer;
     case "submissionCreated":
       return notification.submitter;
+    case "commentMention":
+      return notification.author;
     default:
       return null;
   }
@@ -134,7 +138,7 @@ function getNotificationPath(notification: Notification): string | null {
 }
 
 function getDialogTarget(notification: Notification): DialogTarget | null {
-  if (!STATION_WATCH_TYPES.has(notification.type)) return null;
+  if (!STATION_DIALOG_TYPES.has(notification.type)) return null;
 
   const stationId = notification.station?.id ?? null;
   if (stationId !== null) return { id: stationId, source: "internal" };

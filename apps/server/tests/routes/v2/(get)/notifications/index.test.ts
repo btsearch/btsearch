@@ -25,6 +25,7 @@ describe("GET /notifications", () => {
       submissionId: null,
       stationId: null,
       officialSiteId: null,
+      commentId: null,
       readAt: null,
       createdAt: timestamp,
       updatedAt: timestamp,
@@ -64,6 +65,40 @@ describe("GET /notifications", () => {
       expect(result).toMatchObject({ reviewer: null, reviewNote: "Reason" });
   });
 
+  it("names the author of a comment that mentions the owner", async () => {
+    const ownerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const authorId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const commentId = "33333333-3333-4333-8333-333333333333";
+    const timestamp = new Date("2026-01-01T00:00:00Z");
+    const notification = {
+      id: "11111111-1111-4111-8111-111111111111",
+      userId: ownerId,
+      type: "comment_mention",
+      title: "Mention",
+      submissionId: null,
+      stationId: null,
+      officialSiteId: null,
+      commentId,
+      readAt: null,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      actionUrl: null,
+      metadata: null,
+    };
+    dbMock.enqueueFor("select", "notifications", [{ notification, key: "1767225600000000" }]);
+    dbMock.enqueueFor("select", "station_comments", [{ id: commentId, authorId }]);
+    dbMock.enqueueFor(
+      "select",
+      "users",
+      [{ role: "user" }],
+      [{ id: authorId, username: "jan", name: "Jan", image: null, profileVisibility: "private" }],
+    );
+    dbMock.enqueueFor("select", "role_grants", []);
+    const response = await injectMutation(route, { method: "GET", url: "/notifications" }, { session: userSession(ownerId) });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data[0]).toMatchObject({ type: "commentMention", commentId, author: { id: authorId, username: "jan", name: null } });
+  });
+
   it("returns an opaque next cursor for overflow and applies it to the next owner page", async () => {
     const ownerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     const timestamp = new Date("2026-01-01T00:00:00Z");
@@ -75,6 +110,7 @@ describe("GET /notifications", () => {
       submissionId: null,
       stationId: null,
       officialSiteId: null,
+      commentId: null,
       readAt: null,
       createdAt: timestamp,
       updatedAt: timestamp,

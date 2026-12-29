@@ -10,6 +10,8 @@ export const JSON_HEADERS = { "Content-Type": "application/json" };
 export const NOT_FOUND_STATUS = 404;
 export const CONFLICT_STATUS = 409;
 
+const TEXT_NOT_ALLOWED_CODE = "TEXT_NOT_ALLOWED";
+
 type ApiError = { code: string; message: string; details?: unknown[] };
 
 export type DataEnvelope<T> = { data: T };
@@ -249,6 +251,10 @@ export function isGloballyHandledError(error: unknown): boolean {
   );
 }
 
+export function getServerErrorText({ code, message }: { code?: string; message?: string }): string | undefined {
+  return code === TEXT_NOT_ALLOWED_CODE ? i18next.t("common:error.textNotAllowed") : message;
+}
+
 export function showApiError(error: unknown) {
   if (isGloballyHandledError(error)) return;
   if (error instanceof BackendUnavailableError) {
@@ -258,7 +264,7 @@ export function showApiError(error: unknown) {
     return;
   }
   if (error instanceof ApiResponseError) {
-    for (const err of error.errors) toast.error(i18next.t("common:error.actionFailed"), { description: err.message || err.code });
+    for (const err of error.errors) toast.error(i18next.t("common:error.actionFailed"), { description: getServerErrorText(err) || err.code });
     return;
   }
   if (error instanceof TwoFactorRequiredError) {

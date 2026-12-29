@@ -83,6 +83,102 @@
       "noMatchTitle": "Brak pasujących komentarzy"
     }
   },
+  "reportedContent": {
+    "description": "Komentarze, zdjęcia, listy i profile zgłoszone przez użytkowników",
+    "editorDescription": "Komentarze i zdjęcia zgłoszone przez użytkowników",
+    "queue": {
+      "label": "Kolejka zgłoszonych treści",
+      "open": "Do sprawdzenia",
+      "resolved": "Rozpatrzone"
+    },
+    "type": "Rodzaj",
+    "allTypes": "Wszystko",
+    "noText": "Bez opisu",
+    "textCleared": "Treść już skasowana",
+    "table": {
+      "reporters": "Zgłaszający",
+      "waiting": "Czeka",
+      "decision": "Decyzja"
+    },
+    "status": {
+      "open": "Do sprawdzenia",
+      "kept": "Bez zmian",
+      "removed": "Usunięte",
+      "cleared": "Wyczyszczony"
+    },
+    "empty": {
+      "openDescription": "Żadna zgłoszona treść nie czeka na sprawdzenie",
+      "resolvedTitle": "Brak rozpatrzonych treści",
+      "resolvedDescription": "Pojawią się tu po pierwszej decyzji",
+      "noMatchTitle": "Brak zgłoszonych treści tego rodzaju"
+    },
+    "sheet": {
+      "firstReported": "Pierwsze zgłoszenie",
+      "openAccount": "Otwórz konto",
+      "openList": "Otwórz listę",
+      "reportedBy_one": "Zgłosiła {{count, number}} osoba",
+      "reportedBy_few": "Zgłosiły {{count, number}} osoby",
+      "reportedBy_many": "Zgłosiło {{count, number}} osób",
+      "reportedBy_other": "Zgłosiło {{count, number}} osoby",
+      "resolved": "Decyzja: {{name}}, {{date}}",
+      "hiddenReporter": "Ukryta osoba",
+      "reportersHiddenFromYou": "Nie widzisz, kto to zgłosił, bo zgłoszenie dotyczy Ciebie"
+    },
+    "errors": {
+      "alreadyResolved": "Ktoś już podjął decyzję w tej sprawie",
+      "photoOutsideArea": "To zdjęcie jest też w miejscach, do których nie masz uprawnień"
+    },
+    "targets": {
+      "comment": {
+        "name": "Komentarz",
+        "plural": "Komentarze",
+        "sheetTitle": "Zgłoszony komentarz",
+        "reportersHidden": "Autor nie dowie się, kto zgłosił ten komentarz",
+        "keep": "Zostaw komentarz",
+        "kept": "Komentarz zostaje",
+        "remove": "Usuń komentarz",
+        "removed": "Komentarz usunięty",
+        "confirmTitle": "Usunąć komentarz?",
+        "confirmDescription": "Komentarz zniknie razem z załącznikami. Tego nie da się cofnąć"
+      },
+      "photo": {
+        "name": "Zdjęcie",
+        "plural": "Zdjęcia",
+        "sheetTitle": "Zgłoszone zdjęcie",
+        "reportersHidden": "Autor nie dowie się, kto zgłosił to zdjęcie",
+        "keep": "Zostaw zdjęcie",
+        "kept": "Zdjęcie zostaje",
+        "remove": "Usuń zdjęcie",
+        "removed": "Zdjęcie usunięte",
+        "confirmTitle": "Usunąć zdjęcie?",
+        "confirmDescription": "Zdjęcie zniknie ze wszystkich stacji, przy których jest. Tego nie da się cofnąć"
+      },
+      "list": {
+        "name": "Lista",
+        "plural": "Listy",
+        "sheetTitle": "Zgłoszona lista",
+        "reportersHidden": "Autor nie dowie się, kto zgłosił tę listę",
+        "keep": "Zostaw listę",
+        "kept": "Lista zostaje",
+        "remove": "Usuń listę",
+        "removed": "Lista usunięta",
+        "confirmTitle": "Usunąć listę?",
+        "confirmDescription": "Lista zniknie też z konta autora. Tego nie da się cofnąć"
+      },
+      "user": {
+        "name": "Profil",
+        "plural": "Profile",
+        "sheetTitle": "Zgłoszony profil",
+        "reportersHidden": "Właściciel konta nie dowie się, kto zgłosił ten profil",
+        "keep": "Zostaw profil",
+        "kept": "Profil zostaje bez zmian",
+        "remove": "Wyczyść profil",
+        "removed": "Profil wyczyszczony",
+        "confirmTitle": "Wyczyścić profil?",
+        "confirmDescription": "Znikną zdjęcie profilowe, opis i dane kontaktowe. Konto zostanie. Tego nie da się cofnąć"
+      }
+    }
+  },
   "settings": {
     "title": "Ustawienia systemowe",
     "errorTitle": "Nie udało się wczytać ustawień",
@@ -446,7 +542,7 @@
           "changeTitle": "Zmień blokadę",
           "changeDescription": "Nowy powód i czas zastąpią dotychczasową blokadę konta {{name}}. Czas liczy się od teraz",
           "reason": "Powód",
-          "reasonHint": "Administratorzy zobaczą go w historii konta",
+          "reasonHint": "Ta osoba zobaczy go przy próbie logowania, a administratorzy w historii konta",
           "duration": "Czas trwania",
           "expiresAt": "Blokada wygaśnie {{date}}",
           "noExpiry": "Blokada potrwa, dopóki ktoś nie odblokuje konta",

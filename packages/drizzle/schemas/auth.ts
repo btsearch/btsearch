@@ -49,8 +49,12 @@ export const NotificationType = pgEnum("notification_type", [
   "station_photos_added",
   "station_comment_approved",
   "station_official_permit_added",
+  "comment_mention",
 ]);
 export const CommentStatus = pgEnum("comment_status", ["pending", "approved"]);
+export const ReportTarget = pgEnum("report_target", ["comment", "photo", "list", "user"]);
+export const ReportReason = pgEnum("report_reason", ["spam", "harassment", "hate", "explicit", "illegal", "privacy", "other"]);
+export const ReportedContentStatus = pgEnum("reported_content_status", ["open", "kept", "removed"]);
 
 export type CloudUserPreferences = {
   navMode?: "sidebar" | "floating";
@@ -911,6 +915,21 @@ export const stationComments = pgTable(
   ],
 );
 
+export const commentMentions = pgTable(
+  "comment_mentions",
+  {
+    commentId: uuid("comment_id")
+      .notNull()
+      .references(() => stationComments.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    username: varchar("username", { length: 25 }).notNull(),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.commentId, t.userId] }), index("comment_mentions_user_id_idx").on(t.userId)],
+);
+
 export const auditOperations = AuditSchema.table(
   "audit_operations",
   {
@@ -984,6 +1003,7 @@ export const notifications = pgTable(
     submissionId: uuid("submission_id"),
     stationId: integer("station_id").references(() => stations.id, { onDelete: "cascade" }),
     officialSiteId: integer("official_site_id").references(() => officialSites.id, { onDelete: "cascade" }),
+    commentId: uuid("comment_id").references(() => stationComments.id, { onDelete: "cascade" }),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
     actionUrl: text("action_url"),
     readAt: timestamp({ withTimezone: true }),
@@ -1007,6 +1027,9 @@ export const notifications = pgTable(
     index("notifications_station_watch_push_queue_idx")
       .on(t.pushQueuedAt)
       .where(sql`${t.pushQueuedAt} IS NOT NULL AND ${t.pushSentAt} IS NULL`),
+    index("notifications_comment_id_idx")
+      .on(t.commentId)
+      .where(sql`${t.commentId} IS NOT NULL`),
     index("notifications_official_site_id_idx")
       .on(t.officialSiteId)
       .where(sql`${t.officialSiteId} IS NOT NULL`),
@@ -1027,7 +1050,13 @@ export const pushSubscriptions = pgTable(
     p256dh: text("p256dh").notNull(),
     auth: text("auth").notNull(),
     preferences: jsonb("preferences")
-      .$type<{ officialDataUpdates?: boolean; submissionUpdates?: boolean; newSubmission?: boolean; stationWatches?: boolean }>()
+      .$type<{
+        officialDataUpdates?: boolean;
+        submissionUpdates?: boolean;
+        newSubmission?: boolean;
+        stationWatches?: boolean;
+        commentMentions?: boolean;
+      }>()
       .notNull()
       .default({}),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -1072,5 +1101,108 @@ export const stationPhotoSelections = pgTable(
   (t) => [
     index("station_photo_selections_station_id_idx").on(t.station_id),
     unique("station_photo_selections_unique").on(t.station_id, t.location_photo_id),
+  ],
+);
+
+export const userBlocks = AuthSchema.table(
+  "user_blocks",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    blockedUserId: uuid("blocked_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.blockedUserId] }),
+    index("user_blocks_blocked_user_id_idx").on(t.blockedUserId),
+    check("user_blocks_not_self", sql`${t.userId} <> ${t.blockedUserId}`),
+  ],
+);
+
+export const hiddenContent = pgTable(
+  "hidden_content",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`uuidv7()`)
+      .notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    commentId: uuid("comment_id").references(() => stationComments.id, { onDelete: "cascade" }),
+    listId: integer("list_id").references(() => userLists.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("hidden_content_user_comment_unique").on(t.userId, t.commentId),
+    unique("hidden_content_user_list_unique").on(t.userId, t.listId),
+    index("hidden_content_comment_id_idx").on(t.commentId),
+    index("hidden_content_list_id_idx").on(t.listId),
+    check("hidden_content_one_target", sql`num_nonnulls(${t.commentId}, ${t.listId}) = 1`),
+  ],
+);
+
+export const reportedContent = pgTable(
+  "reported_content",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`uuidv7()`)
+      .notNull(),
+    targetType: ReportTarget("target_type").notNull(),
+    commentId: uuid("comment_id").references(() => stationComments.id, { onDelete: "set null" }),
+    locationPhotoId: integer("location_photo_id").references(() => locationPhotos.id, { onDelete: "set null" }),
+    listId: integer("list_id").references(() => userLists.id, { onDelete: "set null" }),
+    reportedUserId: uuid("reported_user_id").references(() => users.id, { onDelete: "set null" }),
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+    stationId: integer("station_id").references(() => stations.id, { onDelete: "set null" }),
+    excerpt: text("excerpt"),
+    status: ReportedContentStatus("status").notNull().default("open"),
+    resolvedById: uuid("resolved_by_id").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("reported_content_open_comment_unique")
+      .on(t.commentId)
+      .where(sql`${t.status} = 'open'`),
+    uniqueIndex("reported_content_open_photo_unique")
+      .on(t.locationPhotoId)
+      .where(sql`${t.status} = 'open'`),
+    uniqueIndex("reported_content_open_list_unique")
+      .on(t.listId)
+      .where(sql`${t.status} = 'open'`),
+    uniqueIndex("reported_content_open_user_unique")
+      .on(t.reportedUserId)
+      .where(sql`${t.status} = 'open'`),
+    index("reported_content_status_created_at_idx").on(t.status, t.createdAt),
+    index("reported_content_station_id_idx").on(t.stationId),
+    index("reported_content_author_id_idx").on(t.authorId),
+    check("reported_content_one_target", sql`num_nonnulls(${t.commentId}, ${t.locationPhotoId}, ${t.listId}, ${t.reportedUserId}) <= 1`),
+    check("reported_content_resolved_at", sql`(${t.status} = 'open') = (${t.resolvedAt} IS NULL)`),
+  ],
+);
+
+export const contentReports = pgTable(
+  "content_reports",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`uuidv7()`)
+      .notNull(),
+    reportedContentId: uuid("reported_content_id")
+      .notNull()
+      .references(() => reportedContent.id, { onDelete: "cascade" }),
+    reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+    reason: ReportReason("reason").notNull(),
+    note: varchar("note", { length: 500 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("content_reports_content_reporter_unique").on(t.reportedContentId, t.reporterId),
+    index("content_reports_reporter_id_idx").on(t.reporterId),
   ],
 );

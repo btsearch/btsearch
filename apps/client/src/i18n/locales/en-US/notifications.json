@@ -3,7 +3,7 @@
   "triggerUnread": "Notifications, {{count}} unread",
   "unread": "unread",
   "empty": "No notifications yet",
-  "emptyDescription": "Decisions on your submissions and changes to stations you watch will show up here",
+  "emptyDescription": "Decisions on your submissions, changes to stations you watch and mentions of you will show up here",
   "markAllRead": "Mark all as read",
   "delete": "Delete notification",
   "clearConfirm": {
@@ -15,7 +15,7 @@
   "pushTitle": "Push notifications",
   "pushEnable": "Turn on",
   "enabling": "Turning on...",
-  "pushDescription": "We'll let you know about your submissions and watched stations",
+  "pushDescription": "We'll let you know about your submissions, watched stations and mentions of you",
   "registerStationDeleted": "Station removed from the register",
   "types": {
     "submissionAccepted": "Submission approved",
@@ -25,7 +25,8 @@
     "stationCellsChanged": "Station cells changed",
     "stationPhotosAdded": "Station photos added",
     "stationCommentApproved": "New station comment",
-    "officialPermitsChanged": "Station permits changed"
+    "officialPermitsChanged": "Station permits changed",
+    "commentMention": "You were mentioned in a comment"
   },
   "facts": {
     "cellsAdded_one": "<n>{{count}}</n> added",

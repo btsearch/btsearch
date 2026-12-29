@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getRuntimeSettings } from "../../../../../../src/lib/runtimeSettings.js";
 import getUserComments from "../../../../../../src/routes/v2/(get)/users/[username]/comments.js";
 import getUserProfile from "../../../../../../src/routes/v2/(get)/users/[username]/index.js";
+import getUserPhotos from "../../../../../../src/routes/v2/(get)/users/[username]/photos.js";
 import { dbMock, userSession } from "../../../../../helpers/boundaries.js";
 import { readDate, readStation, readUserId } from "../../../../../helpers/readFixtures.js";
 import { createRouteHarness } from "../../../../../helpers/routeHarness.js";
@@ -23,6 +24,8 @@ const profile = {
   hunterRegions: [{ regionId: 1 }],
   createdAt: readDate,
 };
+
+const viewerId = "123e4567-e89b-42d3-a456-426614174009";
 
 describe("getUserProfile", () => {
   it.each(["public", "private"])("applies %s profile privacy to a guest", async (visibility) => {
@@ -52,11 +55,13 @@ describe("getUserProfile", () => {
     dbMock.enqueueFor("select", "role_grants", []);
     dbMock.enqueueFor("select", "countries", []);
     dbMock.enqueueFor("select", "location_photos", [{ total: 0 }]);
+    dbMock.enqueueFor("select", "user_blocks", []);
     const app = await createRouteHarness(getUserProfile, { session: userSession(readUserId) });
     const response = await app.inject({ url: "/users/tester" });
     expect(response.statusCode).toBe(200);
     expect(response.json().data).toMatchObject({
       isRestricted: false,
+      isBlocked: false,
       bio: "Bio",
       contact: { instagram: "tester", facebook: null, email: "tester@example.com" },
       hunterRegionIds: null,
@@ -84,6 +89,34 @@ describe("getUserProfile", () => {
       ],
     });
     expect(response.json().data.photoCount).toBe(3);
+  });
+
+  it("empties the profile of a user the viewer blocked", async () => {
+    getRuntimeSettings().enableStationComments = true;
+    dbMock.query.users.findFirst.mockResolvedValue(profile);
+    dbMock.enqueueFor("select", "users", [{ role: "admin" }]);
+    dbMock.enqueueFor("select", "role_grants", []);
+    dbMock.enqueueFor("select", "user_blocks", [{ blockedUserId: readUserId }]);
+    const app = await createRouteHarness(getUserProfile, { session: userSession(viewerId, "admin") });
+    const response = await app.inject({ url: "/users/tester" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data).toEqual({
+      id: readUserId,
+      username: "tester",
+      name: null,
+      image: null,
+      bio: null,
+      role: null,
+      visibility: "public",
+      isRestricted: false,
+      isBlocked: true,
+      contact: null,
+      isContactHidden: false,
+      hunterRegionIds: null,
+      comments: null,
+      photoCount: null,
+      createdAt: readDate.toISOString(),
+    });
   });
 
   it("reports an unknown username as missing", async () => {
@@ -148,9 +181,25 @@ describe("getUserComments", () => {
     dbMock.enqueueFor("select", "users", [{ role: "admin" }]);
     dbMock.enqueueFor("select", "role_grants", []);
     dbMock.enqueueFor("select", "countries", []);
+    dbMock.enqueueFor("select", "user_blocks", []);
     const app = await createRouteHarness(getUserComments, { session: userSession(readUserId, "admin") });
     expect((await app.inject({ url: "/users/tester/comments" })).statusCode).toBe(404);
     expect(dbMock.calls.some((call) => call.table === "station_comments")).toBe(false);
+  });
+
+  it.each([
+    ["comments", getUserComments],
+    ["photos", getUserPhotos],
+  ])("answers 404 to the %s of a user the viewer blocked", async (list, route) => {
+    getRuntimeSettings().enableStationComments = true;
+    dbMock.query.users.findFirst.mockResolvedValue(profile);
+    dbMock.enqueueFor("select", "users", [{ role: "user" }]);
+    dbMock.enqueueFor("select", "role_grants", []);
+    dbMock.enqueueFor("select", "countries", []);
+    dbMock.enqueueFor("select", "user_blocks", [{ blockedUserId: readUserId }]);
+    const app = await createRouteHarness(route, { session: userSession(viewerId) });
+    expect((await app.inject({ url: `/users/tester/${list}` })).statusCode).toBe(404);
+    expect(dbMock.calls.some((call) => call.table === "station_comments" || call.table === "location_photos")).toBe(false);
   });
 
   it("checks the feature flag before looking up the profile", async () => {

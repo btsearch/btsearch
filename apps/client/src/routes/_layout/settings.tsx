@@ -13,6 +13,7 @@ import { AppsSection } from "@/features/settings/components/appsSection";
 import { IdentityBanner, type SettingsUser } from "@/features/settings/components/identityBanner";
 import { MeasurementsSection } from "@/features/settings/components/measurements/measurementsSection";
 import { PreferencesSection } from "@/features/settings/components/preferencesSection";
+import { PrivacySection } from "@/features/settings/components/privacySection";
 import { ProfileSection } from "@/features/settings/components/profileSection";
 import { SecuritySection } from "@/features/settings/components/securitySection";
 import { SettingsIconTile } from "@/features/settings/components/settingsPrimitives";
@@ -50,6 +51,7 @@ function SignedInSettings({ user, section }: { user: SettingsUser; section: Sett
         <IdentityBanner user={user} />
         <AccountSection user={user} />
         <ProfileSection user={user} />
+        <PrivacySection user={user} />
         <SecuritySection user={user} />
         <AppsSection user={user} />
         {hasMeasurements ? <MeasurementsSection user={user} terms={measurementTerms} /> : null}

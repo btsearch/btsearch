@@ -11,6 +11,7 @@ export const COMMENTS_OFF = null;
 type StationCommentsAnswer = StationComment[] | typeof COMMENTS_OFF;
 
 export const stationCommentKeys = {
+  all: ["station-comments"] as const,
   station: (stationId: number) => ["station-comments", stationId] as const,
   list: (stationId: number, viewerId: string | undefined) => ["station-comments", stationId, "v2", viewerId] as const,
 };

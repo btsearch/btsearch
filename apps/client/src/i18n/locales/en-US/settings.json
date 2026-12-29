@@ -77,6 +77,8 @@
     "officialDataUpdatesHint": "When we import new register data",
     "stationWatches": "Watched stations",
     "stationWatchesHint": "Changes to stations and lists you watch",
+    "commentMentions": "Mentions in comments",
+    "commentMentionsHint": "When someone mentions you in a comment",
     "submissionUpdates": "Your submissions",
     "submissionUpdatesHint": "When we review your submission",
     "newSubmissions": "New submissions",
@@ -93,6 +95,7 @@
   "sections": {
     "account": "Account",
     "profile": "Public profile",
+    "privacy": "Privacy",
     "security": "Security",
     "apps": "Apps & API",
     "measurements": "Measurements",

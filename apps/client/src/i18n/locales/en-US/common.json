@@ -289,6 +289,7 @@
     "loadDescription": "Check your connection and try again",
     "refreshFailed": "Couldn't refresh the data",
     "actionFailed": "That didn't work",
+    "textNotAllowed": "The text contains words that aren't allowed. Change it and try again",
     "serverUnreachable": "Couldn't reach the server",
     "tryLater": "Try again in a moment",
     "reloadOrTryLater": "Reload the page or try again in a moment",

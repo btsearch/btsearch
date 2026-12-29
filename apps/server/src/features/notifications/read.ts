@@ -1,4 +1,14 @@
-import { locations, notifications, officialLocations, officialSites, operators, stations, submissions, users } from "@openbts/drizzle";
+import {
+  locations,
+  notifications,
+  officialLocations,
+  officialSites,
+  operators,
+  stationComments,
+  stations,
+  submissions,
+  users,
+} from "@openbts/drizzle";
 import { MAX_ID } from "@openbts/shared/contract";
 import type { Notification, NotificationSite, SubmissionAction, UserRef } from "@openbts/shared/contract";
 import { eq, inArray, or } from "drizzle-orm";
@@ -77,6 +87,17 @@ async function loadSubmissions(rows: readonly NotificationRow[]): Promise<Map<st
   return new Map(found.map(({ id, ...details }) => [id, details]));
 }
 
+async function loadCommentAuthorIds(rows: readonly NotificationRow[]): Promise<Map<string, string>> {
+  const commentIds = unique(rows.map((row) => row.commentId));
+  if (commentIds.length === 0) return new Map();
+
+  const found = await db
+    .select({ id: stationComments.id, authorId: stationComments.user_id })
+    .from(stationComments)
+    .where(inArray(stationComments.id, commentIds));
+  return new Map(found.map(({ id, authorId }) => [id, authorId]));
+}
+
 async function loadPeople(userIds: readonly string[], viewer: UserRefViewer): Promise<Map<string, UserRef>> {
   if (userIds.length === 0) return new Map();
 
@@ -145,11 +166,12 @@ async function loadLabelledOperators(labels: readonly OperatorLabel[]): Promise<
 export async function serializeNotifications(rows: readonly NotificationRow[], viewer: UserRefViewer): Promise<Notification[]> {
   if (rows.length === 0) return [];
 
-  const [sites, submissionDetails] = await Promise.all([loadSites(rows), loadSubmissions(rows)]);
+  const [sites, submissionDetails, commentAuthorIds] = await Promise.all([loadSites(rows), loadSubmissions(rows), loadCommentAuthorIds(rows)]);
   const findSubmission = (row: NotificationRow) => (row.submissionId === null ? undefined : submissionDetails.get(row.submissionId));
   const personIds = rows.map((row) => {
     if (row.type === "new_submission") return findSubmission(row)?.submitterId ?? null;
     if (row.type === "submission_approved" || row.type === "submission_rejected") return findSubmission(row)?.reviewerId ?? null;
+    if (row.commentId !== null) return commentAuthorIds.get(row.commentId) ?? null;
     return null;
   });
   const storedOperatorLabels = rows.filter((row) => !hasLiveSite(row, sites)).map((row) => toOperatorLabel(row.metadata ?? {}));
@@ -194,6 +216,8 @@ export async function serializeNotifications(rows: readonly NotificationRow[], v
         return { ...common, type: "stationPhotosAdded", station };
       case "station_comment_approved":
         return { ...common, type: "stationCommentApproved", station };
+      case "comment_mention":
+        return { ...common, type: "commentMention", station, commentId: row.commentId, author: person };
       case "station_official_permit_added": {
         const isOfficial = row.stationId === null;
         const liveOfficialSite = row.officialSiteId === null ? undefined : sites.officialSites.get(row.officialSiteId);

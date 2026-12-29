@@ -10,6 +10,7 @@ import {
   PencilEdit02Icon,
   Radar01Icon,
   Tick02Icon,
+  UserBlock01Icon,
   UserSettings01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
@@ -128,7 +129,7 @@ function ContactAction({ href, label, icon, external = false }: { href: string; 
 }
 
 function ProfileCard({ profile, username, onNavigate }: { profile: UserProfile; username: string; onNavigate: () => void }) {
-  const { t, i18n } = useTranslation("main");
+  const { t, i18n } = useTranslation(["main", "moderation"]);
   const { data: session } = authClient.useSession();
   const user = profile;
   const { contact } = profile;
@@ -158,6 +159,7 @@ function ProfileCard({ profile, username, onNavigate }: { profile: UserProfile; 
               {t("userProfile.regionCount", { count: hunterRegionCount })}
             </Fact>
           ) : null}
+          {profile.isBlocked ? <Fact icon={UserBlock01Icon}>{t("moderation:blockedProfile.title")}</Fact> : null}
           {profile.visibility === "private" ? (
             <Fact icon={LockKeyIcon} className="text-amber-700 dark:text-amber-400">
               {t("common:labels.privateProfile")}

@@ -9,6 +9,7 @@ import { ErrorResponse } from "../../../../errors.js";
 import { hasStaffPermission } from "../../../../features/access/staff.js";
 import { auditContextFromRequest, runAuditedOperation } from "../../../../features/audit/index.js";
 import { findForeignStationIds } from "../../../../features/countries/legacy.js";
+import { assertPublicTextAllowed } from "../../../../features/lists/publicText.js";
 import { getUserListMembership } from "../../../../features/lists/visibility.js";
 import type { ReplyPayload } from "../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../interfaces/routes.interface.js";
@@ -55,6 +56,9 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
   ]);
   if (!list) throw new ErrorResponse("NOT_FOUND");
   if (!isAdmin && list.created_by !== userId) throw new ErrorResponse("FORBIDDEN");
+
+  const { name = list.name, description = list.description, is_public = list.is_public } = req.body;
+  assertPublicTextAllowed({ name, description, is_public }, list);
 
   const stored = getUserListMembership(list).internal;
   const sent = req.body.stations;

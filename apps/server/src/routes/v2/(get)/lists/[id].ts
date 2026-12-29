@@ -6,6 +6,7 @@ import { z } from "zod/v4";
 import { ErrorResponse } from "../../../../errors.js";
 import { actorIdFromRequest } from "../../../../features/access/access.js";
 import { hasStaffPermission } from "../../../../features/access/staff.js";
+import { isListHiddenFrom } from "../../../../features/blocks/conditions.js";
 import { toLists } from "../../../../features/lists/serialize.js";
 import { assertListsEnabled, findListForViewer } from "../../../../features/lists/visibility.js";
 import { loadOfficialVisibility } from "../../../../features/official/visibility.js";
@@ -25,7 +26,7 @@ const schemaRoute = {
 };
 const errorReasons = {
   403: "Lists are disabled, or you asked for `include=owner` on someone else's list without being an administrator.",
-  404: "The list is private and not yours.",
+  404: "The list is private and not yours, you hid it, or you blocked its owner.",
 };
 type RequestData = { Params: z.infer<typeof listParamsSchema>; Querystring: ListQuery };
 
@@ -34,7 +35,13 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
   const viewerId = actorIdFromRequest(req);
   const { include } = req.query;
 
-  const [row, visibility] = await Promise.all([findListForViewer(req, req.params.id, viewerId), loadOfficialVisibility(req)]);
+  const [row, visibility, isHidden] = await Promise.all([
+    findListForViewer(req, req.params.id, viewerId),
+    loadOfficialVisibility(req),
+    isListHiddenFrom(req, req.params.id),
+  ]);
+  if (isHidden && !(await hasStaffPermission(req, { user_lists: ["read_all"] }))) throw new ErrorResponse("NOT_FOUND");
+
   const namesOwner = include?.includes("owner") && row.created_by !== viewerId;
   if (namesOwner && !(await hasStaffPermission(req, { user_lists: ["read_all"] }))) throw new ErrorResponse("INSUFFICIENT_PERMISSIONS");
 

@@ -1,27 +1,20 @@
 import { Delete02Icon, Edit01Icon, Tick02Icon, Undo02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import type { Comment } from "@openbts/shared/contract";
-import { Link } from "@tanstack/react-router";
-import { Fragment, type RefObject, useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { COMMENT_TEXT_MAX_LENGTH } from "../api";
 import { CommentBlock } from "../components/commentBlock";
 import { CommentStatusBadge } from "../components/commentStatusBadge";
+import { SheetAction } from "../components/sheetAction";
+import { StationSummary } from "../components/stationSummary";
 import { isCommentWritePending } from "../mutations";
 import { useAdminCommentActions } from "./adminCommentActions";
-import { BrandMark } from "@/components/cellular/brandMark";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useOpeningCount } from "@/features/admin/reference/components/shared/useOpeningCount";
-import { EDITOR_STATION_SEARCH } from "@/features/admin/stations/editorStationSearch";
-import { getOperatorLook } from "@/features/map/data/mapLookups";
-import { getStationNumber } from "@/features/station-details/station/utils/stations";
 import { NO_AUTOFILL_PROPS } from "@/lib/autofill";
 import { formatFullDate } from "@/lib/format";
-import { getCountryName } from "@/lib/geo/countryName";
 import { cn } from "@/lib/utils";
 
 type AdminCommentSheetProps = {
@@ -40,97 +33,19 @@ type CommentSheetBodyProps = Pick<AdminCommentSheetProps, "startsEditing" | "onS
   textRef: RefObject<HTMLTextAreaElement | null>;
 };
 
-type SheetActionProps = {
-  label: string;
-  icon?: IconSvgElement;
-  variant?: "default" | "outline" | "destructive";
-  isBusy?: boolean;
-  isDisabled: boolean;
-  onClick: () => void;
-};
-
-const SECTION_TITLE_CLASS = "text-xs font-semibold uppercase tracking-wider text-muted-foreground";
-const SHEET_ACTION_CLASS = "cursor-pointer data-disabled:pointer-events-none data-disabled:opacity-50";
-
-function isFilledText(text: string | null | undefined): text is string {
-  return typeof text === "string" && text !== "";
-}
-
 function keepFocusInSheet(popup: HTMLElement | null) {
   const focused = document.activeElement;
   if (popup !== null && (focused === null || focused === document.body || popup.contains(focused))) popup.focus();
 }
 
-function SheetAction({ label, icon, variant = "outline", isBusy = false, isDisabled, onClick }: SheetActionProps) {
-  let lead = icon === undefined ? null : <HugeiconsIcon icon={icon} data-icon="inline-start" aria-hidden="true" />;
-  if (isBusy) lead = <Spinner data-icon="inline-start" className="text-current" />;
-
-  return (
-    <Button type="button" variant={variant} className={SHEET_ACTION_CLASS} disabled={isDisabled} focusableWhenDisabled onClick={onClick}>
-      {lead}
-      {label}
-    </Button>
-  );
-}
-
-function CommentStationSummary({ comment, onStationOpen }: { comment: Comment; onStationOpen: (comment: Comment) => void }) {
-  const { t, i18n } = useTranslation(["admin", "common"]);
-  const { lookups } = useAdminCommentActions();
-  const { station } = comment;
-  const { operator, brand } = getOperatorLook(lookups, station?.operatorId);
-  const location = station?.location ?? null;
-  const placeParts =
-    location === null
-      ? []
-      : [location.city, lookups?.regionsById.get(location.regionId)?.name, getCountryName(location.countryCode, i18n.language)].filter(isFilledText);
-
-  return (
-    <section className="flex flex-col gap-3">
-      <h3 className={SECTION_TITLE_CLASS}>{t("common:labels.station")}</h3>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-lg border bg-muted/30 p-3">
-        {station === undefined ? null : (
-          <div className="min-w-0 flex-[1_1_200px]">
-            <p className="flex min-w-0 items-center gap-1.5">
-              <BrandMark brand={brand} />
-              {operator === null ? null : <span className="text-sm font-medium whitespace-nowrap">{operator.name}</span>}
-              <span className="min-w-0 truncate font-mono text-[13px] leading-5 text-muted-foreground">{getStationNumber(station)}</span>
-            </p>
-            {placeParts.length === 0 ? null : (
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-                {placeParts.map((part, index) => (
-                  <Fragment key={index}>
-                    {index === 0 ? null : <span aria-hidden="true">·</span>}
-                    <span>{part}</span>
-                  </Fragment>
-                ))}
-              </p>
-            )}
-          </div>
-        )}
-        <div className="flex shrink-0 gap-2">
-          <Button type="button" variant="outline" size="sm" className="cursor-pointer" aria-haspopup="dialog" onClick={() => onStationOpen(comment)}>
-            {t("admin:comments.openStation")}
-          </Button>
-          <Link
-            to="/admin/stations/$id"
-            params={{ id: String(comment.stationId) }}
-            search={EDITOR_STATION_SEARCH}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            {t("admin:breadcrumbs.editStation")}
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function CommentSheetBody({ comment, startsEditing, popupRef, textRef, onSaveText, onStationOpen }: CommentSheetBodyProps) {
   const { t } = useTranslation(["admin", "common"]);
-  const { pendingWrite, onApprove, onSendBack, onDelete } = useAdminCommentActions();
+  const { lookups, pendingWrite, onApprove, onSendBack, onDelete } = useAdminCommentActions();
   const [draft, setDraft] = useState<string | null>(startsEditing ? comment.content : null);
   const isLocked = pendingWrite !== null;
   const editLabel = t("common:actions.edit");
+  const stationSummary =
+    comment.station === undefined ? null : <StationSummary station={comment.station} lookups={lookups} onOpen={() => onStationOpen(comment)} />;
 
   function startEditing() {
     setDraft(comment.content);
@@ -169,7 +84,7 @@ function CommentSheetBody({ comment, startsEditing, popupRef, textRef, onSaveTex
               </div>
             }
           />
-          <CommentStationSummary comment={comment} onStationOpen={onStationOpen} />
+          {stationSummary}
         </div>
         <SheetFooter className="flex-row items-center justify-end border-t bg-muted/50">
           <SheetAction key="cancel" label={t("common:actions.cancel")} isDisabled={isLocked} onClick={stopEditing} />
@@ -190,7 +105,7 @@ function CommentSheetBody({ comment, startsEditing, popupRef, textRef, onSaveTex
     <>
       <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4">
         <CommentBlock comment={comment} />
-        <CommentStationSummary comment={comment} onStationOpen={onStationOpen} />
+        {stationSummary}
       </div>
       <SheetFooter className="flex-row flex-wrap items-center border-t bg-muted/50">
         <SheetAction

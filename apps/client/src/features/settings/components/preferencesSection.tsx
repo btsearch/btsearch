@@ -503,6 +503,14 @@ function NotificationsCard() {
               onCheckedChange={(stationWatches) => updateTopics({ stationWatches })}
               className={topicRowClassName}
             />
+            <PreferenceSwitchRow
+              title={t("preferences.commentMentions")}
+              description={t("preferences.commentMentionsHint")}
+              checked={pushTopics?.commentMentions ?? true}
+              disabled={topicsDisabled}
+              onCheckedChange={(commentMentions) => updateTopics({ commentMentions })}
+              className={topicRowClassName}
+            />
             {isStaff ? (
               <PreferenceSwitchRow
                 title={t("preferences.newSubmissions")}

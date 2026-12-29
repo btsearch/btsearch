@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { type FocusEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ type ClampedTextProps = {
   expandedClassName?: string;
   toggleClassName?: string;
   onExpand?: () => void;
+  children?: ReactNode;
 };
 
 export function ClampedText({
@@ -30,6 +31,7 @@ export function ClampedText({
   expandedClassName,
   toggleClassName,
   onExpand,
+  children = text,
 }: ClampedTextProps) {
   const { t } = useTranslation("common");
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -51,10 +53,18 @@ export function ClampedText({
     setExpanded((current) => !current);
   };
 
+  const expandForFocusedLink = (event: FocusEvent) => {
+    if (overflowing && !expanded && event.target.matches(":focus-visible")) toggle();
+  };
+
   return (
     <>
-      <p ref={textRef} className={cn("whitespace-pre-line wrap-break-word", expanded ? expandedClassName : LINE_CLAMP[lines], className)}>
-        {text}
+      <p
+        ref={textRef}
+        onFocus={expandForFocusedLink}
+        className={cn("whitespace-pre-line wrap-break-word", expanded ? expandedClassName : LINE_CLAMP[lines], className)}
+      >
+        {children}
       </p>
       {canExpand && overflowing ? (
         <button

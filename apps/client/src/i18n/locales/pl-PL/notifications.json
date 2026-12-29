@@ -3,7 +3,7 @@
   "triggerUnread": "Powiadomienia, nieprzeczytane: {{count}}",
   "unread": "nieprzeczytane",
   "empty": "Brak powiadomień",
-  "emptyDescription": "Tu pojawią się decyzje o Twoich zgłoszeniach i zmiany na obserwowanych stacjach",
+  "emptyDescription": "Tu pojawią się decyzje o Twoich zgłoszeniach, zmiany na obserwowanych stacjach i wzmianki o Tobie",
   "markAllRead": "Oznacz jako przeczytane",
   "delete": "Usuń powiadomienie",
   "clearConfirm": {
@@ -15,7 +15,7 @@
   "pushTitle": "Powiadomienia push",
   "pushEnable": "Włącz",
   "enabling": "Włączanie...",
-  "pushDescription": "Damy Ci znać o zgłoszeniach i obserwowanych stacjach",
+  "pushDescription": "Damy Ci znać o zgłoszeniach, obserwowanych stacjach i wzmiankach o Tobie",
   "registerStationDeleted": "Stacja usunięta z rejestru",
   "types": {
     "submissionAccepted": "Zgłoszenie zatwierdzone",
@@ -25,7 +25,8 @@
     "stationCellsChanged": "Zmieniono komórki stacji",
     "stationPhotosAdded": "Dodano zdjęcia stacji",
     "stationCommentApproved": "Nowy komentarz na stacji",
-    "officialPermitsChanged": "Zmieniono pozwolenia stacji"
+    "officialPermitsChanged": "Zmieniono pozwolenia stacji",
+    "commentMention": "Wzmianka w komentarzu"
   },
   "facts": {
     "cellsAdded_one": "<n>{{count}}</n> dodana",

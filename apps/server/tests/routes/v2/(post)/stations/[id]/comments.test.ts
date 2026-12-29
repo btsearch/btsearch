@@ -132,4 +132,15 @@ describe("POST /stations/:id/comments", () => {
       status,
     });
   });
+
+  it("refuses a text with a blocked word", async () => {
+    getRuntimeSettings().enableStationComments = true;
+    vi.spyOn(fs, "mkdir").mockResolvedValue(undefined);
+    dbMock.enqueueFor("select", "stations", [{ station: { id: 12 }, countryCode: "PL" }]);
+    dbMock.enqueueFor("select", "countries", []);
+    const body = multipartPayload([{ name: "content", content: "Kurwa" }]);
+    const response = await injectMutation(route, { method: "POST", url: "/stations/12/comments", ...body }, { session: userSession(commenterId) });
+    expectError(response, 400, "TEXT_NOT_ALLOWED");
+    expect(dbMock.calls.some((call) => call.operation === "insert")).toBe(false);
+  });
 });

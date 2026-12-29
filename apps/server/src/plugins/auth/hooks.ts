@@ -149,7 +149,7 @@ function isSocialCallback(ctx: HookCtx): boolean {
   return ctx.path === SOCIAL_CALLBACK_PATH && typeof providerId === "string" && Object.hasOwn(ctx.context.options.socialProviders ?? {}, providerId);
 }
 
-function isSocialSignIn(ctx: HookCtx): boolean {
+export function isSocialSignIn(ctx: HookCtx): boolean {
   return ctx.path === SOCIAL_SIGN_IN_PATH || isSocialCallback(ctx);
 }
 

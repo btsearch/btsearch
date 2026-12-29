@@ -191,4 +191,26 @@ describe("PATCH /lists/list-1", () => {
       radiolines: [36],
     });
   });
+
+  it.each([
+    { stored: { is_public: true }, payload: { name: "Kurwa" } },
+    { stored: { is_public: false, name: "Kurwa" }, payload: { isPublic: true } },
+  ])("refuses to show a blocked word in a public list: %j", async ({ stored, payload }) => {
+    prepareOwnedListUpdate();
+    dbMock.enqueueFor("select", "user_lists", [{ ...row, ...stored }], []);
+    const response = await injectMutation(route, { ...request, payload }, options);
+    expectError(response, 400, "TEXT_NOT_ALLOWED");
+    expect(dbMock.calls.some((call) => call.operation === "update" && call.table === "user_lists")).toBe(false);
+  });
+
+  it.each([
+    { stored: { is_public: false }, payload: { description: "Kurwa" } },
+    { stored: { is_public: true, name: "Kurwa" }, payload: { notificationsEnabled: false } },
+  ])("leaves private lists and unchanged public texts alone: %j", async ({ stored, payload }) => {
+    prepareOwnedListUpdate();
+    dbMock.enqueueFor("select", "user_lists", [{ ...row, ...stored }]);
+    dbMock.enqueueFor("update", "user_lists", [{ ...row, ...stored }]);
+    const response = await injectMutation(route, { ...request, payload }, options);
+    expect(response.statusCode, response.body).toBe(200);
+  });
 });

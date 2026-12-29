@@ -81,6 +81,100 @@
       "noMatchTitle": "No matching comments"
     }
   },
+  "reportedContent": {
+    "description": "Comments, photos, lists and profiles that users reported",
+    "editorDescription": "Comments and photos that users reported",
+    "queue": {
+      "label": "Reported content queue",
+      "open": "To review",
+      "resolved": "Resolved"
+    },
+    "type": "Type",
+    "allTypes": "All",
+    "noText": "No description",
+    "textCleared": "Text no longer kept",
+    "table": {
+      "reporters": "Reported by",
+      "waiting": "Waiting",
+      "decision": "Decision"
+    },
+    "status": {
+      "open": "To review",
+      "kept": "Kept",
+      "removed": "Removed",
+      "cleared": "Cleared"
+    },
+    "empty": {
+      "openDescription": "No reported content is waiting for review",
+      "resolvedTitle": "No resolved content",
+      "resolvedDescription": "It will show up here after the first decision",
+      "noMatchTitle": "No reported content of this type"
+    },
+    "sheet": {
+      "firstReported": "First reported",
+      "openAccount": "Open account",
+      "openList": "Open list",
+      "reportedBy_one": "Reported by {{count, number}} person",
+      "reportedBy_other": "Reported by {{count, number}} people",
+      "resolved": "Decision: {{name}}, {{date}}",
+      "hiddenReporter": "Hidden person",
+      "reportersHiddenFromYou": "You can't see who reported this because it's about you"
+    },
+    "errors": {
+      "alreadyResolved": "Someone has already decided on this",
+      "photoOutsideArea": "This photo is also used in places outside your editor access"
+    },
+    "targets": {
+      "comment": {
+        "name": "Comment",
+        "plural": "Comments",
+        "sheetTitle": "Reported comment",
+        "reportersHidden": "The author won't find out who reported this comment",
+        "keep": "Keep comment",
+        "kept": "Comment kept",
+        "remove": "Delete comment",
+        "removed": "Comment deleted",
+        "confirmTitle": "Delete this comment?",
+        "confirmDescription": "The comment and its attachments will be gone for good. You can't undo this"
+      },
+      "photo": {
+        "name": "Photo",
+        "plural": "Photos",
+        "sheetTitle": "Reported photo",
+        "reportersHidden": "The author won't find out who reported this photo",
+        "keep": "Keep photo",
+        "kept": "Photo kept",
+        "remove": "Delete photo",
+        "removed": "Photo deleted",
+        "confirmTitle": "Delete this photo?",
+        "confirmDescription": "The photo will disappear from every station that shows it. You can't undo this"
+      },
+      "list": {
+        "name": "List",
+        "plural": "Lists",
+        "sheetTitle": "Reported list",
+        "reportersHidden": "The author won't find out who reported this list",
+        "keep": "Keep list",
+        "kept": "List kept",
+        "remove": "Delete list",
+        "removed": "List deleted",
+        "confirmTitle": "Delete this list?",
+        "confirmDescription": "The list will also disappear from its author's account. You can't undo this"
+      },
+      "user": {
+        "name": "Profile",
+        "plural": "Profiles",
+        "sheetTitle": "Reported profile",
+        "reportersHidden": "The account owner won't find out who reported this profile",
+        "keep": "Keep profile",
+        "kept": "Profile kept as it is",
+        "remove": "Clear profile",
+        "removed": "Profile cleared",
+        "confirmTitle": "Clear this profile?",
+        "confirmDescription": "The avatar, bio and contact details will be removed. The account stays. You can't undo this"
+      }
+    }
+  },
   "settings": {
     "title": "System settings",
     "errorTitle": "Couldn't load the settings",
@@ -430,7 +524,7 @@
           "changeTitle": "Change ban",
           "changeDescription": "The new reason and duration replace the ban on the account {{name}}. The time counts from now",
           "reason": "Reason",
-          "reasonHint": "Administrators will see it in the account history",
+          "reasonHint": "This person will see it when they try to sign in, and administrators in the account history",
           "duration": "Duration",
           "expiresAt": "The ban ends on {{date}}",
           "noExpiry": "The ban lasts until someone unbans the account",

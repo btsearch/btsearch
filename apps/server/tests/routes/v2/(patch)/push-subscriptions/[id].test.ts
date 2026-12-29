@@ -36,7 +36,7 @@ describe("PATCH /push-subscriptions/11111111-1111-4111-8111-111111111111", () =>
       data: {
         id,
         createdAt: row.createdAt.toISOString(),
-        topics: { officialDataUpdates: false, submissionUpdates: true, newSubmissions: true, stationWatches: true },
+        topics: { officialDataUpdates: false, submissionUpdates: true, newSubmissions: true, stationWatches: true, commentMentions: true },
       },
     });
   });

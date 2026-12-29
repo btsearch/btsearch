@@ -34,6 +34,7 @@
       "read_official_permits": "Rejestr pozwoleń",
       "read_microwave_links": "Radiolinie z rejestru",
       "read_observations": "Komórki i stacje z pomiarów telefonów",
+      "read_blocks": "Zablokowani użytkownicy i ukryte treści",
       "create_comments": "Dodawanie komentarzy do stacji",
       "update_comments": "Edytowanie Twoich komentarzy do stacji",
       "delete_comments": "Usuwanie Twoich komentarzy do stacji",
@@ -43,6 +44,11 @@
       "create_submissions": "Zgłaszanie zmian w danych stacji",
       "update_submissions": "Edytowanie Twoich zgłoszeń",
       "delete_submissions": "Usuwanie Twoich zgłoszeń",
+      "create_reports": "Zgłaszanie treści i użytkowników moderatorom",
+      "create_blocks": "Blokowanie użytkowników i ukrywanie treści",
+      "delete_blocks": "Odblokowywanie użytkowników i przywracanie ukrytych treści",
+      "read_all_reports": "Zgłoszone treści w kolejce moderatorów",
+      "moderate_reports": "Rozpatrywanie zgłoszonych treści",
       "moderate_observations": "Rozpatrywanie flag z pomiarów w kolejce redaktorów",
       "upload_observations": "Przesyłanie pomiarów z tego telefonu"
     }

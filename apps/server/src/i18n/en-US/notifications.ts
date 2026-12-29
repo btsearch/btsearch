@@ -39,6 +39,10 @@ export default {
     title: "Station permits changed",
     body: "Permits changed on a station you watch",
   },
+  commentMention: {
+    title: "You were mentioned in a comment",
+    body: "Someone mentioned you in a station comment",
+  },
   labels: {
     station: "Station",
     submittedBy: "By",

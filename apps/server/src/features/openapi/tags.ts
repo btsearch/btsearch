@@ -67,6 +67,11 @@ export const TAGS: readonly DocumentedTag[] = [
       "A list can also be used as a filter when you list stations, load the map or search.",
   },
   {
+    name: "reports",
+    "x-displayName": "Reports",
+    description: "Tell the moderators about a comment, photo, list or user that breaks the rules.",
+  },
+  {
     name: "countries",
     "x-displayName": "Countries",
     description:
@@ -150,7 +155,8 @@ export const TAGS: readonly DocumentedTag[] = [
   {
     name: "me",
     "x-displayName": "Current user",
-    description: "The signed-in user: account details, role, and the countries and regions they can edit.",
+    description:
+      "The signed-in user: account details, role, the countries and regions they can edit, and the users and content they chose not to see.",
   },
   {
     name: "users",
@@ -165,7 +171,7 @@ export const TAGS: readonly DocumentedTag[] = [
   {
     name: "notifications",
     "x-displayName": "Notifications",
-    description: "Your notifications about the stations you watch and about your own submissions.",
+    description: "Your notifications about the stations you watch, your own submissions and comments that mention you.",
   },
   {
     name: "push-subscriptions",
@@ -178,6 +184,11 @@ export const TAGS: readonly DocumentedTag[] = [
     description:
       "Site-wide settings: maintenance mode, which features are enabled, whether signing in is required, and the announcement banner. " +
       "Administrators can also manage the rules that disable endpoints or open them up to guests.",
+  },
+  {
+    name: "reported-content",
+    "x-displayName": "Reported content",
+    description: "The moderators' queue of comments, photos, lists and users that people reported.",
   },
   {
     name: "role-grants",
@@ -228,10 +239,13 @@ export const TAGS: readonly DocumentedTag[] = [
 
 export const TAG_GROUPS: readonly TagGroup[] = [
   { name: "Network data", tags: ["stations", "locations", "cells", "search", "photos", "statistics"] },
-  { name: "Contributions", tags: ["submissions", "comments", "lists"] },
+  { name: "Contributions", tags: ["submissions", "comments", "lists", "reports"] },
   { name: "Reference data", tags: ["countries", "regions", "operators", "brands", "bands", "spectrum-holdings", "structure-owners"] },
   { name: "Official sources and tools", tags: ["official", "emf", "terrain-profiles", "geocoding"] },
   { name: "Account", tags: ["me", "users", "hunters", "notifications", "push-subscriptions"] },
   { name: "Measurements", tags: ["measurements", "observed"] },
-  { name: "Administration", tags: ["settings", "role-grants", "audit-operations", "observation-engine", "measurement-administration"] },
+  {
+    name: "Administration",
+    tags: ["settings", "reported-content", "role-grants", "audit-operations", "observation-engine", "measurement-administration"],
+  },
 ];

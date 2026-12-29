@@ -1,10 +1,11 @@
-export const SETTINGS_SECTION_KEYS = ["account", "profile", "security", "apps", "measurements", "preferences"] as const;
+export const SETTINGS_SECTION_KEYS = ["account", "profile", "privacy", "security", "apps", "measurements", "preferences"] as const;
 
 export type SettingsSectionKey = (typeof SETTINGS_SECTION_KEYS)[number];
 
 export const SETTINGS_SECTION_IDS: Record<SettingsSectionKey, string> = {
   account: "settings-account",
   profile: "settings-profile",
+  privacy: "settings-privacy",
   security: "settings-security",
   apps: "settings-apps",
   measurements: "settings-measurements",

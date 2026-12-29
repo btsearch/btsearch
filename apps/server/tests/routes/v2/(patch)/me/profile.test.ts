@@ -92,4 +92,13 @@ describe("patchOwnProfile", () => {
     expect(response.statusCode).toBe(400);
     expect(dbMock.calls).toHaveLength(0);
   });
+
+  it("refuses a bio with a blocked word", async () => {
+    dbMock.enqueueFor("select", "countries", []);
+    dbMock.enqueueFor("select", "users", [{ role: "user" }]);
+    dbMock.enqueueFor("select", "role_grants", []);
+    dbMock.query.users.findFirst.mockResolvedValue(privateProfile);
+    expectError(await patch({ bio: "Kurwa" }), 400, "TEXT_NOT_ALLOWED");
+    expect(dbMock.calls.some((call) => call.operation === "update")).toBe(false);
+  });
 });

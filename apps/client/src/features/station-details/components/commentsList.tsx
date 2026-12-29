@@ -26,6 +26,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ErrorState, StaleDataNotice } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ContentMenu } from "@/features/moderation/components/contentMenu";
+import { useCommentMenuActions } from "@/features/moderation/useCommentMenuActions";
+import { MentionedText } from "@/features/user-profile/components/mentionedText";
 import { UserLink } from "@/features/user-profile/components/userLink";
 import { showApiError } from "@/lib/api";
 import { authClient } from "@/lib/auth/client";
@@ -82,6 +85,7 @@ export function CommentsList({ stationId, canModerate = false, showAddForm = fal
   const deleteTriggerRef = useRef<HTMLElement | null>(null);
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
   const editTriggerRef = useRef<HTMLElement | null>(null);
+  const { reportComment, hideComment, blockAuthor, isHiding, commentDialogs } = useCommentMenuActions();
 
   function requestDelete(comment: StationComment, trigger: HTMLElement): void {
     deleteTriggerRef.current = trigger;
@@ -160,7 +164,7 @@ export function CommentsList({ stationId, canModerate = false, showAddForm = fal
                 </Avatar>
 
                 <div className="relative min-w-0 flex-1">
-                  <div className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", isOwnComment ? "pr-17" : canDelete && "pr-9")}>
+                  <div className={cn("flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1", canDelete ? "pr-17" : "pr-9")}>
                     <UserLink user={comment.author} className="max-w-full truncate text-sm font-semibold text-foreground">
                       {comment.author.name || (comment.author.username ? `@${comment.author.username}` : t("comments.unknownAuthor"))}
                     </UserLink>
@@ -175,21 +179,21 @@ export function CommentsList({ stationId, canModerate = false, showAddForm = fal
                       {new Date(comment.createdAt).toLocaleDateString(i18n.language)}
                     </time>
                   </div>
-                  {canDelete ? (
-                    <div className="absolute -right-1 -top-1 flex">
-                      {isOwnComment ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="cursor-pointer text-muted-foreground"
-                          aria-label={editLabel}
-                          aria-expanded={isBeingEdited}
-                          title={editLabel}
-                          onClick={(event) => (isBeingEdited ? stopEditing() : startEditing(comment, event.currentTarget))}
-                        >
-                          <HugeiconsIcon icon={PencilEdit02Icon} className="size-4" aria-hidden="true" />
-                        </Button>
-                      ) : null}
+                  <div className="absolute -right-1 -top-1 flex">
+                    {isOwnComment ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="cursor-pointer text-muted-foreground"
+                        aria-label={editLabel}
+                        aria-expanded={isBeingEdited}
+                        title={editLabel}
+                        onClick={(event) => (isBeingEdited ? stopEditing() : startEditing(comment, event.currentTarget))}
+                      >
+                        <HugeiconsIcon icon={PencilEdit02Icon} className="size-4" aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                    {canDelete ? (
                       <Button
                         variant="ghost"
                         size="icon"
@@ -203,12 +207,23 @@ export function CommentsList({ stationId, canModerate = false, showAddForm = fal
                       >
                         <HugeiconsIcon icon={Delete02Icon} className="size-4" aria-hidden="true" />
                       </Button>
-                    </div>
-                  ) : null}
+                    ) : null}
+                    {isOwnComment ? null : (
+                      <ContentMenu
+                        type="comment"
+                        disabled={isHiding}
+                        onReport={() => reportComment(comment)}
+                        onHide={() => hideComment(comment)}
+                        onBlock={() => blockAuthor(comment)}
+                      />
+                    )}
+                  </div>
                   {isBeingEdited ? (
                     <EditCommentForm comment={comment} onClose={stopEditing} />
                   ) : (
-                    <p className="mt-1.5 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-foreground">{comment.content}</p>
+                    <p className="mt-1.5 whitespace-pre-wrap wrap-break-word text-sm leading-6 text-foreground">
+                      <MentionedText text={comment.content} mentions={comment.mentions} />
+                    </p>
                   )}
 
                   {comment.attachments.length > 0 ? (
@@ -249,6 +264,7 @@ export function CommentsList({ stationId, canModerate = false, showAddForm = fal
         </div>
       ) : null}
       <PhotoLightbox photos={lightboxPhotos} index={lightbox?.index ?? null} onClose={() => setLightbox(null)} />
+      {commentDialogs}
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent finalFocus={deleteTriggerRef}>
           <AlertDialogHeader>

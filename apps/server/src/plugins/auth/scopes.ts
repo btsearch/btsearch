@@ -15,6 +15,7 @@ export const OAUTH_READ_SCOPES = [
   "read:stats",
   "read:submissions",
   "read:user_lists",
+  "read:blocks",
 ] as const satisfies readonly RoutePermission[];
 
 export const OAUTH_WRITE_SCOPES = [
@@ -27,6 +28,9 @@ export const OAUTH_WRITE_SCOPES = [
   "create:submissions",
   "update:submissions",
   "delete:submissions",
+  "create:reports",
+  "create:blocks",
+  "delete:blocks",
 ] as const satisfies readonly RoutePermission[];
 
 export const OAUTH_STAFF_SCOPES = [
@@ -68,6 +72,8 @@ export const OAUTH_STAFF_SCOPES = [
   "delete_all:submissions",
   "read_all:comments",
   "moderate:comments",
+  "read_all:reports",
+  "moderate:reports",
   "read_all:user_lists",
   "manage_all:user_lists",
   "moderate:observations",

@@ -61,6 +61,10 @@
       "types": "./src/pciSharing.ts",
       "default": "./dist/src/pciSharing.js"
     },
+    "./commentMentions": {
+      "types": "./src/commentMentions.ts",
+      "default": "./dist/src/commentMentions.js"
+    },
     "./contract": {
       "types": "./src/contract/index.ts",
       "default": "./dist/src/contract/index.js"

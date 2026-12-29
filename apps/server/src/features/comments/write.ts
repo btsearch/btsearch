@@ -9,17 +9,18 @@ import path from "node:path";
 import type { SharpInput, SharpOptions } from "sharp";
 import { z } from "zod/v4";
 
-import db from "../../database/psql.js";
 import { ErrorResponse } from "../../errors.js";
 import { getRuntimeSettings } from "../../lib/runtimeSettings.js";
+import type { DbTx } from "../../types/global.js";
 import { decodeHeicToRaw, isHeic, isUntouchedFileInput, readUploadedFile, refusingUnreadableImage } from "../../utils/image.js";
-import { logger } from "../../utils/logger.js";
 import { UPLOAD_DIR } from "../../utils/photoFiles.js";
+import { actorIdFromRequest } from "../access/access.js";
 import { requestCovers } from "../access/scope.js";
 import { hasStaffPermission } from "../access/staff.js";
-import { auditContextFromRequest, runAuditedOperation } from "../audit/index.js";
-import { buildInternalStationActionUrl } from "../notifications/actionUrls.js";
-import { notifyStationWatchers } from "../notifications/service.js";
+import { type AuditRecorder, auditContextFromRequest, runAuditedOperation } from "../audit/index.js";
+import { assertTextAllowed } from "../textFilter/filter.js";
+import { saveMentions } from "./mentions.js";
+import { startCommentNotifications } from "./notify.js";
 import { encodeCommentPhoto } from "./photo.js";
 
 const attachmentInsertSchema = createInsertSchema(attachments);
@@ -102,9 +103,11 @@ export async function createStationComment(req: FastifyRequest, stationId: numbe
       throw new ErrorResponse("BAD_REQUEST", { message: `Comment is too long (max ${COMMENT_MAX_LENGTH} characters)` });
     }
 
+    assertTextAllowed(trimmedContent);
+
     const { commentQueueEnabled } = getRuntimeSettings();
     const skipsQueue = !commentQueueEnabled || (await canModerateComments(req, stationId));
-    return await runAuditedOperation(auditContextFromRequest(req), { kind: "comment.create" }, async (tx, audit) => {
+    const comment = await runAuditedOperation(auditContextFromRequest(req), { kind: "comment.create" }, async (tx, audit) => {
       if (pendingAttachments.length > 0) await tx.insert(attachments).values(pendingAttachments);
 
       const [created] = await tx
@@ -118,6 +121,7 @@ export async function createStationComment(req: FastifyRequest, stationId: numbe
         })
         .returning();
       if (!created) throw new ErrorResponse("FAILED_TO_CREATE");
+      await saveMentions(tx, created);
 
       await audit.log({
         entity: "station_comments",
@@ -128,6 +132,8 @@ export async function createStationComment(req: FastifyRequest, stationId: numbe
       });
       return created;
     });
+    startCommentNotifications(comment, false);
+    return comment;
   } catch (error) {
     await Promise.all(
       savedPaths.map(async (savedPath) => {
@@ -144,6 +150,8 @@ export async function createStationComment(req: FastifyRequest, stationId: numbe
 export async function updateStationComment(req: FastifyRequest, comment: CommentRow, changes: CommentChanges): Promise<CommentRow> {
   const { content } = changes;
   const isTextEdited = content !== undefined && content !== comment.content;
+  if (isTextEdited) assertTextAllowed(content);
+
   const isApprovedTextEdit = isTextEdited && changes.status === undefined && comment.status === "approved";
   const returnsToQueue = isApprovedTextEdit && getRuntimeSettings().commentQueueEnabled && !(await canModerateComments(req, comment.station_id));
   const status = returnsToQueue ? "pending" : changes.status;
@@ -155,6 +163,7 @@ export async function updateStationComment(req: FastifyRequest, comment: Comment
       .where(eq(stationComments.id, comment.id))
       .returning();
     if (!result) throw new ErrorResponse("INTERNAL_SERVER_ERROR");
+    if (isTextEdited && actorIdFromRequest(req) === comment.user_id) await saveMentions(tx, result);
 
     await audit.log({
       entity: "station_comments",
@@ -167,44 +176,39 @@ export async function updateStationComment(req: FastifyRequest, comment: Comment
     return result;
   });
 
-  if (status === "approved" && comment.status !== "approved") {
-    const station = await db.query.stations.findFirst({
-      where: { id: comment.station_id },
-      columns: { id: true, station_id: true },
-      with: { location: { columns: { latitude: true, longitude: true } } },
-    });
-    void notifyStationWatchers({
-      stationId: comment.station_id,
-      stationStringId: station?.station_id ?? null,
-      type: "station_comment_approved",
-      actionUrl: station ? buildInternalStationActionUrl(station) : undefined,
-    }).catch((e) => logger.error("Failed to notify station watchers about approved comment", { error: e }));
-  }
-
+  startCommentNotifications(updated, status === "approved" && comment.status !== "approved");
   return updated;
 }
 
-export async function removeStationComment(req: FastifyRequest, comment: CommentRow): Promise<void> {
-  const uuids = (comment.attachments ?? []).map((attachment) => attachment.uuid);
+function attachmentIds(comment: CommentRow): string[] {
+  return (comment.attachments ?? []).map((attachment) => attachment.uuid);
+}
 
-  await runAuditedOperation(auditContextFromRequest(req), { kind: "comment.delete" }, async (tx, audit) => {
-    await tx.delete(stationComments).where(eq(stationComments.id, comment.id));
-    if (uuids.length > 0) await tx.delete(attachments).where(inArray(attachments.uuid, uuids));
+export async function deleteComment(tx: DbTx, audit: AuditRecorder, comment: CommentRow): Promise<void> {
+  const uuids = attachmentIds(comment);
+  await tx.delete(stationComments).where(eq(stationComments.id, comment.id));
+  if (uuids.length > 0) await tx.delete(attachments).where(inArray(attachments.uuid, uuids));
 
-    await audit.log({
-      entity: "station_comments",
-      op: "delete",
-      recordId: comment.id,
-      stationId: comment.station_id,
-      old: comment,
-    });
+  await audit.log({
+    entity: "station_comments",
+    op: "delete",
+    recordId: comment.id,
+    stationId: comment.station_id,
+    old: comment,
   });
+}
 
+export async function deleteCommentFiles(comment: CommentRow): Promise<void> {
   await Promise.all(
-    uuids.map(async (uuid) => {
+    attachmentIds(comment).map(async (uuid) => {
       try {
         await fs.unlink(path.join(UPLOAD_DIR, `${uuid}.webp`));
       } catch {}
     }),
   );
+}
+
+export async function removeStationComment(req: FastifyRequest, comment: CommentRow): Promise<void> {
+  await runAuditedOperation(auditContextFromRequest(req), { kind: "comment.delete" }, (tx, audit) => deleteComment(tx, audit, comment));
+  await deleteCommentFiles(comment);
 }

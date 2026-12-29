@@ -122,4 +122,10 @@ describe("POST /lists", () => {
       radiolines: [],
     });
   });
+
+  it("refuses a public list whose description has a blocked word", async () => {
+    getRuntimeSettings().enableUserLists = true;
+    const response = await injectMutation(route, { ...request, payload: { name: "Sites", description: "Kurwa", isPublic: true } }, options);
+    expectError(response, 400, "TEXT_NOT_ALLOWED");
+  });
 });

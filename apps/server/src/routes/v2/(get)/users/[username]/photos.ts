@@ -3,10 +3,9 @@ import type { Paging, PhotoList, UserPhotoListQuery } from "@openbts/shared/cont
 import type { FastifyRequest } from "fastify/types/request.js";
 import type { z } from "zod/v4";
 
-import { ErrorResponse } from "../../../../../errors.js";
 import { loadHiddenCountryCodes } from "../../../../../features/countries/visibility.js";
 import { countUserPhotos, loadUserPhotoRows, serializePhotos } from "../../../../../features/photos/read.js";
-import { findProfileUser, isRestrictedProfile } from "../../../../../features/users/profile.js";
+import { findShownProfileUser } from "../../../../../features/users/profile.js";
 import { loadUserRefViewer } from "../../../../../features/users/userRef.js";
 import type { ReplyPayload } from "../../../../../interfaces/fastify.interface.js";
 import type { JSONBody, Route } from "../../../../../interfaces/routes.interface.js";
@@ -24,7 +23,7 @@ const schemaRoute = {
   },
 };
 const errorReasons = {
-  404: "No user has this username, or the profile is private and you are not its owner.",
+  404: "No user has this username, you blocked them, or the profile is private and you are not its owner.",
 };
 type ReqParams = { Params: z.infer<typeof userParamsSchema> };
 type ReqQuery = { Querystring: UserPhotoListQuery };
@@ -34,8 +33,11 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
   const { include, limit, includeTotal } = req.query;
   const offset = resolveOffset(req.query);
 
-  const [user, viewer, hidden] = await Promise.all([findProfileUser(req.params.username), loadUserRefViewer(req), loadHiddenCountryCodes(req)]);
-  if (isRestrictedProfile(user, viewer.userId)) throw new ErrorResponse("NOT_FOUND");
+  const [user, viewer, hidden] = await Promise.all([
+    findShownProfileUser(req, req.params.username),
+    loadUserRefViewer(req),
+    loadHiddenCountryCodes(req),
+  ]);
 
   const [rows, total] = await Promise.all([
     loadUserPhotoRows(user.id, hidden, limit + 1, offset),

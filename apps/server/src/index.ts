@@ -13,6 +13,7 @@ import { deliverQueuedStationWatchNotifications, deliverQueuedSubmissionApproval
 import { matchObservedCells } from "./features/observed/cells/matching.js";
 import { runDailyFlagPasses, runHourlyFlagPasses } from "./features/observed/flags/passes.js";
 import { scheduleDueImports } from "./features/official/import/schedule.js";
+import { clearOldReportedTexts } from "./features/reports/cleanup.js";
 import { cleanupExpiredInactiveStations } from "./features/stations/inactiveCleanup.js";
 import { takeContributionSnapshot } from "./features/stats/contributionSnapshot.ts";
 import { refreshLeaderboards } from "./features/stats/leaderboards.js";
@@ -116,6 +117,9 @@ function startScheduledTasks(term: SchedulerTerm): void {
   );
   runEvery(term, 10 * MINUTE_MS, HOUR_MS, () =>
     removeExpiredRejectedPhotos().catch((e) => logger.error("Failed to remove photos of rejected submissions", { error: e })),
+  );
+  runEvery(term, 9 * MINUTE_MS, DAY_MS, () =>
+    clearOldReportedTexts().catch((e) => logger.error("Failed to clear the texts of old reported content", { error: describeError(e) })),
   );
   runEvery(term, NOTIFICATION_DIGEST_INTERVAL_MS, NOTIFICATION_DIGEST_INTERVAL_MS, deliverNotificationDigests);
   runEvery(term, 90_000, DAY_MS, () =>

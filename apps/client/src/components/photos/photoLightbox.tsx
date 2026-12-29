@@ -8,6 +8,7 @@ import { type PhotoAuthor, type PhotoView, hasFullPhotoVersion, hasPhotoThumbnai
 import { Lightbox, LightboxDetailRow } from "@/components/lightbox";
 import type { LightboxProps, LightboxSlide } from "@/components/lightbox";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ReportPhotoButton } from "@/features/moderation/components/reportPhotoButton";
 import { UserLink } from "@/features/user-profile/components/userLink";
 import { formatFullDate, formatMonthYear, formatShortDate, resolveAvatarUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -39,11 +40,19 @@ function AuthorAvatar({ author, large = false }: { author: PhotoAuthor | null; l
   );
 }
 
-type PhotoLightboxProps = Omit<LightboxProps, "slides"> & { photos: LightboxPhoto[] };
+type PhotoLightboxProps = Omit<LightboxProps, "slides"> & { photos: LightboxPhoto[]; canReport?: boolean };
 
-export function PhotoLightbox({ photos, ...props }: PhotoLightboxProps) {
+function reportablePhotoSlides(slides: LightboxSlide[], photos: LightboxPhoto[]): LightboxSlide[] {
+  return slides.map((slide, index) => ({
+    ...slide,
+    actions: <ReportPhotoButton key={slide.key} photoId={photos[index].id} authorId={photos[index].author?.id ?? null} />,
+  }));
+}
+
+export function PhotoLightbox({ photos, canReport = false, ...props }: PhotoLightboxProps) {
   const { t } = useTranslation("stationDetails");
-  const slides = props.index === null ? NO_SLIDES : photoSlides(photos, t, props.onClose);
+  const openSlides = props.index === null ? NO_SLIDES : photoSlides(photos, t, props.onClose);
+  const slides = canReport ? reportablePhotoSlides(openSlides, photos) : openSlides;
 
   return <Lightbox slides={slides} {...props} />;
 }

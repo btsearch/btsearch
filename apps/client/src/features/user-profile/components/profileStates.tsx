@@ -1,14 +1,25 @@
-import { LockKeyIcon, Radar01Icon } from "@hugeicons/core-free-icons";
+import { LockKeyIcon, Radar01Icon, UserBlock01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PROFILE_GRID_CLASS } from "./profileSections";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { useVisibilityActions } from "@/features/moderation/useVisibilityActions";
 import { SettingsCard, SettingsRowSkeleton } from "@/features/settings/components/settingsPrimitives";
 import { cn } from "@/lib/utils";
 
-function StatePanel({ icon, title, description, dashed = false }: { icon: IconSvgElement; title: string; description: string; dashed?: boolean }) {
+type StatePanelProps = {
+  icon: IconSvgElement;
+  title: string;
+  description: string;
+  dashed?: boolean;
+  action?: ReactNode;
+};
+
+function StatePanel({ icon, title, description, dashed = false, action }: StatePanelProps) {
   return (
     <div className={cn("flex flex-col items-center rounded-xl border px-6 py-14 text-center", dashed ? "border-dashed" : "bg-card")}>
       <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -16,6 +27,7 @@ function StatePanel({ icon, title, description, dashed = false }: { icon: IconSv
       </div>
       <p className="mt-4 text-base font-semibold">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }
@@ -23,6 +35,31 @@ function StatePanel({ icon, title, description, dashed = false }: { icon: IconSv
 export function PrivateProfileNotice() {
   const { t } = useTranslation("main");
   return <StatePanel icon={LockKeyIcon} title={t("userProfile.privateTitle")} description={t("userProfile.privateSubtitle")} />;
+}
+
+export function BlockedProfileNotice({ userId }: { userId: string }) {
+  const { t } = useTranslation("moderation");
+  const { unblockMutation } = useVisibilityActions();
+
+  return (
+    <StatePanel
+      icon={UserBlock01Icon}
+      title={t("blockedProfile.title")}
+      description={t("blockedProfile.description")}
+      action={
+        <Button
+          type="button"
+          variant="outline"
+          className="cursor-pointer"
+          disabled={unblockMutation.isPending}
+          onClick={() => unblockMutation.mutate(userId)}
+        >
+          {unblockMutation.isPending ? <Spinner /> : null}
+          {t("unblock")}
+        </Button>
+      }
+    />
+  );
 }
 
 export function EmptyProfile() {

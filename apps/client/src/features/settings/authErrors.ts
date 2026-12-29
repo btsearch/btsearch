@@ -1,7 +1,7 @@
 import i18next from "i18next";
 import { toast } from "sonner";
 
-import { isGloballyHandledError, showApiError } from "@/lib/api";
+import { getServerErrorText, isGloballyHandledError, showApiError } from "@/lib/api";
 
 const FRESH_SESSION_ERROR_CODES = new Set(["SESSION_NOT_FRESH", "SESSION_EXPIRED"]);
 const PASSKEY_CANCEL_ERROR_CODES = new Set(["ERROR_CEREMONY_ABORTED", "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY", "AUTH_CANCELLED"]);
@@ -38,6 +38,7 @@ export function showSettingsError(error: unknown) {
     showApiError(error);
     return;
   }
-  const { message } = readAuthError(error);
-  toast.error(i18next.t("common:error.actionFailed"), { description: message ?? i18next.t("common:error.tryLater") });
+  toast.error(i18next.t("common:error.actionFailed"), {
+    description: getServerErrorText(readAuthError(error)) ?? i18next.t("common:error.tryLater"),
+  });
 }

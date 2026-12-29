@@ -1,0 +1,80 @@
+{
+  "menu": {
+    "comment": "Opcje komentarza",
+    "list": "Opcje listy",
+    "user": "Opcje profilu"
+  },
+  "report": {
+    "comment": "Zgłoś komentarz",
+    "photo": "Zgłoś zdjęcie",
+    "list": "Zgłoś listę",
+    "user": "Zgłoś profil",
+    "description": "Zgłoszenie zobaczą tylko moderatorzy",
+    "reason": "Powód",
+    "note": "Opis",
+    "noteOptional": "Opis (opcjonalnie)",
+    "notePlaceholder": {
+      "comment": "Co jest nie tak z tym komentarzem?",
+      "photo": "Co jest nie tak z tym zdjęciem?",
+      "list": "Co jest nie tak z tą listą?",
+      "user": "Co jest nie tak z tym profilem?"
+    }
+  },
+  "reasons": {
+    "spam": "Spam lub reklama",
+    "harassment": "Obrażanie lub nękanie",
+    "hate": "Mowa nienawiści",
+    "explicit": "Nagość lub przemoc",
+    "illegal": "Treści niezgodne z prawem",
+    "privacy": "Dane osobowe lub wizerunek",
+    "other": "Inny powód"
+  },
+  "sent": {
+    "title": "Dziękujemy, sprawdzimy to",
+    "comment": "Nie zobaczysz już tego komentarza",
+    "commentWithBlock": "Nie zobaczysz już tego komentarza. Możesz też zablokować konto {{user}}, żeby ukryć jego inne komentarze",
+    "photo": "Zdjęciem zajmą się moderatorzy",
+    "list": "Nie zobaczysz już tej listy",
+    "user": "Profilem zajmą się moderatorzy"
+  },
+  "hide": {
+    "comment": "Ukryj komentarz",
+    "list": "Ukryj listę"
+  },
+  "hidden": {
+    "comment": "Komentarz ukryty",
+    "list": "Lista ukryta"
+  },
+  "block": {
+    "action": "Zablokuj użytkownika",
+    "title": "Zablokować konto {{user}}?",
+    "description": "Nie zobaczysz komentarzy, list ani profilu tego konta. Nikt się o tym nie dowie, a blokadę zdejmiesz w ustawieniach",
+    "confirm": "Zablokuj"
+  },
+  "blocked": "Konto {{user}} zablokowane",
+  "unblock": "Odblokuj",
+  "show": "Pokaż",
+  "undo": "Cofnij",
+  "blockedProfile": {
+    "title": "Blokujesz to konto",
+    "description": "Po odblokowaniu znów zobaczysz komentarze, listy i profil tego konta"
+  },
+  "privacy": {
+    "blockedUsers": "Zablokowani użytkownicy",
+    "blockedUsersHint": "Nie widzisz ich komentarzy, list ani profili",
+    "blockedUsersFailed": "Nie udało się wczytać zablokowanych użytkowników",
+    "noBlockedUsers": "Nikogo nie blokujesz",
+    "noBlockedUsersHint": "Zablokujesz kogoś z menu przy komentarzu lub na profilu",
+    "since": "Od {{date}}",
+    "hiddenContent": "Ukryte treści",
+    "hiddenContentHint": "Ukryte tylko dla Ciebie",
+    "hiddenContentFailed": "Nie udało się wczytać ukrytych treści",
+    "noHiddenContent": "Nie masz ukrytych treści",
+    "noHiddenContentHint": "Ukryjesz coś z menu przy komentarzu lub liście",
+    "commentOn": "Komentarz, {{station}}",
+    "type": {
+      "comment": "Komentarz",
+      "list": "Lista"
+    }
+  }
+}

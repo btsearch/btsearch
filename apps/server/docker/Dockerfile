@@ -64,6 +64,7 @@ COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
 COPY --from=builder /app/packages/country-packs/dist ./packages/country-packs/dist
 COPY --from=builder /app/apps/server/dist ./apps/server/dist
 COPY apps/server/static ./static
+COPY apps/server/config ./config
 COPY apps/server/docker/docker-entrypoint.sh ./
 COPY apps/server/docker/docker-migrate.sh ./
 

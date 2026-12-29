@@ -24,6 +24,7 @@ export type NotificationType =
   | "submission_rejected"
   | "submission_photo_upload_failed"
   | "new_submission"
+  | "comment_mention"
   | StationNotificationType;
 
 const STATION_NOTIFICATION_TYPES: StationNotificationType[] = [
@@ -49,6 +50,7 @@ const NOTIFICATION_TYPE_KEY: Record<
   | "stationPhotosAdded"
   | "stationCommentApproved"
   | "stationOfficialPermitAdded"
+  | "commentMention"
 > = {
   submission_approved: "submissionApproved",
   submission_rejected: "submissionRejected",
@@ -58,6 +60,7 @@ const NOTIFICATION_TYPE_KEY: Record<
   station_photos_added: "stationPhotosAdded",
   station_comment_approved: "stationCommentApproved",
   station_official_permit_added: "stationOfficialPermitAdded",
+  comment_mention: "commentMention",
 };
 
 export function notificationTitle(type: NotificationType, locale: string | null | undefined): string {
@@ -69,6 +72,7 @@ export interface CreateNotificationParams {
   type: NotificationType;
   submissionId?: string;
   stationId?: number;
+  commentId?: string;
   metadata?: Record<string, unknown>;
   actionUrl?: string;
 }
@@ -101,7 +105,7 @@ async function insertNotification(
   metadata: Record<string, unknown> | undefined,
   pushQueuedAt: Date | null = null,
 ): Promise<string> {
-  const { userId, type, submissionId, stationId, actionUrl } = params;
+  const { userId, type, submissionId, stationId, commentId, actionUrl } = params;
 
   const [inserted] = await executor
     .insert(notifications)
@@ -111,6 +115,7 @@ async function insertNotification(
       title,
       submissionId: submissionId ?? null,
       stationId: stationId ?? null,
+      commentId: commentId ?? null,
       metadata: metadata ?? null,
       actionUrl: actionUrl ?? null,
       pushQueuedAt,
@@ -132,9 +137,11 @@ export async function deliverPreparedNotificationPush(
 ): Promise<void> {
   const { userId, type, actionUrl } = params;
   const allSubs = await db.query.pushSubscriptions.findMany({ where: { userId } });
-  const pushSubs = SUBMISSION_UPDATE_NOTIFICATION_TYPES.has(type)
-    ? allSubs.filter((subscription) => subscription.preferences.submissionUpdates !== false)
-    : allSubs;
+  const pushSubs = allSubs.filter(({ preferences }) => {
+    if (type === "comment_mention") return preferences.commentMentions !== false;
+    if (SUBMISSION_UPDATE_NOTIFICATION_TYPES.has(type)) return preferences.submissionUpdates !== false;
+    return true;
+  });
 
   const body = buildPushBody(prepared.body, prepared.metadata, prepared.locale);
   const payload = JSON.stringify({ title: prepared.title, body, actionUrl, notificationId });
@@ -184,6 +191,7 @@ function buildPushBody(baseBody: string, metadata: Record<string, unknown> | und
   const lines = [baseBody];
   const {
     submitter_name,
+    comment_author,
     station_id,
     station_operator_name,
     reviewer_note,
@@ -198,6 +206,7 @@ function buildPushBody(baseBody: string, metadata: Record<string, unknown> | und
     count,
   } = metadata ?? {};
   if (typeof submitter_name === "string") lines.push(`${labels.submittedBy} ${submitter_name}`);
+  if (typeof comment_author === "string") lines.push(`${labels.submittedBy} ${comment_author}`);
   if (typeof station_id === "string") {
     const stationLabel = typeof station_operator_name === "string" ? `${station_id} (${station_operator_name})` : station_id;
     lines.push(`${labels.station}: ${stationLabel}`);
@@ -307,8 +316,12 @@ async function notifyWatchers(
   for (const userId of params.watcherIds) await notifyWatcher(userId);
 }
 
-export async function notifyStationWatchers(params: StationWatchNotification): Promise<void> {
-  const [watcherIds, stationOperator] = await Promise.all([getStationWatchers(params.stationId), getStationOperator(params.stationId)]);
+export async function notifyStationWatchers({
+  exceptUserIds = [],
+  ...params
+}: StationWatchNotification & { exceptUserIds?: readonly string[] }): Promise<void> {
+  const [allWatcherIds, stationOperator] = await Promise.all([getStationWatchers(params.stationId), getStationOperator(params.stationId)]);
+  const watcherIds = allWatcherIds.filter((userId) => !exceptUserIds.includes(userId));
   if (watcherIds.length === 0) return;
   const localeByUser = await getLocaleByUser(watcherIds, db);
   await notifyWatchers({ ...params, watcherIds, localeByUser, stationOperator });

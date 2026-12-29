@@ -12,10 +12,11 @@ export const NOTIFICATION_TYPES = [
   "stationPhotosAdded",
   "stationCommentApproved",
   "officialPermitsChanged",
+  "commentMention",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
-export const PUSH_TOPICS = ["officialDataUpdates", "submissionUpdates", "newSubmissions", "stationWatches"] as const;
+export const PUSH_TOPICS = ["officialDataUpdates", "submissionUpdates", "newSubmissions", "stationWatches", "commentMentions"] as const;
 export type PushTopic = (typeof PUSH_TOPICS)[number];
 
 const countSchema = z.number().int().nonnegative();
@@ -121,6 +122,15 @@ export const officialPermitsChangedNotificationSchema = z.object({
   isRemovedFromRegister: z.boolean().describe("`true` if the watched official site lost its last permit and was removed from the register"),
 });
 
+export const commentMentionNotificationSchema = z.object({
+  id: z.uuid(),
+  type: z.literal("commentMention").describe("Sent when someone mentions you in a comment on a station"),
+  ...notificationShape,
+  ...stationPart,
+  commentId: z.uuid().nullable().describe("The comment that mentions you. Deleting the comment deletes the notification too"),
+  author: userRefSchema.nullable(),
+});
+
 export const notificationSchema = z.discriminatedUnion("type", [
   submissionReviewedNotificationSchema,
   submissionCreatedNotificationSchema,
@@ -128,6 +138,7 @@ export const notificationSchema = z.discriminatedUnion("type", [
   stationCellsChangedNotificationSchema,
   stationNotificationSchema,
   officialPermitsChangedNotificationSchema,
+  commentMentionNotificationSchema,
 ]);
 export type Notification = z.infer<typeof notificationSchema>;
 
@@ -164,6 +175,7 @@ export const pushTopicsSchema = z.object({
     .describe("Whether to send a push when one of your submissions is approved, rejected, or deleted because its photos were not uploaded"),
   newSubmissions: z.boolean().describe("Whether to send a push when a new submission is waiting for review. Only staff receive these"),
   stationWatches: z.boolean().describe("Whether to send a push about changes to stations you watch"),
+  commentMentions: z.boolean().describe("Whether to send a push when someone mentions you in a comment"),
 });
 export type PushTopics = z.infer<typeof pushTopicsSchema>;
 

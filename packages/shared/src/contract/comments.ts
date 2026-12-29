@@ -29,6 +29,7 @@ export type CommentSort = (typeof COMMENT_SORTS)[number];
 
 export const COMMENT_PHOTO_LIMIT = 5;
 export const COMMENT_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+export const COMMENT_MENTION_LIMIT = 5;
 
 const commentContentSchema = z.string().trim().min(1).max(COMMENT_MAX_LENGTH);
 
@@ -38,10 +39,21 @@ export const commentAttachmentSchema = z.object({
 });
 export type CommentAttachment = z.infer<typeof commentAttachmentSchema>;
 
+export const commentMentionSchema = z.object({
+  username: z
+    .string()
+    .describe("The name after the `@` in the text, in lowercase. It differs from `user.username` if the person has changed their username since"),
+  user: userRefSchema,
+});
+export type CommentMention = z.infer<typeof commentMentionSchema>;
+
 export const commentStationSchema = stationBaseSchema.extend({
   location: stationLocationSchema.nullable().optional().describe("Only returned with `include=station.location`"),
 });
 export type CommentStation = z.infer<typeof commentStationSchema>;
+
+export const contentStationSchema = stationBaseSchema.extend({ location: stationLocationSchema.nullable().optional() });
+export type ContentStation = z.infer<typeof contentStationSchema>;
 
 export const commentSchema = z.object({
   id: z.uuid(),
@@ -51,6 +63,13 @@ export const commentSchema = z.object({
     .enum(COMMENT_STATUSES)
     .describe("`pending` comments are waiting for a moderator's approval. They are only returned to their author and to moderators"),
   attachments: z.array(commentAttachmentSchema),
+  mentions: z
+    .array(commentMentionSchema)
+    .max(COMMENT_MENTION_LIMIT)
+    .describe(
+      "The people the text mentions as `@username`. A name that belongs to nobody is not listed. " +
+        "One comment can mention up to 5 people, and someone you edit out later still counts",
+    ),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   author: userRefSchema.describe("`name` is `null` for private profiles, unless you are the author or a staff member"),

@@ -33,7 +33,7 @@ export function PhotoStrip({ photos }: { photos: LightboxPhoto[] }) {
           </button>
         ))}
       </div>
-      <PhotoLightbox photos={photos} {...lightbox.lightboxProps} />
+      <PhotoLightbox photos={photos} canReport {...lightbox.lightboxProps} />
     </>
   );
 }

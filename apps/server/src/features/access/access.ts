@@ -5,6 +5,7 @@ import type { FastifyRequest } from "fastify";
 
 import { STAFF_ROLES } from "../../constants.js";
 import db from "../../database/psql.js";
+import { ErrorResponse } from "../../errors.js";
 
 export type EditorGrant = { countryCode: string; isCountryWide: boolean; isMaintainer: boolean; regionIds: number[] };
 export type ActorAccess = { userId: string; role: string; grants: EditorGrant[] };
@@ -15,6 +16,12 @@ const accessByRequest = new WeakMap<FastifyRequest, Promise<ActorAccess | null>>
 
 export function actorIdFromRequest(req: FastifyRequest): string | null {
   return req.userSession?.user?.id ?? req.apiToken?.referenceId ?? null;
+}
+
+export function requireSignedInUserId(req: FastifyRequest): string {
+  const userId = req.userSession?.user?.id;
+  if (!userId) throw new ErrorResponse("UNAUTHORIZED");
+  return userId;
 }
 
 function addGrantRow(grants: EditorGrant[], row: GrantRow): void {

@@ -21,7 +21,7 @@ const schemaRoute = {
   summary: "List notifications",
   description:
     "The most recently updated notifications come first. " +
-    "Repeated events of the same type about the same station are merged into one notification for as long as it is unread. " +
+    "Repeated events of the same type about a station you watch are merged into one notification for as long as it is unread. " +
     "Its `count` goes up and it moves back to the top of the list.",
   querystring: notificationListQuerySchema,
   response: {

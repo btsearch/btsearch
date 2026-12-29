@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { InlineError } from "@/components/ui/error-state";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiResponseError } from "@/lib/api";
+import { ApiResponseError, getServerErrorText } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type ImagePreview = {
@@ -146,7 +146,8 @@ export function AddCommentForm({ stationId }: AddCommentFormProps) {
 
   const isDisabled = mutation.isPending || !hasContent;
   const requiresCommentText = images.length > 0 && !hasContent;
-  const postErrorDescription = mutation.error instanceof ApiResponseError ? mutation.error.message : null;
+  const postErrorDescription =
+    mutation.error instanceof ApiResponseError ? (getServerErrorText(mutation.error.errors[0] ?? {}) ?? mutation.error.message) : null;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2">

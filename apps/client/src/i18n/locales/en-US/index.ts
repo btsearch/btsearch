@@ -7,6 +7,7 @@ import enUSKMZ from "./kmz.json";
 import enUSLightbox from "./lightbox.json";
 import enUSLists from "./lists.json";
 import enUSMain from "./main.json";
+import enUSModeration from "./moderation.json";
 import enUSNav from "./nav.json";
 import enUSNotifications from "./notifications.json";
 import enUSNsg from "./nsg.json";
@@ -42,4 +43,5 @@ export const enUSResources = {
   terrainProfile: enUSTerrainProfile,
   oauth: enUSOAuth,
   lightbox: enUSLightbox,
+  moderation: enUSModeration,
 };

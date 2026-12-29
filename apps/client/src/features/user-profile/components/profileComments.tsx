@@ -6,6 +6,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PROFILE_COMMENT_PAGE_SIZE, isUserCommentsUnavailable, userCommentsQueryOptions } from "../queries";
+import { MentionedText } from "./mentionedText";
 import { PROFILE_SECTION_IDS, ProfileSectionBadge } from "./profileSections";
 import { type BrandLook, BrandMark } from "@/components/cellular/brandMark";
 import { Button } from "@/components/ui/button";
@@ -179,12 +180,9 @@ function CommentRow({
           </time>
         </span>
       </div>
-      <ClampedText
-        text={comment.content}
-        lines={3}
-        className="mt-2.5 text-sm leading-5.5 text-foreground/90"
-        toggleClassName="mt-1 text-[0.8125rem]"
-      />
+      <ClampedText text={comment.content} lines={3} className="mt-2.5 text-sm leading-5.5 text-foreground/90" toggleClassName="mt-1 text-[0.8125rem]">
+        <MentionedText text={comment.content} mentions={comment.mentions} />
+      </ClampedText>
     </article>
   );
 }

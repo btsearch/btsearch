@@ -10,6 +10,7 @@ import { actorIdFromRequest } from "../../../../features/access/access.js";
 import { runAuditedOperation, standaloneAuditContext } from "../../../../features/audit/index.js";
 import { assertItemsExist } from "../../../../features/lists/items.js";
 import { MAX_USER_LISTS } from "../../../../features/lists/limits.js";
+import { assertPublicTextAllowed } from "../../../../features/lists/publicText.js";
 import { toList } from "../../../../features/lists/serialize.js";
 import { assertListsEnabled } from "../../../../features/lists/visibility.js";
 import { loadOfficialVisibility } from "../../../../features/official/visibility.js";
@@ -30,7 +31,9 @@ const schemaRoute = {
   },
 };
 const errorReasons = {
-  400: "You already have 15 lists (`LIST_LIMIT_REACHED`), or some of the items do not exist. " + "In the last case `details` lists the missing ids.",
+  400:
+    "You already have 15 lists (`LIST_LIMIT_REACHED`), the name or description of a public list contains a blocked word (`TEXT_NOT_ALLOWED`), " +
+    "or some of the items do not exist. In the last case `details` lists the missing ids.",
   403: "Lists are disabled.",
   409: "You already have a list with this name.",
 };
@@ -42,6 +45,7 @@ async function handler(req: FastifyRequest<ReqBody>, res: ReplyPayload<JSONBody<
   if (userId === null) throw new ErrorResponse("UNAUTHORIZED");
 
   const { name, description, isPublic = false, notificationsEnabled = false, items = {} } = req.body;
+  assertPublicTextAllowed({ name, description: description ?? null, is_public: isPublic });
   const visibility = await loadOfficialVisibility(req);
 
   try {

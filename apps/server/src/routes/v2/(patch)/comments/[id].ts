@@ -19,6 +19,8 @@ const schemaRoute = {
     "A moderator is an administrator, or an editor whose grant covers the comment's station. " +
     "While comment review is on, changing the text of your approved comment sets it back to `pending` until a moderator approves it again. " +
     "A moderator's edit does not do that. " +
+    "People you newly mention with `@username` get a notification once the comment is approved. " +
+    "If a moderator adds `@username` to someone else's comment, it stays plain text and nobody is notified. " +
     "This endpoint keeps working while comments are disabled.",
   params: commentParamsSchema,
   body: commentUpdateSchema,
@@ -29,6 +31,7 @@ const schemaRoute = {
   },
 };
 const errorReasons = {
+  400: "The new text contains a blocked word (`TEXT_NOT_ALLOWED`).",
   403: "You need to be the author or a moderator, and only a moderator can set `status`.",
 };
 type RequestData = { Params: z.infer<typeof commentParamsSchema>; Body: CommentUpdate };

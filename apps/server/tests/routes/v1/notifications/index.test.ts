@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import readAllNotifications from "../../../../src/routes/v1/(put)/notifications/read-all.js";
 import { dbMock, userSession } from "../../../helpers/boundaries.js";
-import { injectMutation } from "../../../helpers/mutationAssertions.js";
+import { injectMutation, whereQuery } from "../../../helpers/mutationAssertions.js";
 
 const ownerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const removedSite = {
@@ -12,6 +13,7 @@ const removedSite = {
   submissionId: null,
   stationId: null,
   officialSiteId: null,
+  commentId: null,
   metadata: { station_id: "BT1002", permits_added: 1, permits_deleted: 2, official_sites_added: 3, official_site_deleted: true, count: 3 },
   actionUrl: null,
   readAt: null,
@@ -35,5 +37,14 @@ describe("v1 GET /notifications keeps the names of official permit changes", () 
       station: { id: null, station_id: "BT1002", source: "uke" },
       changes: { permits: { added: 1, deleted: 2 }, ukeStationsAdded: 3, removedFromUke: true },
     });
+  });
+});
+
+describe("v1 PUT /notifications/read-all", () => {
+  it("leaves out mentions, which v1 never lists", async () => {
+    dbMock.enqueueFor("update", "notifications", [{ id: removedSite.id }]);
+    const response = await injectMutation(readAllNotifications, { method: "PUT", url: "/notifications/read-all" }, { session: userSession(ownerId) });
+    expect(response.json()).toEqual({ data: { updated: 1 } });
+    expect(whereQuery("notifications", "update").params).toEqual([ownerId, "comment_mention"]);
   });
 });

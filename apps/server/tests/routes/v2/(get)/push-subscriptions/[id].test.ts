@@ -36,14 +36,17 @@ describe("GET /push-subscriptions/11111111-1111-4111-8111-111111111111", () => {
       data: {
         id,
         createdAt: row.createdAt.toISOString(),
-        topics: { officialDataUpdates: false, submissionUpdates: true, newSubmissions: true, stationWatches: true },
+        topics: { officialDataUpdates: false, submissionUpdates: true, newSubmissions: true, stationWatches: true, commentMentions: true },
       },
     });
   });
 
   it("preserves explicit disabled topics and enables only configured official updates", async () => {
     dbMock.enqueueFor("select", "push_subscriptions", [
-      { ...row, preferences: { officialDataUpdates: true, submissionUpdates: false, newSubmission: false, stationWatches: false } },
+      {
+        ...row,
+        preferences: { officialDataUpdates: true, submissionUpdates: false, newSubmission: false, stationWatches: false, commentMentions: false },
+      },
     ]);
     const response = await injectMutation(
       route,
@@ -52,7 +55,7 @@ describe("GET /push-subscriptions/11111111-1111-4111-8111-111111111111", () => {
     );
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
-      data: { topics: { officialDataUpdates: true, submissionUpdates: false, newSubmissions: false, stationWatches: false } },
+      data: { topics: { officialDataUpdates: true, submissionUpdates: false, newSubmissions: false, stationWatches: false, commentMentions: false } },
     });
   });
 

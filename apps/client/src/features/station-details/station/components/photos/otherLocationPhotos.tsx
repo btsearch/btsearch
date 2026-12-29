@@ -77,7 +77,7 @@ export function OtherLocationPhotos({ station }: OtherLocationPhotosProps) {
           </div>
         ))}
       </div>
-      <PhotoLightbox photos={viewerPhotos} {...lightbox.lightboxProps} />
+      <PhotoLightbox photos={viewerPhotos} canReport {...lightbox.lightboxProps} />
     </section>
   );
 }

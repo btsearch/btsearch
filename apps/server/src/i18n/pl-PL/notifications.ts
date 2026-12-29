@@ -39,6 +39,10 @@ export default {
     title: "Zmieniono pozwolenia stacji",
     body: "Na obserwowanej stacji zmieniły się pozwolenia",
   },
+  commentMention: {
+    title: "Wzmianka w komentarzu",
+    body: "Ktoś wspomina o Tobie w komentarzu do stacji",
+  },
   labels: {
     station: "Stacja",
     submittedBy: "Od",

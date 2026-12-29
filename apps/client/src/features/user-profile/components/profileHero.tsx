@@ -10,6 +10,7 @@ import { RoleBadge } from "@/components/app/roleBadge";
 import { roleWashClassName } from "@/components/app/roleTone";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ProfileMenu } from "@/features/moderation/components/profileMenu";
 import { scrollToSettingsSection } from "@/features/settings/components/settingsPrimitives";
 import { getInitials, resolveAvatarUrl } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -113,7 +114,13 @@ export function ProfileHero({ profile, isOwner }: { profile: UserProfile; isOwne
               </div>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2 max-sm:hidden">{isOwner ? <EditProfileLink /> : null}</div>
+          {isOwner ? (
+            <div className="flex shrink-0 items-center gap-2 max-sm:hidden">
+              <EditProfileLink />
+            </div>
+          ) : (
+            <ProfileMenu profile={profile} />
+          )}
         </div>
         {isOwner ? (
           <div className="mt-4 flex gap-2 sm:hidden">

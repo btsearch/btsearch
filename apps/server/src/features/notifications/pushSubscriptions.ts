@@ -12,6 +12,7 @@ const pushSubscriptionSelectSchema = createSelectSchema(pushSubscriptions, {
     submissionUpdates: z.boolean().optional(),
     newSubmission: z.boolean().optional(),
     stationWatches: z.boolean().optional(),
+    commentMentions: z.boolean().optional(),
   }),
 });
 
@@ -29,6 +30,7 @@ export function toPushSubscription(row: PushSubscriptionRow): PushSubscription {
       submissionUpdates: preferences.submissionUpdates !== false,
       newSubmissions: preferences.newSubmission !== false,
       stationWatches: preferences.stationWatches !== false,
+      commentMentions: preferences.commentMentions !== false,
     },
     createdAt: row.createdAt.toISOString(),
   };
@@ -40,6 +42,7 @@ export function toStoredPreferences(topics: Partial<PushTopics>): PushSubscripti
   if (topics.submissionUpdates !== undefined) preferences.submissionUpdates = topics.submissionUpdates;
   if (topics.newSubmissions !== undefined) preferences.newSubmission = topics.newSubmissions;
   if (topics.stationWatches !== undefined) preferences.stationWatches = topics.stationWatches;
+  if (topics.commentMentions !== undefined) preferences.commentMentions = topics.commentMentions;
   return preferences;
 }
 

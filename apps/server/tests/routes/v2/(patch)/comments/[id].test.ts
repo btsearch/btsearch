@@ -128,6 +128,20 @@ describe("PATCH /comments/:id", () => {
     expect(writtenCommentChanges()).toMatchObject({ content: correctedText, status: undefined });
   });
 
+  it("does not save names a moderator adds to someone else's comment as mentions", async () => {
+    dbMock.query.stationComments.findFirst.mockResolvedValue({ ...commentRow, user_id: "other" });
+    scriptAudit();
+    dbMock.enqueueFor("update", "station_comments", [{ ...commentRow, user_id: "other", content: "Thanks @jan" }]);
+    dbMock.enqueueFor("select", "station_comments", [{ ...commentView, content: "Thanks @jan" }]);
+    dbMock.enqueueFor("select", "comment_mentions", []);
+    dbMock.enqueueFor("select", "users", [{ role: "admin" }]);
+    dbMock.enqueueFor("select", "role_grants", []);
+    const response = await injectMutation(route, { ...request, payload: { content: "Thanks @jan" } }, { session: userSession(commenterId, "admin") });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.mentions).toEqual([]);
+    expect(dbMock.calls.some((call) => call.operation === "insert" && call.table === "comment_mentions")).toBe(false);
+  });
+
   it("refuses an author assigning moderation status", async () => {
     authBoundary.auth.api.userHasPermission.mockResolvedValue({ success: false });
     dbMock.query.stationComments.findFirst.mockResolvedValue(commentRow);
@@ -139,5 +153,12 @@ describe("PATCH /comments/:id", () => {
     const response = await injectMutation(route, { ...request, payload: { content } }, options);
     expectError(response, 400, "VALIDATION_ERROR");
     expect(dbMock.query.stationComments.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new text with a blocked word", async () => {
+    authBoundary.auth.api.userHasPermission.mockResolvedValue({ success: false });
+    dbMock.query.stationComments.findFirst.mockResolvedValue(commentRow);
+    expectError(await injectMutation(route, { ...request, payload: { content: "Kurwa" } }, options), 400, "TEXT_NOT_ALLOWED");
+    expect(writtenCommentChanges()).toBeUndefined();
   });
 });

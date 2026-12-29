@@ -40,6 +40,7 @@ Poniżej przedstawiamy informacje dotyczące przetwarzania danych osobowych w zw
     - usunąć lub zablokować treść,
     - ograniczyć dostęp do niej,
     - podjąć inne działania przewidziane prawem.
+6. Wraz ze zgłoszeniem Treści lub profilu zapisywana jest kopia zgłoszonego tekstu oraz opis podany przez osobę zgłaszającą. Są one usuwane po 30 dniach od rozpatrzenia zgłoszenia.
 
 **§ 3. ODBIORCY DANYCH OSOBOWYCH**
 

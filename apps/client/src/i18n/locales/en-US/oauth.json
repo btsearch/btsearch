@@ -34,6 +34,7 @@
       "read_official_permits": "Permit register",
       "read_microwave_links": "Microwave links from the register",
       "read_observations": "Cells and stations from phone measurements",
+      "read_blocks": "Blocked users and hidden content",
       "create_comments": "Post station comments",
       "update_comments": "Edit your station comments",
       "delete_comments": "Delete your station comments",
@@ -43,6 +44,11 @@
       "create_submissions": "Submit changes to station data",
       "update_submissions": "Edit your submissions",
       "delete_submissions": "Delete your submissions",
+      "create_reports": "Report content and users to moderators",
+      "create_blocks": "Block users and hide content",
+      "delete_blocks": "Unblock users and show hidden content",
+      "read_all_reports": "Reported content in the moderators' queue",
+      "moderate_reports": "Decide on reported content",
       "moderate_observations": "Review measurement flags in the editors' queue",
       "upload_observations": "Upload measurements from this phone"
     }

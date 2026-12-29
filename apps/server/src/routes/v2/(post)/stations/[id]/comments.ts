@@ -17,7 +17,8 @@ const schemaRoute = {
   summary: "Add a comment to a station",
   description:
     "When comment review is enabled, the comment starts as `pending` until a moderator approves it. " +
-    "If you can moderate comments for this station yourself, it is approved right away.",
+    "If you can moderate comments for this station yourself, it is approved right away. " +
+    "Write `@username` in the text to mention up to 5 people. Each of them gets a notification once the comment is approved.",
   params: stationCommentsParamsSchema,
   response: {
     201: z.object({
@@ -26,7 +27,7 @@ const schemaRoute = {
   },
 };
 const errorReasons = {
-  400: "The request is not `multipart/form-data`, or a file was rejected.",
+  400: "The request is not `multipart/form-data`, or a file was rejected, or the text contains a blocked word (`TEXT_NOT_ALLOWED`).",
   403: "Comments are disabled.",
 };
 type ReqParams = { Params: z.infer<typeof stationCommentsParamsSchema> };

@@ -10,6 +10,7 @@ import plPLKMZ from "./locales/pl-PL/kmz.json";
 import plPLLightbox from "./locales/pl-PL/lightbox.json";
 import plPLLists from "./locales/pl-PL/lists.json";
 import plPLMain from "./locales/pl-PL/main.json";
+import plPLModeration from "./locales/pl-PL/moderation.json";
 import plPLNav from "./locales/pl-PL/nav.json";
 import plPLNotifications from "./locales/pl-PL/notifications.json";
 import plPLNsg from "./locales/pl-PL/nsg.json";
@@ -47,6 +48,7 @@ export const resources = {
     terrainProfile: plPLTerrainProfile,
     oauth: plPLOAuth,
     lightbox: plPLLightbox,
+    moderation: plPLModeration,
   },
 } as const;
 

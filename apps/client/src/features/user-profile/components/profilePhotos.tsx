@@ -90,7 +90,7 @@ export function ProfilePhotos({ username, viewerId, photoCount }: { username: st
   return (
     <SettingsSection id={PROFILE_SECTION_IDS.photos} title={tCommon("labels.photos")} badge={<ProfileSectionBadge count={photoCount} />}>
       {content}
-      <PhotoLightbox photos={lightboxPhotos} index={lightboxIndex} onClose={() => setLightboxIndex(null)} getTrigger={getTrigger} />
+      <PhotoLightbox photos={lightboxPhotos} canReport index={lightboxIndex} onClose={() => setLightboxIndex(null)} getTrigger={getTrigger} />
     </SettingsSection>
   );
 }

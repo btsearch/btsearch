@@ -8,7 +8,7 @@ import type { LightboxProps, LightboxSlide } from "./types";
 import { Spinner } from "@/components/ui/spinner";
 
 const FOCUSABLE_SELECTOR = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
-const PORTAL_CLASS = "dark [&_div:has(>[data-slot=hover-card-content])]:z-310";
+const PORTAL_CLASS = "dark text-foreground [&_div:has(>[data-slot=hover-card-content])]:z-310 [&_[data-slot=dialog-content]]:z-310";
 
 const loadViewer = () => import("./lightboxViewer");
 const LightboxViewer = lazy(() => loadViewer().then((module) => ({ default: module.LightboxViewer })));
@@ -107,7 +107,9 @@ export function Lightbox({ slides, index, onIndexChange, onClose, loop, getTrigg
           ref={popupRef}
           initialFocus={popupRef}
           finalFocus={finalFocusRef}
-          onKeyDown={(event) => handleRef.current?.handleKeyDown(event)}
+          onKeyDown={(event) => {
+            if (event.target instanceof Node && event.currentTarget.contains(event.target)) handleRef.current?.handleKeyDown(event);
+          }}
           onClick={(event) => event.stopPropagation()}
           className="dark fixed inset-0 z-300 overscroll-none text-foreground outline-none select-none"
         >

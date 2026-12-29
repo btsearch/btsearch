@@ -24,7 +24,7 @@ const schemaRoute = {
 const errorReasons = {
   400:
     "A region in `hunterRegionIds` does not exist, `isListedAsHunter` is `true` for a private profile, " +
-    "or the profile would be listed as a hunter without regions.",
+    "the profile would be listed as a hunter without regions, or `bio` contains a blocked word (`TEXT_NOT_ALLOWED`).",
   403: "The OAuth token does not have the `profile` scope.",
 };
 type ReqBody = { Body: OwnProfileUpdate };

@@ -1,5 +1,6 @@
 export * from "./audit.ts";
 export * from "./bands.ts";
+export * from "./blocks.ts";
 export * from "./brands.ts";
 export * from "./cellApply.ts";
 export * from "./cellExport.ts";
@@ -25,6 +26,7 @@ export * from "./officialSources.ts";
 export * from "./operators.ts";
 export * from "./photos.ts";
 export * from "./regions.ts";
+export * from "./reports.ts";
 export * from "./roleGrants.ts";
 export * from "./search.ts";
 export * from "./searchQuery.ts";

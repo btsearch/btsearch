@@ -1,6 +1,4 @@
-import { userLists } from "@openbts/drizzle";
 import { listParamsSchema, noContentSchema } from "@openbts/shared/contract";
-import { eq } from "drizzle-orm";
 import type { FastifyRequest } from "fastify/types/request.js";
 import type { z } from "zod/v4";
 
@@ -8,6 +6,7 @@ import { ErrorResponse } from "../../../../errors.js";
 import { actorIdFromRequest } from "../../../../features/access/access.js";
 import { hasStaffPermission } from "../../../../features/access/staff.js";
 import { runAuditedOperation, standaloneAuditContext } from "../../../../features/audit/index.js";
+import { removeUserList } from "../../../../features/lists/remove.js";
 import { assertListsEnabled, findListForViewer } from "../../../../features/lists/visibility.js";
 import type { ReplyPayload } from "../../../../interfaces/fastify.interface.js";
 import type { EmptyResponse, Route } from "../../../../interfaces/routes.interface.js";
@@ -33,10 +32,7 @@ async function handler(req: FastifyRequest<ReqParams>, res: ReplyPayload<EmptyRe
   if (list.created_by !== userId && !(await hasStaffPermission(req, { user_lists: ["manage_all"] }))) throw new ErrorResponse("FORBIDDEN");
 
   try {
-    await runAuditedOperation(standaloneAuditContext(req), { kind: "list.delete" }, async (tx, audit) => {
-      await tx.delete(userLists).where(eq(userLists.id, list.id));
-      await audit.log({ entity: "user_lists", op: "delete", recordId: list.id, old: list });
-    });
+    await runAuditedOperation(standaloneAuditContext(req), { kind: "list.delete" }, (tx, audit) => removeUserList(tx, audit, list));
   } catch (error) {
     if (error instanceof ErrorResponse) throw error;
     throw new ErrorResponse("FAILED_TO_DELETE", { cause: error });

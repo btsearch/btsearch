@@ -1,0 +1,80 @@
+{
+  "menu": {
+    "comment": "Comment options",
+    "list": "List options",
+    "user": "Profile options"
+  },
+  "report": {
+    "comment": "Report comment",
+    "photo": "Report photo",
+    "list": "Report list",
+    "user": "Report profile",
+    "description": "Only moderators will see your report",
+    "reason": "Reason",
+    "note": "Details",
+    "noteOptional": "Details (optional)",
+    "notePlaceholder": {
+      "comment": "What's wrong with this comment?",
+      "photo": "What's wrong with this photo?",
+      "list": "What's wrong with this list?",
+      "user": "What's wrong with this profile?"
+    }
+  },
+  "reasons": {
+    "spam": "Spam or advertising",
+    "harassment": "Insults or harassment",
+    "hate": "Hate speech",
+    "explicit": "Nudity or violence",
+    "illegal": "Illegal content",
+    "privacy": "Personal data or someone's likeness",
+    "other": "Something else"
+  },
+  "sent": {
+    "title": "Thanks, we'll look into it",
+    "comment": "You won't see this comment anymore",
+    "commentWithBlock": "You won't see this comment anymore. You can also block {{user}} to hide this account's other comments",
+    "photo": "Our moderators will check the photo",
+    "list": "You won't see this list anymore",
+    "user": "Our moderators will check the profile"
+  },
+  "hide": {
+    "comment": "Hide comment",
+    "list": "Hide list"
+  },
+  "hidden": {
+    "comment": "Comment hidden",
+    "list": "List hidden"
+  },
+  "block": {
+    "action": "Block user",
+    "title": "Block {{user}}?",
+    "description": "You won't see this account's comments, lists or profile. Nobody will be told, and you can unblock the account in settings",
+    "confirm": "Block"
+  },
+  "blocked": "{{user}} is blocked",
+  "unblock": "Unblock",
+  "show": "Show",
+  "undo": "Undo",
+  "blockedProfile": {
+    "title": "You blocked this account",
+    "description": "Unblock it to see its comments, lists and profile again"
+  },
+  "privacy": {
+    "blockedUsers": "Blocked users",
+    "blockedUsersHint": "You don't see their comments, lists or profiles",
+    "blockedUsersFailed": "Couldn't load your blocked users",
+    "noBlockedUsers": "You haven't blocked anyone",
+    "noBlockedUsersHint": "You can block someone from the menu next to a comment or on a profile",
+    "since": "Since {{date}}",
+    "hiddenContent": "Hidden content",
+    "hiddenContentHint": "Hidden only for you",
+    "hiddenContentFailed": "Couldn't load your hidden content",
+    "noHiddenContent": "You have no hidden content",
+    "noHiddenContentHint": "You can hide something from the menu next to a comment or a list",
+    "commentOn": "Comment, {{station}}",
+    "type": {
+      "comment": "Comment",
+      "list": "List"
+    }
+  }
+}

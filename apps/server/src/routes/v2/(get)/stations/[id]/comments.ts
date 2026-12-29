@@ -6,6 +6,8 @@ import type { FastifyRequest } from "fastify/types/request.js";
 import { z } from "zod/v4";
 
 import { ErrorResponse } from "../../../../../errors.js";
+import { actorIdFromRequest } from "../../../../../features/access/access.js";
+import { commentShownTo } from "../../../../../features/blocks/conditions.js";
 import { selectComments, serializeComments } from "../../../../../features/comments/read.js";
 import { canModerateComments } from "../../../../../features/comments/write.js";
 import { findVisibleStation } from "../../../../../features/stations/read.js";
@@ -18,7 +20,8 @@ const schemaRoute = {
   summary: "List a station's comments",
   description:
     "Returns the approved comments on a station, newest first, all in one response. " +
-    "If you are signed in or use an API key, your own comments that are still `pending` are included as well.",
+    "If you are signed in or use an API key, your own comments that are still `pending` are included as well. " +
+    "Comments you hid and comments of users you blocked are left out, unless you send `includePending=true`.",
   params: stationCommentsParamsSchema,
   querystring: stationCommentsQuerySchema,
   response: {
@@ -43,8 +46,9 @@ async function handler(req: FastifyRequest<RequestData>, res: ReplyPayload<JSONB
   const isApproved = eq(stationComments.status, "approved");
   const isOwn = viewer.userId === null ? undefined : eq(stationComments.user_id, viewer.userId);
   const isRequestedPending = includePending ? eq(stationComments.status, "pending") : undefined;
+  const isShown = includePending ? undefined : commentShownTo(actorIdFromRequest(req));
   const rows = await selectComments()
-    .where(and(eq(stationComments.station_id, id), or(isApproved, isOwn, isRequestedPending)))
+    .where(and(eq(stationComments.station_id, id), or(isApproved, isOwn, isRequestedPending), isShown))
     .orderBy(desc(stationComments.createdAt));
 
   res.header("Cache-Control", "private, no-store");

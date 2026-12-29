@@ -402,7 +402,7 @@ function PopupPhotosButton({ locationId }: { locationId: number }) {
         <HugeiconsIcon icon={Image01Icon} />
         <span className="tabular-nums">{photos.length}</span>
       </PopupIconButton>
-      <PhotoLightbox photos={photos} {...lightbox.lightboxProps} />
+      <PhotoLightbox photos={photos} canReport {...lightbox.lightboxProps} />
     </>
   );
 }

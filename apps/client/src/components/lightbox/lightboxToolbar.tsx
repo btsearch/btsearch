@@ -11,62 +11,23 @@ import {
   SearchMinusIcon,
   Share08Icon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { motion, useTransform } from "motion/react";
-import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
+import { LightboxToolbarButton, LightboxToolbarTooltip } from "./lightboxToolbarButton";
 import type { LightboxSlide } from "./types";
 import type { FullscreenController } from "./useFullscreen";
 import { ZOOMED_THRESHOLD, type ZoomController } from "./useZoomPan";
 import { buttonVariants } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip";
 import { hasCoarsePointer } from "@/lib/dom/pointer";
 import { cn } from "@/lib/utils";
-
-const TOOLBAR_BUTTON = cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "cursor-pointer max-md:size-10");
 
 function getShareMode(): "share" | "copy" | null {
   if (typeof navigator.share === "function" && hasCoarsePointer()) return "share";
   if (typeof navigator.clipboard?.writeText === "function") return "copy";
   return null;
-}
-
-function ToolbarTooltip({ label, shortcut }: { label: string; shortcut?: string }) {
-  return (
-    <TooltipContent side="bottom" className="dark flex items-center gap-2">
-      {label}
-      {shortcut ? <kbd className="rounded border border-background/30 px-1 font-sans text-[10px] leading-4 opacity-70">{shortcut}</kbd> : null}
-    </TooltipContent>
-  );
-}
-
-type ToolbarButtonProps = {
-  label: string;
-  icon: IconSvgElement;
-  shortcut?: string;
-  pressed?: boolean;
-  onClick?: () => void;
-  render?: ReactElement;
-  className?: string;
-};
-
-function ToolbarButton({ label, icon, shortcut, pressed, onClick, render, className }: ToolbarButtonProps) {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={render ?? <button type="button" />}
-        aria-label={label}
-        aria-pressed={pressed}
-        onClick={onClick}
-        className={cn(TOOLBAR_BUTTON, pressed ? "bg-primary/10 text-primary hover:text-primary" : "text-foreground/80", className)}
-      >
-        <HugeiconsIcon icon={icon} className="size-5" aria-hidden="true" />
-      </TooltipTrigger>
-      <ToolbarTooltip label={label} shortcut={shortcut} />
-    </Tooltip>
-  );
 }
 
 type Props = {
@@ -124,7 +85,7 @@ export function LightboxToolbar({
 
   return (
     <div className="flex h-14 items-center gap-0.5 px-2 md:gap-1 md:px-3">
-      <ToolbarButton label={t("common:actions.close")} icon={Cancel01Icon} onClick={onClose} className="md:hidden" />
+      <LightboxToolbarButton label={t("common:actions.close")} icon={Cancel01Icon} onClick={onClose} className="md:hidden" />
       {count > 1 ? (
         <span className="ml-1.5 shrink-0 text-sm text-foreground/80 tabular-nums">
           {index + 1} / {count}
@@ -133,7 +94,7 @@ export function LightboxToolbar({
       <div className="min-w-0 flex-1 px-2" />
 
       <div className="flex items-center max-md:hidden">
-        <ToolbarButton label={t("zoomOut")} icon={SearchMinusIcon} shortcut="−" onClick={zoom.zoomOut} />
+        <LightboxToolbarButton label={t("zoomOut")} icon={SearchMinusIcon} shortcut="−" onClick={zoom.zoomOut} />
         <Tooltip>
           <TooltipTrigger
             render={<button type="button" />}
@@ -143,14 +104,14 @@ export function LightboxToolbar({
           >
             <motion.span>{zoomLabel}</motion.span>
           </TooltipTrigger>
-          <ToolbarTooltip label={t("actualSize")} shortcut="1" />
+          <LightboxToolbarTooltip label={t("actualSize")} shortcut="1" />
         </Tooltip>
-        <ToolbarButton label={t("zoomIn")} icon={SearchAddIcon} shortcut="+" onClick={zoom.zoomIn} />
+        <LightboxToolbarButton label={t("zoomIn")} icon={SearchAddIcon} shortcut="+" onClick={zoom.zoomIn} />
         <span aria-hidden="true" className="mx-1.5 h-5 w-px shrink-0 bg-border" />
       </div>
 
       {showPeekToggle ? (
-        <ToolbarButton
+        <LightboxToolbarButton
           label={peek ? t("hideNeighbours") : t("showNeighbours")}
           icon={CarouselHorizontalIcon}
           shortcut="P"
@@ -159,22 +120,29 @@ export function LightboxToolbar({
           className="max-md:hidden"
         />
       ) : null}
-      <ToolbarButton label={t("common:labels.details")} icon={InformationCircleIcon} shortcut="I" pressed={detailsOpen} onClick={onToggleDetails} />
-      <ToolbarButton
+      <LightboxToolbarButton
+        label={t("common:labels.details")}
+        icon={InformationCircleIcon}
+        shortcut="I"
+        pressed={detailsOpen}
+        onClick={onToggleDetails}
+      />
+      {slide.actions}
+      <LightboxToolbarButton
         label={t("common:actions.download")}
         icon={Download04Icon}
         render={<a href={slide.fullSrc ?? slide.src} download={slide.downloadName ?? ""} />}
         className="max-md:hidden"
       />
       {shareMode !== null && !isLocalFile ? (
-        <ToolbarButton
+        <LightboxToolbarButton
           label={shareMode === "share" ? t("common:actions.share") : t("common:actions.copyLink")}
           icon={shareMode === "share" ? Share08Icon : Link01Icon}
           onClick={() => void share()}
         />
       ) : null}
       {fullscreen.supported ? (
-        <ToolbarButton
+        <LightboxToolbarButton
           label={fullscreen.active ? t("exitFullscreen") : t("fullscreen")}
           icon={fullscreen.active ? MinimizeScreenIcon : MaximizeScreenIcon}
           shortcut="F"
@@ -182,8 +150,8 @@ export function LightboxToolbar({
           className="max-md:hidden"
         />
       ) : null}
-      <ToolbarButton label={t("shortcuts")} icon={KeyboardIcon} shortcut="?" onClick={onShowShortcuts} className="max-md:hidden" />
-      <ToolbarButton label={t("common:actions.close")} icon={Cancel01Icon} shortcut="Esc" onClick={onClose} className="max-md:hidden" />
+      <LightboxToolbarButton label={t("shortcuts")} icon={KeyboardIcon} shortcut="?" onClick={onShowShortcuts} className="max-md:hidden" />
+      <LightboxToolbarButton label={t("common:actions.close")} icon={Cancel01Icon} shortcut="Esc" onClick={onClose} className="max-md:hidden" />
     </div>
   );
 }

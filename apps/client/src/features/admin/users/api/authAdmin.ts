@@ -42,6 +42,7 @@ export const AUTH_ERROR_CODES = {
   passwordTooShort: "PASSWORD_TOO_SHORT",
   passwordTooLong: "PASSWORD_TOO_LONG",
   userNotFound: "USER_NOT_FOUND",
+  textNotAllowed: "TEXT_NOT_ALLOWED",
 } as const;
 
 const AUTH_ERROR_TEXT_KEYS: ReadonlyMap<string, string> = new Map<string, string>([
@@ -53,6 +54,7 @@ const AUTH_ERROR_TEXT_KEYS: ReadonlyMap<string, string> = new Map<string, string
   [AUTH_ERROR_CODES.passwordTooShort, "common:password.tooShort"],
   [AUTH_ERROR_CODES.passwordTooLong, "admin:users.shared.errors.passwordTooLong"],
   [AUTH_ERROR_CODES.userNotFound, "common:error.userNotFoundDescription"],
+  [AUTH_ERROR_CODES.textNotAllowed, "common:error.textNotAllowed"],
 ]);
 
 const GATEWAY_FAILURE_STATUSES = new Set([502, 503, 504]);

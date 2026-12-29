@@ -77,6 +77,8 @@
     "officialDataUpdatesHint": "Gdy zaimportujemy nowe dane z rejestru",
     "stationWatches": "Obserwowane stacje",
     "stationWatchesHint": "Zmiany na obserwowanych stacjach i listach",
+    "commentMentions": "Wzmianki w komentarzach",
+    "commentMentionsHint": "Gdy ktoś wspomni o Tobie w komentarzu",
     "submissionUpdates": "Twoje zgłoszenia",
     "submissionUpdatesHint": "Gdy rozpatrzymy Twoje zgłoszenie",
     "newSubmissions": "Nowe zgłoszenia",
@@ -93,6 +95,7 @@
   "sections": {
     "account": "Konto",
     "profile": "Publiczny profil",
+    "privacy": "Prywatność",
     "security": "Bezpieczeństwo",
     "apps": "Aplikacje i API",
     "measurements": "Pomiary",

@@ -14,13 +14,14 @@ vi.mock("node:dns", () => ({
 vi.mock("node:https", () => ({ default: { request: vi.fn() } }));
 vi.mock("web-push", async (importOriginal) => ({ ...(await importOriginal<typeof import("web-push")>()), generateRequestDetails: vi.fn() }));
 
+let createAndDeliverNotification: typeof import("../../../src/features/notifications/service.js").createAndDeliverNotification;
 let deliverQueuedStationWatchNotifications: typeof import("../../../src/features/notifications/service.js").deliverQueuedStationWatchNotifications;
 
 beforeEach(async () => {
   vi.stubEnv("VAPID_SUBJECT", undefined);
   vi.stubEnv("VAPID_PUBLIC_KEY", "test-public-key");
   vi.stubEnv("VAPID_PRIVATE_KEY", "test-private-key");
-  ({ deliverQueuedStationWatchNotifications } = await import("../../../src/features/notifications/service.js"));
+  ({ createAndDeliverNotification, deliverQueuedStationWatchNotifications } = await import("../../../src/features/notifications/service.js"));
   vi.mocked(generateRequestDetails).mockReturnValue({
     endpoint: "https://push.example.com/notification",
     method: "POST",
@@ -88,5 +89,25 @@ describe("deliverQueuedStationWatchNotifications", () => {
     await expect(deliverQueuedStationWatchNotifications()).rejects.toThrow("Queue lookup failed");
     expect(generateRequestDetails).not.toHaveBeenCalled();
     expect(https.request).not.toHaveBeenCalled();
+  });
+});
+
+describe("createAndDeliverNotification", () => {
+  it("pushes a mention only to the devices that have mentions on", async () => {
+    const device = { p256dh: "subscription-key", auth: "subscription-auth" };
+    dbMock.query.users.findFirst.mockResolvedValue({ locale: "en-US" });
+    dbMock.query.pushSubscriptions.findMany.mockResolvedValue([
+      { ...device, endpoint: "https://push.example.com/on", preferences: { submissionUpdates: false } },
+      { ...device, endpoint: "https://push.example.com/off", preferences: { commentMentions: false } },
+    ]);
+    dbMock.enqueueFor("insert", "notifications", [{ id: "notification-1" }]);
+
+    await createAndDeliverNotification({ userId: "user-1", type: "comment_mention", metadata: { comment_author: "@jan" } });
+
+    expect(vi.mocked(generateRequestDetails).mock.calls.map(([subscription]) => subscription.endpoint)).toEqual(["https://push.example.com/on"]);
+    expect(JSON.parse(String(vi.mocked(generateRequestDetails).mock.calls[0]?.[1]))).toMatchObject({
+      title: "You were mentioned in a comment",
+      body: "Someone mentioned you in a station comment\nBy @jan",
+    });
   });
 });

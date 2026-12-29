@@ -11,7 +11,7 @@ import { ProfileComments } from "@/features/user-profile/components/profileComme
 import { ProfileHero } from "@/features/user-profile/components/profileHero";
 import { ProfilePhotos } from "@/features/user-profile/components/profilePhotos";
 import { PROFILE_GRID_CLASS, ProfileAbout, ProfileContact, ProfileHunter } from "@/features/user-profile/components/profileSections";
-import { EmptyProfile, PrivateProfileNotice, ProfileSkeleton } from "@/features/user-profile/components/profileStates";
+import { BlockedProfileNotice, EmptyProfile, PrivateProfileNotice, ProfileSkeleton } from "@/features/user-profile/components/profileStates";
 import { type UserProfile, userProfileQueryOptions } from "@/features/user-profile/queries";
 import { useNavMode } from "@/hooks/usePreferences";
 import { ApiResponseError } from "@/lib/api";
@@ -105,17 +105,16 @@ function UserProfilePage() {
   if (profile === undefined) return <PageErrorState onRetry={() => void refetch()} isRetrying={isFetching} />;
 
   const isOwner = viewerId === profile.id;
+  let content = <ProfileBody profile={profile} isOwner={isOwner} username={username} viewerId={viewerId} />;
+  if (profile.isBlocked) content = <BlockedProfileNotice userId={profile.id} />;
+  else if (profile.isRestricted) content = <PrivateProfileNotice />;
 
   return (
     <ProfileShell>
       {isRefetchError ? <StaleDataNotice className="mb-4" onRetry={() => void refetch()} isRetrying={isFetching} /> : null}
       <div key={`${profile.id}:${viewerId}`} className="flex flex-col gap-8">
         <ProfileHero profile={profile} isOwner={isOwner} />
-        {profile.isRestricted ? (
-          <PrivateProfileNotice />
-        ) : (
-          <ProfileBody profile={profile} isOwner={isOwner} username={username} viewerId={viewerId} />
-        )}
+        {content}
       </div>
     </ProfileShell>
   );

@@ -302,7 +302,7 @@ export function PhotosGalleryPage({ search, onSearchChange }: PhotosGalleryPageP
         ) : null}
       </AnimatePresence>
 
-      <PhotoLightbox photos={lightboxPhotos} index={lightboxIndex} onClose={() => setLightboxIndex(null)} getTrigger={getLightboxTrigger} />
+      <PhotoLightbox photos={lightboxPhotos} canReport index={lightboxIndex} onClose={() => setLightboxIndex(null)} getTrigger={getLightboxTrigger} />
 
       {hasFloatingFilters && navActionTarget !== null ? (
         <MobileFilterRailFloating target={navActionTarget} hasEdgeFade>

@@ -29,18 +29,21 @@ import { forgetContributorMeasurements } from "../features/measurements/contribu
 import type { UserRole } from "../interfaces/auth.interface.js";
 import { getAuthEmailRecipient, sendPasswordResetEmail, sendVerificationEmail } from "../lib/mail.js";
 import { withRedisDeadline } from "../lib/redisDeadline.js";
+import { banDetailsForSignIn } from "./auth/banDetails.js";
 import { isDisposableEmail, isDisposableEmailBlocklistReady } from "./auth/disposableEmailBlocklist.js";
 import {
   afterAuthHook,
   assertSocialSignUpWithinLimit,
   beforeAuthHook,
   countSignUp,
+  isSocialSignIn,
   releaseVerificationResendCooldown,
   requiresSignUpApproval,
 } from "./auth/hooks.js";
 import { assertSignUpApproved, isPendingApproval } from "./auth/pendingApproval.js";
 import { API_KEY_PERMISSIONS, accessControl, adminRole, editorRole, userRole } from "./auth/permissions.js";
 import { OAUTH_SCOPES, OAUTH_USER_SCOPES } from "./auth/scopes.js";
+import { assertUserTextsAllowed, emptyBlockedUserTexts } from "./auth/userTexts.js";
 
 export function mapHeaders(headers: { [s: string]: unknown } | ArrayLike<unknown>) {
   const entries = Object.entries(headers);
@@ -207,11 +210,19 @@ export const auth = betterAuth({
         before: async (user, ctx) => {
           assertSingleRole(user);
           assertNameFits(user);
+          const isSocialSignUp = ctx !== null && isSocialSignIn(ctx);
+          if (!isSocialSignUp) assertUserTextsAllowed(user);
           if (!isDisposableEmailBlocklistReady())
             throw new APIError("SERVICE_UNAVAILABLE", { message: "Registration is temporarily unavailable. Please try again later" });
           if (isDisposableEmail(user.email)) throw new APIError("BAD_REQUEST", { message: "Disposable email addresses are not allowed" });
           await assertSocialSignUpWithinLimit(ctx);
-          if (requiresSignUpApproval(ctx)) return { data: { ...user, pendingApproval: true } };
+          return {
+            data: {
+              ...user,
+              ...(isSocialSignUp ? emptyBlockedUserTexts(user) : {}),
+              ...(requiresSignUpApproval(ctx) ? { pendingApproval: true } : {}),
+            },
+          };
         },
         after: async (_user, ctx) => {
           rememberCreatedUser(ctx);
@@ -222,6 +233,7 @@ export const auth = betterAuth({
         before: async (data, ctx) => {
           assertSingleRole(data);
           assertNameFits(data);
+          assertUserTextsAllowed(data);
           rememberLiftedBan(data, ctx);
           await rememberUserSecurityChange(data, ctx);
         },
@@ -295,6 +307,7 @@ export const auth = betterAuth({
       ac: accessControl,
       adminRoles: ["admin"],
       defaultRole: "user" as UserRole,
+      bannedUserMessage: banDetailsForSignIn,
       roles: {
         admin: adminRole,
         editor: editorRole,
